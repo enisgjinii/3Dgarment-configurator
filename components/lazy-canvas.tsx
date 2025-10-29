@@ -1,12 +1,13 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Environment, Preload } from '@react-three/drei';
 import { GarmentScene } from './garment-scene';
 import { Spinner } from './ui/spinner';
 import type { GarmentConfig } from '@/lib/types/garment';
 import * as THREE from 'three';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 
 interface LazyCanvasProps {
   config: GarmentConfig;
@@ -25,17 +26,38 @@ function CanvasContent({
   setRenderer: (renderer: THREE.WebGLRenderer) => void;
   showBody?: boolean;
 }) {
-  const [controlsKey, setControlsKey] = useState(0);
+  const [orbitTarget, setOrbitTarget] = useState<[number, number, number]>([0, 0, 0]);
+  const controlsRef = useRef<OrbitControlsImpl>(null);
 
   useFrame(({ gl, scene }) => {
     setRenderer(gl);
     scene.background = new THREE.Color(0xffffff);
   });
 
-  // Reset OrbitControls when model changes
+  
+  // Reset controls only when switching models, not on orbit target updates
   useEffect(() => {
-    setControlsKey((prev) => prev + 1);
+    const controls = controlsRef.current;
+    if (!controls) return;
+    controls.reset();
+    controls.target.set(orbitTarget[0], orbitTarget[1], orbitTarget[2]);
+    controls.update();
   }, [selectedModel]);
+
+  const handleCenterChange = useCallback((center: THREE.Vector3) => {
+    setOrbitTarget([center.x, center.y, center.z]);
+    const controls = controlsRef.current;
+    if (!controls) return;
+    controls.target.copy(center);
+    controls.update();
+  }, []);
+
+  useEffect(() => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    controls.target.set(orbitTarget[0], orbitTarget[1], orbitTarget[2]);
+    controls.update();
+  }, [orbitTarget]);
 
   return (
     <>
@@ -45,15 +67,21 @@ function CanvasContent({
 
       <Environment preset="studio" />
 
-      <GarmentScene config={config} modelKey={selectedModel} showBody={!!showBody} />
+      <GarmentScene
+        config={config}
+        modelKey={selectedModel}
+        showBody={!!showBody}
+        onCenterChange={handleCenterChange}
+      />
 
       <OrbitControls
-        key={controlsKey}
-        target={[0, 0, 0]}
-        enablePan={false}
+        ref={controlsRef}
+        enablePan={true}
         enableZoom={true}
-        minDistance={2}
-        maxDistance={15}
+        enableRotate={true}
+        // Relax distances to better fit a wide range of model sizes
+        minDistance={0.5}
+        maxDistance={30}
         maxPolarAngle={Math.PI / 2}
         enableDamping
         dampingFactor={0.05}
