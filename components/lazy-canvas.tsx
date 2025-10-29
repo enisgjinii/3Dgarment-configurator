@@ -25,10 +25,17 @@ function CanvasContent({
   setRenderer: (renderer: THREE.WebGLRenderer) => void;
   showBody?: boolean;
 }) {
+  const [controlsKey, setControlsKey] = useState(0);
+
   useFrame(({ gl, scene }) => {
     setRenderer(gl);
     scene.background = new THREE.Color(0xffffff);
   });
+
+  // Reset OrbitControls when model changes
+  useEffect(() => {
+    setControlsKey((prev) => prev + 1);
+  }, [selectedModel]);
 
   return (
     <>
@@ -38,13 +45,15 @@ function CanvasContent({
 
       <Environment preset="studio" />
 
-  <GarmentScene config={config} modelKey={selectedModel} showBody={!!showBody} />
+      <GarmentScene config={config} modelKey={selectedModel} showBody={!!showBody} />
 
       <OrbitControls
+        key={controlsKey}
+        target={[0, 0, 0]}
         enablePan={false}
         enableZoom={true}
-        minDistance={3}
-        maxDistance={10}
+        minDistance={2}
+        maxDistance={15}
         maxPolarAngle={Math.PI / 2}
         enableDamping
         dampingFactor={0.05}
@@ -89,7 +98,7 @@ export function LazyCanvas({ config, selectedModel, showBody = false }: LazyCanv
           depth: true,
         }}
         dpr={[1, 2]}
-        frameloop="demand"
+        frameloop="always"
         performance={{ min: 0.5 }}
         style={{ background: '#ffffff' }}
       >
