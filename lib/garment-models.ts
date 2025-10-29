@@ -1,68 +1,68 @@
-import type { GarmentModel } from "./types/garment"
-import modelFiles from "./model-files.json"
+import type { GarmentModel } from './types/garment';
+import modelFiles from './model-files.json';
 
 export const GARMENT_MODELS: Record<string, GarmentModel> = {
   default: {
     // Use an existing model file in public/models as the default
-    url: "/models/neck-highneck_only.glb",
+    url: '/models/neck-highneck_only.glb',
     panels: {
-      body: ["Body_Mesh", "Body_Front", "Body_Back"],
-      sleeves: ["Sleeve_Left", "Sleeve_Right", "Sleeves_Mesh"],
-      neckTrim: ["Neck_Trim", "Collar_Mesh", "Hood_Mesh"],
+      body: ['Body_Mesh', 'Body_Front', 'Body_Back'],
+      sleeves: ['Sleeve_Left', 'Sleeve_Right', 'Sleeves_Mesh'],
+      neckTrim: ['Neck_Trim', 'Collar_Mesh', 'Hood_Mesh'],
     },
     materialIds: {
-      Body_Mesh: "material_body",
-      Body_Front: "material_body",
-      Body_Back: "material_body",
-      Sleeve_Left: "material_sleeves",
-      Sleeve_Right: "material_sleeves",
-      Sleeves_Mesh: "material_sleeves",
-      Neck_Trim: "material_trim",
-      Collar_Mesh: "material_trim",
-      Hood_Mesh: "material_trim",
+      Body_Mesh: 'material_body',
+      Body_Front: 'material_body',
+      Body_Back: 'material_body',
+      Sleeve_Left: 'material_sleeves',
+      Sleeve_Right: 'material_sleeves',
+      Sleeves_Mesh: 'material_sleeves',
+      Neck_Trim: 'material_trim',
+      Collar_Mesh: 'material_trim',
+      Hood_Mesh: 'material_trim',
     },
   },
   hoodie: {
-    url: "/models/neck-highneck_only.glb",
+    url: '/models/neck-highneck_only.glb',
     panels: {
-      body: ["Hoodie_Body_Front", "Hoodie_Body_Back"],
-      sleeves: ["Hoodie_Sleeve_Left", "Hoodie_Sleeve_Right"],
-      neckTrim: ["Hoodie_Hood_Inner", "Hoodie_Hood_Outer", "Hoodie_Drawstring"],
+      body: ['Hoodie_Body_Front', 'Hoodie_Body_Back'],
+      sleeves: ['Hoodie_Sleeve_Left', 'Hoodie_Sleeve_Right'],
+      neckTrim: ['Hoodie_Hood_Inner', 'Hoodie_Hood_Outer', 'Hoodie_Drawstring'],
     },
     materialIds: {
-      Hoodie_Body_Front: "material_body",
-      Hoodie_Body_Back: "material_body",
-      Hoodie_Sleeve_Left: "material_sleeves",
-      Hoodie_Sleeve_Right: "material_sleeves",
-      Hoodie_Hood_Inner: "material_trim",
-      Hoodie_Hood_Outer: "material_trim",
-      Hoodie_Drawstring: "material_trim",
+      Hoodie_Body_Front: 'material_body',
+      Hoodie_Body_Back: 'material_body',
+      Hoodie_Sleeve_Left: 'material_sleeves',
+      Hoodie_Sleeve_Right: 'material_sleeves',
+      Hoodie_Hood_Inner: 'material_trim',
+      Hoodie_Hood_Outer: 'material_trim',
+      Hoodie_Drawstring: 'material_trim',
     },
   },
   tshirt: {
-    url: "/models/neck-tube_only.glb",
+    url: '/models/neck-tube_only.glb',
     panels: {
-      body: ["Tshirt_Body_Front", "Tshirt_Body_Back"],
-      sleeves: ["Tshirt_Sleeve_Left", "Tshirt_Sleeve_Right"],
-      neckTrim: ["Tshirt_Collar"],
+      body: ['Tshirt_Body_Front', 'Tshirt_Body_Back'],
+      sleeves: ['Tshirt_Sleeve_Left', 'Tshirt_Sleeve_Right'],
+      neckTrim: ['Tshirt_Collar'],
     },
     materialIds: {
-      Tshirt_Body_Front: "material_body",
-      Tshirt_Body_Back: "material_body",
-      Tshirt_Sleeve_Left: "material_sleeves",
-      Tshirt_Sleeve_Right: "material_sleeves",
-      Tshirt_Collar: "material_trim",
+      Tshirt_Body_Front: 'material_body',
+      Tshirt_Body_Back: 'material_body',
+      Tshirt_Sleeve_Left: 'material_sleeves',
+      Tshirt_Sleeve_Right: 'material_sleeves',
+      Tshirt_Collar: 'material_trim',
     },
   },
-}
+};
 
 // All available model files (dynamically generated from filenames)
 export const ALL_MODEL_FILES = [
   // This would be generated from the directory, but for now listing some
-  "neck-vneck_sleeve-flounce_skirt-maxifullcircle.glb",
-  "neck-jewel_sleeve-sleeveless_skirt-draped.glb",
+  'neck-vneck_sleeve-flounce_skirt-maxifullcircle.glb',
+  'neck-jewel_sleeve-sleeveless_skirt-draped.glb',
   // ... add more or generate dynamically
-]
+];
 
 // For simplicity, let's define categories based on parsing
 export interface CategorizedModel {
@@ -77,25 +77,25 @@ export function parseModelFilename(filename: string): CategorizedModel | null {
   const parts = filename.replace('.glb', '').replace('.gltf', '').split('_');
   if (parts.length < 2) return null;
 
-  const neck = parts.find(p => p.startsWith('neck-'))?.replace('neck-', '') || '';
-  const sleeve = parts.find(p => p.startsWith('sleeve-'))?.replace('sleeve-', '') || '';
-  const skirt = parts.find(p => p.startsWith('skirt-'))?.replace('skirt-', '');
+  const neck = parts.find((p) => p.startsWith('neck-'))?.replace('neck-', '') || '';
+  const sleeve = parts.find((p) => p.startsWith('sleeve-'))?.replace('sleeve-', '') || '';
+  const skirt = parts.find((p) => p.startsWith('skirt-'))?.replace('skirt-', '');
 
   return {
     filename,
     neck,
     sleeve,
     skirt,
-    isTopOnly: !skirt || skirt === 'only'
+    isTopOnly: !skirt || skirt === 'only',
   };
 }
 
 export function getCategorizedModels(): Record<string, CategorizedModel[]> {
   const categories: Record<string, CategorizedModel[]> = {
-    'All': [],
-    'Necks': [],
-    'Sleeves': [],
-    'Skirts': [],
+    All: [],
+    Necks: [],
+    Sleeves: [],
+    Skirts: [],
   };
 
   modelFiles.forEach((file: string) => {
@@ -113,10 +113,10 @@ export function getCategorizedModels(): Record<string, CategorizedModel[]> {
 
 // Helper to get available model variants
 export function getAvailableModels(): string[] {
-  return Object.keys(GARMENT_MODELS)
+  return Object.keys(GARMENT_MODELS);
 }
 
 // Helper to validate if a model exists
 export function isValidModel(key: string): boolean {
-  return key in GARMENT_MODELS
+  return key in GARMENT_MODELS;
 }

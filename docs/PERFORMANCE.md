@@ -3,6 +3,7 @@
 ## Implemented Optimizations
 
 ### 1. Asset Loading
+
 - **Draco Compression**: GLB files compressed by 70-90%
 - **Texture Compression**: JPEG quality 85%, max 2048x2048
 - **Lazy Loading**: Canvas initializes after 100ms delay
@@ -10,6 +11,7 @@
 - **Caching**: Singleton loaders prevent duplicate requests
 
 ### 2. Rendering
+
 - **Frame Loop**: `frameloop="demand"` - only renders when needed
 - **DPR Limit**: Max pixel ratio of 2 prevents over-rendering on high-DPI displays
 - **Frustum Culling**: Enabled on all meshes
@@ -17,17 +19,20 @@
 - **Material Optimization**: Shared materials, texture mipmaps
 
 ### 3. Memory Management
+
 - **Texture Manager**: Singleton pattern with caching
 - **Material Manager**: Reusable materials, proper disposal
 - **Model Cloning**: Clone scenes instead of reloading
 - **Cleanup**: Dispose textures and materials on unmount
 
 ### 4. Code Splitting
+
 - **Three.js Bundle**: Separate chunk for Three.js libraries
 - **Lazy Components**: Suspense boundaries for heavy components
 - **Dynamic Imports**: Load features on demand
 
 ### 5. WordPress Integration
+
 - **iFrame Isolation**: Prevents conflicts with WordPress scripts
 - **Lazy iFrame Loading**: Use `loading="lazy"` attribute
 - **Intersection Observer**: Load configurator when visible
@@ -35,23 +40,26 @@
 
 ## Performance Targets
 
-| Metric | Target | Current |
-|--------|--------|---------|
-| Initial Load | < 3s | ~2s |
-| FPS | 60 | 55-60 |
-| Draw Calls | < 50 | ~20 |
-| Memory | < 200MB | ~150MB |
-| Bundle Size | < 500KB | ~400KB |
+| Metric       | Target  | Current |
+| ------------ | ------- | ------- |
+| Initial Load | < 3s    | ~2s     |
+| FPS          | 60      | 55-60   |
+| Draw Calls   | < 50    | ~20     |
+| Memory       | < 200MB | ~150MB  |
+| Bundle Size  | < 500KB | ~400KB  |
 
 ## Monitoring
 
 ### Development
+
 Performance monitor shows real-time stats (top-left corner):
+
 - FPS (frames per second)
 - Draw calls
 - Triangle count
 
 ### Production
+
 Use browser DevTools:
 \`\`\`javascript
 // Performance API
@@ -64,29 +72,33 @@ performance.measure('configurator', 'configurator-start', 'configurator-end')
 ## WordPress-Specific Optimizations
 
 ### 1. Disable Unnecessary Features
+
 \`\`\`php
 // In WordPress theme functions.php
 function optimize_configurator_page() {
-    if (is_page('configurator')) {
-        // Disable emoji scripts
-        remove_action('wp_head', 'print_emoji_detection_script', 7);
-        remove_action('wp_print_styles', 'print_emoji_styles');
-        
+if (is_page('configurator')) {
+// Disable emoji scripts
+remove_action('wp_head', 'print_emoji_detection_script', 7);
+remove_action('wp_print_styles', 'print_emoji_styles');
+
         // Disable jQuery if not needed
         wp_deregister_script('jquery');
-        
+
         // Disable WordPress embeds
         remove_action('wp_head', 'wp_oembed_add_discovery_links');
-        
+
         // Disable Gutenberg block styles
         wp_dequeue_style('wp-block-library');
     }
+
 }
 add_action('wp_enqueue_scripts', 'optimize_configurator_page', 100);
 \`\`\`
 
 ### 2. Lazy Load iFrame
+
 \`\`\`html
+
 <iframe 
     src="about:blank"
     data-src="https://your-configurator.vercel.app"
@@ -112,15 +124,17 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+
 \`\`\`
 
 ### 3. Caching Strategy
+
 \`\`\`php
 // Cache configurator page for 1 hour
 function cache_configurator_page() {
-    if (is_page('configurator')) {
-        header('Cache-Control: public, max-age=3600');
-    }
+if (is_page('configurator')) {
+header('Cache-Control: public, max-age=3600');
+}
 }
 add_action('send_headers', 'cache_configurator_page');
 \`\`\`
@@ -128,18 +142,21 @@ add_action('send_headers', 'cache_configurator_page');
 ## Troubleshooting
 
 ### Low FPS (< 30)
+
 1. Check device performance tier
 2. Reduce texture resolution
 3. Disable shadows
 4. Lower DPR to [1, 1]
 
 ### High Memory Usage
+
 1. Check for texture leaks
 2. Ensure proper disposal
 3. Limit texture cache size
 4. Use texture atlases
 
 ### Slow Initial Load
+
 1. Compress GLB files
 2. Preload critical assets
 3. Use CDN for assets

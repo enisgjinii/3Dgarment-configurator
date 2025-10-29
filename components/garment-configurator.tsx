@@ -1,44 +1,44 @@
-"use client"
+'use client';
 
-import { useState, useEffect } from "react"
-import { ConfiguratorControls } from "./configurator-controls"
-import { LazyCanvas } from "./lazy-canvas"
-import type { GarmentConfig } from "@/lib/types/garment"
+import { useState, useEffect } from 'react';
+import { ConfiguratorControls } from './configurator-controls';
+import { LazyCanvas } from './lazy-canvas';
+import type { GarmentConfig } from '@/lib/types/garment';
 
 interface GarmentConfiguratorProps {
-  initialConfig?: GarmentConfig | null
+  initialConfig?: GarmentConfig | null;
 }
 
 export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps) {
-  const [selectedModel, setSelectedModel] = useState("default")
+  const [selectedModel, setSelectedModel] = useState('default');
   const [config, setConfig] = useState<GarmentConfig>({
-    body: { color: "#ffffff", texture: null },
-    sleeves: { color: "#ffffff", texture: null },
-    neckTrim: { color: "#000000", texture: null },
+    body: { color: '#ffffff', texture: null },
+    sleeves: { color: '#ffffff', texture: null },
+    neckTrim: { color: '#000000', texture: null },
     logo: null,
-    variant: "default",
-  })
+    variant: 'default',
+  });
 
   useEffect(() => {
     if (initialConfig) {
-      setConfig(initialConfig)
+      setConfig(initialConfig);
       if (initialConfig.variant) {
-        setSelectedModel(initialConfig.variant)
+        setSelectedModel(initialConfig.variant);
       }
     }
-  }, [initialConfig])
+  }, [initialConfig]);
 
   useEffect(() => {
     if (window.parent !== window) {
       window.parent.postMessage(
         {
-          type: "CONFIG_UPDATED",
+          type: 'CONFIG_UPDATED',
           config,
         },
-        "*",
-      )
+        '*',
+      );
     }
-  }, [config])
+  }, [config]);
 
   return (
     <div className="flex w-full h-full bg-background">
@@ -48,8 +48,8 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
         selectedModel={selectedModel}
         onModelChange={setSelectedModel}
       />
-      
+
       <LazyCanvas config={config} selectedModel={selectedModel} />
     </div>
-  )
+  );
 }

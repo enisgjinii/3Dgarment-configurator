@@ -5,13 +5,17 @@
 ### 1. Connect Repository
 
 \`\`\`bash
+
 # Install Vercel CLI
+
 npm i -g vercel
 
 # Login
+
 vercel login
 
 # Deploy
+
 vercel
 \`\`\`
 
@@ -46,16 +50,20 @@ Your configurator will be available at: `https://your-project.vercel.app`
 ### 1. Prepare GLB Models
 
 \`\`\`bash
+
 # Compress with Draco
+
 gltf-pipeline -i input.glb -o output.glb -d
 
 # Verify size (should be < 1MB)
+
 ls -lh output.glb
 \`\`\`
 
 ### 2. Upload to Project
 
 Place files in:
+
 - `/public/models/` - GLB files
 - `/public/textures/` - Texture images
 - `/public/textures/previews/` - Texture thumbnails
@@ -66,15 +74,15 @@ Edit `lib/garment-models.ts`:
 
 \`\`\`typescript
 export const GARMENT_MODELS = {
-  hoodie: {
-    url: '/models/hoodie.glb',
-    panels: {
-      body: ['Hoodie_Body_Front', 'Hoodie_Body_Back'],
-      sleeves: ['Hoodie_Sleeve_Left', 'Hoodie_Sleeve_Right'],
-      neckTrim: ['Hoodie_Hood_Inner', 'Hoodie_Hood_Outer'],
-    },
-    // ... material IDs
-  }
+hoodie: {
+url: '/models/hoodie.glb',
+panels: {
+body: ['Hoodie_Body_Front', 'Hoodie_Body_Back'],
+sleeves: ['Hoodie_Sleeve_Left', 'Hoodie_Sleeve_Right'],
+neckTrim: ['Hoodie_Hood_Inner', 'Hoodie_Hood_Outer'],
+},
+// ... material IDs
+}
 }
 \`\`\`
 
@@ -98,6 +106,7 @@ vercel --prod
 Add to WordPress page:
 
 \`\`\`html
+
 <iframe 
   src="https://your-configurator.vercel.app/embed"
   width="100%"
@@ -125,6 +134,7 @@ Add to WordPress page:
 ### Vercel Analytics
 
 Enable in project settings:
+
 - Web Analytics
 - Speed Insights
 - Real User Monitoring
@@ -136,14 +146,14 @@ Enable in project settings:
 import { SpeedInsights } from '@vercel/speed-insights/next'
 
 export default function RootLayout({ children }) {
-  return (
-    <html>
-      <body>
-        {children}
-        <SpeedInsights />
-      </body>
-    </html>
-  )
+return (
+<html>
+<body>
+{children}
+<SpeedInsights />
+</body>
+</html>
+)
 }
 \`\`\`
 
@@ -152,10 +162,13 @@ export default function RootLayout({ children }) {
 If issues occur:
 
 \`\`\`bash
+
 # List deployments
+
 vercel ls
 
 # Rollback to previous
+
 vercel rollback [deployment-url]
 \`\`\`
 

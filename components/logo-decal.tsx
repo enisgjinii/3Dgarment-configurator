@@ -1,23 +1,23 @@
-"use client"
+'use client';
 
-import { useEffect, useRef } from "react"
-import { useTexture } from "@react-three/drei"
-import * as THREE from "three" // Import THREE properly to avoid module loading issues
-import type { LogoConfig } from "@/lib/types/garment"
+import { useEffect, useRef } from 'react';
+import { useTexture } from '@react-three/drei';
+import * as THREE from 'three'; // Import THREE properly to avoid module loading issues
+import type { LogoConfig } from '@/lib/types/garment';
 
 interface LogoDecalProps {
-  logo: LogoConfig
+  logo: LogoConfig;
 }
 
 export function LogoDecal({ logo }: LogoDecalProps) {
-  const meshRef = useRef<THREE.Mesh>(null)
-  const texture = useTexture(logo.url)
+  const meshRef = useRef<THREE.Mesh>(null);
+  const texture = useTexture(logo.url);
 
   useEffect(() => {
     if (texture) {
-      texture.colorSpace = THREE.SRGBColorSpace
+      texture.colorSpace = THREE.SRGBColorSpace;
     }
-  }, [texture])
+  }, [texture]);
 
   return (
     <mesh
@@ -36,5 +36,5 @@ export function LogoDecal({ logo }: LogoDecalProps) {
         polygonOffsetFactor={-1}
       />
     </mesh>
-  )
+  );
 }

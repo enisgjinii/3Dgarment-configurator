@@ -1,80 +1,86 @@
-"use client"
+'use client';
 
-import type React from "react"
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
-import { Slider } from "@/components/ui/slider"
-import { Upload, X } from "lucide-react"
-import Image from "next/image"
-import type { LogoConfig } from "@/lib/types/garment"
+import type React from 'react';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Slider } from '@/components/ui/slider';
+import { Upload, X } from 'lucide-react';
+import Image from 'next/image';
+import type { LogoConfig } from '@/lib/types/garment';
 
 interface LogoPlacementProps {
-  logo: LogoConfig | null
-  onLogoChange: (logo: LogoConfig | null) => void
+  logo: LogoConfig | null;
+  onLogoChange: (logo: LogoConfig | null) => void;
 }
 
 const PLACEMENT_PRESETS = [
-  { name: "Center Chest", position: { x: 0, y: 0.3, z: 0.26 } },
-  { name: "Left Chest", position: { x: -0.2, y: 0.3, z: 0.26 } },
-  { name: "Right Chest", position: { x: 0.2, y: 0.3, z: 0.26 } },
-  { name: "Back Center", position: { x: 0, y: 0, z: -0.26 } },
-  { name: "Left Sleeve", position: { x: -0.8, y: 0.3, z: 0 } },
-  { name: "Right Sleeve", position: { x: 0.8, y: 0.3, z: 0 } },
-]
+  { name: 'Center Chest', position: { x: 0, y: 0.3, z: 0.26 } },
+  { name: 'Left Chest', position: { x: -0.2, y: 0.3, z: 0.26 } },
+  { name: 'Right Chest', position: { x: 0.2, y: 0.3, z: 0.26 } },
+  { name: 'Back Center', position: { x: 0, y: 0, z: -0.26 } },
+  { name: 'Left Sleeve', position: { x: -0.8, y: 0.3, z: 0 } },
+  { name: 'Right Sleeve', position: { x: 0.8, y: 0.3, z: 0 } },
+];
 
 export function LogoPlacement({ logo, onLogoChange }: LogoPlacementProps) {
-  const [logoPreview, setLogoPreview] = useState<string | null>(logo?.url || null)
+  const [logoPreview, setLogoPreview] = useState<string | null>(logo?.url || null);
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
+    const file = event.target.files?.[0];
     if (file) {
-      const url = URL.createObjectURL(file)
-      setLogoPreview(url)
+      const url = URL.createObjectURL(file);
+      setLogoPreview(url);
       onLogoChange({
         url,
         position: { x: 0, y: 0.3, z: 0.26 },
         scale: 0.2,
         rotation: 0,
-      })
+      });
     }
-  }
+  };
 
   const updatePosition = (preset: (typeof PLACEMENT_PRESETS)[0]) => {
-    if (!logo) return
+    if (!logo) return;
     onLogoChange({
       ...logo,
       position: preset.position,
-    })
-  }
+    });
+  };
 
   const updateScale = (value: number[]) => {
-    if (!logo) return
+    if (!logo) return;
     onLogoChange({
       ...logo,
       scale: value[0],
-    })
-  }
+    });
+  };
 
   const updateRotation = (value: number[]) => {
-    if (!logo) return
+    if (!logo) return;
     onLogoChange({
       ...logo,
       rotation: value[0],
-    })
-  }
+    });
+  };
 
   const removeLogo = () => {
-    setLogoPreview(null)
-    onLogoChange(null)
-  }
+    setLogoPreview(null);
+    onLogoChange(null);
+  };
 
   return (
     <div className="space-y-6">
       {/* Logo Upload */}
       {!logoPreview ? (
         <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
-          <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" id="logo-upload" />
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleFileUpload}
+            className="hidden"
+            id="logo-upload"
+          />
           <label htmlFor="logo-upload" className="cursor-pointer">
             <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">Click to upload logo</p>
@@ -85,12 +91,17 @@ export function LogoPlacement({ logo, onLogoChange }: LogoPlacementProps) {
         <div className="space-y-4">
           {/* Logo Preview */}
           <div className="relative border border-border rounded-lg p-4 bg-muted/30">
-            <Button variant="ghost" size="icon" className="absolute top-2 right-2 h-6 w-6" onClick={removeLogo}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute top-2 right-2 h-6 w-6"
+              onClick={removeLogo}
+            >
               <X className="h-4 w-4" />
             </Button>
             <div className="relative w-full h-32 flex items-center justify-center">
               <Image
-                src={logoPreview || "/placeholder.svg"}
+                src={logoPreview || '/placeholder.svg'}
                 alt="Logo preview"
                 width={100}
                 height={100}
@@ -121,7 +132,9 @@ export function LogoPlacement({ logo, onLogoChange }: LogoPlacementProps) {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <Label className="text-sm font-semibold">Size</Label>
-              <span className="text-xs text-muted-foreground">{((logo?.scale || 0.2) * 100).toFixed(0)}%</span>
+              <span className="text-xs text-muted-foreground">
+                {((logo?.scale || 0.2) * 100).toFixed(0)}%
+              </span>
             </div>
             <Slider
               value={[logo?.scale || 0.2]}
@@ -137,7 +150,9 @@ export function LogoPlacement({ logo, onLogoChange }: LogoPlacementProps) {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <Label className="text-sm font-semibold">Rotation</Label>
-              <span className="text-xs text-muted-foreground">{(logo?.rotation || 0).toFixed(0)}°</span>
+              <span className="text-xs text-muted-foreground">
+                {(logo?.rotation || 0).toFixed(0)}°
+              </span>
             </div>
             <Slider
               value={[logo?.rotation || 0]}
@@ -157,7 +172,11 @@ export function LogoPlacement({ logo, onLogoChange }: LogoPlacementProps) {
                 variant="outline"
                 size="sm"
                 onClick={() =>
-                  logo && onLogoChange({ ...logo, position: { ...logo.position, x: logo.position.x - 0.05 } })
+                  logo &&
+                  onLogoChange({
+                    ...logo,
+                    position: { ...logo.position, x: logo.position.x - 0.05 },
+                  })
                 }
               >
                 ← Left
@@ -166,7 +185,11 @@ export function LogoPlacement({ logo, onLogoChange }: LogoPlacementProps) {
                 variant="outline"
                 size="sm"
                 onClick={() =>
-                  logo && onLogoChange({ ...logo, position: { ...logo.position, y: logo.position.y + 0.05 } })
+                  logo &&
+                  onLogoChange({
+                    ...logo,
+                    position: { ...logo.position, y: logo.position.y + 0.05 },
+                  })
                 }
               >
                 ↑ Up
@@ -175,7 +198,11 @@ export function LogoPlacement({ logo, onLogoChange }: LogoPlacementProps) {
                 variant="outline"
                 size="sm"
                 onClick={() =>
-                  logo && onLogoChange({ ...logo, position: { ...logo.position, x: logo.position.x + 0.05 } })
+                  logo &&
+                  onLogoChange({
+                    ...logo,
+                    position: { ...logo.position, x: logo.position.x + 0.05 },
+                  })
                 }
               >
                 Right →
@@ -185,7 +212,11 @@ export function LogoPlacement({ logo, onLogoChange }: LogoPlacementProps) {
                 variant="outline"
                 size="sm"
                 onClick={() =>
-                  logo && onLogoChange({ ...logo, position: { ...logo.position, y: logo.position.y - 0.05 } })
+                  logo &&
+                  onLogoChange({
+                    ...logo,
+                    position: { ...logo.position, y: logo.position.y - 0.05 },
+                  })
                 }
               >
                 ↓ Down
@@ -196,5 +227,5 @@ export function LogoPlacement({ logo, onLogoChange }: LogoPlacementProps) {
         </div>
       )}
     </div>
-  )
+  );
 }

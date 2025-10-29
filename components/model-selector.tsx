@@ -1,46 +1,54 @@
-"use client"
+'use client';
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Check, ChevronsUpDown } from "lucide-react"
-import { cn } from "@/lib/utils"
-import { getCategorizedModels, type CategorizedModel } from "@/lib/garment-models"
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Check, ChevronsUpDown } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { getCategorizedModels, type CategorizedModel } from '@/lib/garment-models';
 
 interface ModelSelectorProps {
-  currentModel: string
-  onModelChange: (model: string) => void
+  currentModel: string;
+  onModelChange: (model: string) => void;
 }
 
 export function ModelSelector({ currentModel, onModelChange }: ModelSelectorProps) {
-  const [open, setOpen] = useState(false)
-  const [searchValue, setSearchValue] = useState("")
-  const categories = getCategorizedModels()
+  const [open, setOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState('');
+  const categories = getCategorizedModels();
 
   const formatModelName = (model: CategorizedModel) => {
-    const parts = []
-    if (model.neck) parts.push(`Neck: ${model.neck}`)
-    if (model.sleeve) parts.push(`Sleeve: ${model.sleeve}`)
-    if (model.skirt && !model.isTopOnly) parts.push(`Skirt: ${model.skirt}`)
-    return parts.join(', ') || model.filename
-  }
+    const parts = [];
+    if (model.neck) parts.push(`Neck: ${model.neck}`);
+    if (model.sleeve) parts.push(`Sleeve: ${model.sleeve}`);
+    if (model.skirt && !model.isTopOnly) parts.push(`Skirt: ${model.skirt}`);
+    return parts.join(', ') || model.filename;
+  };
 
   const getCurrentModelDisplay = () => {
-    const allModels = categories['All']
-    const found = allModels.find(m => m.filename === currentModel)
-    return found ? formatModelName(found) : currentModel
-  }
+    const allModels = categories['All'];
+    const found = allModels.find((m) => m.filename === currentModel);
+    return found ? formatModelName(found) : currentModel;
+  };
 
   const filteredModels = (category: string) => {
-    const models = categories[category] || []
-    if (!searchValue) return models
-    return models.filter(model =>
-      formatModelName(model).toLowerCase().includes(searchValue.toLowerCase()) ||
-      model.filename.toLowerCase().includes(searchValue.toLowerCase())
-    )
-  }
+    const models = categories[category] || [];
+    if (!searchValue) return models;
+    return models.filter(
+      (model) =>
+        formatModelName(model).toLowerCase().includes(searchValue.toLowerCase()) ||
+        model.filename.toLowerCase().includes(searchValue.toLowerCase()),
+    );
+  };
 
   return (
     <div className="space-y-3">
@@ -62,7 +70,7 @@ export function ModelSelector({ currentModel, onModelChange }: ModelSelectorProp
                   aria-expanded={open}
                   className="w-full justify-between"
                 >
-                  {getCurrentModelDisplay() || "Select garment..."}
+                  {getCurrentModelDisplay() || 'Select garment...'}
                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
               </PopoverTrigger>
@@ -81,14 +89,14 @@ export function ModelSelector({ currentModel, onModelChange }: ModelSelectorProp
                           key={model.filename}
                           value={model.filename}
                           onSelect={() => {
-                            onModelChange(model.filename)
-                            setOpen(false)
+                            onModelChange(model.filename);
+                            setOpen(false);
                           }}
                         >
                           <Check
                             className={cn(
-                              "mr-2 h-4 w-4",
-                              currentModel === model.filename ? "opacity-100" : "opacity-0"
+                              'mr-2 h-4 w-4',
+                              currentModel === model.filename ? 'opacity-100' : 'opacity-0',
                             )}
                           />
                           {formatModelName(model)}
@@ -103,5 +111,5 @@ export function ModelSelector({ currentModel, onModelChange }: ModelSelectorProp
         ))}
       </Tabs>
     </div>
-  )
+  );
 }

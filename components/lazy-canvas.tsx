@@ -1,23 +1,31 @@
-"use client"
+'use client';
 
-import { Suspense, useEffect, useState, useRef } from "react"
-import { Canvas, useFrame } from "@react-three/fiber"
-import { OrbitControls, Environment, ContactShadows, Preload } from "@react-three/drei"
-import { GarmentScene } from "./garment-scene"
-import { Spinner } from "./ui/spinner"
-import type { GarmentConfig } from "@/lib/types/garment"
-import * as THREE from "three"
+import { Suspense, useEffect, useState, useRef } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { OrbitControls, Environment, ContactShadows, Preload } from '@react-three/drei';
+import { GarmentScene } from './garment-scene';
+import { Spinner } from './ui/spinner';
+import type { GarmentConfig } from '@/lib/types/garment';
+import * as THREE from 'three';
 
 interface LazyCanvasProps {
-  config: GarmentConfig
-  selectedModel: string
+  config: GarmentConfig;
+  selectedModel: string;
 }
 
-function CanvasContent({ config, selectedModel, setRenderer }: { config: GarmentConfig; selectedModel: string; setRenderer: (renderer: THREE.WebGLRenderer) => void }) {
+function CanvasContent({
+  config,
+  selectedModel,
+  setRenderer,
+}: {
+  config: GarmentConfig;
+  selectedModel: string;
+  setRenderer: (renderer: THREE.WebGLRenderer) => void;
+}) {
   useFrame(({ gl, scene }) => {
-    setRenderer(gl)
-    scene.background = new THREE.Color(0xffffff)
-  })
+    setRenderer(gl);
+    scene.background = new THREE.Color(0xffffff);
+  });
 
   return (
     <>
@@ -42,18 +50,18 @@ function CanvasContent({ config, selectedModel, setRenderer }: { config: Garment
 
       <Preload all />
     </>
-  )
+  );
 }
 
 export function LazyCanvas({ config, selectedModel }: LazyCanvasProps) {
-  const [isVisible, setIsVisible] = useState(false)
-  const [renderer, setRenderer] = useState<THREE.WebGLRenderer | undefined>(undefined)
+  const [isVisible, setIsVisible] = useState(false);
+  const [renderer, setRenderer] = useState<THREE.WebGLRenderer | undefined>(undefined);
 
   useEffect(() => {
     // Lazy load canvas when component mounts
-    const timer = setTimeout(() => setIsVisible(true), 100)
-    return () => clearTimeout(timer)
-  }, [])
+    const timer = setTimeout(() => setIsVisible(true), 100);
+    return () => clearTimeout(timer);
+  }, []);
 
   if (!isVisible) {
     return (
@@ -63,7 +71,7 @@ export function LazyCanvas({ config, selectedModel }: LazyCanvasProps) {
           <p className="text-sm text-muted-foreground">Initializing 3D viewer...</p>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -72,7 +80,7 @@ export function LazyCanvas({ config, selectedModel }: LazyCanvasProps) {
         camera={{ position: [0, 0, 5], fov: 50 }}
         gl={{
           antialias: true,
-          powerPreference: "high-performance",
+          powerPreference: 'high-performance',
           alpha: false,
           stencil: false,
           depth: true,
@@ -98,5 +106,5 @@ export function LazyCanvas({ config, selectedModel }: LazyCanvasProps) {
         />
       </div>
     </div>
-  )
+  );
 }

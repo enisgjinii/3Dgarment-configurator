@@ -30,7 +30,9 @@ for (const model of models) {
   const sizeBefore = getFileSize(model);
   const tempOutput = model + '.temp';
   try {
-    execSync(`gltf-transform optimize "${model}" "${tempOutput}" --compress draco`, { stdio: 'inherit' });
+    execSync(`gltf-transform optimize "${model}" "${tempOutput}" --compress draco`, {
+      stdio: 'inherit',
+    });
     const sizeAfter = getFileSize(tempOutput);
     fs.renameSync(tempOutput, model);
     report.push({
@@ -38,7 +40,7 @@ for (const model of models) {
       before: sizeBefore,
       after: sizeAfter,
       saved: sizeBefore - sizeAfter,
-      percent: ((sizeBefore - sizeAfter) / sizeBefore * 100).toFixed(2)
+      percent: (((sizeBefore - sizeAfter) / sizeBefore) * 100).toFixed(2),
     });
   } catch (error) {
     console.error(`Failed to optimize ${model}:`, error.message);
@@ -49,7 +51,7 @@ let totalBefore = 0;
 let totalAfter = 0;
 let totalSaved = 0;
 
-report.forEach(item => {
+report.forEach((item) => {
   totalBefore += item.before;
   totalAfter += item.after;
   totalSaved += item.saved;
@@ -69,7 +71,7 @@ Generated on ${new Date().toISOString()}
 
 | File | Before (KB) | After (KB) | Saved (KB) | Saved (%) |
 |------|-------------|------------|------------|----------|
-${report.map(item => `| ${item.file} | ${(item.before / 1024).toFixed(2)} | ${(item.after / 1024).toFixed(2)} | ${(item.saved / 1024).toFixed(2)} | ${item.percent}% |`).join('\n')}
+${report.map((item) => `| ${item.file} | ${(item.before / 1024).toFixed(2)} | ${(item.after / 1024).toFixed(2)} | ${(item.saved / 1024).toFixed(2)} | ${item.percent}% |`).join('\n')}
 
 `;
 
