@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useEffect, useState, Suspense, useLayoutEffect } from "react"
+import { useRef, useEffect, useState, Suspense, useLayoutEffect, useMemo, useCallback } from "react"
 import { useFrame, useThree } from "@react-three/fiber"
 import { useGLTF } from "@react-three/drei"
 import * as THREE from "three"
@@ -8,17 +8,16 @@ import type { GarmentConfig } from "@/lib/types/garment"
 import { applyPanelMaterial } from "@/lib/garment-loader"
 import { GARMENT_MODELS } from "@/lib/garment-models"
 import { LogoDecal } from "./logo-decal"
-import { Podium } from "./podium"
 import type { Group } from "three"
 
 interface GarmentSceneProps {
   config: GarmentConfig
   modelKey?: string
-  showGrid?: boolean
 }
 
-export function GarmentScene({ config, modelKey = "default", showGrid = false }: GarmentSceneProps) {
+export function GarmentScene({ config, modelKey = "default" }: GarmentSceneProps) {
   const groupRef = useRef<Group>(null)
+  const contentRef = useRef<Group>(null)
   const modelRef = useRef<THREE.Group | null>(null)
   const [modelLoaded, setModelLoaded] = useState(false)
   const { camera } = useThree()
@@ -33,68 +32,70 @@ export function GarmentScene({ config, modelKey = "default", showGrid = false }:
 
   const { scene } = useGLTF(modelConfig.url)
 
-  // Clone the scene to allow multiple instances
-  const model = scene.clone()
+  // Clone the scene to allow multiple instances and keep reference stable per modelKey
+  const model = useMemo(() => scene.clone(true) as THREE.Group, [scene])
 
   // Function to frame the model in the camera view
-  const frameModel = (model: THREE.Group) => {
-    const box = new THREE.Box3().setFromObject(model)
-    const center = box.getCenter(new THREE.Vector3())
-    const size = box.getSize(new THREE.Vector3())
-    
-    // Position the model so its bottom is slightly above the podium
-    // and centered on x and z axes
-    const minY = box.min.y
-    const podiumHeight = 0.15
-    model.position.set(
-      -center.x,
-      -minY + podiumHeight,  // Lift model to sit on top of podium
-      -center.z
-    )
-    
-    // Calculate the distance needed to fit the model + podium in view
-    // Account for the total height including podium
-    const totalHeight = size.y + podiumHeight
-    const maxDim = Math.max(size.x, totalHeight, size.z)
-    const fov = (camera as THREE.PerspectiveCamera).fov * (Math.PI / 180)
-    let cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2))
-    
-    // Optimal padding - not too close, not too far
-    cameraZ *= 1.3
-    
-    // Position camera to look at the center of the entire composition (model + podium)
-    const lookAtY = totalHeight / 2
-    camera.position.set(0, lookAtY, cameraZ)
-    camera.lookAt(0, lookAtY, 0)
-    
-    // Update the camera's projection matrix
-    camera.updateProjectionMatrix()
-  }
+  const frameModel = useCallback(
+    (target: Group | null) => {
+      if (!target) return
+
+      // Ensure world matrices are up-to-date before computing bounds
+      target.updateMatrixWorld(true)
+
+      const initialBox = new THREE.Box3().setFromObject(target)
+      const initialCenter = initialBox.getCenter(new THREE.Vector3())
+
+      // Align model so the geometric center in X/Z is at origin and the bottom touches y = 0
+      target.position.set(-initialCenter.x, -initialBox.min.y, -initialCenter.z)
+
+      // Recompute matrices after moving the model
+      target.updateMatrixWorld(true)
+
+      const alignedBox = new THREE.Box3().setFromObject(target)
+      const alignedCenter = alignedBox.getCenter(new THREE.Vector3())
+      const alignedSize = alignedBox.getSize(new THREE.Vector3())
+
+      // Calculate the distance needed to fit the model in view
+      const maxDim = Math.max(alignedSize.x, alignedSize.y, alignedSize.z)
+      const fov = (camera as THREE.PerspectiveCamera).fov * (Math.PI / 180)
+      let cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2))
+
+      // Optimal padding - not too close, not too far
+      cameraZ *= 1.6
+
+      // Position camera to look at the centered model
+  camera.position.set(0, alignedCenter.y, cameraZ)
+  camera.lookAt(alignedCenter)
+
+      // Update the camera's projection matrix
+      camera.updateProjectionMatrix()
+    },
+    [camera]
+  )
 
   useLayoutEffect(() => {
-    if (model && groupRef.current) {
-      // Apply a reasonable scale to the model
-      model.scale.set(1, 1, 1)
-      
-      // Store reference to the model
-      modelRef.current = model
-      
-      // Frame the model in the camera view
-      frameModel(model)
-    }
-  }, [model, camera])
+    frameModel(contentRef.current)
+  }, [frameModel, model])
 
   useEffect(() => {
-    if (model) {
-      setModelLoaded(true)
-
-      applyPanelMaterial(model, modelConfig.panels.body, config.body.color, config.body.texture)
-
-      applyPanelMaterial(model, modelConfig.panels.sleeves, config.sleeves.color, config.sleeves.texture)
-
-      applyPanelMaterial(model, modelConfig.panels.neckTrim, config.neckTrim.color, config.neckTrim.texture)
+    const root = modelRef.current
+    if (!root) {
+      return
     }
-  }, [model, config, modelConfig])
+
+    applyPanelMaterial(root, modelConfig.panels.body, config.body.color, config.body.texture)
+    applyPanelMaterial(root, modelConfig.panels.sleeves, config.sleeves.color, config.sleeves.texture)
+    applyPanelMaterial(root, modelConfig.panels.neckTrim, config.neckTrim.color, config.neckTrim.texture)
+
+    setModelLoaded(true)
+
+    frameModel(contentRef.current)
+  }, [config, modelConfig, model, frameModel])
+
+  useEffect(() => {
+    setModelLoaded(false)
+  }, [model])
 
   // Subtle rotation animation
   useFrame((state) => {
@@ -105,19 +106,14 @@ export function GarmentScene({ config, modelKey = "default", showGrid = false }:
 
   return (
     <group ref={groupRef} position={[0, 0, 0]}>
-      {modelLoaded && (
-        <>
-          <primitive object={model} />
-          {config.logo && (
-            <Suspense fallback={null}>
-              <LogoDecal logo={config.logo} />
-            </Suspense>
-          )}
-        </>
+      <group ref={contentRef}>
+        <primitive ref={modelRef} object={model} />
+      </group>
+      {modelLoaded && config.logo && (
+        <Suspense fallback={null}>
+          <LogoDecal logo={config.logo} />
+        </Suspense>
       )}
-      
-      {/* Podium */}
-      <Podium radius={0.6} height={0.15} color="#f5f5f5" />
     </group>
   )
 }

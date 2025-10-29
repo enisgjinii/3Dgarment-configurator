@@ -11,10 +11,9 @@ import * as THREE from "three"
 interface LazyCanvasProps {
   config: GarmentConfig
   selectedModel: string
-  showGrid?: boolean
 }
 
-function CanvasContent({ config, selectedModel, showGrid, setRenderer }: { config: GarmentConfig; selectedModel: string; showGrid?: boolean; setRenderer: (renderer: THREE.WebGLRenderer) => void }) {
+function CanvasContent({ config, selectedModel, setRenderer }: { config: GarmentConfig; selectedModel: string; setRenderer: (renderer: THREE.WebGLRenderer) => void }) {
   useFrame(({ gl, scene }) => {
     setRenderer(gl)
     scene.background = new THREE.Color(0xffffff)
@@ -28,9 +27,7 @@ function CanvasContent({ config, selectedModel, showGrid, setRenderer }: { confi
 
       <Environment preset="studio" />
 
-      <GarmentScene config={config} modelKey={selectedModel} showGrid={showGrid} />
-
-      <ContactShadows position={[0, 0.16, 0]} opacity={0.25} scale={1.5} blur={2.5} far={1} />
+      <GarmentScene config={config} modelKey={selectedModel} />
 
       <OrbitControls
         enablePan={false}
@@ -48,7 +45,7 @@ function CanvasContent({ config, selectedModel, showGrid, setRenderer }: { confi
   )
 }
 
-export function LazyCanvas({ config, selectedModel, showGrid = false }: LazyCanvasProps) {
+export function LazyCanvas({ config, selectedModel }: LazyCanvasProps) {
   const [isVisible, setIsVisible] = useState(false)
   const [renderer, setRenderer] = useState<THREE.WebGLRenderer | undefined>(undefined)
 
@@ -86,7 +83,7 @@ export function LazyCanvas({ config, selectedModel, showGrid = false }: LazyCanv
         style={{ background: '#ffffff' }}
       >
         <Suspense fallback={null}>
-          <CanvasContent config={config} selectedModel={selectedModel} showGrid={showGrid} setRenderer={setRenderer} />
+          <CanvasContent config={config} selectedModel={selectedModel} setRenderer={setRenderer} />
         </Suspense>
       </Canvas>
 

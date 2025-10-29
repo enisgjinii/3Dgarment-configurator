@@ -31,17 +31,6 @@ export function Podium({ radius = 1.2, height = 0.15, color = "#f5f5f5" }: Podiu
           roughness={0.3}
         />
       </mesh>
-      
-      {/* Subtle base shadow ring */}
-      <mesh position={[0, -height / 2 - 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[radius * 0.95, radius * 1.05, 64]} />
-        <meshBasicMaterial 
-          color="#000000" 
-          transparent 
-          opacity={0.1}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
     </group>
   )
 }

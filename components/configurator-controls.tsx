@@ -15,8 +15,6 @@ interface ConfiguratorControlsProps {
   onChange: (config: GarmentConfig) => void
   selectedModel: string
   onModelChange: (model: string) => void
-  showGrid?: boolean
-  onShowGridChange?: (show: boolean) => void
 }
 
 const COLOR_PRESETS = [
@@ -28,7 +26,7 @@ const COLOR_PRESETS = [
   { name: "Gray", value: "#6b7280" },
 ]
 
-export function ConfiguratorControls({ config, onChange, selectedModel, onModelChange, showGrid, onShowGridChange }: ConfiguratorControlsProps) {
+export function ConfiguratorControls({ config, onChange, selectedModel, onModelChange }: ConfiguratorControlsProps) {
   const updatePanel = (panel: keyof Omit<GarmentConfig, "logo" | "variant">, color: string) => {
     onChange({
       ...config,
@@ -182,16 +180,6 @@ export function ConfiguratorControls({ config, onChange, selectedModel, onModelC
           </Tabs>
 
           <div className="pt-4 border-t space-y-3">
-            {onShowGridChange && (
-              <Button
-                className="w-full"
-                variant={showGrid ? "default" : "outline"}
-                size="lg"
-                onClick={() => onShowGridChange(!showGrid)}
-              >
-                {showGrid ? "Hide Grid" : "Show Grid"}
-              </Button>
-            )}
             <Button className="w-full" size="lg" onClick={handleSave}>
               Save Configuration
             </Button>
