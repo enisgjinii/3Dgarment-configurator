@@ -11,11 +11,13 @@ import * as THREE from "three"
 interface LazyCanvasProps {
   config: GarmentConfig
   selectedModel: string
+  showGrid?: boolean
 }
 
-function CanvasContent({ config, selectedModel, setRenderer }: { config: GarmentConfig; selectedModel: string; setRenderer: (renderer: THREE.WebGLRenderer) => void }) {
-  useFrame(({ gl }) => {
+function CanvasContent({ config, selectedModel, showGrid, setRenderer }: { config: GarmentConfig; selectedModel: string; showGrid?: boolean; setRenderer: (renderer: THREE.WebGLRenderer) => void }) {
+  useFrame(({ gl, scene }) => {
     setRenderer(gl)
+    scene.background = new THREE.Color(0xffffff)
   })
 
   return (
@@ -26,9 +28,9 @@ function CanvasContent({ config, selectedModel, setRenderer }: { config: Garment
 
       <Environment preset="studio" />
 
-      <GarmentScene config={config} modelKey={selectedModel} />
+      <GarmentScene config={config} modelKey={selectedModel} showGrid={showGrid} />
 
-      <ContactShadows position={[0, -1.5, 0]} opacity={0.4} scale={10} blur={2} far={4} />
+      <ContactShadows position={[0, 0.16, 0]} opacity={0.25} scale={1.5} blur={2.5} far={1} />
 
       <OrbitControls
         enablePan={false}
@@ -46,7 +48,7 @@ function CanvasContent({ config, selectedModel, setRenderer }: { config: Garment
   )
 }
 
-export function LazyCanvas({ config, selectedModel }: LazyCanvasProps) {
+export function LazyCanvas({ config, selectedModel, showGrid = false }: LazyCanvasProps) {
   const [isVisible, setIsVisible] = useState(false)
   const [renderer, setRenderer] = useState<THREE.WebGLRenderer | undefined>(undefined)
 
@@ -58,7 +60,7 @@ export function LazyCanvas({ config, selectedModel }: LazyCanvasProps) {
 
   if (!isVisible) {
     return (
-      <div className="flex-1 relative flex items-center justify-center bg-muted">
+      <div className="flex-1 relative flex items-center justify-center bg-white">
         <div className="flex flex-col items-center gap-4">
           <Spinner className="w-8 h-8" />
           <p className="text-sm text-muted-foreground">Initializing 3D viewer...</p>
@@ -68,7 +70,7 @@ export function LazyCanvas({ config, selectedModel }: LazyCanvasProps) {
   }
 
   return (
-    <div className="flex-1 relative">
+    <div className="flex-1 relative bg-white">
       <Canvas
         camera={{ position: [0, 0, 5], fov: 50 }}
         gl={{
@@ -81,9 +83,10 @@ export function LazyCanvas({ config, selectedModel }: LazyCanvasProps) {
         dpr={[1, 2]}
         frameloop="demand"
         performance={{ min: 0.5 }}
+        style={{ background: '#ffffff' }}
       >
         <Suspense fallback={null}>
-          <CanvasContent config={config} selectedModel={selectedModel} setRenderer={setRenderer} />
+          <CanvasContent config={config} selectedModel={selectedModel} showGrid={showGrid} setRenderer={setRenderer} />
         </Suspense>
       </Canvas>
 

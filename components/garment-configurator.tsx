@@ -11,6 +11,7 @@ interface GarmentConfiguratorProps {
 
 export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps) {
   const [selectedModel, setSelectedModel] = useState("default")
+  const [showGrid, setShowGrid] = useState(false)
   const [config, setConfig] = useState<GarmentConfig>({
     body: { color: "#ffffff", texture: null },
     sleeves: { color: "#ffffff", texture: null },
@@ -47,9 +48,11 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
         onChange={setConfig}
         selectedModel={selectedModel}
         onModelChange={setSelectedModel}
+        showGrid={showGrid}
+        onShowGridChange={setShowGrid}
       />
       
-      <LazyCanvas config={config} selectedModel={selectedModel} />
+      <LazyCanvas config={config} selectedModel={selectedModel} showGrid={showGrid} />
     </div>
   )
 }

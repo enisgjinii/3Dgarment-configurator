@@ -2,20 +2,22 @@
 
 import { useRef, useEffect, useState, Suspense, useLayoutEffect } from "react"
 import { useFrame, useThree } from "@react-three/fiber"
-import { useGLTF, Grid } from "@react-three/drei"
+import { useGLTF } from "@react-three/drei"
 import * as THREE from "three"
 import type { GarmentConfig } from "@/lib/types/garment"
 import { applyPanelMaterial } from "@/lib/garment-loader"
 import { GARMENT_MODELS } from "@/lib/garment-models"
 import { LogoDecal } from "./logo-decal"
+import { Podium } from "./podium"
 import type { Group } from "three"
 
 interface GarmentSceneProps {
   config: GarmentConfig
   modelKey?: string
+  showGrid?: boolean
 }
 
-export function GarmentScene({ config, modelKey = "default" }: GarmentSceneProps) {
+export function GarmentScene({ config, modelKey = "default", showGrid = false }: GarmentSceneProps) {
   const groupRef = useRef<Group>(null)
   const modelRef = useRef<THREE.Group | null>(null)
   const [modelLoaded, setModelLoaded] = useState(false)
@@ -40,20 +42,30 @@ export function GarmentScene({ config, modelKey = "default" }: GarmentSceneProps
     const center = box.getCenter(new THREE.Vector3())
     const size = box.getSize(new THREE.Vector3())
     
-    // Move the model so its center is at the origin
-    model.position.sub(center)
+    // Position the model so its bottom is slightly above the podium
+    // and centered on x and z axes
+    const minY = box.min.y
+    const podiumHeight = 0.15
+    model.position.set(
+      -center.x,
+      -minY + podiumHeight,  // Lift model to sit on top of podium
+      -center.z
+    )
     
-    // Calculate the distance needed to fit the model in view
-    const maxDim = Math.max(size.x, size.y, size.z)
+    // Calculate the distance needed to fit the model + podium in view
+    // Account for the total height including podium
+    const totalHeight = size.y + podiumHeight
+    const maxDim = Math.max(size.x, totalHeight, size.z)
     const fov = (camera as THREE.PerspectiveCamera).fov * (Math.PI / 180)
     let cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2))
     
-    // Add some padding
-    cameraZ *= 1.5
+    // Optimal padding - not too close, not too far
+    cameraZ *= 1.3
     
-    // Position camera to look at the center of the scene (0,0,0)
-    camera.position.set(0, 0, cameraZ)
-    camera.lookAt(0, 0, 0)
+    // Position camera to look at the center of the entire composition (model + podium)
+    const lookAtY = totalHeight / 2
+    camera.position.set(0, lookAtY, cameraZ)
+    camera.lookAt(0, lookAtY, 0)
     
     // Update the camera's projection matrix
     camera.updateProjectionMatrix()
@@ -103,20 +115,9 @@ export function GarmentScene({ config, modelKey = "default" }: GarmentSceneProps
           )}
         </>
       )}
-      <Grid
-        position={[0, -1, 0]}
-        args={[10.5, 10.5]}
-        cellSize={0.5}
-        cellThickness={0.5}
-        cellColor="#6f6f6f"
-        sectionSize={2.5}
-        sectionThickness={1}
-        sectionColor="#9d9d9d"
-        fadeDistance={25}
-        fadeStrength={1}
-        followCamera={false}
-        infiniteGrid={true}
-      />
+      
+      {/* Podium */}
+      <Podium radius={0.6} height={0.15} color="#f5f5f5" />
     </group>
   )
 }
