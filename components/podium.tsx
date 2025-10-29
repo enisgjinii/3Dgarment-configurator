@@ -1,8 +1,5 @@
 'use client';
 
-import { useRef } from 'react';
-import * as THREE from 'three';
-
 interface PodiumProps {
   radius?: number;
   height?: number;

@@ -1,8 +1,8 @@
 'use client';
 
-import { Suspense, useEffect, useState, useRef } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Environment, ContactShadows, Preload } from '@react-three/drei';
+import { OrbitControls, Environment, Preload } from '@react-three/drei';
 import { GarmentScene } from './garment-scene';
 import { Spinner } from './ui/spinner';
 import type { GarmentConfig } from '@/lib/types/garment';
@@ -55,7 +55,7 @@ function CanvasContent({
 
 export function LazyCanvas({ config, selectedModel }: LazyCanvasProps) {
   const [isVisible, setIsVisible] = useState(false);
-  const [renderer, setRenderer] = useState<THREE.WebGLRenderer | undefined>(undefined);
+  const [_renderer, setRenderer] = useState<THREE.WebGLRenderer | undefined>(undefined);
 
   useEffect(() => {
     // Lazy load canvas when component mounts

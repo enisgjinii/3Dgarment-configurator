@@ -133,8 +133,8 @@ export function applyLogo(
   loader.load(logoUrl, (texture) => {
     model.traverse((child) => {
       if (child instanceof THREE.Mesh && child.name === targetMeshName) {
-        // Create a decal geometry for the logo
-        const decalMaterial = new THREE.MeshStandardMaterial({
+        // Create a decal geometry for the logo (material intentionally unused here)
+        const _decalMaterial = new THREE.MeshStandardMaterial({
           map: texture,
           transparent: true,
           depthTest: true,

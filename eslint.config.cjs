@@ -18,7 +18,8 @@ module.exports = [
     settings: { react: { version: 'detect' } },
     rules: {
       // keep rules conservative to avoid many autofixes that may be disruptive
-      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+      // ignore unused variables and args that start with an underscore
+      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       '@typescript-eslint/no-explicit-any': 'off',
       'react/react-in-jsx-scope': 'off',
     },
