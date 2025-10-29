@@ -25,6 +25,7 @@ export function ModelSelector({ currentModel, onModelChange }: ModelSelectorProp
   const [open, setOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const categories = getCategorizedModels();
+  const currentFound = (categories['All'] || []).find((m) => m.filename === currentModel);
 
   const formatModelName = (model: CategorizedModel) => {
     const parts = [];
@@ -34,10 +35,31 @@ export function ModelSelector({ currentModel, onModelChange }: ModelSelectorProp
     return parts.join(', ') || model.filename;
   };
 
+  // Produce a shortened, human-friendly label for use in tight UI places (dropdowns)
+  const shortenToken = (s: string, max = 10) => {
+    if (!s) return s;
+    if (s.length <= max) return s;
+    // Try a simple vowel-removal strategy to compact long words while keeping readability
+    const noVowels = s.replace(/[aeiouAEIOU]/g, '');
+    if (noVowels.length <= max) return noVowels;
+    // Fallback to truncation
+    return s.slice(0, max - 1) + '…';
+  };
+
+  const formatModelNameShort = (model: CategorizedModel, maxTotal = 40) => {
+    const parts: string[] = [];
+    if (model.neck) parts.push(`N:${shortenToken(model.neck, 8)}`);
+    if (model.sleeve) parts.push(`S:${shortenToken(model.sleeve, 8)}`);
+    if (model.skirt && !model.isTopOnly) parts.push(`Sk:${shortenToken(model.skirt, 8)}`);
+    const joined = parts.join(' • ') || shortenToken(model.filename, maxTotal);
+    if (joined.length <= maxTotal) return joined;
+    return joined.slice(0, maxTotal - 1) + '…';
+  };
+
   const getCurrentModelDisplay = () => {
     const allModels = categories['All'];
     const found = allModels.find((m) => m.filename === currentModel);
-    return found ? formatModelName(found) : currentModel;
+    return found ? formatModelNameShort(found) : shortenToken(currentModel, 30);
   };
 
   const filteredModels = (category: string) => {
@@ -63,14 +85,16 @@ export function ModelSelector({ currentModel, onModelChange }: ModelSelectorProp
         {Object.keys(categories).map((category) => (
           <TabsContent key={category} value={category} className="space-y-2">
             <Popover open={open} onOpenChange={setOpen}>
-              <PopoverTrigger asChild>
+                <PopoverTrigger asChild>
                 <Button
                   variant="outline"
                   role="combobox"
                   aria-expanded={open}
                   className="w-full justify-between"
                 >
-                  {getCurrentModelDisplay() || 'Select garment...'}
+                  <span title={currentFound ? formatModelName(currentFound) : currentModel}>
+                    {getCurrentModelDisplay() || 'Select garment...'}
+                  </span>
                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
               </PopoverTrigger>
@@ -99,7 +123,7 @@ export function ModelSelector({ currentModel, onModelChange }: ModelSelectorProp
                               currentModel === model.filename ? 'opacity-100' : 'opacity-0',
                             )}
                           />
-                          {formatModelName(model)}
+                          <span title={formatModelName(model)}>{formatModelNameShort(model)}</span>
                         </CommandItem>
                       ))}
                     </CommandGroup>
