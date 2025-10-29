@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useState, Suspense, useLayoutEffect } from "react"
 import { useFrame, useThree } from "@react-three/fiber"
-import { useGLTF } from "@react-three/drei"
+import { useGLTF, Grid } from "@react-three/drei"
 import * as THREE from "three"
 import type { GarmentConfig } from "@/lib/types/garment"
 import { applyPanelMaterial } from "@/lib/garment-loader"
@@ -103,6 +103,20 @@ export function GarmentScene({ config, modelKey = "default" }: GarmentSceneProps
           )}
         </>
       )}
+      <Grid
+        position={[0, -1, 0]}
+        args={[10.5, 10.5]}
+        cellSize={0.5}
+        cellThickness={0.5}
+        cellColor="#6f6f6f"
+        sectionSize={2.5}
+        sectionThickness={1}
+        sectionColor="#9d9d9d"
+        fadeDistance={25}
+        fadeStrength={1}
+        followCamera={false}
+        infiniteGrid={true}
+      />
     </group>
   )
 }

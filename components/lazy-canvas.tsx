@@ -4,7 +4,6 @@ import { Suspense, useEffect, useState, useRef } from "react"
 import { Canvas, useFrame } from "@react-three/fiber"
 import { OrbitControls, Environment, ContactShadows, Preload } from "@react-three/drei"
 import { GarmentScene } from "./garment-scene"
-import { PerformanceMonitor } from "./performance-monitor"
 import { Spinner } from "./ui/spinner"
 import type { GarmentConfig } from "@/lib/types/garment"
 import * as THREE from "three"
@@ -87,8 +86,6 @@ export function LazyCanvas({ config, selectedModel }: LazyCanvasProps) {
           <CanvasContent config={config} selectedModel={selectedModel} setRenderer={setRenderer} />
         </Suspense>
       </Canvas>
-
-      <PerformanceMonitor gl={renderer} />
 
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
         <Suspense
