@@ -1,9 +1,13 @@
 'use client';
 
+import { BottomNavigation } from './bottom-navigation';
+import { ColorPicker } from './color-picker';
+import { LogoPlacement } from './logo-placement';
+import { ModelSelector } from './model-selector';
+import { TextureSelector } from './texture-selector';
 import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from './ui/checkbox';
-import { ModelSelector } from './model-selector';
 import type { GarmentConfig } from '@/lib/types/garment';
 
 interface ConfiguratorControlsProps {
@@ -13,39 +17,209 @@ interface ConfiguratorControlsProps {
   onModelChange: (model: string) => void;
   showBody?: boolean;
   onShowBodyChange?: (v: boolean) => void;
+  activeSection?: string;
+  onSectionChange?: (section: string) => void;
 }
 
 export function ConfiguratorControls({
-  config: _config,
-  onChange: _onChange,
+  config,
+  onChange,
   selectedModel,
   onModelChange,
   showBody = false,
   onShowBodyChange,
+  activeSection = '',
+  onSectionChange,
 }: ConfiguratorControlsProps) {
-  return (
-    <Card className="w-full md:w-[400px] h-full rounded-none border-r border-t-0 border-l-0 border-b-0">
-      <ScrollArea className="h-full">
-        <div className="p-6 space-y-6">
-          <div>
-            <h2 className="text-2xl font-bold text-foreground">Customize Garment</h2>
-            <p className="text-sm text-muted-foreground mt-1">Select a garment model</p>
-          </div>
+  const updateConfig = (updates: Partial<GarmentConfig>) => {
+    onChange({ ...config, ...updates });
+  };
 
-          <ModelSelector currentModel={selectedModel} onModelChange={onModelChange} />
+  const updatePanel = (panel: keyof Pick<GarmentConfig, 'body' | 'sleeves' | 'neckTrim'>) => (updates: Partial<GarmentConfig['body']>) => {
+    updateConfig({
+      [panel]: { ...config[panel], ...updates }
+    });
+  };
 
-          <div className="mt-4">
-            <label className="flex items-center gap-2 text-sm">
-              <Checkbox
-                checked={showBody}
-                onCheckedChange={(v) => onShowBodyChange && onShowBodyChange(!!v)}
-                aria-label="Show Body parts"
-              />
-              <span>Show Body</span>
-            </label>
-          </div>
+  const renderModelSection = () => (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-foreground">Customize Garment</h2>
+        <p className="text-sm text-muted-foreground mt-1">Select a garment model</p>
+      </div>
+
+      <ModelSelector currentModel={selectedModel} onModelChange={onModelChange} />
+
+      <div className="mt-4">
+        <label className="flex items-center gap-2 text-sm">
+          <Checkbox
+            checked={showBody}
+            onCheckedChange={(v) => onShowBodyChange && onShowBodyChange(!!v)}
+            aria-label="Show Body parts"
+          />
+          <span>Show Body</span>
+        </label>
+      </div>
+    </div>
+  );
+
+  const renderColorsSection = () => (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-foreground">Colors</h2>
+        <p className="text-sm text-muted-foreground mt-1">Customize garment colors</p>
+      </div>
+
+      <div className="space-y-4">
+        <ColorPicker
+          label="Body Color"
+          color={config.body.color}
+          onColorChange={(color) => updatePanel('body')({ color })}
+        />
+
+        <ColorPicker
+          label="Sleeves Color"
+          color={config.sleeves.color}
+          onColorChange={(color) => updatePanel('sleeves')({ color })}
+        />
+
+        <ColorPicker
+          label="Neck Trim Color"
+          color={config.neckTrim.color}
+          onColorChange={(color) => updatePanel('neckTrim')({ color })}
+        />
+      </div>
+    </div>
+  );
+
+  const renderTexturesSection = () => (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-foreground">Textures</h2>
+        <p className="text-sm text-muted-foreground mt-1">Apply textures to garment panels</p>
+      </div>
+
+      <div className="space-y-6">
+        <div>
+          <h3 className="text-lg font-semibold mb-3">Body Texture</h3>
+          <TextureSelector
+            onTextureSelect={(texture) => updatePanel('body')({ texture })}
+            currentTexture={config.body.texture}
+          />
         </div>
-      </ScrollArea>
-    </Card>
+
+        <div>
+          <h3 className="text-lg font-semibold mb-3">Sleeves Texture</h3>
+          <TextureSelector
+            onTextureSelect={(texture) => updatePanel('sleeves')({ texture })}
+            currentTexture={config.sleeves.texture}
+          />
+        </div>
+
+        <div>
+          <h3 className="text-lg font-semibold mb-3">Neck Trim Texture</h3>
+          <TextureSelector
+            onTextureSelect={(texture) => updatePanel('neckTrim')({ texture })}
+            currentTexture={config.neckTrim.texture}
+          />
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderLogoSection = () => (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-foreground">Logo</h2>
+        <p className="text-sm text-muted-foreground mt-1">Add and position your logo</p>
+      </div>
+
+      <LogoPlacement
+        logo={config.logo}
+        onLogoChange={(logo) => updateConfig({ logo })}
+      />
+    </div>
+  );
+
+  const renderCurrentSection = () => {
+    switch (activeSection) {
+      case 'model':
+        return renderModelSection();
+      case 'colors':
+        return renderColorsSection();
+      case 'textures':
+        return renderTexturesSection();
+      case 'logo':
+        return renderLogoSection();
+      default:
+        return renderModelSection();
+    }
+  };
+
+  return (
+    <>
+      {/* Desktop Layout */}
+      <Card className="hidden md:block w-full md:w-[400px] h-full rounded-none border-r border-t-0 border-l-0 border-b-0">
+        <ScrollArea className="h-full">
+          <div className="p-6">
+            {renderModelSection()}
+            <div className="border-t pt-6 mt-6">
+              {renderColorsSection()}
+            </div>
+            <div className="border-t pt-6 mt-6">
+              {renderTexturesSection()}
+            </div>
+            <div className="border-t pt-6 mt-6">
+              {renderLogoSection()}
+            </div>
+          </div>
+        </ScrollArea>
+      </Card>
+
+      {/* Mobile/Tablet: bottom nav + bottom sheet overlay (doesn't push canvas) */}
+      <div className="md:hidden">
+        {/* Bottom sheet/backdrop - shown when a section is active */}
+        {activeSection && onSectionChange && (
+          <div>
+            {/* Backdrop */}
+            <button
+              type="button"
+              aria-hidden="true"
+              onClick={() => onSectionChange('')}
+              className="fixed inset-0 bg-black/40 z-40"
+            />
+
+            {/* Sheet */}
+            <div className="fixed left-0 right-0 bottom-0 z-50 max-h-[75vh] bg-background border-t border-border rounded-t-lg shadow-xl">
+              <div className="p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-lg font-semibold capitalize">{activeSection}</h3>
+                  <button
+                    aria-label="Close"
+                    className="rounded-md p-1"
+                    onClick={() => onSectionChange('')}
+                  >
+                    ✕
+                  </button>
+                </div>
+                <div className="h-[60vh] overflow-auto">
+                  <div className="p-2">
+                    {renderCurrentSection()}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Bottom navigation always visible on mobile */}
+        {onSectionChange && (
+          <BottomNavigation
+            activeSection={activeSection}
+            onSectionChange={onSectionChange}
+          />
+        )}
+      </div>
+    </>
   );
 }
