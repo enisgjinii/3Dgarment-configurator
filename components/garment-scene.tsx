@@ -21,7 +21,14 @@ export function GarmentScene({ config, modelKey = "default" }: GarmentSceneProps
   const [modelLoaded, setModelLoaded] = useState(false)
   const { camera } = useThree()
 
-  const modelConfig = GARMENT_MODELS[modelKey]
+  // Check if modelKey is a predefined model or a filename
+  const isFilename = modelKey.includes('.glb') || modelKey.includes('.gltf')
+  const modelConfig = isFilename ? {
+    url: `/models/${modelKey}`,
+    panels: GARMENT_MODELS.default.panels, // Use default panels for new models
+    materialIds: GARMENT_MODELS.default.materialIds
+  } : GARMENT_MODELS[modelKey] || GARMENT_MODELS.default
+
   const { scene } = useGLTF(modelConfig.url)
 
   // Clone the scene to allow multiple instances

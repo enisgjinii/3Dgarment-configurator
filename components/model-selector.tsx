@@ -1,7 +1,13 @@
 "use client"
 
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { getAvailableModels } from "@/lib/garment-models"
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Check, ChevronsUpDown } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { getCategorizedModels, type CategorizedModel } from "@/lib/garment-models"
 
 interface ModelSelectorProps {
   currentModel: string
@@ -9,23 +15,93 @@ interface ModelSelectorProps {
 }
 
 export function ModelSelector({ currentModel, onModelChange }: ModelSelectorProps) {
-  const models = getAvailableModels()
+  const [open, setOpen] = useState(false)
+  const [searchValue, setSearchValue] = useState("")
+  const categories = getCategorizedModels()
+
+  const formatModelName = (model: CategorizedModel) => {
+    const parts = []
+    if (model.neck) parts.push(`Neck: ${model.neck}`)
+    if (model.sleeve) parts.push(`Sleeve: ${model.sleeve}`)
+    if (model.skirt && !model.isTopOnly) parts.push(`Skirt: ${model.skirt}`)
+    return parts.join(', ') || model.filename
+  }
+
+  const getCurrentModelDisplay = () => {
+    const allModels = categories['All']
+    const found = allModels.find(m => m.filename === currentModel)
+    return found ? formatModelName(found) : currentModel
+  }
+
+  const filteredModels = (category: string) => {
+    const models = categories[category] || []
+    if (!searchValue) return models
+    return models.filter(model =>
+      formatModelName(model).toLowerCase().includes(searchValue.toLowerCase()) ||
+      model.filename.toLowerCase().includes(searchValue.toLowerCase())
+    )
+  }
 
   return (
     <div className="space-y-3">
-      <h3 className="text-sm font-semibold text-foreground">Garment Type</h3>
-      <div className="grid grid-cols-2 gap-2">
-        {models.map((model) => (
-          <Button
-            key={model}
-            variant={currentModel === model ? "default" : "outline"}
-            className="capitalize"
-            onClick={() => onModelChange(model)}
-          >
-            {model}
-          </Button>
+      <h3 className="text-sm font-semibold text-foreground">Garment Selector</h3>
+      <Tabs defaultValue="All" className="w-full">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="All">All</TabsTrigger>
+          <TabsTrigger value="Necks">Necks</TabsTrigger>
+          <TabsTrigger value="Sleeves">Sleeves</TabsTrigger>
+          <TabsTrigger value="Skirts">Skirts</TabsTrigger>
+        </TabsList>
+        {Object.keys(categories).map((category) => (
+          <TabsContent key={category} value={category} className="space-y-2">
+            <Popover open={open} onOpenChange={setOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  aria-expanded={open}
+                  className="w-full justify-between"
+                >
+                  {getCurrentModelDisplay() || "Select garment..."}
+                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-full p-0">
+                <Command>
+                  <CommandInput
+                    placeholder="Search garments..."
+                    value={searchValue}
+                    onValueChange={setSearchValue}
+                  />
+                  <CommandList>
+                    <CommandEmpty>No garments found.</CommandEmpty>
+                    <CommandGroup>
+                      {filteredModels(category).map((model) => (
+                        <CommandItem
+                          key={model.filename}
+                          value={model.filename}
+                          onSelect={() => {
+                            onModelChange(model.filename)
+                            setOpen(false)
+                          }}
+                        >
+                          <Check
+                            className={cn(
+                              "mr-2 h-4 w-4",
+                              currentModel === model.filename ? "opacity-100" : "opacity-0"
+                            )}
+                          />
+                          {formatModelName(model)}
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+          </TabsContent>
         ))}
-      </div>
+      </Tabs>
     </div>
   )
 }

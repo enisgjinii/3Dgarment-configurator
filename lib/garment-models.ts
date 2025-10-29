@@ -1,4 +1,5 @@
 import type { GarmentModel } from "./types/garment"
+import modelFiles from "./model-files.json"
 
 export const GARMENT_MODELS: Record<string, GarmentModel> = {
   default: {
@@ -52,6 +53,61 @@ export const GARMENT_MODELS: Record<string, GarmentModel> = {
       Tshirt_Collar: "material_trim",
     },
   },
+}
+
+// All available model files (dynamically generated from filenames)
+export const ALL_MODEL_FILES = [
+  // This would be generated from the directory, but for now listing some
+  "neck-vneck_sleeve-flounce_skirt-maxifullcircle.glb",
+  "neck-jewel_sleeve-sleeveless_skirt-draped.glb",
+  // ... add more or generate dynamically
+]
+
+// For simplicity, let's define categories based on parsing
+export interface CategorizedModel {
+  filename: string;
+  neck: string;
+  sleeve: string;
+  skirt?: string;
+  isTopOnly: boolean;
+}
+
+export function parseModelFilename(filename: string): CategorizedModel | null {
+  const parts = filename.replace('.glb', '').replace('.gltf', '').split('_');
+  if (parts.length < 2) return null;
+
+  const neck = parts.find(p => p.startsWith('neck-'))?.replace('neck-', '') || '';
+  const sleeve = parts.find(p => p.startsWith('sleeve-'))?.replace('sleeve-', '') || '';
+  const skirt = parts.find(p => p.startsWith('skirt-'))?.replace('skirt-', '');
+
+  return {
+    filename,
+    neck,
+    sleeve,
+    skirt,
+    isTopOnly: !skirt || skirt === 'only'
+  };
+}
+
+export function getCategorizedModels(): Record<string, CategorizedModel[]> {
+  const categories: Record<string, CategorizedModel[]> = {
+    'All': [],
+    'Necks': [],
+    'Sleeves': [],
+    'Skirts': [],
+  };
+
+  modelFiles.forEach((file: string) => {
+    const parsed = parseModelFilename(file);
+    if (parsed) {
+      categories['All'].push(parsed);
+      if (parsed.neck) categories['Necks'].push(parsed);
+      if (parsed.sleeve) categories['Sleeves'].push(parsed);
+      if (parsed.skirt && !parsed.isTopOnly) categories['Skirts'].push(parsed);
+    }
+  });
+
+  return categories;
 }
 
 // Helper to get available model variants
