@@ -50,12 +50,18 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
     }
   };
 
+  const handleShowBodyChange = (v: boolean) => {
+    // Prevent enabling the body when autorotate is active
+    if (v && autoRotate) return;
+    setShowBody(v);
+  };
+
   const handlePanelTouch = (panelKey: string | null) => {
     // Open the colors section and ensure controls are visible on mobile
     setActiveSection('colors');
 
     // If the touched panel is body, ensure the body is visible
-    if (panelKey === 'body') setShowBody(true);
+    if (panelKey === 'body' && !autoRotate) setShowBody(true);
 
     // On mobile, automatically close the sheet shortly after selection so user returns to the model
     if (typeof window !== 'undefined' && window.innerWidth <= 768) {
@@ -74,7 +80,7 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
         selectedModel={selectedModel}
         onModelChange={setSelectedModel}
         showBody={showBody}
-        onShowBodyChange={setShowBody}
+        onShowBodyChange={handleShowBodyChange}
         autoRotate={autoRotate}
         onAutoRotateChange={handleAutoRotateChange}
         activeSection={activeSection}

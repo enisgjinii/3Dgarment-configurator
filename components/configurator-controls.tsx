@@ -67,8 +67,14 @@ export function ConfiguratorControls({
             checked={showBody}
             onCheckedChange={(v) => onShowBodyChange && onShowBodyChange(!!v)}
             aria-label="Show Body parts"
+            disabled={autoRotate}
           />
-          <span>Show Body</span>
+          <span>
+            Show Body
+            {autoRotate && (
+              <span className="ml-2 text-xs text-muted-foreground">(disabled while auto-rotate is on)</span>
+            )}
+          </span>
         </label>
         <label className="flex items-center gap-2 text-sm mt-2">
           <Checkbox
