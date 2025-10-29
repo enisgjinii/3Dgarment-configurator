@@ -48,7 +48,14 @@ export function ConfiguratorControls({
         <p className="text-sm text-muted-foreground mt-1">Select a garment model</p>
       </div>
 
-      <ModelSelector currentModel={selectedModel} onModelChange={onModelChange} />
+      <ModelSelector
+        currentModel={selectedModel}
+        onModelChange={(m) => {
+          onModelChange(m);
+          // If a section change handler is provided (mobile sheet), close it after selecting a model
+          if (onSectionChange) onSectionChange('');
+        }}
+      />
 
       <div className="mt-4">
         <label className="flex items-center gap-2 text-sm">

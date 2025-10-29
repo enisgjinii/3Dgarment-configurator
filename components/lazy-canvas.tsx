@@ -13,6 +13,7 @@ interface LazyCanvasProps {
   config: GarmentConfig;
   selectedModel: string;
   showBody?: boolean;
+  onPanelTouch?: (panelKey: string | null) => void;
 }
 
 function CanvasContent({
@@ -20,11 +21,13 @@ function CanvasContent({
   selectedModel,
   setRenderer,
   showBody,
+  onPanelTouch,
 }: {
   config: GarmentConfig;
   selectedModel: string;
   setRenderer: (renderer: THREE.WebGLRenderer) => void;
   showBody?: boolean;
+  onPanelTouch?: (panelKey: string | null) => void;
 }) {
   const [orbitTarget, setOrbitTarget] = useState<[number, number, number]>([0, 0, 0]);
   const controlsRef = useRef<OrbitControlsImpl>(null);
@@ -71,6 +74,7 @@ function CanvasContent({
         modelKey={selectedModel}
         showBody={!!showBody}
         onCenterChange={handleCenterChange}
+        onPanelTouch={onPanelTouch}
       />
 
       <OrbitControls

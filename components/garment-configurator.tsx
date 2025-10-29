@@ -42,6 +42,22 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
     }
   }, [config]);
 
+  const handlePanelTouch = (panelKey: string | null) => {
+    // Open the colors section and ensure controls are visible on mobile
+    setActiveSection('colors');
+
+    // If the touched panel is body, ensure the body is visible
+    if (panelKey === 'body') setShowBody(true);
+
+    // On mobile, automatically close the sheet shortly after selection so user returns to the model
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+      window.setTimeout(() => setActiveSection(''), 650);
+    }
+
+    // TODO: could also set a focusedPanel state to scroll/highlight the specific panel in controls
+    console.log('Panel touched:', panelKey);
+  };
+
   return (
     <div className="flex w-full h-full bg-background">
       <ConfiguratorControls
@@ -55,7 +71,12 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
         onSectionChange={(section) => setActiveSection((prev) => (prev === section ? '' : section))}
       />
 
-      <LazyCanvas config={config} selectedModel={selectedModel} showBody={showBody} />
+      <LazyCanvas
+        config={config}
+        selectedModel={selectedModel}
+        showBody={showBody}
+        onPanelTouch={handlePanelTouch}
+      />
     </div>
   );
 }

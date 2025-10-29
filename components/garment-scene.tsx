@@ -17,12 +17,14 @@ import { applyPanelMaterial } from '@/lib/garment-loader';
 import { GARMENT_MODELS } from '@/lib/garment-models';
 import { LogoDecal } from './logo-decal';
 import type { Group } from 'three';
+import { Podium } from './podium';
 
 interface GarmentSceneProps {
   config: GarmentConfig;
   modelKey?: string;
   showBody?: boolean;
   onCenterChange?: (center: THREE.Vector3) => void;
+  onPanelTouch?: (panelKey: string | null) => void;
 }
 
 export function GarmentScene({
@@ -30,11 +32,14 @@ export function GarmentScene({
   modelKey = 'default',
   showBody = true,
   onCenterChange,
+  onPanelTouch,
 }: GarmentSceneProps) {
   const groupRef = useRef<Group>(null);
   const contentRef = useRef<Group>(null);
   const modelRef = useRef<THREE.Group | null>(null);
   const [modelLoaded, setModelLoaded] = useState(false);
+  const [podiumRadius, setPodiumRadius] = useState(1.2);
+  const [podiumHeight, setPodiumHeight] = useState(0.15);
 
   // Helper: compute safe bounds (handles empty/invalid boxes)
   const getSafeBounds = useCallback((root: THREE.Object3D) => {
@@ -240,6 +245,17 @@ export function GarmentScene({
       groupRef.current.userData.modelSize = size;
       groupRef.current.userData.needsCameraUpdate = true;
     }
+
+    // Update podium size to fit model footprint
+    try {
+      const footprint = Math.max(size.x, size.z);
+      const radius = Math.max(0.6, footprint / 2 * 1.05);
+      const height = Math.max(0.08, size.y * 0.04);
+      setPodiumRadius(radius);
+      setPodiumHeight(height);
+    } catch (e) {
+      // ignore
+    }
   }, [model, getSafeBounds]);
 
   useEffect(() => {
@@ -279,6 +295,61 @@ export function GarmentScene({
     if (!root) return;
     setBodyVisibility(root, !!showBody);
   }, [showBody, setBodyVisibility]);
+
+  // Handle pointer/tap on meshes to identify panel touched
+  const handlePointerDown = useCallback(
+    (e: any) => {
+      // Prevent orbit controls from immediately stealing the interaction
+      e.stopPropagation();
+
+      const picked = e.object as THREE.Object3D | undefined;
+      if (!picked) return;
+
+      const pickedName = (picked.name || '').trim();
+      if (!pickedName) {
+        onPanelTouch?.(null);
+        return;
+      }
+
+      // Determine panel by explicit names in modelConfig.panels
+      let panelKey: string | null = null;
+      try {
+        if (modelConfig && (modelConfig as any).panels) {
+          const panels = (modelConfig as any).panels as Record<string, string[]>;
+          for (const k of Object.keys(panels)) {
+            const names = panels[k] || [];
+            if (names.includes(pickedName)) {
+              panelKey = k;
+              break;
+            }
+          }
+        }
+      } catch (err) {
+        // ignore
+      }
+
+      // Fallback heuristics
+      if (!panelKey) {
+        const lname = pickedName.toLowerCase();
+        if (lname.includes('sleeve')) panelKey = 'sleeves';
+        else if (lname.includes('neck') || lname.includes('collar')) panelKey = 'neckTrim';
+        else if (
+          lname.includes('body') ||
+          lname.includes('skin') ||
+          lname.includes('head') ||
+          lname.includes('face') ||
+          lname.includes('eye') ||
+          lname.includes('lash') ||
+          lname.includes('brow')
+        ) {
+          panelKey = 'body';
+        }
+      }
+
+      onPanelTouch?.(panelKey);
+    },
+    [modelConfig, onPanelTouch],
+  );
 
   // Update camera and subtle rotation animation
   useFrame((state) => {
@@ -320,8 +391,10 @@ export function GarmentScene({
 
   return (
     <group ref={groupRef} position={[0, 0, 0]}>
+      {/* Podium placed at world origin under the model. contentRef moves the model so its minY is at 0 */}
+      <Podium radius={podiumRadius} height={podiumHeight} color="#f5f5f5" />
       <group ref={contentRef}>
-        <primitive ref={modelRef} object={model} />
+        <primitive ref={modelRef} object={model} onPointerDown={handlePointerDown} />
       </group>
       {modelLoaded && config.logo && (
         <Suspense fallback={null}>

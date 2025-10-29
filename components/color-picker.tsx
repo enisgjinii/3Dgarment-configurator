@@ -59,7 +59,7 @@ export function ColorPicker({ label, color, onColorChange }: ColorPickerProps) {
             <div className="space-y-2">
               <Label className="text-sm font-medium">Preset Colors</Label>
               <div className="grid grid-cols-10 gap-1">
-                {PRESET_COLORS.map((presetColor) => (
+                {Array.from(new Set(PRESET_COLORS)).map((presetColor) => (
                   <button
                     key={presetColor}
                     className={cn(
