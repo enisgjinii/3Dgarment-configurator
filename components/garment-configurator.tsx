@@ -10,7 +10,7 @@ interface GarmentConfiguratorProps {
 }
 
 export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps) {
-  const [selectedModel, setSelectedModel] = useState('default');
+  const [selectedModel, setSelectedModel] = useState('neck-scoop_sleeve-ruffle_skirt-drawstring.glb');
   const [showBody, setShowBody] = useState(false);
   const [autoRotate, setAutoRotate] = useState(false);
   const [activeSection, setActiveSection] = useState('');
@@ -19,7 +19,7 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
     sleeves: { color: '#ffffff', texture: null },
     neckTrim: { color: '#000000', texture: null },
     logo: null,
-    variant: 'default',
+    variant: 'neck-scoop_sleeve-ruffle_skirt-drawstring.glb',
   });
 
   useEffect(() => {
@@ -42,6 +42,13 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
       );
     }
   }, [config]);
+
+  const handleAutoRotateChange = (newAutoRotate: boolean) => {
+    setAutoRotate(newAutoRotate);
+    if (newAutoRotate) {
+      setShowBody(false);
+    }
+  };
 
   const handlePanelTouch = (panelKey: string | null) => {
     // Open the colors section and ensure controls are visible on mobile
@@ -69,7 +76,7 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
         showBody={showBody}
         onShowBodyChange={setShowBody}
         autoRotate={autoRotate}
-        onAutoRotateChange={setAutoRotate}
+        onAutoRotateChange={handleAutoRotateChange}
         activeSection={activeSection}
         onSectionChange={(section) => setActiveSection((prev) => (prev === section ? '' : section))}
       />
