@@ -1,44 +1,56 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { useFrame, useThree } from "@react-three/fiber"
+import { useEffect, useState, useRef } from "react"
 import { Badge } from "@/components/ui/badge"
+import * as THREE from "three"
 
-export function PerformanceMonitor() {
+interface PerformanceMonitorProps {
+  gl?: THREE.WebGLRenderer
+}
+
+export function PerformanceMonitor({ gl }: PerformanceMonitorProps) {
   const [fps, setFps] = useState(60)
   const [drawCalls, setDrawCalls] = useState(0)
   const [triangles, setTriangles] = useState(0)
-  const { gl } = useThree()
-
-  useFrame(() => {
-    const info = gl.info
-    setDrawCalls(info.render.calls)
-    setTriangles(info.render.triangles)
-  })
-
-  useEffect(() => {
-    let lastTime = performance.now()
-    let frames = 0
-
-    const measureFPS = () => {
-      frames++
-      const currentTime = performance.now()
-
-      if (currentTime >= lastTime + 1000) {
-        setFps(Math.round((frames * 1000) / (currentTime - lastTime)))
-        frames = 0
-        lastTime = currentTime
-      }
-
-      requestAnimationFrame(measureFPS)
-    }
-
-    const rafId = requestAnimationFrame(measureFPS)
-    return () => cancelAnimationFrame(rafId)
-  }, [])
+  const frameCount = useRef(0)
+  const lastTime = useRef(performance.now())
 
   // Only show in development
   if (process.env.NODE_ENV !== "development") return null
+
+  // Update performance metrics
+  useEffect(() => {
+    let animationFrameId: number
+
+    const updateMetrics = () => {
+      // Update FPS
+      frameCount.current++
+      const currentTime = performance.now()
+
+      if (currentTime >= lastTime.current + 1000) {
+        setFps(Math.round((frameCount.current * 1000) / (currentTime - lastTime.current)))
+        frameCount.current = 0
+        lastTime.current = currentTime
+      }
+
+      // Update WebGL stats if renderer is provided
+      if (gl) {
+        const info = gl.info
+        setDrawCalls(info.render.calls)
+        setTriangles(info.render.triangles)
+      }
+
+      animationFrameId = requestAnimationFrame(updateMetrics)
+    }
+
+    animationFrameId = requestAnimationFrame(updateMetrics)
+
+    return () => {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId)
+      }
+    }
+  }, [gl])
 
   return (
     <div className="absolute top-4 left-4 flex gap-2 z-10">

@@ -16,9 +16,6 @@ const nextConfig = {
   // Compress responses
   compress: true,
 
-  // Enable SWC minification
-  swcMinify: true,
-
   // Optimize production builds
   productionBrowserSourceMaps: false,
 
@@ -55,45 +52,9 @@ const nextConfig = {
     ]
   },
 
-  webpack: (config, { isServer }) => {
-    // Handle Three.js and related packages
-    config.externals = config.externals || []
-    
-    if (!isServer) {
-      // Ensure proper module resolution for Three.js
-      config.resolve.alias = {
-        ...config.resolve.alias,
-        three: require.resolve('three'),
-      }
+  // Explicitly configure Turbopack
+  turbopack: {},
 
-      // Optimize for production
-      config.optimization = {
-        ...config.optimization,
-        splitChunks: {
-          chunks: "all",
-          cacheGroups: {
-            three: {
-              test: /[\\/]node_modules[\\/](three|@react-three)[\\/]/,
-              name: "three",
-              priority: 10,
-            },
-          },
-        },
-      }
-    }
-
-    // Handle GLB/GLTF files
-    config.module.rules.push({
-      test: /\.(glb|gltf)$/,
-      type: 'asset/resource',
-    })
-
-    return config
-  },
-
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
   typescript: {
     ignoreBuildErrors: true,
   },

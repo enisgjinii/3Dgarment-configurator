@@ -1,8 +1,9 @@
 "use client"
 
-import { useRef, useEffect, useState, Suspense } from "react"
-import { useFrame } from "@react-three/fiber"
+import { useRef, useEffect, useState, Suspense, useLayoutEffect } from "react"
+import { useFrame, useThree } from "@react-three/fiber"
 import { useGLTF } from "@react-three/drei"
+import * as THREE from "three"
 import type { GarmentConfig } from "@/lib/types/garment"
 import { applyPanelMaterial } from "@/lib/garment-loader"
 import { GARMENT_MODELS } from "@/lib/garment-models"
@@ -16,13 +17,53 @@ interface GarmentSceneProps {
 
 export function GarmentScene({ config, modelKey = "default" }: GarmentSceneProps) {
   const groupRef = useRef<Group>(null)
+  const modelRef = useRef<THREE.Group | null>(null)
   const [modelLoaded, setModelLoaded] = useState(false)
+  const { camera } = useThree()
 
   const modelConfig = GARMENT_MODELS[modelKey]
   const { scene } = useGLTF(modelConfig.url)
 
   // Clone the scene to allow multiple instances
   const model = scene.clone()
+
+  // Function to frame the model in the camera view
+  const frameModel = (model: THREE.Group) => {
+    const box = new THREE.Box3().setFromObject(model)
+    const center = box.getCenter(new THREE.Vector3())
+    const size = box.getSize(new THREE.Vector3())
+    
+    // Move the model so its center is at the origin
+    model.position.sub(center)
+    
+    // Calculate the distance needed to fit the model in view
+    const maxDim = Math.max(size.x, size.y, size.z)
+    const fov = (camera as THREE.PerspectiveCamera).fov * (Math.PI / 180)
+    let cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2))
+    
+    // Add some padding
+    cameraZ *= 1.5
+    
+    // Position camera to look at the center of the scene (0,0,0)
+    camera.position.set(0, 0, cameraZ)
+    camera.lookAt(0, 0, 0)
+    
+    // Update the camera's projection matrix
+    camera.updateProjectionMatrix()
+  }
+
+  useLayoutEffect(() => {
+    if (model && groupRef.current) {
+      // Apply a reasonable scale to the model
+      model.scale.set(1, 1, 1)
+      
+      // Store reference to the model
+      modelRef.current = model
+      
+      // Frame the model in the camera view
+      frameModel(model)
+    }
+  }, [model, camera])
 
   useEffect(() => {
     if (model) {

@@ -1,20 +1,55 @@
 "use client"
 
-import { Suspense, useEffect, useState } from "react"
-import { Canvas } from "@react-three/fiber"
+import { Suspense, useEffect, useState, useRef } from "react"
+import { Canvas, useFrame } from "@react-three/fiber"
 import { OrbitControls, Environment, ContactShadows, Preload } from "@react-three/drei"
 import { GarmentScene } from "./garment-scene"
 import { PerformanceMonitor } from "./performance-monitor"
 import { Spinner } from "./ui/spinner"
 import type { GarmentConfig } from "@/lib/types/garment"
+import * as THREE from "three"
 
 interface LazyCanvasProps {
   config: GarmentConfig
   selectedModel: string
 }
 
+function CanvasContent({ config, selectedModel, setRenderer }: { config: GarmentConfig; selectedModel: string; setRenderer: (renderer: THREE.WebGLRenderer) => void }) {
+  useFrame(({ gl }) => {
+    setRenderer(gl)
+  })
+
+  return (
+    <>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[10, 10, 5]} intensity={1} castShadow={false} />
+      <directionalLight position={[-10, -10, -5]} intensity={0.3} castShadow={false} />
+
+      <Environment preset="studio" />
+
+      <GarmentScene config={config} modelKey={selectedModel} />
+
+      <ContactShadows position={[0, -1.5, 0]} opacity={0.4} scale={10} blur={2} far={4} />
+
+      <OrbitControls
+        enablePan={false}
+        enableZoom={true}
+        minDistance={3}
+        maxDistance={10}
+        maxPolarAngle={Math.PI / 2}
+        enableDamping
+        dampingFactor={0.05}
+        makeDefault
+      />
+
+      <Preload all />
+    </>
+  )
+}
+
 export function LazyCanvas({ config, selectedModel }: LazyCanvasProps) {
   const [isVisible, setIsVisible] = useState(false)
+  const [renderer, setRenderer] = useState<THREE.WebGLRenderer | undefined>(undefined)
 
   useEffect(() => {
     // Lazy load canvas when component mounts
@@ -49,32 +84,11 @@ export function LazyCanvas({ config, selectedModel }: LazyCanvasProps) {
         performance={{ min: 0.5 }}
       >
         <Suspense fallback={null}>
-          <ambientLight intensity={0.5} />
-          <directionalLight position={[10, 10, 5]} intensity={1} castShadow={false} />
-          <directionalLight position={[-10, -10, -5]} intensity={0.3} castShadow={false} />
-
-          <Environment preset="studio" />
-
-          <GarmentScene config={config} modelKey={selectedModel} />
-
-          <ContactShadows position={[0, -1.5, 0]} opacity={0.4} scale={10} blur={2} far={4} />
-
-          <OrbitControls
-            enablePan={false}
-            enableZoom={true}
-            minDistance={3}
-            maxDistance={8}
-            maxPolarAngle={Math.PI / 2}
-            enableDamping
-            dampingFactor={0.05}
-            makeDefault
-          />
-
-          <Preload all />
+          <CanvasContent config={config} selectedModel={selectedModel} setRenderer={setRenderer} />
         </Suspense>
-
-        <PerformanceMonitor />
       </Canvas>
+
+      <PerformanceMonitor gl={renderer} />
 
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
         <Suspense

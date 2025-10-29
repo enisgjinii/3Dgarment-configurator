@@ -42,14 +42,14 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
 
   return (
     <div className="flex w-full h-full bg-background">
-      <LazyCanvas config={config} selectedModel={selectedModel} />
-
       <ConfiguratorControls
         config={config}
         onChange={setConfig}
         selectedModel={selectedModel}
         onModelChange={setSelectedModel}
       />
+      
+      <LazyCanvas config={config} selectedModel={selectedModel} />
     </div>
   )
 }

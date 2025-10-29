@@ -64,7 +64,7 @@ export function ConfiguratorControls({ config, onChange, selectedModel, onModelC
   }
 
   return (
-    <Card className="w-full md:w-[400px] h-full rounded-none border-l border-t-0 border-r-0 border-b-0">
+    <Card className="w-full md:w-[400px] h-full rounded-none border-r border-t-0 border-l-0 border-b-0">
       <ScrollArea className="h-full">
         <div className="p-6 space-y-6">
           <div>
