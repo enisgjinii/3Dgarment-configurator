@@ -11,7 +11,6 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getCategorizedModels, type CategorizedModel } from '@/lib/garment-models';
@@ -25,7 +24,8 @@ export function ModelSelector({ currentModel, onModelChange }: ModelSelectorProp
   const [open, setOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const categories = getCategorizedModels();
-  const currentFound = (categories['All'] || []).find((m) => m.filename === currentModel);
+  const allModels = categories['All'] || [];
+  const currentFound = allModels.find((m) => m.filename === currentModel);
 
   const formatModelName = (model: CategorizedModel) => {
     const parts = [];
@@ -57,15 +57,13 @@ export function ModelSelector({ currentModel, onModelChange }: ModelSelectorProp
   };
 
   const getCurrentModelDisplay = () => {
-    const allModels = categories['All'];
     const found = allModels.find((m) => m.filename === currentModel);
     return found ? formatModelNameShort(found) : shortenToken(currentModel, 30);
   };
 
-  const filteredModels = (category: string) => {
-    const models = categories[category] || [];
-    if (!searchValue) return models;
-    return models.filter(
+  const filteredModels = () => {
+    if (!searchValue) return allModels;
+    return allModels.filter(
       (model) =>
         formatModelName(model).toLowerCase().includes(searchValue.toLowerCase()) ||
         model.filename.toLowerCase().includes(searchValue.toLowerCase()),
@@ -75,65 +73,55 @@ export function ModelSelector({ currentModel, onModelChange }: ModelSelectorProp
   return (
     <div className="space-y-3">
       <h3 className="text-sm font-semibold text-foreground">Garment Selector</h3>
-      <Tabs defaultValue="All" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="All">All</TabsTrigger>
-          <TabsTrigger value="Necks">Necks</TabsTrigger>
-          <TabsTrigger value="Sleeves">Sleeves</TabsTrigger>
-          <TabsTrigger value="Skirts">Skirts</TabsTrigger>
-        </TabsList>
-        {Object.keys(categories).map((category) => (
-          <TabsContent key={category} value={category} className="space-y-2">
-            <Popover open={open} onOpenChange={setOpen}>
-                <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  role="combobox"
-                  aria-expanded={open}
-                  className="w-full justify-between"
-                >
-                  <span title={currentFound ? formatModelName(currentFound) : currentModel}>
-                    {getCurrentModelDisplay() || 'Select garment...'}
-                  </span>
-                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-full p-0">
-                <Command>
-                  <CommandInput
-                    placeholder="Search garments..."
-                    value={searchValue}
-                    onValueChange={setSearchValue}
-                  />
-                  <CommandList>
-                    <CommandEmpty>No garments found.</CommandEmpty>
-                    <CommandGroup>
-                      {filteredModels(category).map((model) => (
-                        <CommandItem
-                          key={model.filename}
-                          value={model.filename}
-                          onSelect={() => {
-                            onModelChange(model.filename);
-                            setOpen(false);
-                          }}
-                        >
-                          <Check
-                            className={cn(
-                              'mr-2 h-4 w-4',
-                              currentModel === model.filename ? 'opacity-100' : 'opacity-0',
-                            )}
-                          />
-                          <span title={formatModelName(model)}>{formatModelNameShort(model)}</span>
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  </CommandList>
-                </Command>
-              </PopoverContent>
-            </Popover>
-          </TabsContent>
-        ))}
-      </Tabs>
+      <div className="w-full">
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              role="combobox"
+              aria-expanded={open}
+              className="w-full justify-between"
+            >
+              <span title={currentFound ? formatModelName(currentFound) : currentModel}>
+                {getCurrentModelDisplay() || 'Select garment...'}
+              </span>
+              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-full p-0">
+            <Command>
+              <CommandInput
+                placeholder="Search garments..."
+                value={searchValue}
+                onValueChange={setSearchValue}
+              />
+              <CommandList>
+                <CommandEmpty>No garments found.</CommandEmpty>
+                <CommandGroup>
+                  {filteredModels().map((model) => (
+                    <CommandItem
+                      key={model.filename}
+                      value={model.filename}
+                      onSelect={() => {
+                        onModelChange(model.filename);
+                        setOpen(false);
+                      }}
+                    >
+                      <Check
+                        className={cn(
+                          'mr-2 h-4 w-4',
+                          currentModel === model.filename ? 'opacity-100' : 'opacity-0',
+                        )}
+                      />
+                      <span title={formatModelName(model)}>{formatModelNameShort(model)}</span>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </CommandList>
+            </Command>
+          </PopoverContent>
+        </Popover>
+      </div>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Checkbox } from './ui/checkbox';
 import { ModelSelector } from './model-selector';
 import type { GarmentConfig } from '@/lib/types/garment';
 
@@ -10,6 +11,8 @@ interface ConfiguratorControlsProps {
   onChange: (config: GarmentConfig) => void;
   selectedModel: string;
   onModelChange: (model: string) => void;
+  showBody?: boolean;
+  onShowBodyChange?: (v: boolean) => void;
 }
 
 
@@ -19,6 +22,8 @@ export function ConfiguratorControls({
   onChange: _onChange,
   selectedModel,
   onModelChange,
+  showBody = false,
+  onShowBodyChange,
 }: ConfiguratorControlsProps) {
 
   return (
@@ -32,7 +37,16 @@ export function ConfiguratorControls({
 
           <ModelSelector currentModel={selectedModel} onModelChange={onModelChange} />
 
-          {/* Save/Reset controls removed for now */}
+          <div className="mt-4">
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={showBody}
+                onCheckedChange={(v) => onShowBodyChange && onShowBodyChange(!!v)}
+                aria-label="Show Body parts"
+              />
+              <span>Show Body</span>
+            </label>
+          </div>
         </div>
       </ScrollArea>
     </Card>

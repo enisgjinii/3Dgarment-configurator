@@ -21,9 +21,10 @@ import type { Group } from 'three';
 interface GarmentSceneProps {
   config: GarmentConfig;
   modelKey?: string;
+  showBody?: boolean;
 }
 
-export function GarmentScene({ config, modelKey = 'default' }: GarmentSceneProps) {
+export function GarmentScene({ config, modelKey = 'default', showBody = false }: GarmentSceneProps) {
   const groupRef = useRef<Group>(null);
   const contentRef = useRef<Group>(null);
   const modelRef = useRef<THREE.Group | null>(null);
@@ -44,6 +45,92 @@ export function GarmentScene({ config, modelKey = 'default' }: GarmentSceneProps
 
   // Clone the scene to allow multiple instances and keep reference stable per modelKey
   const model = useMemo(() => scene.clone(true) as THREE.Group, [scene]);
+
+  // helper to set visibility of body parts
+  const setBodyVisibility = useCallback(
+    (root: THREE.Object3D | null, visible: boolean) => {
+      if (!root) return;
+      // If modelConfig has explicit panel names for body, use those
+      const names: string[] = (modelConfig && modelConfig.panels && modelConfig.panels.body) || [];
+
+      root.traverse((child) => {
+        if (!child.name) return;
+        const lname = child.name.toLowerCase();
+        // match by explicit names or fallback to containing 'body'
+        const matchesExplicit = names.length > 0 && names.some((n) => n === child.name || n === child.name);
+        const matchesFallback = lname.includes('body');
+        if (matchesExplicit || matchesFallback) {
+          // animate opacity on meshes for a nicer transition
+          // @ts-ignore
+          if (child instanceof THREE.Mesh) {
+            const mesh = child as THREE.Mesh;
+            // ensure material is cloned (applyPanelMaterial should have cloned it already)
+            let material = mesh.material as THREE.MeshStandardMaterial;
+            if (!material) return;
+
+            // Clone material if not already cloned to avoid affecting other meshes
+            if (!material.userData.isCloned) {
+              material = material.clone();
+              material.userData.isCloned = true;
+              mesh.material = material;
+            }
+
+            // Ensure transparent so opacity works
+            material.transparent = true;
+
+            // Cancel any running animation on this mesh
+            const running = (mesh.userData && mesh.userData._fadeAnim) as number | undefined;
+            if (running) cancelAnimationFrame(running);
+
+            // Start fade animation
+            const start = performance.now();
+            const duration = 260; // ms
+            const from = typeof material.opacity === 'number' ? material.opacity : visible ? 0 : 1;
+            const to = visible ? 1 : 0;
+
+            // If already at target, just set visibility accordingly
+            if (Math.abs(from - to) < 0.01) {
+              material.opacity = to;
+              mesh.visible = to > 0.001;
+              material.needsUpdate = true;
+              return;
+            }
+
+            const tick = (now: number) => {
+              const t = Math.min(1, (now - start) / duration);
+              // simple ease in-out cubic
+              const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+              material.opacity = from + (to - from) * eased;
+              material.needsUpdate = true;
+              mesh.visible = material.opacity > 0.001;
+
+              if (t < 1) {
+                // @ts-ignore
+                mesh.userData._fadeAnim = requestAnimationFrame(tick);
+              } else {
+                // finished
+                mesh.visible = to > 0.001;
+                material.opacity = to;
+                material.needsUpdate = true;
+                // clear handle
+                // @ts-ignore
+                mesh.userData._fadeAnim = undefined;
+              }
+            };
+
+            // kick off
+            // @ts-ignore
+            mesh.userData._fadeAnim = requestAnimationFrame(tick);
+          } else {
+            // for non-mesh objects fallback to visible toggle
+            // @ts-ignore
+            child.visible = visible;
+          }
+        }
+      });
+    },
+    [modelConfig],
+  );
 
   // Function to frame the model in the camera view
   const frameModel = useCallback(
@@ -108,6 +195,9 @@ export function GarmentScene({ config, modelKey = 'default' }: GarmentSceneProps
       config.neckTrim.texture,
     );
 
+    // apply body visibility based on prop (default: false)
+    setBodyVisibility(root, !!showBody);
+
     setModelLoaded(true);
 
     frameModel(contentRef.current);
@@ -116,6 +206,13 @@ export function GarmentScene({ config, modelKey = 'default' }: GarmentSceneProps
   useEffect(() => {
     setModelLoaded(false);
   }, [model]);
+
+  // react to showBody changes and toggle visibility live
+  useEffect(() => {
+    const root = modelRef.current;
+    if (!root) return;
+    setBodyVisibility(root, !!showBody);
+  }, [showBody, setBodyVisibility]);
 
   // Subtle rotation animation
   useFrame((state) => {

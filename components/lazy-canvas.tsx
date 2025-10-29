@@ -11,16 +11,19 @@ import * as THREE from 'three';
 interface LazyCanvasProps {
   config: GarmentConfig;
   selectedModel: string;
+  showBody?: boolean;
 }
 
 function CanvasContent({
   config,
   selectedModel,
   setRenderer,
+  showBody,
 }: {
   config: GarmentConfig;
   selectedModel: string;
   setRenderer: (renderer: THREE.WebGLRenderer) => void;
+  showBody?: boolean;
 }) {
   useFrame(({ gl, scene }) => {
     setRenderer(gl);
@@ -35,7 +38,7 @@ function CanvasContent({
 
       <Environment preset="studio" />
 
-      <GarmentScene config={config} modelKey={selectedModel} />
+  <GarmentScene config={config} modelKey={selectedModel} showBody={!!showBody} />
 
       <OrbitControls
         enablePan={false}
@@ -53,7 +56,7 @@ function CanvasContent({
   );
 }
 
-export function LazyCanvas({ config, selectedModel }: LazyCanvasProps) {
+export function LazyCanvas({ config, selectedModel, showBody = false }: LazyCanvasProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [_renderer, setRenderer] = useState<THREE.WebGLRenderer | undefined>(undefined);
 
@@ -91,7 +94,12 @@ export function LazyCanvas({ config, selectedModel }: LazyCanvasProps) {
         style={{ background: '#ffffff' }}
       >
         <Suspense fallback={null}>
-          <CanvasContent config={config} selectedModel={selectedModel} setRenderer={setRenderer} />
+          <CanvasContent
+            config={config}
+            selectedModel={selectedModel}
+            setRenderer={setRenderer}
+            showBody={showBody}
+          />
         </Suspense>
       </Canvas>
 

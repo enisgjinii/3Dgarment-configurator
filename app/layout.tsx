@@ -7,10 +7,10 @@ const _geist = Geist({ subsets: ['latin'] });
 const _geistMono = Geist_Mono({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
-  generator: 'v0.app',
-};
+  title: 'Garment Design 2000+',
+  description: 'Garment Design 2000+ — configurable 3D garment preview',
+  generator: 'garment-design-2000+',
+}
 
 export default function RootLayout({
   children,
