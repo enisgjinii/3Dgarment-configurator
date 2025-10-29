@@ -178,46 +178,46 @@ export function ConfiguratorControls({
 
       {/* Mobile/Tablet: bottom nav + bottom sheet overlay (doesn't push canvas) */}
       <div className="md:hidden">
-        {/* Bottom sheet/backdrop - shown when a section is active */}
-        {activeSection && onSectionChange && (
-          <div>
-            {/* Backdrop */}
+        {onSectionChange && (
+          <>
+            {/* Click-catcher/backdrop - keep transparent so model remains visible, but intercepts clicks to close the sheet */}
             <button
               type="button"
               aria-hidden="true"
               onClick={() => onSectionChange('')}
-              className="fixed inset-0 bg-black/40 z-40"
+              className={`fixed inset-0 z-40 ${activeSection ? 'pointer-events-auto' : 'pointer-events-none'}`}
+              style={{ background: 'transparent' }}
             />
 
-            {/* Sheet */}
-            <div className="fixed left-0 right-0 bottom-0 z-50 max-h-[75vh] bg-background border-t border-border rounded-t-lg shadow-xl">
-              <div className="p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-lg font-semibold capitalize">{activeSection}</h3>
+            {/* Animated sheet: use transform to slide and respect reduced-motion */}
+            <div
+              role="dialog"
+              aria-modal="false"
+              aria-hidden={!activeSection}
+              className={`fixed left-0 right-0 bottom-0 z-50 max-h-[50vh] bg-background border-t border-border rounded-t-lg shadow-xl transform transition-transform duration-200 ease-out will-change-transform ${activeSection ? 'translate-y-0' : 'translate-y-full'}`}
+            >
+              <div className="p-3">
+                <div className="flex items-center justify-between mb-1">
+                  <h3 className="text-base font-semibold capitalize">{activeSection}</h3>
                   <button
                     aria-label="Close"
-                    className="rounded-md p-1"
+                    className="rounded-md p-1 text-sm"
                     onClick={() => onSectionChange('')}
                   >
                     ✕
                   </button>
                 </div>
-                <div className="h-[60vh] overflow-auto">
-                  <div className="p-2">
+                <div className="h-[42vh] overflow-auto">
+                  <div className="p-1">
                     {renderCurrentSection()}
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        )}
 
-        {/* Bottom navigation always visible on mobile */}
-        {onSectionChange && (
-          <BottomNavigation
-            activeSection={activeSection}
-            onSectionChange={onSectionChange}
-          />
+            {/* Bottom navigation always visible on mobile */}
+            <BottomNavigation activeSection={activeSection} onSectionChange={onSectionChange} />
+          </>
         )}
       </div>
     </>

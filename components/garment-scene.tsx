@@ -120,13 +120,32 @@ export function GarmentScene({
       // If modelConfig has explicit panel names for body, use those
       const names: string[] = (modelConfig && modelConfig.panels && modelConfig.panels.body) || [];
 
+      // Common alternate parts that should toggle with "Show Body"
+      const bodyRelatedPatterns = [
+        'body',
+        'torso',
+        'skin',
+        'head',
+        'face',
+        'eye',
+        'eyelash',
+        'eyelashes',
+        'brow',
+        'eyebrow',
+        'eye_l',
+        'eye_r',
+        'eyeleft',
+        'eyeright',
+      ];
+
       root.traverse((child) => {
         if (!child.name) return;
         const lname = child.name.toLowerCase();
-        // match by explicit names or fallback to containing 'body'
+        // match by explicit names or fallback to containing common body-related tokens
         const matchesExplicit =
           names.length > 0 && names.some((n) => n === child.name || n.toLowerCase() === lname);
-        const matchesFallback = lname.includes('body');
+        const matchesFallback = bodyRelatedPatterns.some((p) => lname.includes(p));
+
         if (matchesExplicit || matchesFallback) {
           // animate opacity on meshes for a nicer transition
           // @ts-ignore

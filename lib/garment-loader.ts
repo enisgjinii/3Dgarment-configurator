@@ -7,6 +7,24 @@ let gltfLoader: GLTFLoader | null = null;
 let dracoLoader: DRACOLoader | null = null;
 let textureLoader: THREE.TextureLoader | null = null;
 
+export interface LoadOptions {
+  // Force all materials to render double-sided (debug only)
+  forceDoubleSide?: boolean;
+
+  // Make only these mesh names double-sided (exact match)
+  doubleSideMeshNames?: string[];
+
+  // Whether to log diagnostics to console
+  debug?: boolean;
+}
+
+export interface MeshDiagnostic {
+  name: string;
+  triangles: number;
+  hasNormals: boolean;
+  materialSides: Array<number>;
+}
+
 export function getGLTFLoader(): GLTFLoader {
   if (!gltfLoader) {
     gltfLoader = new GLTFLoader();
@@ -31,37 +49,84 @@ export function getTextureLoader(): THREE.TextureLoader {
   return textureLoader;
 }
 
-export async function loadGarmentModel(url: string): Promise<THREE.Group> {
+export async function loadGarmentModel(url: string, options: LoadOptions = {}): Promise<THREE.Group> {
   const loader = getGLTFLoader();
 
   return new Promise((resolve, reject) => {
     loader.load(
       url,
       (gltf) => {
-        // Optimize materials for performance
+        // Optimize materials for performance and respect glTF exported settings
         gltf.scene.traverse((child) => {
           if (child instanceof THREE.Mesh) {
             // Enable frustum culling
             child.frustumCulled = true;
 
-            // Optimize materials
-            if (child.material) {
-              const material = child.material as THREE.MeshStandardMaterial;
-              material.needsUpdate = true;
-
-              // Reduce texture resolution if needed
-              if (material.map) {
-                material.map.minFilter = THREE.LinearMipmapLinearFilter;
-                material.map.magFilter = THREE.LinearFilter;
-              }
+            // Normalize geometry attributes if needed
+            const geom = child.geometry as THREE.BufferGeometry;
+            if (geom && !geom.attributes.normal) {
+              geom.computeVertexNormals();
             }
+
+            // Handle material(s)
+            const materials: THREE.Material[] = Array.isArray(child.material)
+              ? (child.material as THREE.Material[])
+              : [child.material as THREE.Material];
+
+            materials.forEach((mat) => {
+              const material = mat as THREE.MeshStandardMaterial;
+
+              // Respect exported doubleSided flag unless overridden by options
+              if (options.forceDoubleSide) {
+                material.side = THREE.DoubleSide;
+              } else if (Array.isArray(options.doubleSideMeshNames) && options.doubleSideMeshNames.includes(child.name)) {
+                material.side = THREE.DoubleSide;
+              }
+
+              // Ensure texture color spaces are correct and set sensible filters
+              const setTextureProps = (tex?: THREE.Texture | null, isColor = true) => {
+                if (!tex) return;
+                // Three r150+ uses colorSpace; older versions use encoding. Support both.
+                // Set color space/encoding in a backwards-compatible, TS-safe way
+                const aTex: any = tex as any;
+                // Prefer colorSpace when available (newer three), fall back to encoding
+                aTex.colorSpace = isColor
+                  ? (THREE as any).SRGBColorSpace ?? (THREE as any).sRGBEncoding
+                  : (THREE as any).LinearSRGBColorSpace ?? (THREE as any).LinearEncoding;
+                aTex.encoding = isColor
+                  ? (THREE as any).sRGBEncoding ?? (THREE as any).SRGBColorSpace
+                  : (THREE as any).LinearEncoding ?? (THREE as any).LinearSRGBColorSpace;
+
+                tex.wrapS = THREE.RepeatWrapping;
+                tex.wrapT = THREE.RepeatWrapping;
+                tex.minFilter = THREE.LinearMipmapLinearFilter;
+                tex.magFilter = THREE.LinearFilter;
+                tex.needsUpdate = true;
+              };
+
+              // Albedo / base color
+              if ((material as any).map) setTextureProps((material as any).map, true);
+              if ((material as any).normalMap) setTextureProps((material as any).normalMap, false);
+              if ((material as any).roughnessMap) setTextureProps((material as any).roughnessMap, false);
+              if ((material as any).metalnessMap) setTextureProps((material as any).metalnessMap, false);
+              if ((material as any).aoMap) setTextureProps((material as any).aoMap, false);
+
+              material.needsUpdate = true;
+            });
           }
         });
+
+        if (options.debug) {
+          const diagnostics = getModelDiagnostics(gltf.scene);
+          console.log('Model diagnostics:', diagnostics);
+        }
 
         resolve(gltf.scene);
       },
       (progress) => {
-        console.log(`Loading: ${((progress.loaded / progress.total) * 100).toFixed(2)}%`);
+        if (progress && progress.total) {
+          console.log(`Loading: ${((progress.loaded / progress.total) * 100).toFixed(2)}%`);
+        }
       },
       (error) => {
         console.error('Error loading model:', error);
@@ -69,6 +134,36 @@ export async function loadGarmentModel(url: string): Promise<THREE.Group> {
       },
     );
   });
+}
+
+/**
+ * Return diagnostics for meshes in a loaded model.
+ */
+export function getModelDiagnostics(model: THREE.Group): MeshDiagnostic[] {
+  const out: MeshDiagnostic[] = [];
+
+  model.traverse((child) => {
+    if (child instanceof THREE.Mesh) {
+      const geom = child.geometry as THREE.BufferGeometry;
+      let triangles = 0;
+      if (geom.index) triangles = (geom.index.count / 3) | 0;
+      else if (geom.attributes.position) triangles = (geom.attributes.position.count / 3) | 0;
+
+      const hasNormals = !!geom.attributes.normal;
+
+      const mats: THREE.Material[] = Array.isArray(child.material) ? (child.material as THREE.Material[]) : [child.material as THREE.Material];
+      const materialSides = mats.map((m) => (m as THREE.MeshStandardMaterial).side || 0);
+
+      out.push({
+        name: child.name || '<unnamed>',
+        triangles,
+        hasNormals,
+        materialSides,
+      });
+    }
+  });
+
+  return out;
 }
 
 export function applyPanelMaterial(
