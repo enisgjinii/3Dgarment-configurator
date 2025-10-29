@@ -15,8 +15,6 @@ interface ConfiguratorControlsProps {
   onShowBodyChange?: (v: boolean) => void;
 }
 
-
-
 export function ConfiguratorControls({
   config: _config,
   onChange: _onChange,
@@ -25,7 +23,6 @@ export function ConfiguratorControls({
   showBody = false,
   onShowBodyChange,
 }: ConfiguratorControlsProps) {
-
   return (
     <Card className="w-full md:w-[400px] h-full rounded-none border-r border-t-0 border-l-0 border-b-0">
       <ScrollArea className="h-full">

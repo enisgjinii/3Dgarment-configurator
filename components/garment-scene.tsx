@@ -41,7 +41,15 @@ export function GarmentScene({
     const box = new THREE.Box3().setFromObject(root);
     const isEmpty = box.isEmpty();
 
-    if (isEmpty || !isFinite(box.min.x) || !isFinite(box.min.y) || !isFinite(box.min.z) || !isFinite(box.max.x) || !isFinite(box.max.y) || !isFinite(box.max.z)) {
+    if (
+      isEmpty ||
+      !isFinite(box.min.x) ||
+      !isFinite(box.min.y) ||
+      !isFinite(box.min.z) ||
+      !isFinite(box.max.x) ||
+      !isFinite(box.max.y) ||
+      !isFinite(box.max.z)
+    ) {
       // Fallback: traverse meshes and union their geometry bounds even if invisible
       const union = new THREE.Box3();
       let found = false;
@@ -94,10 +102,10 @@ export function GarmentScene({
   const isFilename = modelKey.includes('.glb') || modelKey.includes('.gltf');
   const modelConfig = isFilename
     ? {
-      url: `/models/${modelKey}`,
-      panels: GARMENT_MODELS.default.panels, // Use default panels for new models
-      materialIds: GARMENT_MODELS.default.materialIds,
-    }
+        url: `/models/${modelKey}`,
+        panels: GARMENT_MODELS.default.panels, // Use default panels for new models
+        materialIds: GARMENT_MODELS.default.materialIds,
+      }
     : GARMENT_MODELS[modelKey] || GARMENT_MODELS.default;
 
   const { scene } = useGLTF(modelConfig.url);
@@ -117,8 +125,7 @@ export function GarmentScene({
         const lname = child.name.toLowerCase();
         // match by explicit names or fallback to containing 'body'
         const matchesExplicit =
-          names.length > 0 &&
-          names.some((n) => n === child.name || n.toLowerCase() === lname);
+          names.length > 0 && names.some((n) => n === child.name || n.toLowerCase() === lname);
         const matchesFallback = lname.includes('body');
         if (matchesExplicit || matchesFallback) {
           // animate opacity on meshes for a nicer transition
@@ -224,8 +231,18 @@ export function GarmentScene({
 
     // Apply materials to all parts
     applyPanelMaterial(root, modelConfig.panels.body, config.body.color, config.body.texture);
-    applyPanelMaterial(root, modelConfig.panels.sleeves, config.sleeves.color, config.sleeves.texture);
-    applyPanelMaterial(root, modelConfig.panels.neckTrim, config.neckTrim.color, config.neckTrim.texture);
+    applyPanelMaterial(
+      root,
+      modelConfig.panels.sleeves,
+      config.sleeves.color,
+      config.sleeves.texture,
+    );
+    applyPanelMaterial(
+      root,
+      modelConfig.panels.neckTrim,
+      config.neckTrim.color,
+      config.neckTrim.texture,
+    );
 
     // Control body visibility
     setBodyVisibility(root, !!showBody);
@@ -252,17 +269,21 @@ export function GarmentScene({
         const camera = state.camera as THREE.PerspectiveCamera;
 
         // Calculate the vertical center of the model for camera lookAt
-  contentRef.current.updateMatrixWorld(true);
-  const { box, size, center } = getSafeBounds(contentRef.current);
+        contentRef.current.updateMatrixWorld(true);
+        const { box, size, center } = getSafeBounds(contentRef.current);
         const maxDim = Math.max(size.x, size.y, size.z);
         const fov = camera.fov * (Math.PI / 180);
         const computedZ = Math.abs(maxDim / 2 / Math.tan(fov / 2)) * 1.8;
         // Ensure a sensible non-zero distance even for empty/very small bounds
-  const cameraZ = Math.max(2.5, isFinite(computedZ) ? computedZ : 5);
-  const safeY = isFinite(center.y) ? center.y : (isFinite(box.min.y) && isFinite(box.max.y) ? (box.min.y + box.max.y) / 2 : 0.5);
-  const target = new THREE.Vector3(0, safeY, 0);
+        const cameraZ = Math.max(2.5, isFinite(computedZ) ? computedZ : 5);
+        const safeY = isFinite(center.y)
+          ? center.y
+          : isFinite(box.min.y) && isFinite(box.max.y)
+            ? (box.min.y + box.max.y) / 2
+            : 0.5;
+        const target = new THREE.Vector3(0, safeY, 0);
 
-  camera.position.set(0, safeY, cameraZ);
+        camera.position.set(0, safeY, cameraZ);
         camera.lookAt(target);
         camera.updateProjectionMatrix();
 

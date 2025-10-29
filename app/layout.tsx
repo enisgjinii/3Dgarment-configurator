@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: 'Garment Design 2000+',
   description: 'Garment Design 2000+ — configurable 3D garment preview',
   generator: 'garment-design-2000+',
-}
+};
 
 export default function RootLayout({
   children,

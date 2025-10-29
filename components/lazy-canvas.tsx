@@ -34,7 +34,6 @@ function CanvasContent({
     scene.background = new THREE.Color(0xffffff);
   });
 
-  
   // Reset controls only when switching models, not on orbit target updates
   useEffect(() => {
     const controls = controlsRef.current;
