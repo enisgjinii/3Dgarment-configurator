@@ -3,7 +3,8 @@ import modelFiles from "./model-files.json"
 
 export const GARMENT_MODELS: Record<string, GarmentModel> = {
   default: {
-    url: "/models/garments/base-garment.gltf",
+    // Use an existing model file in public/models as the default
+    url: "/models/neck-highneck_only.glb",
     panels: {
       body: ["Body_Mesh", "Body_Front", "Body_Back"],
       sleeves: ["Sleeve_Left", "Sleeve_Right", "Sleeves_Mesh"],
@@ -22,7 +23,7 @@ export const GARMENT_MODELS: Record<string, GarmentModel> = {
     },
   },
   hoodie: {
-    url: "/models/garments/neck-highneck_only.glb",
+    url: "/models/neck-highneck_only.glb",
     panels: {
       body: ["Hoodie_Body_Front", "Hoodie_Body_Back"],
       sleeves: ["Hoodie_Sleeve_Left", "Hoodie_Sleeve_Right"],
@@ -39,7 +40,7 @@ export const GARMENT_MODELS: Record<string, GarmentModel> = {
     },
   },
   tshirt: {
-    url: "/models/garments/neck-tube_only.glb",
+    url: "/models/neck-tube_only.glb",
     panels: {
       body: ["Tshirt_Body_Front", "Tshirt_Body_Back"],
       sleeves: ["Tshirt_Sleeve_Left", "Tshirt_Sleeve_Right"],
