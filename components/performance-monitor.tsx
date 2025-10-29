@@ -6,17 +6,20 @@ import * as THREE from 'three';
 
 interface PerformanceMonitorProps {
   gl?: THREE.WebGLRenderer;
+  // when true, show the monitor even in production — useful for on-demand diagnostics
+  visible?: boolean;
 }
 
-export function PerformanceMonitor({ gl }: PerformanceMonitorProps) {
+export function PerformanceMonitor({ gl, visible }: PerformanceMonitorProps) {
   const [fps, setFps] = useState(60);
   const [drawCalls, setDrawCalls] = useState(0);
   const [triangles, setTriangles] = useState(0);
   const frameCount = useRef(0);
   const lastTime = useRef(performance.now());
 
-  // Only show in development
-  if (process.env.NODE_ENV !== 'development') return null;
+  // Only show in development unless explicitly requested via `visible` prop
+  // (this allows runtime toggling of the overlay for diagnostics)
+  if (process.env.NODE_ENV !== 'development' && !visible) return null;
 
   // Update performance metrics
   useEffect(() => {
@@ -50,7 +53,7 @@ export function PerformanceMonitor({ gl }: PerformanceMonitorProps) {
         cancelAnimationFrame(animationFrameId);
       }
     };
-  }, [gl]);
+  }, [gl, visible]);
 
   return (
     <div className="absolute top-4 left-4 flex gap-2 z-10">

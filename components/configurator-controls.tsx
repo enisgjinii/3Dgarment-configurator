@@ -19,6 +19,8 @@ interface ConfiguratorControlsProps {
   onShowBodyChange?: (v: boolean) => void;
   autoRotate?: boolean;
   onAutoRotateChange?: (v: boolean) => void;
+  showPerformance?: boolean;
+  onShowPerformanceChange?: (v: boolean) => void;
   activeSection?: string;
   onSectionChange?: (section: string) => void;
 }
@@ -32,6 +34,8 @@ export function ConfiguratorControls({
   onShowBodyChange,
   autoRotate = false,
   onAutoRotateChange,
+  showPerformance = false,
+  onShowPerformanceChange,
   activeSection = '',
   onSectionChange,
 }: ConfiguratorControlsProps) {
@@ -84,6 +88,15 @@ export function ConfiguratorControls({
           />
           <span>Auto-rotate model</span>
         </label>
+        <div className="mt-3">
+          <button
+            type="button"
+            className="inline-flex items-center gap-2 rounded-md border px-2 py-1 text-sm"
+            onClick={() => onShowPerformanceChange && onShowPerformanceChange(!showPerformance)}
+          >
+            {showPerformance ? 'Hide Performance' : 'Show Performance'}
+          </button>
+        </div>
       </div>
     </div>
   );

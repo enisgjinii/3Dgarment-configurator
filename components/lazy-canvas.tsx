@@ -15,6 +15,7 @@ interface LazyCanvasProps {
   showBody?: boolean;
   onPanelTouch?: (panelKey: string | null) => void;
   autoRotate?: boolean;
+  onRendererReady?: (renderer: THREE.WebGLRenderer | undefined) => void;
 }
 
 function CanvasContent({
@@ -100,9 +101,15 @@ function CanvasContent({
   );
 }
 
-export function LazyCanvas({ config, selectedModel, showBody = false, onPanelTouch, autoRotate = false }: LazyCanvasProps) {
+export function LazyCanvas({ config, selectedModel, showBody = false, onPanelTouch, autoRotate = false, onRendererReady }: LazyCanvasProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [_renderer, setRenderer] = useState<THREE.WebGLRenderer | undefined>(undefined);
+
+  // wrapper so we store locally but also notify parent
+  const handleSetRenderer = (r: THREE.WebGLRenderer | undefined) => {
+    setRenderer(r);
+    if (onRendererReady) onRendererReady(r);
+  };
 
   useEffect(() => {
     // Lazy load canvas when component mounts
@@ -141,7 +148,7 @@ export function LazyCanvas({ config, selectedModel, showBody = false, onPanelTou
           <CanvasContent
             config={config}
             selectedModel={selectedModel}
-            setRenderer={setRenderer}
+            setRenderer={handleSetRenderer}
             showBody={showBody}
             onPanelTouch={onPanelTouch}
             autoRotate={autoRotate}
