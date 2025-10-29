@@ -12,6 +12,7 @@ interface GarmentConfiguratorProps {
 export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps) {
   const [selectedModel, setSelectedModel] = useState('default');
   const [showBody, setShowBody] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(false);
   const [activeSection, setActiveSection] = useState('');
   const [config, setConfig] = useState<GarmentConfig>({
     body: { color: '#ffffff', texture: null },
@@ -67,6 +68,8 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
         onModelChange={setSelectedModel}
         showBody={showBody}
         onShowBodyChange={setShowBody}
+        autoRotate={autoRotate}
+        onAutoRotateChange={setAutoRotate}
         activeSection={activeSection}
         onSectionChange={(section) => setActiveSection((prev) => (prev === section ? '' : section))}
       />
@@ -76,6 +79,7 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
         selectedModel={selectedModel}
         showBody={showBody}
         onPanelTouch={handlePanelTouch}
+        autoRotate={autoRotate}
       />
     </div>
   );

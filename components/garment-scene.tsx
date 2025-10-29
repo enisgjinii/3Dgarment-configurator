@@ -25,6 +25,7 @@ interface GarmentSceneProps {
   showBody?: boolean;
   onCenterChange?: (center: THREE.Vector3) => void;
   onPanelTouch?: (panelKey: string | null) => void;
+  autoRotate?: boolean;
 }
 
 export function GarmentScene({
@@ -33,13 +34,30 @@ export function GarmentScene({
   showBody = true,
   onCenterChange,
   onPanelTouch,
+  autoRotate = false,
 }: GarmentSceneProps) {
   const groupRef = useRef<Group>(null);
+  const autoRotateGroupRef = useRef<Group>(null);
   const contentRef = useRef<Group>(null);
   const modelRef = useRef<THREE.Group | null>(null);
   const [modelLoaded, setModelLoaded] = useState(false);
   const [podiumRadius, setPodiumRadius] = useState(1.2);
   const [podiumHeight, setPodiumHeight] = useState(0.15);
+  
+  // Ensure every object under the rotating group inherits parent transforms when auto-rotate is enabled.
+  useEffect(() => {
+    if (!autoRotate) return;
+
+    const targetGroup = autoRotateGroupRef.current ?? contentRef.current;
+    if (!targetGroup) return;
+
+    targetGroup.traverse((child) => {
+      if (!child.matrixAutoUpdate) {
+        child.matrixAutoUpdate = true;
+        child.matrixWorldNeedsUpdate = true;
+      }
+    });
+  }, [autoRotate]);
 
   // Helper: compute safe bounds (handles empty/invalid boxes)
   const getSafeBounds = useCallback((root: THREE.Object3D) => {
@@ -117,6 +135,16 @@ export function GarmentScene({
 
   // Clone the scene to allow multiple instances and keep reference stable per modelKey
   const model = useMemo(() => scene.clone(true) as THREE.Group, [scene]);
+
+  // Ensure model and all children can inherit transforms from parent
+  useEffect(() => {
+    if (!model) return;
+
+    model.matrixAutoUpdate = true;
+    model.traverse((child) => {
+      child.matrixAutoUpdate = true;
+    });
+  }, [model]);
 
   // helper to set visibility of body parts
   const setBodyVisibility = useCallback(
@@ -289,11 +317,27 @@ export function GarmentScene({
     setModelLoaded(false);
   }, [model]);
 
+  // Reset any accumulated rotation whenever the user switches models so each starts from a neutral orientation.
+  useEffect(() => {
+    if (autoRotateGroupRef.current) {
+      autoRotateGroupRef.current.rotation.set(0, 0, 0);
+    }
+  }, [modelKey]);
+
   // react to showBody changes and toggle visibility live
   useEffect(() => {
     const root = modelRef.current;
     if (!root) return;
     setBodyVisibility(root, !!showBody);
+    
+    // Ensure all body parts have matrixAutoUpdate enabled so they inherit parent rotation
+    root.traverse((child) => {
+      if (child.name && (child.name.toLowerCase().includes('body') || 
+          child.name.toLowerCase().includes('eye') || 
+          child.name.toLowerCase().includes('lash'))) {
+        (child as any).matrixAutoUpdate = true;
+      }
+    });
   }, [showBody, setBodyVisibility]);
 
   // Handle pointer/tap on meshes to identify panel touched
@@ -352,8 +396,14 @@ export function GarmentScene({
   );
 
   // Update camera and subtle rotation animation
-  useFrame((state) => {
+  useFrame((state, delta) => {
     if (groupRef.current && contentRef.current) {
+      // Optional auto-rotate of everything inside the autoRotate group (garment, body, podium, decals)
+      if (autoRotate && autoRotateGroupRef.current) {
+        // Rotate at a visible speed (1 radian per second = ~57 degrees/sec)
+        const speed = 1.0;
+        autoRotateGroupRef.current.rotation.y += speed * delta;
+      }
       // Update camera once when model is loaded or when geometry visibility changes
       if (groupRef.current.userData.needsCameraUpdate) {
         const camera = state.camera as THREE.PerspectiveCamera;
@@ -391,16 +441,18 @@ export function GarmentScene({
 
   return (
     <group ref={groupRef} position={[0, 0, 0]}>
-      {/* Podium placed at world origin under the model. contentRef moves the model so its minY is at 0 */}
-      <Podium radius={podiumRadius} height={podiumHeight} color="#f5f5f5" />
-      <group ref={contentRef}>
-        <primitive ref={modelRef} object={model} onPointerDown={handlePointerDown} />
+      {/* Rotate podium, garment, and decals together so the entire presentation turns in sync */}
+      <group ref={autoRotateGroupRef}>
+        <Podium radius={podiumRadius} height={podiumHeight} color="#f5f5f5" />
+        <group ref={contentRef}>
+          <primitive ref={modelRef} object={model} onPointerDown={handlePointerDown} />
+        </group>
+        {modelLoaded && config.logo && (
+          <Suspense fallback={null}>
+            <LogoDecal logo={config.logo} />
+          </Suspense>
+        )}
       </group>
-      {modelLoaded && config.logo && (
-        <Suspense fallback={null}>
-          <LogoDecal logo={config.logo} />
-        </Suspense>
-      )}
     </group>
   );
 }

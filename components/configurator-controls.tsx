@@ -17,6 +17,8 @@ interface ConfiguratorControlsProps {
   onModelChange: (model: string) => void;
   showBody?: boolean;
   onShowBodyChange?: (v: boolean) => void;
+  autoRotate?: boolean;
+  onAutoRotateChange?: (v: boolean) => void;
   activeSection?: string;
   onSectionChange?: (section: string) => void;
 }
@@ -28,6 +30,8 @@ export function ConfiguratorControls({
   onModelChange,
   showBody = false,
   onShowBodyChange,
+  autoRotate = false,
+  onAutoRotateChange,
   activeSection = '',
   onSectionChange,
 }: ConfiguratorControlsProps) {
@@ -65,6 +69,14 @@ export function ConfiguratorControls({
             aria-label="Show Body parts"
           />
           <span>Show Body</span>
+        </label>
+        <label className="flex items-center gap-2 text-sm mt-2">
+          <Checkbox
+            checked={autoRotate}
+            onCheckedChange={(v) => onAutoRotateChange && onAutoRotateChange(!!v)}
+            aria-label="Auto-rotate model"
+          />
+          <span>Auto-rotate model</span>
         </label>
       </div>
     </div>

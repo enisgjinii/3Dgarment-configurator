@@ -14,6 +14,7 @@ interface LazyCanvasProps {
   selectedModel: string;
   showBody?: boolean;
   onPanelTouch?: (panelKey: string | null) => void;
+  autoRotate?: boolean;
 }
 
 function CanvasContent({
@@ -22,12 +23,14 @@ function CanvasContent({
   setRenderer,
   showBody,
   onPanelTouch,
+  autoRotate,
 }: {
   config: GarmentConfig;
   selectedModel: string;
   setRenderer: (renderer: THREE.WebGLRenderer) => void;
   showBody?: boolean;
   onPanelTouch?: (panelKey: string | null) => void;
+  autoRotate?: boolean;
 }) {
   const [orbitTarget, setOrbitTarget] = useState<[number, number, number]>([0, 0, 0]);
   const controlsRef = useRef<OrbitControlsImpl>(null);
@@ -75,18 +78,19 @@ function CanvasContent({
         showBody={!!showBody}
         onCenterChange={handleCenterChange}
         onPanelTouch={onPanelTouch}
+        autoRotate={!!autoRotate}
       />
 
       <OrbitControls
         ref={controlsRef}
         enablePan={true}
         enableZoom={true}
-        enableRotate={true}
+        enableRotate={!autoRotate}
         // Relax distances to better fit a wide range of model sizes
         minDistance={0.5}
         maxDistance={30}
         maxPolarAngle={Math.PI / 2}
-        enableDamping
+        enableDamping={!autoRotate}
         dampingFactor={0.05}
         makeDefault
       />
@@ -96,7 +100,7 @@ function CanvasContent({
   );
 }
 
-export function LazyCanvas({ config, selectedModel, showBody = false }: LazyCanvasProps) {
+export function LazyCanvas({ config, selectedModel, showBody = false, onPanelTouch, autoRotate = false }: LazyCanvasProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [_renderer, setRenderer] = useState<THREE.WebGLRenderer | undefined>(undefined);
 
@@ -139,6 +143,8 @@ export function LazyCanvas({ config, selectedModel, showBody = false }: LazyCanv
             selectedModel={selectedModel}
             setRenderer={setRenderer}
             showBody={showBody}
+            onPanelTouch={onPanelTouch}
+            autoRotate={autoRotate}
           />
         </Suspense>
       </Canvas>
