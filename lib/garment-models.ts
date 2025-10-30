@@ -21,6 +21,8 @@ export const GARMENT_MODELS: Record<string, GarmentModel> = {
       Collar_Mesh: 'material_trim',
       Hood_Mesh: 'material_trim',
     },
+    // Per-model explicit hide list (mesh name substrings or exact names)
+    hideMeshes: ['eye_l', 'eye_r', 'eyelash_l', 'eyelash_r', 'joint'],
   },
   hoodie: {
     url: '/models/neck-highneck_only.glb',
@@ -38,6 +40,7 @@ export const GARMENT_MODELS: Record<string, GarmentModel> = {
       Hoodie_Hood_Outer: 'material_trim',
       Hoodie_Drawstring: 'material_trim',
     },
+    hideMeshes: ['eye_l', 'eye_r', 'eyelash_l', 'eyelash_r', 'joint'],
   },
   tshirt: {
     url: '/models/neck-tube_only.glb',
@@ -53,6 +56,7 @@ export const GARMENT_MODELS: Record<string, GarmentModel> = {
       Tshirt_Sleeve_Right: 'material_sleeves',
       Tshirt_Collar: 'material_trim',
     },
+    hideMeshes: ['eye_l', 'eye_r', 'eyelash_l', 'eyelash_r', 'joint'],
   },
 };
 

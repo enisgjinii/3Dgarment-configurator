@@ -25,6 +25,8 @@ interface GarmentSceneProps {
   onCenterChange?: (center: THREE.Vector3) => void;
   onPanelTouch?: (panelKey: string | null) => void;
   autoRotate?: boolean;
+  showBody?: boolean;
+  debugDumpMeshes?: boolean; // when true in development, print mesh names + parent chains
 }
 
 export function GarmentScene({
@@ -33,6 +35,8 @@ export function GarmentScene({
   onCenterChange,
   onPanelTouch,
   autoRotate = false,
+  showBody = true,
+  debugDumpMeshes = false,
 }: GarmentSceneProps) {
   const groupRef = useRef<Group>(null);
   const autoRotateGroupRef = useRef<Group>(null);
@@ -187,6 +191,58 @@ export function GarmentScene({
     }
 
     setModelLoaded(true);
+    // Optionally dump mesh names + parent chain for debugging in development
+    if (process.env.NODE_ENV === 'development' && debugDumpMeshes) {
+      console.group(`Mesh dump for model ${modelKey}`);
+      root.traverse((child) => {
+        if ((child as any).isMesh) {
+          const chain: string[] = [];
+          let n: any = child;
+          while (n) {
+            chain.push(n.name || n.id || '<unnamed>');
+            n = n.parent as any;
+          }
+          console.log(chain.join(' <- '));
+        }
+      });
+      console.groupEnd();
+    }
+
+    // Apply showBody visibility rules: use regex+ancestor-aware matching to hide nodes like "Joint (89)"
+    try {
+      const bodyNameRE = /\b(?:body|torso|skin|head|face|eye|eyelash|lash|brow|neck|chest|arm|hand|finger|leg|foot|toe|shoulder|hip|thigh|calf|ankle|wrist|elbow|knee|joint|joints)\b/i;
+      const explicitNames = ['eye_l', 'eye_r', 'eyelash_l', 'eyelash_r'];
+      const shouldShow = !!showBody;
+
+      // Also allow per-model explicit hide list (substrings or exact names)
+      const modelCfg = isFilename ? null : (GARMENT_MODELS[modelKey] as any);
+      const perModelHide: string[] = (modelCfg && Array.isArray(modelCfg.hideMeshes) ? modelCfg.hideMeshes : []);
+
+      const nodeMatchesBody = (obj: THREE.Object3D) => {
+        let n: any = obj;
+        while (n) {
+          const nm = (n.name || '') + '';
+          if (bodyNameRE.test(nm)) return true;
+          // check per-model hide substrings
+          if (perModelHide.some((h) => nm.toLowerCase().includes((h || '').toLowerCase()))) return true;
+          n = n.parent as any;
+        }
+        return false;
+      };
+
+      root.traverse((child) => {
+        const mesh = child as THREE.Mesh;
+        if (mesh && (mesh as any).isMesh) {
+          const lname = (mesh.name || '').toLowerCase();
+          const lnameNorm = lname.replace(/[^a-z0-9]+/g, '_');
+          if (explicitNames.includes(lname) || explicitNames.includes(lnameNorm) || nodeMatchesBody(mesh)) {
+            mesh.visible = shouldShow;
+          }
+        }
+      });
+    } catch (e) {
+      // ignore
+    }
   }, [model, modelKey]);
 
   useEffect(() => {

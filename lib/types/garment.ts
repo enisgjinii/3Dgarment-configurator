@@ -28,4 +28,6 @@ export interface GarmentModel {
   materialIds: {
     [key: string]: string; // Map mesh names to material IDs
   };
+  // Optional per-model list of mesh names (or substrings) to hide when showBody=false
+  hideMeshes?: string[];
 }

@@ -14,6 +14,8 @@ interface LazyCanvasProps {
   selectedModel: string;
   onPanelTouch?: (panelKey: string | null) => void;
   autoRotate?: boolean;
+  showBody?: boolean;
+  debugDumpMeshes?: boolean;
   onRendererReady?: (renderer: THREE.WebGLRenderer | undefined) => void;
 }
 
@@ -29,6 +31,8 @@ function CanvasContent({
   setRenderer: (renderer: THREE.WebGLRenderer) => void;
   onPanelTouch?: (panelKey: string | null) => void;
   autoRotate?: boolean;
+  showBody?: boolean;
+  debugDumpMeshes?: boolean;
 }) {
   const [orbitTarget, setOrbitTarget] = useState<[number, number, number]>([0, 0, 0]);
   const controlsRef = useRef<OrbitControlsImpl>(null);
@@ -112,6 +116,8 @@ function CanvasContent({
         onCenterChange={handleCenterChange}
         onPanelTouch={onPanelTouch}
         autoRotate={!!autoRotate}
+        showBody={showBody}
+        debugDumpMeshes={debugDumpMeshes}
       />
 
       <OrbitControls
@@ -133,7 +139,7 @@ function CanvasContent({
   );
 }
 
-export function LazyCanvas({ config, selectedModel, onPanelTouch, autoRotate = false, onRendererReady }: LazyCanvasProps) {
+export function LazyCanvas({ config, selectedModel, onPanelTouch, autoRotate = false, onRendererReady, showBody = true, debugDumpMeshes = false }: LazyCanvasProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [_renderer, setRenderer] = useState<THREE.WebGLRenderer | undefined>(undefined);
 
@@ -183,6 +189,8 @@ export function LazyCanvas({ config, selectedModel, onPanelTouch, autoRotate = f
             setRenderer={handleSetRenderer}
             onPanelTouch={onPanelTouch}
             autoRotate={autoRotate}
+            showBody={showBody}
+            debugDumpMeshes={debugDumpMeshes}
           />
         </Suspense>
       </Canvas>

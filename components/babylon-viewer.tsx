@@ -7,14 +7,16 @@ import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
 import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
 import { DefaultRenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline';
 import '@babylonjs/loaders/glTF';
+import { GARMENT_MODELS } from '@/lib/garment-models';
 
 export interface BabylonViewerProps {
   selectedModel: string; // glb/gltf filename under public/models
   autoRotate?: boolean;
   showBody?: boolean;
+  debugDumpMeshes?: boolean;
 }
 
-const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = false, showBody = true }) => {
+const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = false, showBody = true, debugDumpMeshes = false }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<Engine | null>(null);
@@ -35,18 +37,30 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     // if a model is already loaded, apply visibility immediately
     if (typeof showBody !== 'undefined' && modelRootRef.current) {
       const meshes = modelRootRef.current.getChildMeshes();
-      const patterns = [
-        'body', 'torso', 'skin', 'head', 'face', 'eye', 'eyelash', 'brow',
-        'neck', 'chest', 'arm', 'hand', 'finger', 'leg', 'foot', 'toe',
-        'shoulder', 'hip', 'thigh', 'calf', 'ankle', 'wrist', 'elbow', 'knee'
-      ];
+      // Determine per-model hide substrings when selectedModel is a known key
+      const isFilename = selectedModel.includes('.glb') || selectedModel.includes('.gltf');
+      const modelCfg = isFilename ? null : (GARMENT_MODELS as any)[selectedModel];
+      const perModelHide: string[] = (modelCfg && Array.isArray(modelCfg.hideMeshes) ? modelCfg.hideMeshes : []);
+      // Match whole-word body keywords (handles 'Joint (89)', 'JOINT', etc.)
+      const bodyNameRE = /\b(?:body|torso|skin|head|face|eye|eyelash|brow|neck|chest|arm|hand|finger|leg|foot|toe|shoulder|hip|thigh|calf|ankle|wrist|elbow|knee|joint|joints|hair|eyebrow|eyelid|iris|pupil|teeth|tongue|mouth|nostril)\b/i;
+      const nodeMatchesBody = (node: any) => {
+        let n = node;
+        while (n) {
+          const nm = (n.name || n.id || '') + '';
+          if (bodyNameRE.test(nm)) return true;
+          if (perModelHide.some((h) => (nm || '').toLowerCase().includes((h || '').toLowerCase()))) return true;
+          n = n.parent;
+        }
+        return false;
+      };
+
       meshes.forEach((m) => {
-        const lname = (m.name || '').toLowerCase();
-        const isBody = patterns.some((p) => lname.includes(p));
-        if (isBody) m.isVisible = !!showBody;
+        if (nodeMatchesBody(m)) {
+          m.isVisible = !!showBody;
+        }
       });
       // Also ensure specific eye/eyelash meshes are toggled explicitly
-      const explicitHideNames = ['eye_l', 'eye_r', 'eye_lashes_l', 'eye_lashes_r', 'eyelash_l', 'eyelash_r'];
+  const explicitHideNames = ['eye_l', 'eye_r', 'eye_lashes_l', 'eye_lashes_r', 'eyelash_l', 'eyelash_r', 'eye_l.', 'eye_r.'];
       meshes.forEach((m) => {
         const lname = (m.name || '').toLowerCase();
         if (explicitHideNames.includes(lname)) {
@@ -66,6 +80,9 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
   const scene = new Scene(engine);
     sceneRef.current = scene;
+  // root URL where model files are served from and the requested file name
+  const rootUrl = '/models/';
+  const file = selectedModel;
     // Fully transparent clear color so underlying content shows through the canvas
     scene.clearColor = new Color4(0, 0, 0, 0);
     // Avoid clearing the canvas on each frame if the page should show through
@@ -195,35 +212,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
       // ignore
     }
 
-    return () => {
-      window.removeEventListener('resize', resize);
-      scene.dispose();
-      engine.dispose();
-      // Note: we intentionally do NOT remove the inline background from the
-      // canvas/wrapper so caller styles remain in effect after unmount/mount
-      // cycles.
-      engineRef.current = null;
-      sceneRef.current = null;
-      modelRootRef.current = null;
-      shadowGenRef.current?.dispose();
-      shadowGenRef.current = null;
-    };
-  }, []);
-
-  // Load model when selection changes
-  useEffect(() => {
-    const scene = sceneRef.current;
-    if (!scene) return;
-
-    // Clear previous model children
-    if (modelRootRef.current) {
-      modelRootRef.current.getChildren().forEach((n) => (n as any).dispose?.());
-    }
-
-  const rootUrl = '/models/';
-  const file = selectedModel;
-
-    const load = async () => {
+  const load = async () => {
       try {
         // Strategy:
         // 1) Peek the first bytes to detect true GLB vs JSON glTF (some files are mislabeled .glb but are JSON)
@@ -307,7 +296,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
           }
         });
 
-        // Ensure the scene has a simple environment for PBR/Irradiance if none provided
+  // Ensure the scene has a simple environment for PBR/Irradiance if none provided
         try {
           // createDefaultEnvironment will create an environmentTexture suitable for PBR on supported Babylon versions
           if (typeof (scene as any).createDefaultEnvironment === 'function') {
@@ -340,24 +329,57 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
         // Frame the model: compute bounding box and align Y to ground
         const meshes = modelRootRef.current.getChildMeshes();
+        // Determine per-model hide substrings when selectedModel is a known key
+        const isFilename = selectedModel.includes('.glb') || selectedModel.includes('.gltf');
+        const modelCfg = isFilename ? null : (GARMENT_MODELS as any)[selectedModel];
+        const perModelHide: string[] = (modelCfg && Array.isArray(modelCfg.hideMeshes) ? modelCfg.hideMeshes : []);
+
         // Ensure body / eye visibility matches the current toggle right after load
         try {
           const show = typeof showBodyRef.current === 'undefined' ? true : !!showBodyRef.current;
-          const patterns = [
-            'body', 'torso', 'skin', 'head', 'face', 'eye', 'eyelash', 'brow',
-            'neck', 'chest', 'arm', 'hand', 'finger', 'leg', 'foot', 'toe',
-            'shoulder', 'hip', 'thigh', 'calf', 'ankle', 'wrist', 'elbow', 'knee'
-          ];
+          // Use regex-based ancestor-aware matching to catch nodes like "Joint (89)"
+          const bodyNameRE = /\b(?:body|torso|skin|head|face|eye|eyelash|brow|neck|chest|arm|hand|finger|leg|foot|toe|shoulder|hip|thigh|calf|ankle|wrist|elbow|knee|joint|joints|hair|eyebrow|eyelid|iris|pupil|teeth|tongue|mouth|nostril)\b/i;
           const explicitHideNames = ['eye_l', 'eye_r', 'eye_lashes_l', 'eye_lashes_r', 'eyelash_l', 'eyelash_r'];
+          const nodeMatchesBody = (node: any) => {
+            let n = node;
+            while (n) {
+              const nm = (n.name || n.id || '') + '';
+              if (bodyNameRE.test(nm)) return true;
+              if (perModelHide.some((h) => (nm || '').toLowerCase().includes((h || '').toLowerCase()))) return true;
+              n = n.parent;
+            }
+            return false;
+          };
+
           meshes.forEach((m) => {
             const lname = (m.name || '').toLowerCase();
             const lnameNorm = lname.replace(/[^a-z0-9]+/g, '_');
-            const isBody = patterns.some((p) => lname.includes(p));
-            const isExplicit = explicitHideNames.includes(lname) || explicitHideNames.includes(lnameNorm);
-            if (isBody || isExplicit) {
+            const isExplicit = explicitHideNames.includes(lname) || explicitHideNames.includes(lnameNorm) || perModelHide.some((h) => lname.includes((h || '').toLowerCase()));
+            if (isExplicit || nodeMatchesBody(m)) {
               m.isVisible = show;
             }
           });
+
+          // Development-only dump of mesh names and parent chains to help identify
+          // edge-case naming where exporters include odd tokens like "Joint (89)".
+          try {
+            if (debugDumpMeshes && process.env.NODE_ENV === 'development') {
+              // eslint-disable-next-line no-console
+              console.debug('BABYLON-MESH-DUMP for', selectedModel);
+              meshes.forEach((m) => {
+                const chain: string[] = [];
+                let n: any = m;
+                while (n) {
+                  chain.unshift((n.name || n.id || '').toString());
+                  n = n.parent;
+                }
+                // eslint-disable-next-line no-console
+                console.debug('mesh:', (m.name || m.id || '<unnamed>'), 'chain:', chain.join(' > '));
+              });
+            }
+          } catch (e) {
+            // ignore logging failures
+          }
         } catch (e) {
           // ignore
         }
@@ -407,6 +429,60 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     };
 
     load();
+
+    return () => {
+      try {
+        window.removeEventListener('resize', resize);
+      } catch (e) {
+        // ignore
+      }
+      try {
+        scene.dispose();
+      } catch (e) {
+        // ignore
+      }
+      try {
+        engine.dispose();
+      } catch (e) {
+        // ignore
+      }
+
+      // Safely attempt to toggle visibility on cleanup using available refs
+      try {
+        if (modelRootRef.current) {
+          const meshes = modelRootRef.current.getChildMeshes();
+          const explicitHideNames = ['eye_l', 'eye_r', 'eye_lashes_l', 'eye_lashes_r', 'eyelash_l', 'eyelash_r'];
+
+          // Determine per-model hide substrings when selectedModel is a known key
+          const isFilename = selectedModel.includes('.glb') || selectedModel.includes('.gltf');
+          const modelCfg = isFilename ? null : (GARMENT_MODELS as any)[selectedModel];
+          const perModelHide: string[] = (modelCfg && Array.isArray(modelCfg.hideMeshes) ? modelCfg.hideMeshes : []);
+
+          const bodyNameRE = /\b(?:body|torso|skin|head|face|eye|eyelash|brow|neck|chest|arm|hand|finger|leg|foot|toe|shoulder|hip|thigh|calf|ankle|wrist|elbow|knee|joint|joints)\b/i;
+          const nodeMatchesBodyOrModelHide = (node: any) => {
+            let n = node;
+            while (n) {
+              const nm = (n.name || n.id || '') + '';
+              if (bodyNameRE.test(nm)) return true;
+              if (perModelHide.some((h) => (nm || '').toLowerCase().includes((h || '').toLowerCase()))) return true;
+              n = n.parent;
+            }
+            return false;
+          };
+
+          meshes.forEach((m) => {
+            const lname = (m.name || '').toLowerCase();
+            const lnameNorm = lname.replace(/[^a-z0-9]+/g, '_');
+            const isExplicit = explicitHideNames.includes(lname) || explicitHideNames.includes(lnameNorm);
+            if (isExplicit || nodeMatchesBodyOrModelHide(m)) {
+              m.isVisible = !!showBodyRef.current;
+            }
+          });
+        }
+      } catch (e) {
+        // ignore cleanup visibility failures
+      }
+    };
   }, [selectedModel, autoRotate]);
 
   return (
