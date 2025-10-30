@@ -83,6 +83,15 @@ export async function loadGarmentModel(url: string, options: LoadOptions = {}): 
                 material.side = THREE.DoubleSide;
               }
 
+              // Ensure proper depth testing for garments to prevent see-through issues
+              material.depthTest = true;
+              material.depthWrite = true;
+
+              // Set alphaTest to prevent transparent pixels from interfering with depth
+              if (material.transparent || material.opacity < 1.0) {
+                material.alphaTest = 0.1;
+              }
+
               // Ensure texture color spaces are correct and set sensible filters
               const setTextureProps = (tex?: THREE.Texture | null, isColor = true) => {
                 if (!tex) return;
@@ -185,6 +194,26 @@ export function applyPanelMaterial(
 
       // Apply color
       material.color.set(color);
+
+      // Ensure garment materials render properly over body
+      material.depthTest = true;
+      material.depthWrite = true;
+      material.transparent = false; // Garments should be opaque by default
+
+      // Set render order to ensure garments render after body parts
+      child.renderOrder = 0; // Default render order for garments
+
+      // Make thin / decorative garment parts double-sided where appropriate
+      // (ruffles, flounces, capes, etc. often need double-sided shading)
+      const doubleSidedPatterns = ['ruffle', 'flounce', 'cape', 'cowl', 'drape', 'ruffles', 'flounces', 'lantern', 'waterfall', 'shorterwaterfall'];
+      try {
+        const lname = (child.name || '').toLowerCase();
+        if (doubleSidedPatterns.some((p) => lname.includes(p))) {
+          material.side = THREE.DoubleSide;
+        }
+      } catch (e) {
+        // ignore
+      }
 
       // Apply texture if provided
       if (texture) {
