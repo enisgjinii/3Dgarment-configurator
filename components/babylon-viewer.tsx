@@ -72,7 +72,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
   useEffect(() => {
     const canvas = canvasRef.current!;
-  const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, stencil: false, disableWebGL2Support: false, alpha: true });
+  const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, stencil: false, disableWebGL2Support: false, alpha: true, premultipliedAlpha: false });
   engineRef.current = engine;
   // Make the engine's internal canvas background transparent so the page
   // underneath can show through when the scene clear alpha is 0.
@@ -83,12 +83,12 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   // root URL where model files are served from and the requested file name
   const rootUrl = '/models/';
   const file = selectedModel;
-    // Fully transparent clear color so underlying content shows through the canvas
-    scene.clearColor = new Color4(0, 0, 0, 0);
-    // Avoid clearing the canvas on each frame if the page should show through
-    // — this matches using a transparent clearColor but ensures previously
-    // rendered page content remains visible when desired.
-    scene.autoClear = false;
+  // Fully transparent clear color so underlying content shows through the canvas
+  scene.clearColor = new Color4(0, 0, 0, 0);
+  // Keep the scene cleared every frame (with an alpha-clear) so the
+  // underlying page shows through reliably. Using premultipliedAlpha:false
+  // on the engine and a transparent clearColor produces true transparency.
+  scene.autoClear = true;
       // Force the canvas CSS background to transparent (use !important to override global styles)
     if (canvas) {
       // Make the canvas CSS background transparent so the GL clear alpha is visible
@@ -299,8 +299,11 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   // Ensure the scene has a simple environment for PBR/Irradiance if none provided
         try {
           // createDefaultEnvironment will create an environmentTexture suitable for PBR on supported Babylon versions
-          if (typeof (scene as any).createDefaultEnvironment === 'function') {
-            const envHelper = (scene as any).createDefaultEnvironment({ createGround: false, skyboxSize: 2000 });
+            if (typeof (scene as any).createDefaultEnvironment === 'function') {
+            // Disable the generated skybox so it doesn't draw an opaque background
+            // behind the model. We still allow generation of an environmentTexture
+            // for PBR lighting when available.
+            const envHelper = (scene as any).createDefaultEnvironment({ createGround: false, createSkybox: false });
             if (envHelper) {
               // Some Babylon versions attach the environmentTexture directly to the scene
               if ((envHelper as any).environmentTexture) {
