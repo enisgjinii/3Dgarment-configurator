@@ -116,6 +116,32 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
       scene.render();
     });
 
+    // Debug: log computed backgrounds and bounds so we can trace any layer
+    // that might still be showing a gray color behind the canvas.
+    try {
+      const elems = [
+        { name: 'documentElement', el: document.documentElement },
+        { name: 'body', el: document.body },
+        { name: 'configuratorRoot', el: canvas.closest('.flex') as HTMLElement | null },
+        { name: 'wrapper', el: wrapperRef.current },
+        { name: 'canvas', el: canvas },
+      ];
+
+      elems.forEach(({ name, el }) => {
+        if (!el) return;
+        const cs = window.getComputedStyle(el);
+        // eslint-disable-next-line no-console
+        console.debug('BG-DEBUG', name, {
+          background: cs.backgroundColor,
+          opacity: cs.opacity,
+          zIndex: cs.zIndex,
+          rect: el.getBoundingClientRect(),
+        });
+      });
+    } catch (e) {
+      // ignore
+    }
+
     return () => {
       window.removeEventListener('resize', resize);
       scene.dispose();
