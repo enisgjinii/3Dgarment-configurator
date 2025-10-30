@@ -2,7 +2,10 @@
 
 import { useEffect, useRef } from 'react';
 import type { FC } from 'react';
-import { Engine, Scene, ArcRotateCamera, Vector3, HemisphericLight, Color4, SceneLoader, MeshBuilder, StandardMaterial, Color3, TransformNode, AbstractMesh, AssetsManager, AssetContainer } from '@babylonjs/core';
+import { Engine, Scene, ArcRotateCamera, Vector3, HemisphericLight, Color4, SceneLoader, MeshBuilder, StandardMaterial, Color3, TransformNode, AbstractMesh, AssetsManager, AssetContainer, ImageProcessingConfiguration } from '@babylonjs/core';
+import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
+import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
+import { DefaultRenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline';
 import '@babylonjs/loaders/glTF';
 
 export interface BabylonViewerProps {
@@ -12,40 +15,98 @@ export interface BabylonViewerProps {
 
 const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = false }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<Engine | null>(null);
   const sceneRef = useRef<Scene | null>(null);
   const modelRootRef = useRef<TransformNode | null>(null);
+  const shadowGenRef = useRef<ShadowGenerator | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current!;
-    const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, stencil: false, disableWebGL2Support: false });
-    engineRef.current = engine;
+  const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, stencil: false, disableWebGL2Support: false, alpha: false });
+  engineRef.current = engine;
+  // Ensure the engine's internal canvas element has a white background so
+  // WebGL clears to white even if external CSS tries to make it transparent.
+  engine.getRenderingCanvas()?.style.setProperty('background-color', '#ffffff', 'important');
 
-    const scene = new Scene(engine);
+  const scene = new Scene(engine);
     sceneRef.current = scene;
     scene.clearColor = new Color4(1, 1, 1, 1);
+
+    // Ensure the page and canvas background are white for a clean studio look
+    const prevHtmlBg = typeof document !== 'undefined' ? document.documentElement.style.backgroundColor : '';
+    const prevBodyBg = typeof document !== 'undefined' ? document.body.style.backgroundColor : '';
+    if (typeof document !== 'undefined') {
+      document.documentElement.style.backgroundColor = '#ffffff';
+      document.body.style.backgroundColor = '#ffffff';
+    }
+    // Force the canvas CSS background to white (use !important to override global styles)
+    if (canvas) {
+      // Force the canvas to be opaque white so the viewer shows a consistent studio
+      // background regardless of global theme variables.
+      canvas.style.setProperty('background-color', '#ffffff', 'important');
+      // ensure canvas covers its container and has no gaps
+      canvas.style.display = 'block';
+    }
+
+    // Make the wrapper container opaque white as well. This is intended to be a
+    // permanent visual style for the viewer area (not removed on unmount).
+    if (wrapperRef.current) {
+      wrapperRef.current.style.setProperty('background-color', '#ffffff', 'important');
+    }
 
     const camera = new ArcRotateCamera('camera', Math.PI / 2, Math.PI / 2.5, 3.5, new Vector3(0, 1.2, 0), scene);
     camera.lowerRadiusLimit = 1.0;
     camera.upperRadiusLimit = 50;
     camera.attachControl(canvas, true);
 
+    // High-quality rendering tweaks
+    const setDPR = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      engine.setHardwareScalingLevel(1 / dpr);
+    };
+    setDPR();
+
+    // Tone mapping (ACES) and mild exposure for nicer highlights
+    scene.imageProcessingConfiguration.toneMappingEnabled = true;
+    scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
+    scene.imageProcessingConfiguration.exposure = 1.05;
+
+    // Subtle post-processing (FXAA) and multi-sampling if supported
+    const pipeline = new DefaultRenderingPipeline('defaultPipeline', true, scene, [camera]);
+    pipeline.fxaaEnabled = true;
+    pipeline.samples = 4;
+
     // Soft studio lighting
     new HemisphericLight('hemi1', new Vector3(0, 1, 0), scene);
+    // Directional light to produce soft shadows
+    const dirLight = new DirectionalLight('dir', new Vector3(-0.5, -1.0, -0.4), scene);
+    dirLight.position = new Vector3(5, 8, 5);
+    const shadowGen = new ShadowGenerator(1024, dirLight);
+    shadowGen.useBlurExponentialShadowMap = true;
+    shadowGen.blurKernel = 32;
+    shadowGen.transparencyShadow = true;
+    shadowGenRef.current = shadowGen;
 
     // Simple podium (optional)
-    const podium = MeshBuilder.CreateCylinder('podium', { diameter: 2.0, height: 0.12, tessellation: 64 }, scene);
-    podium.position = new Vector3(0, 0.06, 0);
+  const podium = MeshBuilder.CreateCylinder('podium', { diameter: 2.0, height: 0.12, tessellation: 64 }, scene);
+  // Place podium so its top sits at y=0, keeping it under the model without overlap
+  podium.position = new Vector3(0, -0.06, 0);
     const podiumMat = new StandardMaterial('podiumMat', scene);
     podiumMat.diffuseColor = new Color3(0.96, 0.96, 0.96);
+  podiumMat.specularColor = new Color3(0, 0, 0);
     podium.material = podiumMat;
     podium.isPickable = false;
+  podium.receiveShadows = true;
 
     // Container to optionally rotate model
     const modelRoot = new TransformNode('modelRoot', scene);
     modelRootRef.current = modelRoot;
 
-    const resize = () => engine.resize();
+    const resize = () => {
+      setDPR();
+      engine.resize();
+    };
     window.addEventListener('resize', resize);
 
     engine.runRenderLoop(() => {
@@ -59,9 +120,19 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
       window.removeEventListener('resize', resize);
       scene.dispose();
       engine.dispose();
+      if (typeof document !== 'undefined') {
+        document.documentElement.style.backgroundColor = prevHtmlBg || '';
+        document.body.style.backgroundColor = prevBodyBg || '';
+      }
+      // Note: we intentionally do NOT remove the inline white background from
+      // the canvas/wrapper so the viewer remains white even after unmount/mount
+      // cycles. Page-level background changes (document/html/body) are still
+      // restored to their previous values above.
       engineRef.current = null;
       sceneRef.current = null;
       modelRootRef.current = null;
+      shadowGenRef.current?.dispose();
+      shadowGenRef.current = null;
     };
   }, []);
 
@@ -130,6 +201,19 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
           }
         });
 
+        // Improve texture quality globally
+        scene.textures.forEach((t) => (t.anisotropicFilteringLevel = Math.min(8, scene.getEngine().getCaps().maxAnisotropy)));
+
+        // Enable soft shadows on meshes, if any
+        const sg = shadowGenRef.current;
+        if (sg) {
+          const meshes = modelRootRef.current.getChildMeshes() as AbstractMesh[];
+          meshes.forEach((m) => {
+            m.receiveShadows = true;
+            sg.addShadowCaster(m);
+          });
+        }
+
         // Frame the model: compute bounding box and align Y to ground
         const meshes = modelRootRef.current.getChildMeshes();
         if (meshes.length > 0) {
@@ -181,8 +265,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   }, [selectedModel, autoRotate]);
 
   return (
-    <div className="flex-1 relative bg-white">
-      <canvas ref={canvasRef} className="w-full h-full" />
+    <div ref={wrapperRef} className="flex-1 relative bg-white" style={{ backgroundColor: '#ffffff' }}>
+      <canvas ref={canvasRef} className="w-full h-full bg-white" style={{ backgroundColor: '#ffffff' }} />
     </div>
   );
 };
