@@ -12,7 +12,6 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 interface LazyCanvasProps {
   config: GarmentConfig;
   selectedModel: string;
-  showBody?: boolean;
   onPanelTouch?: (panelKey: string | null) => void;
   autoRotate?: boolean;
   onRendererReady?: (renderer: THREE.WebGLRenderer | undefined) => void;
@@ -22,14 +21,12 @@ function CanvasContent({
   config,
   selectedModel,
   setRenderer,
-  showBody,
   onPanelTouch,
   autoRotate,
 }: {
   config: GarmentConfig;
   selectedModel: string;
   setRenderer: (renderer: THREE.WebGLRenderer) => void;
-  showBody?: boolean;
   onPanelTouch?: (panelKey: string | null) => void;
   autoRotate?: boolean;
 }) {
@@ -76,7 +73,6 @@ function CanvasContent({
       <GarmentScene
         config={config}
         modelKey={selectedModel}
-        showBody={!!showBody}
         onCenterChange={handleCenterChange}
         onPanelTouch={onPanelTouch}
         autoRotate={!!autoRotate}
@@ -101,7 +97,7 @@ function CanvasContent({
   );
 }
 
-export function LazyCanvas({ config, selectedModel, showBody = false, onPanelTouch, autoRotate = false, onRendererReady }: LazyCanvasProps) {
+export function LazyCanvas({ config, selectedModel, onPanelTouch, autoRotate = false, onRendererReady }: LazyCanvasProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [_renderer, setRenderer] = useState<THREE.WebGLRenderer | undefined>(undefined);
 
@@ -149,7 +145,6 @@ export function LazyCanvas({ config, selectedModel, showBody = false, onPanelTou
             config={config}
             selectedModel={selectedModel}
             setRenderer={handleSetRenderer}
-            showBody={showBody}
             onPanelTouch={onPanelTouch}
             autoRotate={autoRotate}
           />

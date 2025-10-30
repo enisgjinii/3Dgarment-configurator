@@ -76,20 +76,13 @@ export async function loadGarmentModel(url: string, options: LoadOptions = {}): 
             materials.forEach((mat) => {
               const material = mat as THREE.MeshStandardMaterial;
 
-              // Respect exported doubleSided flag unless overridden by options
+              // Display materials exactly as authored by the model.
+              // Only honor explicit caller overrides; otherwise do not modify
+              // side, depthTest/depthWrite, or alpha settings.
               if (options.forceDoubleSide) {
                 material.side = THREE.DoubleSide;
               } else if (Array.isArray(options.doubleSideMeshNames) && options.doubleSideMeshNames.includes(child.name)) {
                 material.side = THREE.DoubleSide;
-              }
-
-              // Ensure proper depth testing for garments to prevent see-through issues
-              material.depthTest = true;
-              material.depthWrite = true;
-
-              // Set alphaTest to prevent transparent pixels from interfering with depth
-              if (material.transparent || material.opacity < 1.0) {
-                material.alphaTest = 0.1;
               }
 
               // Ensure texture color spaces are correct and set sensible filters

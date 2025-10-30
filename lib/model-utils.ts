@@ -41,9 +41,13 @@ export function fixModelRenderingIssues(
 
         if (!material) return;
 
-        const childName = child.name?.toLowerCase() || '';
-        const isBodyPart = isBodyMesh(childName);
-        const isGarmentPart = isGarmentMesh(childName);
+    const childName = child.name?.toLowerCase() || '';
+    const isBodyPart = isBodyMesh(childName);
+    // Treat everything that is NOT body as garment by default. Some models use
+    // generic names (e.g. Object_2, Mesh_0) for clothing meshes which won't
+    // match our garment heuristics and would otherwise keep incorrect
+    // transparency/depth defaults, causing the body to show through.
+    const isGarmentPart = !isBodyPart || isGarmentMesh(childName);
 
         if (debug) {
             console.log(`Processing mesh: ${child.name}, isBody: ${isBodyPart}, isGarment: ${isGarmentPart}`);
@@ -53,9 +57,25 @@ export function fixModelRenderingIssues(
         if (fixTransparency) {
             if (isGarmentPart) {
                 // Garments should be opaque by default
-                material.transparent = false;
+                const usesAlpha = material.transparent || material.alphaTest > 0 || !!(material as any).alphaMap;
+                // If the garment uses alpha, switch to cutout with an opacity mask (alphaTest)
+                // so depth writes happen and the body won't bleed through.
+                if (usesAlpha) {
+                    material.transparent = false; // force opaque pipeline
+                    material.alphaTest = Math.max(material.alphaTest ?? 0, 0.5);
+                    // Provide a depth pre-pass equivalent via customDepthMaterial respecting the alpha mask
+                    const depthMat = new THREE.MeshDepthMaterial({
+                        depthPacking: THREE.RGBADepthPacking,
+                        alphaTest: material.alphaTest,
+                    });
+                    (depthMat as any).map = (material as any).map ?? null;
+                    (depthMat as any).alphaMap = (material as any).alphaMap ?? null;
+                    mesh.customDepthMaterial = depthMat;
+                } else {
+                    material.transparent = false;
+                    material.alphaTest = 0.0;
+                }
                 material.opacity = 1.0;
-                material.alphaTest = 0;
                 material.depthTest = true;
                 material.depthWrite = true;
             } else if (isBodyPart) {
@@ -74,7 +94,8 @@ export function fixModelRenderingIssues(
                 mesh.renderOrder = -10;
             } else if (isGarmentPart) {
                 // Garments render after body parts
-                mesh.renderOrder = 0;
+                // Use a high renderOrder similar to a "3000+" queue so garments always draw after body
+                mesh.renderOrder = 3000;
             }
         }
 

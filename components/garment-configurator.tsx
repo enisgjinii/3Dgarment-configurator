@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { ConfiguratorControls } from './configurator-controls';
-import { LazyCanvas } from './lazy-canvas';
+import BabylonViewer from './babylon-viewer';
 import type { GarmentConfig } from '@/lib/types/garment';
-import type * as THREE from 'three';
+// Babylon viewer does not expose a renderer; we keep the UI simple
 
 interface GarmentConfiguratorProps {
   initialConfig?: GarmentConfig | null;
@@ -12,10 +12,9 @@ interface GarmentConfiguratorProps {
 
 export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps) {
   const [selectedModel, setSelectedModel] = useState('neck-scoop_sleeve-ruffle_skirt-drawstring.glb');
-  const [showBody, setShowBody] = useState(false);
   const [autoRotate, setAutoRotate] = useState(false);
   const [activeSection, setActiveSection] = useState('');
-  const [renderer, setRenderer] = useState<THREE.WebGLRenderer | undefined>(undefined);
+  // no renderer reference needed
   const [config, setConfig] = useState<GarmentConfig>({
     body: { color: '#ffffff', texture: null },
     sleeves: { color: '#ffffff', texture: null },
@@ -47,22 +46,11 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
 
   const handleAutoRotateChange = (newAutoRotate: boolean) => {
     setAutoRotate(newAutoRotate);
-    if (newAutoRotate) {
-      setShowBody(false);
-    }
   };
 
-  const handleShowBodyChange = (v: boolean) => {
-    // Prevent enabling the body when autorotate is active
-    if (v && autoRotate) return;
-    setShowBody(v);
-  };
-
-  const handlePanelTouch = (panelKey: string | null) => {
+  const handlePanelTouch = (_panelKey: string | null) => {
     // Open the colors section and ensure controls are visible on mobile
     setActiveSection('colors');
-    // If the touched panel is body, ensure the body is visible
-    if (panelKey === 'body' && !autoRotate) setShowBody(true);
 
     // On mobile, automatically close the sheet shortly after selection so user returns to the model
     if (typeof window !== 'undefined' && window.innerWidth <= 768) {
@@ -70,7 +58,7 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
     }
 
     // TODO: could also set a focusedPanel state to scroll/highlight the specific panel in controls
-    console.log('Panel touched:', panelKey);
+    // noop in Babylon viewer for now
   };
   return (
     <div className="flex w-full h-full bg-background">
@@ -79,22 +67,13 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
         onChange={setConfig}
         selectedModel={selectedModel}
         onModelChange={setSelectedModel}
-        showBody={showBody}
-        onShowBodyChange={handleShowBodyChange}
         autoRotate={autoRotate}
         onAutoRotateChange={handleAutoRotateChange}
         activeSection={activeSection}
         onSectionChange={(section) => setActiveSection((prev) => (prev === section ? '' : section))}
       />
 
-      <LazyCanvas
-        config={config}
-        selectedModel={selectedModel}
-        showBody={showBody}
-        onPanelTouch={handlePanelTouch}
-        autoRotate={autoRotate}
-        onRendererReady={(r) => setRenderer(r)}
-      />
+      <BabylonViewer selectedModel={selectedModel} autoRotate={autoRotate} />
     </div>
   );
 }

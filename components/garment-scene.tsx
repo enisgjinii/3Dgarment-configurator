@@ -13,9 +13,8 @@ import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import type { GarmentConfig } from '@/lib/types/garment';
-import { applyPanelMaterial } from '@/lib/garment-loader';
 import { GARMENT_MODELS } from '@/lib/garment-models';
-import { fixModelRenderingIssues, getModelDiagnostics } from '@/lib/model-utils';
+import { getModelDiagnostics } from '@/lib/model-utils';
 import { LogoDecal } from './logo-decal';
 import type { Group } from 'three';
 import { Podium } from './podium';
@@ -23,7 +22,6 @@ import { Podium } from './podium';
 interface GarmentSceneProps {
   config: GarmentConfig;
   modelKey?: string;
-  showBody?: boolean;
   onCenterChange?: (center: THREE.Vector3) => void;
   onPanelTouch?: (panelKey: string | null) => void;
   autoRotate?: boolean;
@@ -32,7 +30,6 @@ interface GarmentSceneProps {
 export function GarmentScene({
   config,
   modelKey = 'default',
-  showBody = true,
   onCenterChange,
   onPanelTouch,
   autoRotate = false,
@@ -147,212 +144,7 @@ export function GarmentScene({
     });
   }, [model]);
 
-  // helper to set visibility of body parts
-  const setBodyVisibility = useCallback(
-    (root: THREE.Object3D | null, visible: boolean) => {
-      if (!root) return;
-      // If modelConfig has explicit panel names for body, use those
-      const names: string[] = (modelConfig && modelConfig.panels && modelConfig.panels.body) || [];
-
-      // Common alternate parts that should toggle with "Show Body"
-      const bodyRelatedPatterns = [
-        'body',
-        'torso',
-        'skin',
-        'head',
-        'face',
-        'eye',
-        'eyelash',
-        'eyelashes',
-        'brow',
-        'eyebrow',
-        'eye_l',
-        'eye_r',
-        'eyeleft',
-        'eyeright',
-        'neck',
-        'chest',
-        'arm',
-        'hand',
-        'finger',
-        'leg',
-        'foot',
-        'toe',
-        'shoulder',
-        'hip',
-        'thigh',
-        'calf',
-        'ankle',
-        'wrist',
-        'elbow',
-        'knee',
-        'spine',
-        'pelvis',
-        'ribcage',
-        'skull',
-        'jaw',
-        'chin',
-        'forehead',
-        'cheek',
-        'nose',
-        'mouth',
-        'lip',
-        'ear',
-        'hair',
-        'scalp',
-      ];
-
-      root.traverse((child) => {
-        if (!child.name) return;
-        const lname = child.name.toLowerCase();
-        // match by explicit names or fallback to containing common body-related tokens
-        const matchesExplicit =
-          names.length > 0 && names.some((n) => n === child.name || n.toLowerCase() === lname);
-        const matchesFallback = bodyRelatedPatterns.some((p) => lname.includes(p));
-
-        if (matchesExplicit || matchesFallback) {
-          // animate opacity on meshes for a nicer transition
-          // @ts-ignore
-          if (child instanceof THREE.Mesh) {
-            const mesh = child as THREE.Mesh;
-            const rawMaterials = mesh.material;
-            const materialArray = Array.isArray(rawMaterials) ? rawMaterials : [rawMaterials];
-
-            const ensuredMaterials: THREE.MeshStandardMaterial[] = [];
-
-            materialArray.forEach((mat, idx) => {
-              let material = mat as THREE.MeshStandardMaterial;
-              if (!material) return;
-
-              // Clone material if not already cloned to avoid affecting other meshes
-              if (!material.userData.isCloned) {
-                const cloned = material.clone();
-                cloned.userData = { ...material.userData, isCloned: true };
-                if (Array.isArray(mesh.material)) {
-                  (mesh.material as THREE.MeshStandardMaterial[])[idx] = cloned;
-                } else {
-                  mesh.material = cloned;
-                }
-                material = cloned;
-              }
-
-              material.transparent = true;
-
-              if (!material.userData._savedVis) {
-                material.userData._savedVis = {
-                  colorWrite: typeof material.colorWrite === 'boolean' ? material.colorWrite : true,
-                  depthWrite: typeof material.depthWrite === 'boolean' ? material.depthWrite : true,
-                  opacity: typeof material.opacity === 'number' ? material.opacity : 1,
-                  renderOrder: typeof mesh.renderOrder === 'number' ? mesh.renderOrder : 0,
-                };
-              }
-
-              ensuredMaterials.push(material);
-            });
-
-            if (ensuredMaterials.length === 0) {
-              return;
-            }
-
-            if (mesh.userData._savedBodyVisible === undefined) {
-              mesh.userData._savedBodyVisible = mesh.visible;
-            }
-
-            const primaryMaterial = ensuredMaterials[0];
-            const savedVisPrimary = primaryMaterial.userData._savedVis;
-            const savedOpacity = savedVisPrimary?.opacity ?? 1;
-
-            const savedMeshVisible = mesh.userData._savedBodyVisible as boolean;
-            const savedRenderOrder = savedVisPrimary?.renderOrder ?? -10;
-
-            // Set render order and depth testing to ensure proper layering
-            mesh.renderOrder = visible ? savedRenderOrder : 1000;
-            ensuredMaterials.forEach((material) => {
-              material.depthTest = true;
-            });
-
-            const currentOpacity = typeof primaryMaterial.opacity === 'number'
-              ? primaryMaterial.opacity
-              : visible
-                ? 0
-                : savedOpacity;
-            const targetOpacity = visible ? savedOpacity : 0;
-
-            if (visible) {
-              ensuredMaterials.forEach((material) => {
-                const saved = material.userData._savedVis || {};
-                material.colorWrite = saved.colorWrite ?? true;
-                material.depthWrite = saved.depthWrite ?? true;
-                material.userData._keepVisibleForDepth = false;
-              });
-              mesh.visible = savedMeshVisible ?? true;
-            } else {
-              ensuredMaterials.forEach((material) => {
-                material.colorWrite = false;
-                material.depthWrite = true;
-                material.userData._keepVisibleForDepth = true;
-              });
-              mesh.visible = true;
-            }
-
-            ensuredMaterials.forEach((material) => {
-              material.opacity = currentOpacity;
-            });
-
-            // Cancel any running animation on this mesh
-            const running = (mesh.userData && mesh.userData._fadeAnim) as number | undefined;
-            if (running) cancelAnimationFrame(running);
-
-            const start = performance.now();
-            const duration = 260; // ms
-            const from = currentOpacity;
-            const to = targetOpacity;
-
-            const applyVisibility = (opacity: number) => {
-              ensuredMaterials.forEach((material) => {
-                material.opacity = opacity;
-                material.needsUpdate = true;
-              });
-              const keepVisible = ensuredMaterials.some((mat) => mat.userData._keepVisibleForDepth === true);
-              mesh.visible = keepVisible || opacity > 0.001;
-            };
-
-            if (Math.abs(from - to) < 0.01) {
-              applyVisibility(to);
-              return;
-            }
-
-            const tick = (now: number) => {
-              const t = Math.min(1, (now - start) / duration);
-              const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-              const nextOpacity = from + (to - from) * eased;
-              applyVisibility(nextOpacity);
-
-              if (t < 1) {
-                // @ts-ignore
-                mesh.userData._fadeAnim = requestAnimationFrame(tick);
-              } else {
-                // @ts-ignore
-                mesh.userData._fadeAnim = undefined;
-              }
-            };
-
-            // @ts-ignore
-            mesh.userData._fadeAnim = requestAnimationFrame(tick);
-          } else {
-            // for non-mesh objects fallback to visible toggle
-            // @ts-ignore
-            child.visible = visible;
-          }
-        }
-      });
-
-      if (groupRef.current) {
-        // Avoid forcing camera resets during visibility fades; let controls handle view.
-      }
-    },
-    [modelConfig],
-  );
+  // No body visibility overrides; we render the model as authored keeping full hierarchy.
 
   // Center model horizontally only, keep vertical relationships intact
   useLayoutEffect(() => {
@@ -386,48 +178,16 @@ export function GarmentScene({
 
   useEffect(() => {
     const root = modelRef.current;
-    if (!root) {
-      return;
-    }
+    if (!root) return;
 
-    // Fix common rendering issues first
-    fixModelRenderingIssues(root, {
-      fixTransparency: true,
-      fixRenderOrder: true,
-      fixNormals: true,
-      debug: process.env.NODE_ENV === 'development',
-    });
-
-    // Apply materials to all parts
-    applyPanelMaterial(root, modelConfig.panels.body, config.body.color, config.body.texture);
-    applyPanelMaterial(
-      root,
-      modelConfig.panels.sleeves,
-      config.sleeves.color,
-      config.sleeves.texture,
-    );
-    applyPanelMaterial(
-      root,
-      modelConfig.panels.neckTrim,
-      config.neckTrim.color,
-      config.neckTrim.texture,
-    );
-
-    // Debug: Log model diagnostics for troubleshooting
+    // Optionally log diagnostics in development to help inspect hierarchy
     if (process.env.NODE_ENV === 'development') {
       const diagnostics = getModelDiagnostics(root);
       console.log(`Model ${modelKey} diagnostics:`, diagnostics);
-
-      if (diagnostics.materialIssues.length > 0) {
-        console.warn(`Material issues found in ${modelKey}:`, diagnostics.materialIssues);
-      }
     }
 
-    // Control body visibility
-    setBodyVisibility(root, !!showBody);
-
     setModelLoaded(true);
-  }, [config, modelConfig, model, setBodyVisibility, showBody]);
+  }, [model, modelKey]);
 
   useEffect(() => {
     setModelLoaded(false);
@@ -440,21 +200,7 @@ export function GarmentScene({
     }
   }, [modelKey]);
 
-  // react to showBody changes and toggle visibility live
-  useEffect(() => {
-    const root = modelRef.current;
-    if (!root) return;
-    setBodyVisibility(root, !!showBody);
-
-    // Ensure all body parts have matrixAutoUpdate enabled so they inherit parent rotation
-    root.traverse((child) => {
-      if (child.name && (child.name.toLowerCase().includes('body') ||
-        child.name.toLowerCase().includes('eye') ||
-        child.name.toLowerCase().includes('lash'))) {
-        (child as any).matrixAutoUpdate = true;
-      }
-    });
-  }, [showBody, setBodyVisibility]);
+  // No showBody reactivity needed.
 
   // Handle pointer/tap on meshes to identify panel touched
   const handlePointerDown = useCallback(
@@ -529,9 +275,10 @@ export function GarmentScene({
         const { box, size, center } = getSafeBounds(contentRef.current);
         const maxDim = Math.max(size.x, size.y, size.z);
         const fov = camera.fov * (Math.PI / 180);
-        const computedZ = Math.abs(maxDim / 2 / Math.tan(fov / 2)) * 1.8;
-        // Ensure a sensible non-zero distance even for empty/very small bounds
-        const cameraZ = Math.max(2.5, isFinite(computedZ) ? computedZ : 5);
+  // Move camera a bit further to ensure full model framing across variants
+  const computedZ = Math.abs(maxDim / 2 / Math.tan(fov / 2)) * 2.2;
+  // Ensure a sensible non-zero distance even for empty/very small bounds
+  const cameraZ = Math.max(3.5, isFinite(computedZ) ? computedZ : 6);
         const safeY = isFinite(center.y)
           ? center.y
           : isFinite(box.min.y) && isFinite(box.max.y)

@@ -7,7 +7,6 @@ import { ModelSelector } from './model-selector';
 import { TextureSelector } from './texture-selector';
 import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Checkbox } from './ui/checkbox';
 import type { GarmentConfig } from '@/lib/types/garment';
 
 interface ConfiguratorControlsProps {
@@ -15,8 +14,6 @@ interface ConfiguratorControlsProps {
   onChange: (config: GarmentConfig) => void;
   selectedModel: string;
   onModelChange: (model: string) => void;
-  showBody?: boolean;
-  onShowBodyChange?: (v: boolean) => void;
   autoRotate?: boolean;
   onAutoRotateChange?: (v: boolean) => void;
   activeSection?: string;
@@ -28,8 +25,6 @@ export function ConfiguratorControls({
   onChange,
   selectedModel,
   onModelChange,
-  showBody = false,
-  onShowBodyChange,
   autoRotate = false,
   onAutoRotateChange,
   activeSection = '',
@@ -62,28 +57,6 @@ export function ConfiguratorControls({
       />
 
       <div className="mt-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-medium">Show Body</span>
-          <button
-            type="button"
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
-              showBody ? 'bg-primary' : 'bg-input'
-            }`}
-            onClick={() => onShowBodyChange && onShowBodyChange(!showBody)}
-            disabled={autoRotate}
-          >
-            <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${
-                showBody ? 'translate-x-6' : 'translate-x-1'
-              }`}
-            />
-          </button>
-        </div>
-        
-        {autoRotate && (
-          <div className="text-xs text-muted-foreground ml-2">(disabled while auto-rotate is on)</div>
-        )}
-
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium">Auto-rotate model</span>
           <button

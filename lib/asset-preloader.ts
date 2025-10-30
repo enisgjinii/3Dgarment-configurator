@@ -19,9 +19,14 @@ export async function preloadCriticalAssets(): Promise<void> {
 
   // Preload common textures
   promises.push(
-    preloadCommonTextures()
-      .then(() => console.log('Common textures preloaded'))
-      .catch((err) => console.warn('Failed to preload textures:', err)),
+    (async () => {
+      try {
+        await preloadCommonTextures();
+        console.log('Common textures preloaded');
+      } catch (err: unknown) {
+        console.warn('Failed to preload textures:', err);
+      }
+    })(),
   );
 
   await Promise.allSettled(promises);
@@ -65,14 +70,15 @@ export function checkWebGLSupport(): { supported: boolean; version: number } {
  */
 export function getPerformanceTier(): 'high' | 'medium' | 'low' {
   const canvas = document.createElement('canvas');
-  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  const gl = (canvas.getContext('webgl') as WebGLRenderingContext | null) ||
+    (canvas.getContext('experimental-webgl') as WebGLRenderingContext | null);
 
   if (!gl) return 'low';
 
   // Check for high-end GPU
-  const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+  const debugInfo = (gl as WebGLRenderingContext).getExtension('WEBGL_debug_renderer_info' as any) as any;
   if (debugInfo) {
-    const renderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+    const renderer = (gl as WebGLRenderingContext).getParameter((debugInfo as any).UNMASKED_RENDERER_WEBGL as number) as string;
     if (renderer.includes('NVIDIA') || renderer.includes('AMD') || renderer.includes('Apple')) {
       return 'high';
     }
