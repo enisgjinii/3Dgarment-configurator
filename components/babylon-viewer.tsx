@@ -23,6 +23,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   const sceneRef = useRef<Scene | null>(null);
   const modelRootRef = useRef<TransformNode | null>(null);
   const shadowGenRef = useRef<ShadowGenerator | null>(null);
+  // store original visibility per-mesh so we can restore when toggling showBody
+  const savedVisibilityRef = useRef<Map<number, boolean>>(new Map());
   const autoRotateRef = useRef<boolean>(autoRotate);
   const showBodyRef = useRef<boolean | undefined>(undefined);
 
@@ -37,36 +39,39 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     // if a model is already loaded, apply visibility immediately
     if (typeof showBody !== 'undefined' && modelRootRef.current) {
       const meshes = modelRootRef.current.getChildMeshes();
-      // Determine per-model hide substrings when selectedModel is a known key
-      const isFilename = selectedModel.includes('.glb') || selectedModel.includes('.gltf');
-      const modelCfg = isFilename ? null : (GARMENT_MODELS as any)[selectedModel];
-      const perModelHide: string[] = (modelCfg && Array.isArray(modelCfg.hideMeshes) ? modelCfg.hideMeshes : []);
-      // Match whole-word body keywords (handles 'Joint (89)', 'JOINT', etc.)
-      const bodyNameRE = /\b(?:body|torso|skin|head|face|eye|eyelash|brow|neck|chest|arm|hand|finger|leg|foot|toe|shoulder|hip|thigh|calf|ankle|wrist|elbow|knee|joint|joints|hair|eyebrow|eyelid|iris|pupil|teeth|tongue|mouth|nostril)\b/i;
-      const nodeMatchesBody = (node: any) => {
-        let n = node;
-        while (n) {
-          const nm = (n.name || n.id || '') + '';
-          if (bodyNameRE.test(nm)) return true;
-          if (perModelHide.some((h) => (nm || '').toLowerCase().includes((h || '').toLowerCase()))) return true;
-          n = n.parent;
-        }
-        return false;
+
+      // Helper: keep only meshes whose name contains 'cloth' (case-insensitive)
+      const isCloth = (m: any) => {
+        const lname = ((m.name || m.id) + '').toLowerCase();
+        return lname.includes('cloth');
       };
 
-      meshes.forEach((m) => {
-        if (nodeMatchesBody(m)) {
-          m.isVisible = !!showBody;
-        }
-      });
-      // Also ensure specific eye/eyelash meshes are toggled explicitly
-  const explicitHideNames = ['eye_l', 'eye_r', 'eye_lashes_l', 'eye_lashes_r', 'eyelash_l', 'eyelash_r', 'eye_l.', 'eye_r.'];
-      meshes.forEach((m) => {
-        const lname = (m.name || '').toLowerCase();
-        if (explicitHideNames.includes(lname)) {
-          m.isVisible = !!showBody;
-        }
-      });
+      if (!showBody) {
+        // Hide everything except cloth. Save original visibility so we can restore later.
+        meshes.forEach((m) => {
+          try {
+            savedVisibilityRef.current.set(m.uniqueId, m.isVisible);
+            m.isVisible = !!isCloth(m);
+          } catch (e) {
+            // ignore
+          }
+        });
+      } else {
+        // Restore saved visibility states where available, otherwise default to visible
+        meshes.forEach((m) => {
+          try {
+            const key = m.uniqueId;
+            if (savedVisibilityRef.current.has(key)) {
+              m.isVisible = !!savedVisibilityRef.current.get(key);
+            } else {
+              m.isVisible = true;
+            }
+          } catch (e) {
+            // ignore
+          }
+        });
+        savedVisibilityRef.current.clear();
+      }
     }
   }, [showBody]);
 
@@ -111,7 +116,9 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
     // High-quality rendering tweaks
     const setDPR = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Allow higher device pixel ratios on high-density displays for better fidelity.
+      // Cap to 3 to avoid unbounded GPU cost on extreme DPRs.
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
       engine.setHardwareScalingLevel(1 / dpr);
     };
     setDPR();
@@ -131,7 +138,14 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     // Subtle post-processing (FXAA) and multi-sampling if supported
     const pipeline = new DefaultRenderingPipeline('defaultPipeline', true, scene, [camera]);
     pipeline.fxaaEnabled = true;
-    pipeline.samples = 4;
+    // Try to increase MSAA samples for crisper edges on capable devices. Fall back to 4 if not supported.
+    try {
+      const caps: any = engine.getCaps ? engine.getCaps() : {};
+      const maxMSAA = caps && (caps.maxMSAASamples || caps.maxSamples || 8) || 8;
+      pipeline.samples = Math.min(8, maxMSAA);
+    } catch (e) {
+      pipeline.samples = 4;
+    }
 
     // Soft studio lighting
     new HemisphericLight('hemi1', new Vector3(0, 1, 0), scene);
@@ -140,16 +154,17 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     dirLight.position = new Vector3(5, 8, 5);
     // Choose a shadow map size based on device capabilities but prefer higher quality
     const maxTex = engine.getCaps()?.maxTextureSize || 4096;
-    const shadowMapSize = Math.min(2048, maxTex);
+    // Prefer higher-resolution shadow maps when possible for sharper contact shadows
+    const shadowMapSize = Math.min(4096, maxTex);
     const shadowGen = new ShadowGenerator(shadowMapSize, dirLight);
     shadowGen.useBlurExponentialShadowMap = true;
     // Higher blur kernel yields softer, more natural shadows (costlier)
-    shadowGen.blurKernel = 64;
+    shadowGen.blurKernel = 128;
     // Use kernel blur if available for smoother results
     try {
       // newer Babylon versions offer useKernelBlur/kernel
       (shadowGen as any).useKernelBlur = true;
-      (shadowGen as any).kernel = 32;
+      (shadowGen as any).kernel = 64;
     } catch (e) {
       // ignore if not present
     }
@@ -268,7 +283,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
         scene.textures.forEach((t) => {
           try {
             const maxAniso = scene.getEngine().getCaps().maxAnisotropy || 8;
-            t.anisotropicFilteringLevel = Math.min(8, maxAniso);
+            // Use the maximum supported anisotropy for crisp texture detail at grazing angles
+            t.anisotropicFilteringLevel = maxAniso;
 
             // Prefer trilinear sampling where available for smoother mip transitions
             try {
@@ -304,7 +320,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
             // behind the model. We still allow generation of an environmentTexture
             // for PBR lighting when available.
             const envHelper = (scene as any).createDefaultEnvironment({ createGround: false, createSkybox: false });
-            if (envHelper) {
+              if (envHelper) {
               // Some Babylon versions attach the environmentTexture directly to the scene
               if ((envHelper as any).environmentTexture) {
                 scene.environmentTexture = (envHelper as any).environmentTexture;
@@ -314,6 +330,15 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
                 scene.environmentTexture = (envHelper as any).generatedScene.environmentTexture;
               }
               scene.environmentIntensity = 1.0;
+            }
+            // If an environment texture exists, ensure it's sampled at high anisotropy too
+            try {
+              const maxAnisoEnv = scene.getEngine().getCaps().maxAnisotropy || 8;
+              if (scene.environmentTexture && (scene.environmentTexture as any).anisotropicFilteringLevel !== undefined) {
+                (scene.environmentTexture as any).anisotropicFilteringLevel = maxAnisoEnv;
+              }
+            } catch (e) {
+              // ignore
             }
           }
         } catch (e) {
@@ -337,31 +362,40 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
         const modelCfg = isFilename ? null : (GARMENT_MODELS as any)[selectedModel];
         const perModelHide: string[] = (modelCfg && Array.isArray(modelCfg.hideMeshes) ? modelCfg.hideMeshes : []);
 
-        // Ensure body / eye visibility matches the current toggle right after load
+        // Ensure visibility matches the current showBody toggle right after load.
+        // New behavior: when showBody is false, hide everything except meshes whose
+        // name contains 'cloth' (case-insensitive). When re-enabling, restore saved visibility.
         try {
           const show = typeof showBodyRef.current === 'undefined' ? true : !!showBodyRef.current;
-          // Use regex-based ancestor-aware matching to catch nodes like "Joint (89)"
-          const bodyNameRE = /\b(?:body|torso|skin|head|face|eye|eyelash|brow|neck|chest|arm|hand|finger|leg|foot|toe|shoulder|hip|thigh|calf|ankle|wrist|elbow|knee|joint|joints|hair|eyebrow|eyelid|iris|pupil|teeth|tongue|mouth|nostril)\b/i;
-          const explicitHideNames = ['eye_l', 'eye_r', 'eye_lashes_l', 'eye_lashes_r', 'eyelash_l', 'eyelash_r'];
-          const nodeMatchesBody = (node: any) => {
-            let n = node;
-            while (n) {
-              const nm = (n.name || n.id || '') + '';
-              if (bodyNameRE.test(nm)) return true;
-              if (perModelHide.some((h) => (nm || '').toLowerCase().includes((h || '').toLowerCase()))) return true;
-              n = n.parent;
-            }
-            return false;
+          const isCloth = (m: any) => {
+            const lname = ((m.name || m.id) + '').toLowerCase();
+            return lname.includes('cloth');
           };
 
-          meshes.forEach((m) => {
-            const lname = (m.name || '').toLowerCase();
-            const lnameNorm = lname.replace(/[^a-z0-9]+/g, '_');
-            const isExplicit = explicitHideNames.includes(lname) || explicitHideNames.includes(lnameNorm) || perModelHide.some((h) => lname.includes((h || '').toLowerCase()));
-            if (isExplicit || nodeMatchesBody(m)) {
-              m.isVisible = show;
-            }
-          });
+          if (!show) {
+            meshes.forEach((m) => {
+              try {
+                savedVisibilityRef.current.set(m.uniqueId, m.isVisible);
+                m.isVisible = !!isCloth(m);
+              } catch (e) {
+                // ignore
+              }
+            });
+          } else {
+            meshes.forEach((m) => {
+              try {
+                const key = m.uniqueId;
+                if (savedVisibilityRef.current.has(key)) {
+                  m.isVisible = !!savedVisibilityRef.current.get(key);
+                } else {
+                  m.isVisible = true;
+                }
+              } catch (e) {
+                // ignore
+              }
+            });
+            savedVisibilityRef.current.clear();
+          }
 
           // Development-only dump of mesh names and parent chains to help identify
           // edge-case naming where exporters include odd tokens like "Joint (89)".
@@ -450,37 +484,21 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
         // ignore
       }
 
-      // Safely attempt to toggle visibility on cleanup using available refs
+      // Safely attempt to restore saved visibility on cleanup using available refs
       try {
         if (modelRootRef.current) {
           const meshes = modelRootRef.current.getChildMeshes();
-          const explicitHideNames = ['eye_l', 'eye_r', 'eye_lashes_l', 'eye_lashes_r', 'eyelash_l', 'eyelash_r'];
-
-          // Determine per-model hide substrings when selectedModel is a known key
-          const isFilename = selectedModel.includes('.glb') || selectedModel.includes('.gltf');
-          const modelCfg = isFilename ? null : (GARMENT_MODELS as any)[selectedModel];
-          const perModelHide: string[] = (modelCfg && Array.isArray(modelCfg.hideMeshes) ? modelCfg.hideMeshes : []);
-
-          const bodyNameRE = /\b(?:body|torso|skin|head|face|eye|eyelash|brow|neck|chest|arm|hand|finger|leg|foot|toe|shoulder|hip|thigh|calf|ankle|wrist|elbow|knee|joint|joints)\b/i;
-          const nodeMatchesBodyOrModelHide = (node: any) => {
-            let n = node;
-            while (n) {
-              const nm = (n.name || n.id || '') + '';
-              if (bodyNameRE.test(nm)) return true;
-              if (perModelHide.some((h) => (nm || '').toLowerCase().includes((h || '').toLowerCase()))) return true;
-              n = n.parent;
-            }
-            return false;
-          };
-
           meshes.forEach((m) => {
-            const lname = (m.name || '').toLowerCase();
-            const lnameNorm = lname.replace(/[^a-z0-9]+/g, '_');
-            const isExplicit = explicitHideNames.includes(lname) || explicitHideNames.includes(lnameNorm);
-            if (isExplicit || nodeMatchesBodyOrModelHide(m)) {
-              m.isVisible = !!showBodyRef.current;
+            try {
+              const key = m.uniqueId;
+              if (savedVisibilityRef.current.has(key)) {
+                m.isVisible = !!savedVisibilityRef.current.get(key);
+              }
+            } catch (e) {
+              // ignore per-mesh failures
             }
           });
+          savedVisibilityRef.current.clear();
         }
       } catch (e) {
         // ignore cleanup visibility failures
