@@ -45,6 +45,14 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
         const isBody = patterns.some((p) => lname.includes(p));
         if (isBody) m.isVisible = !!showBody;
       });
+      // Also ensure specific eye/eyelash meshes are toggled explicitly
+      const explicitHideNames = ['eye_l', 'eye_r', 'eye_lashes_l', 'eye_lashes_r', 'eyelash_l', 'eyelash_r'];
+      meshes.forEach((m) => {
+        const lname = (m.name || '').toLowerCase();
+        if (explicitHideNames.includes(lname)) {
+          m.isVisible = !!showBody;
+        }
+      });
     }
   }, [showBody]);
 
@@ -263,6 +271,27 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
         // Frame the model: compute bounding box and align Y to ground
         const meshes = modelRootRef.current.getChildMeshes();
+        // Ensure body / eye visibility matches the current toggle right after load
+        try {
+          const show = typeof showBodyRef.current === 'undefined' ? true : !!showBodyRef.current;
+          const patterns = [
+            'body', 'torso', 'skin', 'head', 'face', 'eye', 'eyelash', 'brow',
+            'neck', 'chest', 'arm', 'hand', 'finger', 'leg', 'foot', 'toe',
+            'shoulder', 'hip', 'thigh', 'calf', 'ankle', 'wrist', 'elbow', 'knee'
+          ];
+          const explicitHideNames = ['eye_l', 'eye_r', 'eye_lashes_l', 'eye_lashes_r', 'eyelash_l', 'eyelash_r'];
+          meshes.forEach((m) => {
+            const lname = (m.name || '').toLowerCase();
+            const lnameNorm = lname.replace(/[^a-z0-9]+/g, '_');
+            const isBody = patterns.some((p) => lname.includes(p));
+            const isExplicit = explicitHideNames.includes(lname) || explicitHideNames.includes(lnameNorm);
+            if (isBody || isExplicit) {
+              m.isVisible = show;
+            }
+          });
+        } catch (e) {
+          // ignore
+        }
         if (meshes.length > 0) {
           const bounds = meshes[0].getBoundingInfo().boundingBox;
           let min = bounds.minimumWorld.clone();
