@@ -62,9 +62,7 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
     // noop in Babylon viewer for now
   };
   return (
-    // Force the top-level configurator area to white so the 3D viewer always
-    // renders on an opaque white studio background regardless of theme vars.
-    <div className="flex w-full h-full" style={{ backgroundColor: '#ffffff' }}>
+    <div className="flex w-full h-full bg-background">
       <ConfiguratorControls
         config={config}
         onChange={setConfig}

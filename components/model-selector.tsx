@@ -61,14 +61,20 @@ export function ModelSelector({ currentModel, onModelChange }: ModelSelectorProp
     return found ? formatModelNameShort(found) : shortenToken(currentModel, 30);
   };
 
-  const filteredModels = () => {
-    if (!searchValue) return allModels;
-    return allModels.filter(
-      (model) =>
-        formatModelName(model).toLowerCase().includes(searchValue.toLowerCase()) ||
-        model.filename.toLowerCase().includes(searchValue.toLowerCase()),
-    );
-  };
+  const matchesSearch = (model: CategorizedModel) =>
+    !searchValue ||
+    formatModelName(model).toLowerCase().includes(searchValue.toLowerCase()) ||
+    model.filename.toLowerCase().includes(searchValue.toLowerCase());
+
+  // Return filtered arrays per category so we can render grouped UI automatically
+  const filteredByCategory: Record<string, CategorizedModel[]> = Object.keys(categories).reduce(
+    (acc, key) => {
+      const list = categories[key] || [];
+      acc[key] = list.filter(matchesSearch);
+      return acc;
+    },
+    {} as Record<string, CategorizedModel[]>,
+  );
 
   return (
     <div className="space-y-3">
@@ -97,26 +103,37 @@ export function ModelSelector({ currentModel, onModelChange }: ModelSelectorProp
               />
               <CommandList>
                 <CommandEmpty>No garments found.</CommandEmpty>
-                <CommandGroup>
-                  {filteredModels().map((model) => (
-                    <CommandItem
-                      key={model.filename}
-                      value={model.filename}
-                      onSelect={() => {
-                        onModelChange(model.filename);
-                        setOpen(false);
-                      }}
-                    >
-                      <Check
-                        className={cn(
-                          'mr-2 h-4 w-4',
-                          currentModel === model.filename ? 'opacity-100' : 'opacity-0',
-                        )}
-                      />
-                      <span title={formatModelName(model)}>{formatModelNameShort(model)}</span>
-                    </CommandItem>
-                  ))}
-                </CommandGroup>
+                {
+                  // Preferred order for categories; fall back to whatever keys exist
+                  (['All', 'Necks', 'Sleeves', 'Skirts'] as string[])
+                    .concat(Object.keys(filteredByCategory).filter((k) => !['All', 'Necks', 'Sleeves', 'Skirts'].includes(k)))
+                    .map((cat) => {
+                      const items = filteredByCategory[cat] || [];
+                      if (!items || items.length === 0) return null;
+                      return (
+                        <CommandGroup key={cat} heading={cat}>
+                          {items.map((model: CategorizedModel) => (
+                            <CommandItem
+                              key={model.filename}
+                              value={model.filename}
+                              onSelect={() => {
+                                onModelChange(model.filename);
+                                setOpen(false);
+                              }}
+                            >
+                              <Check
+                                className={cn(
+                                  'mr-2 h-4 w-4',
+                                  currentModel === model.filename ? 'opacity-100' : 'opacity-0',
+                                )}
+                              />
+                              <span title={formatModelName(model)}>{formatModelNameShort(model)}</span>
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      );
+                    })
+                }
               </CommandList>
             </Command>
           </PopoverContent>

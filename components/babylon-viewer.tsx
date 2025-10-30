@@ -50,36 +50,33 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
   useEffect(() => {
     const canvas = canvasRef.current!;
-  const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, stencil: false, disableWebGL2Support: false, alpha: false });
+  const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, stencil: false, disableWebGL2Support: false, alpha: true });
   engineRef.current = engine;
-  // Ensure the engine's internal canvas element has a white background so
-  // WebGL clears to white even if external CSS tries to make it transparent.
-  engine.getRenderingCanvas()?.style.setProperty('background-color', '#ffffff', 'important');
+  // Make the engine's internal canvas background transparent so the page
+  // underneath can show through when the scene clear alpha is 0.
+  engine.getRenderingCanvas()?.style.setProperty('background-color', 'transparent', 'important');
 
   const scene = new Scene(engine);
     sceneRef.current = scene;
-    scene.clearColor = new Color4(1, 1, 1, 1);
-
-    // Ensure the page and canvas background are white for a clean studio look
-    const prevHtmlBg = typeof document !== 'undefined' ? document.documentElement.style.backgroundColor : '';
-    const prevBodyBg = typeof document !== 'undefined' ? document.body.style.backgroundColor : '';
-    if (typeof document !== 'undefined') {
-      document.documentElement.style.backgroundColor = '#ffffff';
-      document.body.style.backgroundColor = '#ffffff';
-    }
-    // Force the canvas CSS background to white (use !important to override global styles)
+    // Fully transparent clear color so underlying content shows through the canvas
+    scene.clearColor = new Color4(0, 0, 0, 0);
+    // Avoid clearing the canvas on each frame if the page should show through
+    // — this matches using a transparent clearColor but ensures previously
+    // rendered page content remains visible when desired.
+    scene.autoClear = false;
+      // Force the canvas CSS background to transparent (use !important to override global styles)
     if (canvas) {
-      // Force the canvas to be opaque white so the viewer shows a consistent studio
-      // background regardless of global theme variables.
-      canvas.style.setProperty('background-color', '#ffffff', 'important');
+      // Make the canvas CSS background transparent so the GL clear alpha is visible
+      canvas.style.setProperty('background-color', 'transparent', 'important');
       // ensure canvas covers its container and has no gaps
       canvas.style.display = 'block';
     }
 
     // Make the wrapper container opaque white as well. This is intended to be a
-    // permanent visual style for the viewer area (not removed on unmount).
+    // permanent visual style for the viewer area. Keep wrapper transparent so
+    // the canvas can show the page background when clear alpha is 0.
     if (wrapperRef.current) {
-      wrapperRef.current.style.setProperty('background-color', '#ffffff', 'important');
+      wrapperRef.current.style.setProperty('background-color', 'transparent', 'important');
     }
 
     const camera = new ArcRotateCamera('camera', Math.PI / 2, Math.PI / 2.5, 3.5, new Vector3(0, 1.2, 0), scene);
@@ -175,14 +172,9 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
       window.removeEventListener('resize', resize);
       scene.dispose();
       engine.dispose();
-      if (typeof document !== 'undefined') {
-        document.documentElement.style.backgroundColor = prevHtmlBg || '';
-        document.body.style.backgroundColor = prevBodyBg || '';
-      }
-      // Note: we intentionally do NOT remove the inline white background from
-      // the canvas/wrapper so the viewer remains white even after unmount/mount
-      // cycles. Page-level background changes (document/html/body) are still
-      // restored to their previous values above.
+      // Note: we intentionally do NOT remove the inline background from the
+      // canvas/wrapper so caller styles remain in effect after unmount/mount
+      // cycles.
       engineRef.current = null;
       sceneRef.current = null;
       modelRootRef.current = null;
@@ -320,8 +312,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   }, [selectedModel, autoRotate]);
 
   return (
-    <div ref={wrapperRef} className="flex-1 relative bg-white" style={{ backgroundColor: '#ffffff' }}>
-      <canvas ref={canvasRef} className="w-full h-full bg-white" style={{ backgroundColor: '#ffffff' }} />
+    <div ref={wrapperRef} className="flex-1 relative" style={{ backgroundColor: 'transparent' }}>
+      <canvas ref={canvasRef} className="w-full h-full" style={{ backgroundColor: 'transparent' }} />
     </div>
   );
 };
