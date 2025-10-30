@@ -13,6 +13,7 @@ interface GarmentConfiguratorProps {
 export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps) {
   const [selectedModel, setSelectedModel] = useState('neck-scoop_sleeve-ruffle_skirt-drawstring.glb');
   const [autoRotate, setAutoRotate] = useState(false);
+  const [showBody, setShowBody] = useState(true);
   const [activeSection, setActiveSection] = useState('');
   // no renderer reference needed
   const [config, setConfig] = useState<GarmentConfig>({
@@ -71,11 +72,13 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
         onModelChange={setSelectedModel}
         autoRotate={autoRotate}
         onAutoRotateChange={handleAutoRotateChange}
+        showBody={showBody}
+        onShowBodyChange={(v: boolean) => setShowBody(v)}
         activeSection={activeSection}
         onSectionChange={(section) => setActiveSection((prev) => (prev === section ? '' : section))}
       />
 
-      <BabylonViewer selectedModel={selectedModel} autoRotate={autoRotate} />
+      <BabylonViewer selectedModel={selectedModel} autoRotate={autoRotate} showBody={showBody} />
     </div>
   );
 }

@@ -11,9 +11,10 @@ import '@babylonjs/loaders/glTF';
 export interface BabylonViewerProps {
   selectedModel: string; // glb/gltf filename under public/models
   autoRotate?: boolean;
+  showBody?: boolean;
 }
 
-const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = false }) => {
+const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = false, showBody = true }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<Engine | null>(null);
@@ -21,12 +22,31 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   const modelRootRef = useRef<TransformNode | null>(null);
   const shadowGenRef = useRef<ShadowGenerator | null>(null);
   const autoRotateRef = useRef<boolean>(autoRotate);
+  const showBodyRef = useRef<boolean | undefined>(undefined);
 
   useEffect(() => {
     // keep a ref in sync so the render loop can read the latest value
     // without needing to recreate the engine or rerun the whole effect.
     autoRotateRef.current = autoRotate;
   }, [autoRotate]);
+
+  useEffect(() => {
+    showBodyRef.current = showBody;
+    // if a model is already loaded, apply visibility immediately
+    if (typeof showBody !== 'undefined' && modelRootRef.current) {
+      const meshes = modelRootRef.current.getChildMeshes();
+      const patterns = [
+        'body', 'torso', 'skin', 'head', 'face', 'eye', 'eyelash', 'brow',
+        'neck', 'chest', 'arm', 'hand', 'finger', 'leg', 'foot', 'toe',
+        'shoulder', 'hip', 'thigh', 'calf', 'ankle', 'wrist', 'elbow', 'knee'
+      ];
+      meshes.forEach((m) => {
+        const lname = (m.name || '').toLowerCase();
+        const isBody = patterns.some((p) => lname.includes(p));
+        if (isBody) m.isVisible = !!showBody;
+      });
+    }
+  }, [showBody]);
 
   useEffect(() => {
     const canvas = canvasRef.current!;

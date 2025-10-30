@@ -18,6 +18,8 @@ interface ConfiguratorControlsProps {
   onAutoRotateChange?: (v: boolean) => void;
   activeSection?: string;
   onSectionChange?: (section: string) => void;
+  showBody?: boolean;
+  onShowBodyChange?: (v: boolean) => void;
 }
 
 export function ConfiguratorControls({
@@ -29,6 +31,8 @@ export function ConfiguratorControls({
   onAutoRotateChange,
   activeSection = '',
   onSectionChange,
+  showBody = true,
+  onShowBodyChange,
 }: ConfiguratorControlsProps) {
   const updateConfig = (updates: Partial<GarmentConfig>) => {
     onChange({ ...config, ...updates });
@@ -69,6 +73,23 @@ export function ConfiguratorControls({
             <span
               className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${
                 autoRotate ? 'translate-x-6' : 'translate-x-1'
+              }`}
+            />
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium">Show body</span>
+          <button
+            type="button"
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
+              showBody ? 'bg-primary' : 'bg-input'
+            }`}
+            onClick={() => onShowBodyChange && onShowBodyChange(!showBody)}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${
+                showBody ? 'translate-x-6' : 'translate-x-1'
               }`}
             />
           </button>
