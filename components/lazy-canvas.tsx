@@ -34,7 +34,35 @@ function CanvasContent({
   const controlsRef = useRef<OrbitControlsImpl>(null);
 
   useFrame(({ gl, scene }) => {
+    // Store renderer reference for parent use and one-time configuration
     setRenderer(gl);
+
+    // Ensure physically-correct lighting and sRGB output for PBR fidelity
+    try {
+      const _gl: any = gl as any;
+      _gl.physicallyCorrectLights = true;
+      if ((THREE as any).SRGBColorSpace !== undefined) {
+        _gl.outputColorSpace = (THREE as any).SRGBColorSpace;
+      } else if ((THREE as any).sRGBEncoding !== undefined) {
+        _gl.outputEncoding = (THREE as any).sRGBEncoding;
+      }
+
+      // Tone mapping for nicer highlights (optional)
+      if (_gl.toneMapping !== undefined && (THREE as any).ACESFilmicToneMapping !== undefined) {
+        _gl.toneMapping = (THREE as any).ACESFilmicToneMapping;
+        _gl.toneMappingExposure = 1.0;
+      }
+
+      // Enable shadow map on renderer and prefer PCF soft shadows
+      if (_gl.shadowMap) {
+        _gl.shadowMap.enabled = true;
+        _gl.shadowMap.type = (THREE as any).PCFSoftShadowMap ?? (THREE as any).PCFShadowMap;
+      }
+    } catch (e) {
+      // ignore if renderer doesn't expose these in this environment
+    }
+
+    // White background for the canvas
     scene.background = new THREE.Color(0xffffff);
   });
 
@@ -64,11 +92,19 @@ function CanvasContent({
 
   return (
     <>
-      <ambientLight intensity={0.5} />
-      <directionalLight position={[10, 10, 5]} intensity={1} castShadow={false} />
-      <directionalLight position={[-10, -10, -5]} intensity={0.3} castShadow={false} />
+      <ambientLight intensity={0.6} />
+      <directionalLight
+        position={[10, 15, 8]}
+        intensity={1.0}
+        castShadow={true}
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.05}
+      />
+      <directionalLight position={[-8, -10, -6]} intensity={0.25} castShadow={false} />
 
-      <Environment preset="studio" />
+  <Environment preset="studio" />
 
       <GarmentScene
         config={config}

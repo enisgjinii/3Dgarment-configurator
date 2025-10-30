@@ -2,6 +2,21 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
+// Helper: detect GPU anisotropy support (best-effort, synchronous)
+function rendererCapabilitiesMaxAnisotropy(): number | null {
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')) as WebGLRenderingContext | null;
+    if (!gl) return null;
+    const ext = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('MOZ_EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+    if (!ext) return null;
+    const max = gl.getParameter((ext as any).MAX_TEXTURE_MAX_ANISOTROPY_EXT as number) as number;
+    return max || null;
+  } catch (e) {
+    return null;
+  }
+}
+
 // Singleton loader instances for performance
 let gltfLoader: GLTFLoader | null = null;
 let dracoLoader: DRACOLoader | null = null;
@@ -88,21 +103,33 @@ export async function loadGarmentModel(url: string, options: LoadOptions = {}): 
               // Ensure texture color spaces are correct and set sensible filters
               const setTextureProps = (tex?: THREE.Texture | null, isColor = true) => {
                 if (!tex) return;
-                // Three r150+ uses colorSpace; older versions use encoding. Support both.
-                // Set color space/encoding in a backwards-compatible, TS-safe way
                 const aTex: any = tex as any;
-                // Prefer colorSpace when available (newer three), fall back to encoding
-                aTex.colorSpace = isColor
-                  ? (THREE as any).SRGBColorSpace ?? (THREE as any).sRGBEncoding
-                  : (THREE as any).LinearSRGBColorSpace ?? (THREE as any).LinearEncoding;
-                aTex.encoding = isColor
-                  ? (THREE as any).sRGBEncoding ?? (THREE as any).SRGBColorSpace
-                  : (THREE as any).LinearEncoding ?? (THREE as any).LinearSRGBColorSpace;
+
+                // Modern three uses colorSpace; fall back to encoding for older versions
+                try {
+                  if ((THREE as any).SRGBColorSpace !== undefined) {
+                    aTex.colorSpace = isColor ? (THREE as any).SRGBColorSpace : (THREE as any).LinearSRGBColorSpace;
+                  } else if ((THREE as any).sRGBEncoding !== undefined) {
+                    aTex.encoding = isColor ? (THREE as any).sRGBEncoding : (THREE as any).LinearEncoding;
+                  }
+                } catch (e) {
+                  // ignore if properties are not present
+                }
 
                 tex.wrapS = THREE.RepeatWrapping;
                 tex.wrapT = THREE.RepeatWrapping;
                 tex.minFilter = THREE.LinearMipmapLinearFilter;
                 tex.magFilter = THREE.LinearFilter;
+
+                // Try to set anisotropy based on renderer capabilities (best-effort)
+                try {
+                  const maxAniso = (rendererCapabilitiesMaxAnisotropy() || 8) as number;
+                  (tex as any).anisotropy = Math.min(8, maxAniso);
+                } catch (e) {
+                  // ignore
+                }
+
+                // Normal maps should not be treated as color textures in color management pipelines
                 tex.needsUpdate = true;
               };
 

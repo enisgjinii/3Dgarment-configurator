@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { FC } from 'react';
-import { Engine, Scene, ArcRotateCamera, Vector3, HemisphericLight, Color4, SceneLoader, MeshBuilder, StandardMaterial, Color3, TransformNode, AbstractMesh, AssetsManager, AssetContainer, ImageProcessingConfiguration } from '@babylonjs/core';
+import { Engine, Scene, ArcRotateCamera, Vector3, HemisphericLight, Color4, SceneLoader, MeshBuilder, StandardMaterial, Color3, TransformNode, AbstractMesh, AssetsManager, AssetContainer, ImageProcessingConfiguration, Texture } from '@babylonjs/core';
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
 import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
 import { DefaultRenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline';
@@ -99,10 +99,17 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     };
     setDPR();
 
-    // Tone mapping (ACES) and mild exposure for nicer highlights
+    // Tone mapping (ACES), mild exposure and contrast for nicer highlights
     scene.imageProcessingConfiguration.toneMappingEnabled = true;
     scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
     scene.imageProcessingConfiguration.exposure = 1.05;
+    scene.imageProcessingConfiguration.contrast = 1.02;
+    // Apply image processing by post-process when available for consistent color output
+    try {
+      scene.imageProcessingConfiguration.applyByPostProcess = true;
+    } catch (e) {
+      // ignore if running on older Babylon versions
+    }
 
     // Subtle post-processing (FXAA) and multi-sampling if supported
     const pipeline = new DefaultRenderingPipeline('defaultPipeline', true, scene, [camera]);
@@ -114,9 +121,21 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     // Directional light to produce soft shadows
     const dirLight = new DirectionalLight('dir', new Vector3(-0.5, -1.0, -0.4), scene);
     dirLight.position = new Vector3(5, 8, 5);
-    const shadowGen = new ShadowGenerator(1024, dirLight);
+    // Choose a shadow map size based on device capabilities but prefer higher quality
+    const maxTex = engine.getCaps()?.maxTextureSize || 4096;
+    const shadowMapSize = Math.min(2048, maxTex);
+    const shadowGen = new ShadowGenerator(shadowMapSize, dirLight);
     shadowGen.useBlurExponentialShadowMap = true;
-    shadowGen.blurKernel = 32;
+    // Higher blur kernel yields softer, more natural shadows (costlier)
+    shadowGen.blurKernel = 64;
+    // Use kernel blur if available for smoother results
+    try {
+      // newer Babylon versions offer useKernelBlur/kernel
+      (shadowGen as any).useKernelBlur = true;
+      (shadowGen as any).kernel = 32;
+    } catch (e) {
+      // ignore if not present
+    }
     shadowGen.transparencyShadow = true;
     shadowGenRef.current = shadowGen;
 
@@ -256,8 +275,58 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
           }
         });
 
-        // Improve texture quality globally
-        scene.textures.forEach((t) => (t.anisotropicFilteringLevel = Math.min(8, scene.getEngine().getCaps().maxAnisotropy)));
+        // Improve texture quality globally: anisotropy, sampling and color-space for color maps
+        scene.textures.forEach((t) => {
+          try {
+            const maxAniso = scene.getEngine().getCaps().maxAnisotropy || 8;
+            t.anisotropicFilteringLevel = Math.min(8, maxAniso);
+
+            // Prefer trilinear sampling where available for smoother mip transitions
+            try {
+              // updateSamplingMode expects a single argument in some Babylon versions
+              if (typeof (t as any).updateSamplingMode === 'function') {
+                (t as any).updateSamplingMode(Texture.TRILINEAR_SAMPLINGMODE);
+              }
+            } catch (e) {
+              // ignore if method unavailable
+            }
+
+            // Guess color vs non-color textures from their name and set gamma/linear appropriately
+            const lname = (t.name || '').toLowerCase();
+            const isNonColor = /normal|roughness|metal|metalness|ao|emissive|height|displacement|bump/.test(lname);
+            try {
+              if ((t as any).gammaSpace !== undefined) {
+                // Babylon v5+ has gammaSpace flag
+                (t as any).gammaSpace = !isNonColor;
+              }
+            } catch (e) {
+              // ignore
+            }
+          } catch (e) {
+            // ignore individual texture failures
+          }
+        });
+
+        // Ensure the scene has a simple environment for PBR/Irradiance if none provided
+        try {
+          // createDefaultEnvironment will create an environmentTexture suitable for PBR on supported Babylon versions
+          if (typeof (scene as any).createDefaultEnvironment === 'function') {
+            const envHelper = (scene as any).createDefaultEnvironment({ createGround: false, skyboxSize: 2000 });
+            if (envHelper) {
+              // Some Babylon versions attach the environmentTexture directly to the scene
+              if ((envHelper as any).environmentTexture) {
+                scene.environmentTexture = (envHelper as any).environmentTexture;
+              }
+              // Ensure there is at least a basic scene.environmentTexture
+              if (!scene.environmentTexture && (envHelper as any).generatedScene && (envHelper as any).generatedScene.environmentTexture) {
+                scene.environmentTexture = (envHelper as any).generatedScene.environmentTexture;
+              }
+              scene.environmentIntensity = 1.0;
+            }
+          }
+        } catch (e) {
+          // ignore if not supported
+        }
 
         // Enable soft shadows on meshes, if any
         const sg = shadowGenRef.current;
