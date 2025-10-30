@@ -20,6 +20,13 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   const sceneRef = useRef<Scene | null>(null);
   const modelRootRef = useRef<TransformNode | null>(null);
   const shadowGenRef = useRef<ShadowGenerator | null>(null);
+  const autoRotateRef = useRef<boolean>(autoRotate);
+
+  useEffect(() => {
+    // keep a ref in sync so the render loop can read the latest value
+    // without needing to recreate the engine or rerun the whole effect.
+    autoRotateRef.current = autoRotate;
+  }, [autoRotate]);
 
   useEffect(() => {
     const canvas = canvasRef.current!;
@@ -110,7 +117,9 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     window.addEventListener('resize', resize);
 
     engine.runRenderLoop(() => {
-      if (autoRotate && modelRootRef.current) {
+      // read latest autoRotate from ref so toggling the prop doesn't require
+      // recreating the engine or render-loop.
+      if (autoRotateRef.current && modelRootRef.current) {
         modelRootRef.current.addRotation(0, engine.getDeltaTime() * 0.001, 0);
       }
       scene.render();
