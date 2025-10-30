@@ -114,12 +114,32 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     camera.upperRadiusLimit = 50;
     camera.attachControl(canvas, true);
 
-    // High-quality rendering tweaks
+    // Performance-aware rendering tweaks
+    // Determine a simple performance tier from available hints so we can lower
+    // quality on weak devices (mobile / low RAM / few cores).
+    const getPerformanceTier = () => {
+      try {
+        const ua = navigator.userAgent || '';
+        const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
+        // deviceMemory is in GB (fractional), navigator.hardwareConcurrency is logical cores
+        const deviceMemory = (navigator as any).deviceMemory || 4;
+        const cores = navigator.hardwareConcurrency || 4;
+        if (isMobile || deviceMemory <= 1 || cores <= 2) return 'low';
+        if (deviceMemory <= 4 || cores <= 4) return 'medium';
+        return 'high';
+      } catch (e) {
+        return 'medium';
+      }
+    };
+    const perfTier = getPerformanceTier();
+
     const setDPR = () => {
-      // Allow higher device pixel ratios on high-density displays for better fidelity.
-      // Cap to 3 to avoid unbounded GPU cost on extreme DPRs.
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
-      engine.setHardwareScalingLevel(1 / dpr);
+      // Choose DPR based on performance tier to trade quality vs. speed
+      const rawDPR = window.devicePixelRatio || 1;
+      let targetDpr = Math.min(rawDPR, 2);
+      if (perfTier === 'high') targetDpr = Math.min(rawDPR, 3);
+      if (perfTier === 'low') targetDpr = Math.min(rawDPR, 1.25);
+      engine.setHardwareScalingLevel(1 / targetDpr);
     };
     setDPR();
 
@@ -135,16 +155,21 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
       // ignore if running on older Babylon versions
     }
 
-    // Subtle post-processing (FXAA) and multi-sampling if supported
+    // Post-processing and MSAA tuned per performance tier
     const pipeline = new DefaultRenderingPipeline('defaultPipeline', true, scene, [camera]);
     pipeline.fxaaEnabled = true;
-    // Try to increase MSAA samples for crisper edges on capable devices. Fall back to 4 if not supported.
     try {
       const caps: any = engine.getCaps ? engine.getCaps() : {};
       const maxMSAA = caps && (caps.maxMSAASamples || caps.maxSamples || 8) || 8;
-      pipeline.samples = Math.min(8, maxMSAA);
+      if (perfTier === 'high') {
+        pipeline.samples = Math.min(8, maxMSAA);
+      } else if (perfTier === 'medium') {
+        pipeline.samples = Math.min(4, maxMSAA);
+      } else {
+        pipeline.samples = 1; // disable MSAA on low-end devices to save GPU
+      }
     } catch (e) {
-      pipeline.samples = 4;
+      pipeline.samples = 1;
     }
 
     // Soft studio lighting
@@ -154,8 +179,11 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     dirLight.position = new Vector3(5, 8, 5);
     // Choose a shadow map size based on device capabilities but prefer higher quality
     const maxTex = engine.getCaps()?.maxTextureSize || 4096;
-    // Prefer higher-resolution shadow maps when possible for sharper contact shadows
-    const shadowMapSize = Math.min(4096, maxTex);
+  // Prefer higher-resolution shadow maps when possible for sharper contact shadows
+  // but scale down on low-end devices.
+  let shadowMapSize = Math.min(4096, maxTex);
+  if (perfTier === 'low') shadowMapSize = Math.min(1024, maxTex);
+  else if (perfTier === 'medium') shadowMapSize = Math.min(2048, maxTex);
     const shadowGen = new ShadowGenerator(shadowMapSize, dirLight);
     shadowGen.useBlurExponentialShadowMap = true;
     // Higher blur kernel yields softer, more natural shadows (costlier)
@@ -192,14 +220,39 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     };
     window.addEventListener('resize', resize);
 
-    engine.runRenderLoop(() => {
-      // read latest autoRotate from ref so toggling the prop doesn't require
-      // recreating the engine or render-loop.
-      if (autoRotateRef.current && modelRootRef.current) {
-        modelRootRef.current.addRotation(0, engine.getDeltaTime() * 0.001, 0);
+    // Throttled render loop with visibility handling
+    let lastFrame = performance.now();
+    const frameInterval = perfTier === 'low' ? 1000 / 30 : perfTier === 'medium' ? 1000 / 45 : 1000 / 60;
+
+    const renderStep = () => {
+      // skip rendering when the document is hidden
+      if (document.hidden) return;
+      const now = performance.now();
+      if (now - lastFrame >= frameInterval) {
+        lastFrame = now;
+        if (autoRotateRef.current && modelRootRef.current) {
+          modelRootRef.current.addRotation(0, engine.getDeltaTime() * 0.001, 0);
+        }
+        scene.render();
       }
-      scene.render();
-    });
+    };
+
+    engine.runRenderLoop(renderStep);
+
+    const onVisibility = () => {
+      try {
+        if (document.hidden) {
+          engine.stopRenderLoop(renderStep);
+        } else {
+          // reset timer and resume
+          lastFrame = performance.now();
+          engine.runRenderLoop(renderStep);
+        }
+      } catch (e) {
+        // ignore
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
 
     // Debug: log computed backgrounds and bounds so we can trace any layer
     // that might still be showing a gray color behind the canvas.
@@ -470,6 +523,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     return () => {
       try {
         window.removeEventListener('resize', resize);
+        document.removeEventListener('visibilitychange', onVisibility);
       } catch (e) {
         // ignore
       }
