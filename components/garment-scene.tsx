@@ -197,6 +197,11 @@ export function GarmentScene({
 
             // Ensure transparent so opacity works
             material.transparent = true;
+            
+            // Set render order and depth testing to ensure proper layering
+            mesh.renderOrder = visible ? -1 : 0;
+            material.depthTest = true;
+            material.depthWrite = visible;
 
             // Cancel any running animation on this mesh
             const running = (mesh.userData && mesh.userData._fadeAnim) as number | undefined;

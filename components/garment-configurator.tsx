@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { ConfiguratorControls } from './configurator-controls';
 import { LazyCanvas } from './lazy-canvas';
 import type { GarmentConfig } from '@/lib/types/garment';
-import { PerformanceMonitor } from './performance-monitor';
 import type * as THREE from 'three';
 
 interface GarmentConfiguratorProps {
@@ -16,7 +15,6 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
   const [showBody, setShowBody] = useState(false);
   const [autoRotate, setAutoRotate] = useState(false);
   const [activeSection, setActiveSection] = useState('');
-  const [showPerformance, setShowPerformance] = useState(false);
   const [renderer, setRenderer] = useState<THREE.WebGLRenderer | undefined>(undefined);
   const [config, setConfig] = useState<GarmentConfig>({
     body: { color: '#ffffff', texture: null },
@@ -85,8 +83,6 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
         onShowBodyChange={handleShowBodyChange}
         autoRotate={autoRotate}
         onAutoRotateChange={handleAutoRotateChange}
-        showPerformance={showPerformance}
-        onShowPerformanceChange={(v) => setShowPerformance(v)}
         activeSection={activeSection}
         onSectionChange={(section) => setActiveSection((prev) => (prev === section ? '' : section))}
       />
@@ -99,8 +95,6 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
         autoRotate={autoRotate}
         onRendererReady={(r) => setRenderer(r)}
       />
-      {/* Performance overlay — rendered when user toggles it (or in dev) */}
-      <PerformanceMonitor gl={renderer} visible={showPerformance} />
     </div>
   );
 }

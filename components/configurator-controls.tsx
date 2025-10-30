@@ -19,8 +19,6 @@ interface ConfiguratorControlsProps {
   onShowBodyChange?: (v: boolean) => void;
   autoRotate?: boolean;
   onAutoRotateChange?: (v: boolean) => void;
-  showPerformance?: boolean;
-  onShowPerformanceChange?: (v: boolean) => void;
   activeSection?: string;
   onSectionChange?: (section: string) => void;
 }
@@ -34,8 +32,6 @@ export function ConfiguratorControls({
   onShowBodyChange,
   autoRotate = false,
   onAutoRotateChange,
-  showPerformance = false,
-  onShowPerformanceChange,
   activeSection = '',
   onSectionChange,
 }: ConfiguratorControlsProps) {
@@ -65,36 +61,43 @@ export function ConfiguratorControls({
         }}
       />
 
-      <div className="mt-4">
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox
-            checked={showBody}
-            onCheckedChange={(v) => onShowBodyChange && onShowBodyChange(!!v)}
-            aria-label="Show Body parts"
-            disabled={autoRotate}
-          />
-          <span>
-            Show Body
-            {autoRotate && (
-              <span className="ml-2 text-xs text-muted-foreground">(disabled while auto-rotate is on)</span>
-            )}
-          </span>
-        </label>
-        <label className="flex items-center gap-2 text-sm mt-2">
-          <Checkbox
-            checked={autoRotate}
-            onCheckedChange={(v) => onAutoRotateChange && onAutoRotateChange(!!v)}
-            aria-label="Auto-rotate model"
-          />
-          <span>Auto-rotate model</span>
-        </label>
-        <div className="mt-3">
+      <div className="mt-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium">Show Body</span>
           <button
             type="button"
-            className="inline-flex items-center gap-2 rounded-md border px-2 py-1 text-sm"
-            onClick={() => onShowPerformanceChange && onShowPerformanceChange(!showPerformance)}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
+              showBody ? 'bg-primary' : 'bg-input'
+            }`}
+            onClick={() => onShowBodyChange && onShowBodyChange(!showBody)}
+            disabled={autoRotate}
           >
-            {showPerformance ? 'Hide Performance' : 'Show Performance'}
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${
+                showBody ? 'translate-x-6' : 'translate-x-1'
+              }`}
+            />
+          </button>
+        </div>
+        
+        {autoRotate && (
+          <div className="text-xs text-muted-foreground ml-2">(disabled while auto-rotate is on)</div>
+        )}
+
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium">Auto-rotate model</span>
+          <button
+            type="button"
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
+              autoRotate ? 'bg-primary' : 'bg-input'
+            }`}
+            onClick={() => onAutoRotateChange && onAutoRotateChange(!autoRotate)}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${
+                autoRotate ? 'translate-x-6' : 'translate-x-1'
+              }`}
+            />
           </button>
         </div>
       </div>
@@ -196,20 +199,12 @@ export function ConfiguratorControls({
 
   return (
     <>
-      {/* Desktop Layout */}
+      {/* Desktop Layout - Only showing Model section */}
       <Card className="hidden md:block w-full md:w-[400px] h-full rounded-none border-r border-t-0 border-l-0 border-b-0">
         <ScrollArea className="h-full">
           <div className="p-6">
             {renderModelSection()}
-            <div className="border-t pt-6 mt-6">
-              {renderColorsSection()}
-            </div>
-            <div className="border-t pt-6 mt-6">
-              {renderTexturesSection()}
-            </div>
-            <div className="border-t pt-6 mt-6">
-              {renderLogoSection()}
-            </div>
+            {/* Removed Colors, Textures, and Logo sections for desktop view */}
           </div>
         </ScrollArea>
       </Card>
