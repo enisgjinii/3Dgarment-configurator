@@ -19,6 +19,14 @@ export interface GarmentConfig {
   variant: string;
   // optional podium color for scene presentation
   podiumColor?: string;
+  // size selection
+  size?: string;
+  // optional measurements
+  measurements?: {
+    bust?: number;
+    waist?: number;
+    hips?: number;
+  };
 }
 
 export interface GarmentModel {

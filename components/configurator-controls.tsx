@@ -1,12 +1,12 @@
 'use client';
 
+import { useState } from 'react';
 import { BottomNavigation } from './bottom-navigation';
 import { ColorPicker } from './color-picker';
-import { LogoPlacement } from './logo-placement';
 import { ModelSelector } from './model-selector';
-import { TextureSelector } from './texture-selector';
 import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Button } from '@/components/ui/button';
 import type { GarmentConfig } from '@/lib/types/garment';
 
 interface ConfiguratorControlsProps {
@@ -34,6 +34,8 @@ export function ConfiguratorControls({
   showBody = true,
   onShowBodyChange,
 }: ConfiguratorControlsProps) {
+  const [currentStep, setCurrentStep] = useState(1);
+
   const updateConfig = (updates: Partial<GarmentConfig>) => {
     onChange({ ...config, ...updates });
   };
@@ -42,6 +44,224 @@ export function ConfiguratorControls({
     updateConfig({
       [panel]: { ...config[panel], ...updates }
     });
+  };
+
+  // Step 1: Design - Select garment model
+  const renderStep1Design = () => (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-foreground">Step 1: Design</h2>
+        <p className="text-sm text-muted-foreground mt-1">Select your garment style</p>
+      </div>
+
+      <ModelSelector
+        currentModel={selectedModel}
+        onModelChange={(m) => {
+          onModelChange(m);
+          if (onSectionChange) onSectionChange('');
+        }}
+      />
+
+      <Button 
+        className="w-full"
+        onClick={() => setCurrentStep(2)}
+      >
+        Next: Customize
+      </Button>
+    </div>
+  );
+
+  // Step 2: Customize - Colors, textures, logo
+  const renderStep2Customize = () => (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-foreground">Step 2: Customize</h2>
+        <p className="text-sm text-muted-foreground mt-1">Personalize colors and textures</p>
+      </div>
+
+      <div className="space-y-4">
+        <div>
+          <h3 className="text-lg font-semibold mb-3">Colors</h3>
+          <div className="space-y-3">
+            <ColorPicker
+              label="Garment Color"
+              color={config.body?.color ?? null}
+              onColorChange={(c) => {
+                updateConfig({
+                  body: { ...config.body, color: c },
+                  sleeves: { ...config.sleeves, color: c },
+                  neckTrim: { ...config.neckTrim, color: c },
+                });
+              }}
+            />
+
+            <ColorPicker
+              label="Podium Color"
+              color={config.podiumColor || '#f5f5f5'}
+              onColorChange={(c) => updateConfig({ podiumColor: c ?? undefined })}
+            />
+          </div>
+        </div>
+
+        {/* Textures and Logo sections removed per request */}
+      </div>
+
+      <div className="flex gap-2">
+        <Button 
+          variant="outline"
+          className="flex-1"
+          onClick={() => setCurrentStep(1)}
+        >
+          Back
+        </Button>
+        <Button 
+          className="flex-1"
+          onClick={() => setCurrentStep(3)}
+        >
+          Next: Size
+        </Button>
+      </div>
+    </div>
+  );
+
+  // Step 3: Size - Size selection
+  const renderStep3Size = () => (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-foreground">Step 3: Size</h2>
+        <p className="text-sm text-muted-foreground mt-1">Select your size</p>
+      </div>
+
+      <div className="space-y-4">
+        <div>
+          <label className="text-sm font-medium mb-2 block">Size</label>
+          <div className="grid grid-cols-3 gap-2">
+            {['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((size) => (
+              <Button
+                key={size}
+                variant={config.size === size ? 'default' : 'outline'}
+                className="w-full"
+                onClick={() => updateConfig({ size })}
+              >
+                {size}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label className="text-sm font-medium mb-2 block">Measurements (Optional)</label>
+          <div className="space-y-2">
+            <input
+              type="number"
+              placeholder="Bust (cm)"
+              className="w-full px-3 py-2 border border-border rounded-md"
+              onChange={(e) => updateConfig({ 
+                measurements: { 
+                  ...config.measurements, 
+                  bust: e.target.value ? Number(e.target.value) : undefined 
+                } 
+              })}
+            />
+            <input
+              type="number"
+              placeholder="Waist (cm)"
+              className="w-full px-3 py-2 border border-border rounded-md"
+              onChange={(e) => updateConfig({ 
+                measurements: { 
+                  ...config.measurements, 
+                  waist: e.target.value ? Number(e.target.value) : undefined 
+                } 
+              })}
+            />
+            <input
+              type="number"
+              placeholder="Hips (cm)"
+              className="w-full px-3 py-2 border border-border rounded-md"
+              onChange={(e) => updateConfig({ 
+                measurements: { 
+                  ...config.measurements, 
+                  hips: e.target.value ? Number(e.target.value) : undefined 
+                } 
+              })}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="flex gap-2">
+        <Button 
+          variant="outline"
+          className="flex-1"
+          onClick={() => setCurrentStep(2)}
+        >
+          Back
+        </Button>
+        <Button 
+          className="flex-1"
+          onClick={() => {
+            // Handle completion - could emit event, save, etc.
+            console.log('Design completed:', config);
+            // You can add export/save functionality here
+          }}
+        >
+          Complete
+        </Button>
+      </div>
+    </div>
+  );
+
+  // View options section (always visible)
+  const renderViewOptions = () => (
+    <div className="border-t border-border pt-4 mt-4 space-y-3">
+      <h3 className="text-sm font-semibold text-muted-foreground">View Options</h3>
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-medium">Auto-rotate model</span>
+        <button
+          type="button"
+          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
+            autoRotate ? 'bg-primary' : 'bg-input'
+          }`}
+          onClick={() => onAutoRotateChange && onAutoRotateChange(!autoRotate)}
+        >
+          <span
+            className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${
+              autoRotate ? 'translate-x-6' : 'translate-x-1'
+            }`}
+          />
+        </button>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-medium">Show body</span>
+        <button
+          type="button"
+          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
+            showBody ? 'bg-primary' : 'bg-input'
+          }`}
+          onClick={() => onShowBodyChange && onShowBodyChange(!showBody)}
+        >
+          <span
+            className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${
+              showBody ? 'translate-x-6' : 'translate-x-1'
+            }`}
+          />
+        </button>
+      </div>
+    </div>
+  );
+
+  const renderCurrentStep = () => {
+    switch (currentStep) {
+      case 1:
+        return renderStep1Design();
+      case 2:
+        return renderStep2Customize();
+      case 3:
+        return renderStep3Size();
+      default:
+        return renderStep1Design();
+    }
   };
 
   const renderModelSection = () => (
@@ -151,54 +371,7 @@ export function ConfiguratorControls({
     </div>
   );
 
-  const renderTexturesSection = () => (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-foreground">Textures</h2>
-        <p className="text-sm text-muted-foreground mt-1">Apply textures to garment panels</p>
-      </div>
-
-      <div className="space-y-6">
-        <div>
-          <h3 className="text-lg font-semibold mb-3">Body Texture</h3>
-          <TextureSelector
-            onTextureSelect={(texture) => updatePanel('body')({ texture })}
-            currentTexture={config.body.texture}
-          />
-        </div>
-
-        <div>
-          <h3 className="text-lg font-semibold mb-3">Sleeves Texture</h3>
-          <TextureSelector
-            onTextureSelect={(texture) => updatePanel('sleeves')({ texture })}
-            currentTexture={config.sleeves.texture}
-          />
-        </div>
-
-        <div>
-          <h3 className="text-lg font-semibold mb-3">Neck Trim Texture</h3>
-          <TextureSelector
-            onTextureSelect={(texture) => updatePanel('neckTrim')({ texture })}
-            currentTexture={config.neckTrim.texture}
-          />
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderLogoSection = () => (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-foreground">Logo</h2>
-        <p className="text-sm text-muted-foreground mt-1">Add and position your logo</p>
-      </div>
-
-      <LogoPlacement
-        logo={config.logo}
-        onLogoChange={(logo) => updateConfig({ logo })}
-      />
-    </div>
-  );
+  // Textures and Logo sections removed — no renderers needed
 
   const renderCurrentSection = () => {
     switch (activeSection) {
@@ -206,10 +379,6 @@ export function ConfiguratorControls({
         return renderModelSection();
       case 'colors':
         return renderColorsSection();
-      case 'textures':
-        return renderTexturesSection();
-      case 'logo':
-        return renderLogoSection();
       default:
         return renderModelSection();
     }
@@ -217,21 +386,39 @@ export function ConfiguratorControls({
 
   return (
     <>
-      {/* Desktop Layout - Only showing Model section */}
+      {/* Desktop Layout - Step-based wizard */}
       <Card className="hidden md:block w-full md:w-[400px] h-full rounded-none border-r border-t-0 border-l-0 border-b-0">
         <ScrollArea className="h-full">
           <div className="p-6">
-            {renderModelSection()}
-            {/* Removed Colors, Textures, and Logo sections for desktop view */}
+            {/* Step indicator: grid with each step vertically stacked (circle above label) */}
+            <div className="mb-6">
+              <div className="grid grid-cols-3 gap-8 items-center text-center">
+                {[{n:1,label:'Design'},{n:2,label:'Customize'},{n:3,label:'Size'}].map((s) => (
+                  <div key={s.n} className="flex flex-col items-center">
+                    <button
+                      onClick={() => setCurrentStep(s.n)}
+                      className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-colors ${
+                        currentStep === s.n ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+                      }`}
+                    >
+                      {s.n}
+                    </button>
+                    <span className="text-xs text-muted-foreground mt-2">{s.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {renderCurrentStep()}
+            {renderViewOptions()}
           </div>
         </ScrollArea>
       </Card>
 
-      {/* Mobile/Tablet: bottom nav + bottom sheet overlay (doesn't push canvas) */}
+      {/* Mobile/Tablet: bottom nav + bottom sheet overlay */}
       <div className="md:hidden">
         {onSectionChange && (
           <>
-            {/* Click-catcher/backdrop - keep transparent so model remains visible, but intercepts clicks to close the sheet */}
             <button
               type="button"
               aria-hidden="true"
@@ -240,7 +427,6 @@ export function ConfiguratorControls({
               style={{ background: 'transparent' }}
             />
 
-            {/* Animated sheet: use transform to slide and respect reduced-motion */}
             <div
               role="dialog"
               aria-modal="false"
@@ -266,7 +452,6 @@ export function ConfiguratorControls({
               </div>
             </div>
 
-            {/* Bottom navigation always visible on mobile */}
             <BottomNavigation activeSection={activeSection} onSectionChange={onSectionChange} />
           </>
         )}
