@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import type { GarmentConfig } from '@/lib/types/garment';
 import { GARMENT_MODELS } from '@/lib/garment-models';
 import { getModelDiagnostics } from '@/lib/model-utils';
+import { applyPanelMaterial } from '@/lib/garment-loader';
 import { LogoDecal } from './logo-decal';
 import type { Group } from 'three';
 import { Podium } from './podium';
@@ -154,21 +155,39 @@ export function GarmentScene({
   useLayoutEffect(() => {
     if (!contentRef.current) return;
 
-    contentRef.current.updateMatrixWorld(true);
 
-    const { box, center, size } = getSafeBounds(contentRef.current);
+    // Apply materials to all parts
+    applyPanelMaterial(root, modelConfig.panels.body, config.body.color, config.body.texture);
+    applyPanelMaterial(
+      root,
+      modelConfig.panels.sleeves,
+      config.sleeves.color,
+      config.sleeves.texture,
+    );
+    applyPanelMaterial(
+      root,
+      modelConfig.panels.neckTrim,
+      config.neckTrim.color,
+      config.neckTrim.texture,
+    );
 
-    // Only center X and Z, keep Y position to maintain body-garment connection
-    const safeMinY = isFinite(box.min.y) ? box.min.y : 0;
-    contentRef.current.position.set(-center.x, -safeMinY, -center.z);
-
-    // Store size for camera positioning
-    if (groupRef.current) {
-      groupRef.current.userData.modelSize = size;
-      groupRef.current.userData.needsCameraUpdate = true;
+    // Additionally, if the user changed the Garment Color, also apply it to
+    // any mesh whose name includes 'cloth' (case-insensitive). This covers
+    // models that use a single 'Cloth' mesh instead of per-panel naming.
+    try {
+      const clothNames: string[] = [];
+      root.traverse((child) => {
+        if ((child as any).isMesh) {
+          const nm = ((child as any).name || '').toLowerCase();
+          if (nm.includes('cloth')) clothNames.push((child as any).name || '');
+        }
+      });
+      if (clothNames.length > 0) {
+        applyPanelMaterial(root, clothNames, config.body.color, config.body.texture);
+      }
+    } catch (e) {
+      // ignore
     }
-
-    // Update podium size to fit model footprint
     try {
       const footprint = Math.max(size.x, size.z);
       const radius = Math.max(0.6, footprint / 2 * 1.05);
@@ -362,7 +381,7 @@ export function GarmentScene({
     <group ref={groupRef} position={[0, 0, 0]}>
       {/* Rotate podium, garment, and decals together so the entire presentation turns in sync */}
       <group ref={autoRotateGroupRef}>
-        <Podium radius={podiumRadius} height={podiumHeight} color="#f5f5f5" />
+  <Podium radius={podiumRadius} height={podiumHeight} color={config.podiumColor || '#f5f5f5'} />
         <group ref={contentRef}>
           <primitive ref={modelRef} object={model} onPointerDown={handlePointerDown} />
         </group>

@@ -22,6 +22,8 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
     neckTrim: { color: '#000000', texture: null },
     logo: null,
     variant: 'neck-scoop_sleeve-ruffle_skirt-drawstring.glb',
+    // default podium color
+    podiumColor: '#f5f5f5',
   });
 
   useEffect(() => {
@@ -76,7 +78,7 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
         onSectionChange={(section) => setActiveSection((prev) => (prev === section ? '' : section))}
       />
 
-      <BabylonViewer selectedModel={selectedModel} autoRotate={autoRotate} showBody={showBody} />
+  <BabylonViewer selectedModel={selectedModel} autoRotate={autoRotate} showBody={showBody} config={config} />
     </div>
   );
 }

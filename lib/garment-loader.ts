@@ -198,68 +198,104 @@ export function getModelDiagnostics(model: THREE.Group): MeshDiagnostic[] {
 export function applyPanelMaterial(
   model: THREE.Group,
   panelMeshNames: string[],
-  color: string,
+  color?: string | null,
   texture?: string | null,
 ) {
   model.traverse((child) => {
-    if (child instanceof THREE.Mesh && panelMeshNames.includes(child.name)) {
-      let material = child.material as THREE.MeshStandardMaterial;
+    if (!(child instanceof THREE.Mesh)) return;
+    if (!panelMeshNames.includes(child.name)) return;
 
-      // Clone material to avoid affecting other instances
-      if (!material.userData.isCloned) {
-        material = material.clone();
-        material.userData.isCloned = true;
-        child.material = material;
-      }
+    // If neither a color nor a texture is provided, don't alter the authored material
+    if (!color && !texture) return;
 
-      // Apply color
-      material.color.set(color);
+    try {
+      // Normalize to array to support multi-material meshes
+      const origMaterials = Array.isArray(child.material) ? (child.material as THREE.Material[]) : [child.material as THREE.Material];
 
-      // Ensure garment materials render properly over body
-      material.depthTest = true;
-      material.depthWrite = true;
-      material.transparent = false; // Garments should be opaque by default
-
-      // Set render order to ensure garments render after body parts
-      child.renderOrder = 0; // Default render order for garments
-
-      // Make thin / decorative garment parts double-sided where appropriate
-      // (ruffles, flounces, capes, etc. often need double-sided shading)
-      const doubleSidedPatterns = ['ruffle', 'flounce', 'cape', 'cowl', 'drape', 'ruffles', 'flounces', 'lantern', 'waterfall', 'shorterwaterfall'];
-      try {
-        const lname = (child.name || '').toLowerCase();
-        if (doubleSidedPatterns.some((p) => lname.includes(p))) {
-          material.side = THREE.DoubleSide;
+      const newMaterials: THREE.MeshStandardMaterial[] = origMaterials.map((m: THREE.Material) => {
+        const std = m as THREE.MeshStandardMaterial;
+        // Clone material when not already cloned to avoid mutating authored materials
+        if (!(std as any).userData || !(std as any).userData.isCloned) {
+          try {
+            const cloned = std.clone();
+            (cloned as any).userData = { ...(std as any).userData, isCloned: true };
+            return cloned as THREE.MeshStandardMaterial;
+          } catch (e) {
+            // Fall back to using the original material if clone fails
+            return std as THREE.MeshStandardMaterial;
+          }
         }
-      } catch (e) {
-        // ignore
+        return std as THREE.MeshStandardMaterial;
+      });
+
+      // If the mesh had multiple materials, assign the cloned array back
+      if (Array.isArray(child.material)) {
+        child.material = newMaterials as unknown as THREE.Material | THREE.Material[];
+      } else {
+        child.material = newMaterials[0];
       }
 
-      // Apply texture if provided
+      // Apply color to each material when provided
+      if (color) {
+        newMaterials.forEach((material) => {
+          try {
+            material.color.set(color);
+            material.depthTest = true;
+            material.depthWrite = true;
+            material.transparent = false;
+            material.needsUpdate = true;
+          } catch (e) {
+            // ignore per-material failures
+          }
+        });
+
+        // Set render order to ensure garments render after body parts
+        try {
+          child.renderOrder = 0;
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      // Apply texture if provided (load and set on first material)
       if (texture) {
         const loader = getTextureLoader();
         loader.load(
           texture,
           (loadedTexture) => {
-            loadedTexture.colorSpace = THREE.SRGBColorSpace;
-            loadedTexture.wrapS = THREE.RepeatWrapping;
-            loadedTexture.wrapT = THREE.RepeatWrapping;
-            material.map = loadedTexture;
-            material.needsUpdate = true;
+            try {
+              // prefer assigning to first material
+              if (newMaterials[0]) {
+                (newMaterials[0] as any).map = loadedTexture;
+                (newMaterials[0] as any).needsUpdate = true;
+              }
+            } catch (e) {
+              // ignore
+            }
           },
           undefined,
           (error) => {
             console.error('Error loading texture:', error);
           },
         );
-      } else {
-        // Remove texture if null
-        if (material.map) {
-          material.map.dispose();
-          material.map = null;
-          material.needsUpdate = true;
-        }
+      } else if (color) {
+        // Remove textures only when applying a flat color override
+        newMaterials.forEach((material) => {
+          try {
+            if (material.map) {
+              material.map.dispose();
+              material.map = null as any;
+              material.needsUpdate = true;
+            }
+          } catch (e) {
+            // ignore
+          }
+        });
       }
+    } catch (e) {
+      // ignore per-mesh errors so one bad mesh won't break the whole model
+      // eslint-disable-next-line no-console
+      console.debug('applyPanelMaterial: failed for mesh', child.name, e);
     }
   });
 }

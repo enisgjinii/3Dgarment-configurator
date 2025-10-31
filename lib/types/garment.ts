@@ -1,5 +1,6 @@
 export interface PanelConfig {
-  color: string;
+  // If color is null/undefined, the model's authored material/color will be used
+  color?: string | null;
   texture: string | null;
 }
 
@@ -16,6 +17,8 @@ export interface GarmentConfig {
   neckTrim: PanelConfig;
   logo: LogoConfig | null;
   variant: string;
+  // optional podium color for scene presentation
+  podiumColor?: string;
 }
 
 export interface GarmentModel {

@@ -5,8 +5,12 @@ import React from "react";
 interface PodiumProps {
   // base color for all layers (can be slightly varied per layer)
   color?: string;
-  // overall scale multiplier
+  // overall scale multiplier (kept for backward compatibility)
   scale?: number;
+  // optional explicit radius for the bottom layer (overrides scale)
+  radius?: number;
+  // optional explicit total height override (affects per-layer heights)
+  height?: number;
 }
 
 /**
@@ -15,12 +19,21 @@ interface PodiumProps {
  * The visual style aims to match the provided reference image: three stacked
  * discs with soft bevels, subtle metallic highlights and low roughness.
  */
-export function Podium({ color = "#f5f5f5", scale = 1 }: PodiumProps) {
-  // layer definitions from bottom -> top
+export function Podium({ color = "#f5f5f5", scale = 1, radius, height }: PodiumProps) {
+  // Default bottom radius we designed the layers around
+  const defaultBottomRadius = 1.8;
+  const effectiveScale = radius ? (radius / defaultBottomRadius) : scale;
+
+  // If an explicit total height is provided, distribute it proportionally across layers.
+  const defaultHeights = [0.14, 0.12, 0.10];
+  const totalDefaultHeight = defaultHeights.reduce((s, v) => s + v, 0);
+  const heightScale = typeof height === 'number' ? height / totalDefaultHeight : 1;
+
+  // layer definitions from bottom -> top (scaled for radius/height overrides)
   const layers = [
-    { radius: 1.8 * scale, height: 0.14 * scale, color: "#ededed", bevel: 0.035 * scale },
-    { radius: 1.25 * scale, height: 0.12 * scale, color: "#f2f2f2", bevel: 0.028 * scale },
-    { radius: 0.82 * scale, height: 0.10 * scale, color: "#f6f6f6", bevel: 0.022 * scale },
+    { radius: 1.8 * effectiveScale, height: 0.14 * effectiveScale * heightScale, color: "#ededed", bevel: 0.035 * effectiveScale * heightScale },
+    { radius: 1.25 * effectiveScale, height: 0.12 * effectiveScale * heightScale, color: "#f2f2f2", bevel: 0.028 * effectiveScale * heightScale },
+    { radius: 0.82 * effectiveScale, height: 0.10 * effectiveScale * heightScale, color: "#f6f6f6", bevel: 0.022 * effectiveScale * heightScale },
   ];
 
   // stack layers so the bottom sits at y = 0

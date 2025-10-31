@@ -94,6 +94,30 @@ export function ConfiguratorControls({
             />
           </button>
         </div>
+        {/* Garment-wide color (applies to body, sleeves, neckTrim) */}
+        <div>
+          <ColorPicker
+            label="Garment Color"
+            color={config.body?.color ?? null}
+            onColorChange={(c) => {
+              // apply chosen color to all panels (allow null to clear to original authored materials)
+              updateConfig({
+                body: { ...config.body, color: c },
+                sleeves: { ...config.sleeves, color: c },
+                neckTrim: { ...config.neckTrim, color: c },
+              });
+            }}
+          />
+        </div>
+
+        {/* Podium color picker - exposed in model section for desktop users */}
+        <div>
+          <ColorPicker
+            label="Podium Color"
+            color={config.podiumColor || '#f5f5f5'}
+            onColorChange={(c) => updateConfig({ podiumColor: c ?? undefined })}
+          />
+        </div>
       </div>
     </div>
   );

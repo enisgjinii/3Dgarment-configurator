@@ -8,8 +8,9 @@ import { cn } from '@/lib/utils';
 
 interface ColorPickerProps {
   label: string;
-  color: string;
-  onColorChange: (color: string) => void;
+  // color may be null to indicate "use original model color"
+  color?: string | null;
+  onColorChange: (color: string | null) => void;
 }
 
 const PRESET_COLORS = [
@@ -37,24 +38,40 @@ export function ColorPicker({ label, color, onColorChange }: ColorPickerProps) {
             variant="outline"
             className="w-full justify-start gap-2 h-10"
           >
-            <div
-              className="w-6 h-6 rounded border border-border"
-              style={{ backgroundColor: color }}
-            />
-            <span className="text-sm">{color.toUpperCase()}</span>
+            <div className="w-6 h-6 rounded border border-border flex items-center justify-center overflow-hidden">
+              {color ? (
+                <div className="w-full h-full" style={{ backgroundColor: color }} />
+              ) : (
+                // show a subtle indicator for "original" (transparent)
+                <div className="w-full h-full bg-gradient-to-br from-white/40 to-black/10 flex items-center justify-center text-[10px] text-muted-foreground">Orig</div>
+              )}
+            </div>
+            <span className="text-sm">{color ? color.toUpperCase() : 'ORIGINAL'}</span>
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-80 p-4" align="start">
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Label className="text-sm font-medium">Custom Color</Label>
-              <input
-                type="color"
-                value={color}
-                onChange={(e) => onColorChange(e.target.value)}
-                className="w-8 h-8 rounded border border-border cursor-pointer"
-              />
-            </div>
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <Label className="text-sm font-medium">Custom Color</Label>
+                <input
+                  type="color"
+                  value={color || '#ffffff'}
+                  onChange={(e) => onColorChange(e.target.value)}
+                  className="w-8 h-8 rounded border border-border cursor-pointer"
+                />
+
+                <button
+                  type="button"
+                  className="ml-2 text-sm text-muted-foreground px-2 py-1 rounded border border-border"
+                  onClick={() => {
+                    // clear color to let model use original authored material
+                    onColorChange(null);
+                    setIsOpen(false);
+                  }}
+                >
+                  Use model color
+                </button>
+              </div>
 
             <div className="space-y-2">
               <Label className="text-sm font-medium">Preset Colors</Label>

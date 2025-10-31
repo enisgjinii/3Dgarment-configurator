@@ -8,15 +8,17 @@ import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator'
 import { DefaultRenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline';
 import '@babylonjs/loaders/glTF';
 import { GARMENT_MODELS } from '@/lib/garment-models';
+import type { GarmentConfig } from '@/lib/types/garment';
 
 export interface BabylonViewerProps {
   selectedModel: string; // glb/gltf filename under public/models
   autoRotate?: boolean;
   showBody?: boolean;
   debugDumpMeshes?: boolean;
+  config?: GarmentConfig;
 }
 
-const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = false, showBody = true, debugDumpMeshes = false }) => {
+const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = false, showBody = true, debugDumpMeshes = false, config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<Engine | null>(null);
@@ -27,6 +29,73 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   const savedVisibilityRef = useRef<Map<number, boolean>>(new Map());
   const autoRotateRef = useRef<boolean>(autoRotate);
   const showBodyRef = useRef<boolean | undefined>(undefined);
+
+  // Helper: apply a color/texture to named meshes under the modelRoot for Babylon scene
+  const applyBabylonPanelMaterial = (
+    panelNames: string[],
+    color?: string | null,
+    texture?: string | null,
+  ) => {
+    try {
+      const scene = sceneRef.current;
+      const root = modelRootRef.current;
+      if (!scene || !root) return;
+
+      const meshes = root.getChildMeshes();
+      meshes.forEach((m) => {
+        try {
+          if (!panelNames.includes(m.name)) return;
+          let mat = (m.material as StandardMaterial) || null;
+
+          // If neither color nor texture provided -> leave authored material
+          if (!color && !texture) return;
+
+          // Clone existing material only when we will modify it
+          if (!mat || !(mat as any).metadata || !(mat as any).metadata.isCloned) {
+            const cloneName = (mat && mat.name ? mat.name : m.name + '_mat') + '_cloned';
+            mat = mat ? (mat as StandardMaterial).clone(cloneName) : new StandardMaterial(cloneName, scene);
+            (mat as any).metadata = { isCloned: true };
+            m.material = mat;
+          }
+
+          if (color) {
+            try {
+              (mat as StandardMaterial).diffuseColor = Color3.FromHexString(color);
+            } catch (e) {
+              // ignore invalid hex
+            }
+            // remove diffuse texture when applying a flat color
+            try {
+              const dt = (mat as StandardMaterial).diffuseTexture;
+              if (dt) {
+                try {
+                  dt.dispose();
+                } catch (e) {
+                  // ignore dispose errors
+                }
+                (mat as StandardMaterial).diffuseTexture = null as any;
+              }
+            } catch (e) {
+              // ignore
+            }
+          }
+
+          if (texture && scene) {
+            try {
+              const tex = new Texture(texture, scene);
+              (mat as StandardMaterial).diffuseTexture = tex;
+            } catch (e) {
+              // ignore texture load errors
+            }
+          }
+        } catch (e) {
+          // ignore per-mesh failures
+        }
+      });
+    } catch (e) {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     // keep a ref in sync so the render loop can read the latest value
@@ -74,6 +143,75 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
       }
     }
   }, [showBody]);
+
+  // React to podium color changes and update material if scene already exists
+  useEffect(() => {
+    try {
+      const scene = sceneRef.current;
+      if (!scene) return;
+      const pod = scene.getMeshByName('podium') as any;
+      if (!pod || !pod.material) return;
+      const mat = pod.material as StandardMaterial;
+      if (config && config.podiumColor) {
+        mat.diffuseColor = Color3.FromHexString(config.podiumColor);
+      }
+    } catch (e) {
+      // ignore errors updating material
+    }
+  }, [config && config.podiumColor]);
+
+  // When the config changes, apply garment panel color/texture overrides
+  // to the Babylon model to mirror the three.js behavior.
+  useEffect(() => {
+    try {
+      if (!modelRootRef.current) return;
+      const isFilename = selectedModel.includes('.glb') || selectedModel.includes('.gltf');
+      const modelCfg = isFilename ? null : (GARMENT_MODELS as any)[selectedModel];
+      if (!modelCfg || !modelCfg.panels) return;
+
+      // body
+      if (modelCfg.panels.body && modelCfg.panels.body.length > 0) {
+        applyBabylonPanelMaterial(
+          modelCfg.panels.body,
+          config && config.body ? config.body.color ?? null : null,
+          config && config.body ? config.body.texture ?? null : null,
+        );
+      }
+      // sleeves
+      if (modelCfg.panels.sleeves && modelCfg.panels.sleeves.length > 0) {
+        applyBabylonPanelMaterial(
+          modelCfg.panels.sleeves,
+          config && config.sleeves ? config.sleeves.color ?? null : null,
+          config && config.sleeves ? config.sleeves.texture ?? null : null,
+        );
+      }
+      // neckTrim
+      if (modelCfg.panels.neckTrim && modelCfg.panels.neckTrim.length > 0) {
+        applyBabylonPanelMaterial(
+          modelCfg.panels.neckTrim,
+          config && config.neckTrim ? config.neckTrim.color ?? null : null,
+          config && config.neckTrim ? config.neckTrim.texture ?? null : null,
+        );
+      }
+
+      // Also apply garment color to any mesh whose name includes 'cloth' (case-insensitive)
+      try {
+        const meshes = modelRootRef.current.getChildMeshes();
+        const clothNames = meshes.filter((m) => ((m.name || '') + '').toLowerCase().includes('cloth')).map((m) => m.name);
+        if (clothNames.length > 0) {
+          applyBabylonPanelMaterial(
+            clothNames,
+            config && config.body ? config.body.color ?? null : null,
+            config && config.body ? config.body.texture ?? null : null,
+          );
+        }
+      } catch (e) {
+        // ignore
+      }
+    } catch (e) {
+      // ignore
+    }
+  }, [config && config.body && config.body.color, config && config.body && config.body.texture, config && config.sleeves && config.sleeves.color, config && config.sleeves && config.sleeves.texture, config && config.neckTrim && config.neckTrim.color, config && config.neckTrim && config.neckTrim.texture, selectedModel]);
 
   useEffect(() => {
     const canvas = canvasRef.current!;
@@ -204,8 +342,13 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   // Place podium so its top sits at y=0, keeping it under the model without overlap
   podium.position = new Vector3(0, -0.06, 0);
     const podiumMat = new StandardMaterial('podiumMat', scene);
-    podiumMat.diffuseColor = new Color3(0.96, 0.96, 0.96);
-  podiumMat.specularColor = new Color3(0, 0, 0);
+    try {
+      const hex = (config && config.podiumColor) ? config.podiumColor : '#f5f5f5';
+      podiumMat.diffuseColor = Color3.FromHexString(hex);
+    } catch (e) {
+      podiumMat.diffuseColor = new Color3(0.96, 0.96, 0.96);
+    }
+    podiumMat.specularColor = new Color3(0, 0, 0);
     podium.material = podiumMat;
     podium.isPickable = false;
   podium.receiveShadows = true;
