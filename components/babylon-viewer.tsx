@@ -755,7 +755,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
         // ignore cleanup visibility failures
       }
     };
-  }, [selectedModel, autoRotate]);
+  }, [selectedModel]); // Removed autoRotate - it's tracked via autoRotateRef to avoid scene recreation
 
   return (
     <div ref={wrapperRef} className="flex-1 relative" style={{ backgroundColor: 'transparent' }}>
