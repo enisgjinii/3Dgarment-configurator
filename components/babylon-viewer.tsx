@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { FC } from 'react';
-import { Engine, Scene, ArcRotateCamera, Vector3, HemisphericLight, Color4, SceneLoader, MeshBuilder, StandardMaterial, Color3, TransformNode, AbstractMesh, AssetsManager, AssetContainer, ImageProcessingConfiguration, Texture } from '@babylonjs/core';
+import { Engine, Scene, ArcRotateCamera, Vector3, HemisphericLight, Color4, SceneLoader, MeshBuilder, StandardMaterial, Color3, TransformNode, AbstractMesh, AssetsManager, AssetContainer, ImageProcessingConfiguration, Texture, PBRMaterial } from '@babylonjs/core';
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
 import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
 import { DefaultRenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline';
@@ -42,41 +42,75 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
       if (!scene || !root) return;
 
       const meshes = root.getChildMeshes();
+      let applied = 0;
       meshes.forEach((m) => {
         try {
           if (!panelNames.includes(m.name)) return;
-          let mat = (m.material as StandardMaterial) || null;
+          
+          let mat = m.material;
 
           // If neither color nor texture provided -> leave authored material
           if (!color && !texture) return;
 
+          // Check if it's a PBR material (common in glTF) or Standard material
+          const isPBR = mat && (mat as any).getClassName && (mat as any).getClassName() === 'PBRMaterial';
+          
+          if (process.env.NODE_ENV === 'development') {
+            console.log('BabylonViewer: mesh', m.name, 'has material type:', mat ? (mat as any).getClassName?.() : 'none');
+          }
+
           // Clone existing material only when we will modify it
           if (!mat || !(mat as any).metadata || !(mat as any).metadata.isCloned) {
             const cloneName = (mat && mat.name ? mat.name : m.name + '_mat') + '_cloned';
-            mat = mat ? (mat as StandardMaterial).clone(cloneName) : new StandardMaterial(cloneName, scene);
+            if (isPBR) {
+              mat = mat ? (mat as PBRMaterial).clone(cloneName) : new PBRMaterial(cloneName, scene);
+            } else {
+              mat = mat ? (mat as StandardMaterial).clone(cloneName) : new StandardMaterial(cloneName, scene);
+            }
             (mat as any).metadata = { isCloned: true };
             m.material = mat;
           }
 
           if (color) {
             try {
-              (mat as StandardMaterial).diffuseColor = Color3.FromHexString(color);
-            } catch (e) {
-              // ignore invalid hex
-            }
-            // remove diffuse texture when applying a flat color
-            try {
-              const dt = (mat as StandardMaterial).diffuseTexture;
-              if (dt) {
-                try {
-                  dt.dispose();
-                } catch (e) {
-                  // ignore dispose errors
+              const newColor = Color3.FromHexString(color);
+              
+              if (isPBR) {
+                // PBR Material (glTF standard)
+                (mat as PBRMaterial).albedoColor = newColor;
+                (mat as PBRMaterial).metallic = 0;
+                (mat as PBRMaterial).roughness = 0.9;
+                // Clear albedo texture
+                if ((mat as PBRMaterial).albedoTexture) {
+                  try {
+                    (mat as PBRMaterial).albedoTexture?.dispose();
+                  } catch (e) {
+                    // ignore
+                  }
+                  (mat as PBRMaterial).albedoTexture = null;
                 }
-                (mat as StandardMaterial).diffuseTexture = null as any;
+              } else {
+                // Standard Material
+                (mat as StandardMaterial).diffuseColor = newColor;
+                (mat as StandardMaterial).emissiveColor = new Color3(0, 0, 0);
+                (mat as StandardMaterial).specularColor = new Color3(0.2, 0.2, 0.2);
+                // Clear diffuse texture
+                if ((mat as StandardMaterial).diffuseTexture) {
+                  try {
+                    (mat as StandardMaterial).diffuseTexture?.dispose();
+                  } catch (e) {
+                    // ignore
+                  }
+                  (mat as StandardMaterial).diffuseTexture = null as any;
+                }
+              }
+              
+              applied++;
+              if (process.env.NODE_ENV === 'development') {
+                console.log('BabylonViewer: applied color', color, 'to', isPBR ? 'PBR' : 'Standard', 'material on mesh', m.name);
               }
             } catch (e) {
-              // ignore
+              console.error('BabylonViewer: error setting color:', e);
             }
           }
 
@@ -92,6 +126,9 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
           // ignore per-mesh failures
         }
       });
+      if (process.env.NODE_ENV === 'development' && applied > 0) {
+        console.log('BabylonViewer: applied color to', applied, 'mesh(es)');
+      }
     } catch (e) {
       // ignore
     }
@@ -163,42 +200,55 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   // When the config changes, apply garment panel color/texture overrides
   // to the Babylon model to mirror the three.js behavior.
   useEffect(() => {
+    if (process.env.NODE_ENV === 'development') {
+      console.log('BabylonViewer: config changed, applying colors');
+    }
     try {
-      if (!modelRootRef.current) return;
+      if (!modelRootRef.current) {
+        return;
+      }
       const isFilename = selectedModel.includes('.glb') || selectedModel.includes('.gltf');
       const modelCfg = isFilename ? null : (GARMENT_MODELS as any)[selectedModel];
-      if (!modelCfg || !modelCfg.panels) return;
 
-      // body
-      if (modelCfg.panels.body && modelCfg.panels.body.length > 0) {
-        applyBabylonPanelMaterial(
-          modelCfg.panels.body,
-          config && config.body ? config.body.color ?? null : null,
-          config && config.body ? config.body.texture ?? null : null,
-        );
-      }
-      // sleeves
-      if (modelCfg.panels.sleeves && modelCfg.panels.sleeves.length > 0) {
-        applyBabylonPanelMaterial(
-          modelCfg.panels.sleeves,
-          config && config.sleeves ? config.sleeves.color ?? null : null,
-          config && config.sleeves ? config.sleeves.texture ?? null : null,
-        );
-      }
-      // neckTrim
-      if (modelCfg.panels.neckTrim && modelCfg.panels.neckTrim.length > 0) {
-        applyBabylonPanelMaterial(
-          modelCfg.panels.neckTrim,
-          config && config.neckTrim ? config.neckTrim.color ?? null : null,
-          config && config.neckTrim ? config.neckTrim.texture ?? null : null,
-        );
+      // For filename-based models, skip panel-based application but still apply to cloth meshes
+      if (modelCfg && modelCfg.panels) {
+        // body
+        if (modelCfg.panels.body && modelCfg.panels.body.length > 0) {
+          applyBabylonPanelMaterial(
+            modelCfg.panels.body,
+            config && config.body ? config.body.color ?? null : null,
+            config && config.body ? config.body.texture ?? null : null,
+          );
+        }
+        // sleeves
+        if (modelCfg.panels.sleeves && modelCfg.panels.sleeves.length > 0) {
+          applyBabylonPanelMaterial(
+            modelCfg.panels.sleeves,
+            config && config.sleeves ? config.sleeves.color ?? null : null,
+            config && config.sleeves ? config.sleeves.texture ?? null : null,
+          );
+        }
+        // neckTrim
+        if (modelCfg.panels.neckTrim && modelCfg.panels.neckTrim.length > 0) {
+          applyBabylonPanelMaterial(
+            modelCfg.panels.neckTrim,
+            config && config.neckTrim ? config.neckTrim.color ?? null : null,
+            config && config.neckTrim ? config.neckTrim.texture ?? null : null,
+          );
+        }
       }
 
       // Also apply garment color to any mesh whose name includes 'cloth' (case-insensitive)
       try {
         const meshes = modelRootRef.current.getChildMeshes();
         const clothNames = meshes.filter((m) => ((m.name || '') + '').toLowerCase().includes('cloth')).map((m) => m.name);
+        if (process.env.NODE_ENV === 'development') {
+          console.log('BabylonViewer: found cloth meshes:', clothNames);
+        }
         if (clothNames.length > 0) {
+          if (process.env.NODE_ENV === 'development') {
+            console.log('BabylonViewer: applying color', config?.body?.color, 'to cloth meshes');
+          }
           applyBabylonPanelMaterial(
             clothNames,
             config && config.body ? config.body.color ?? null : null,
@@ -206,12 +256,16 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
           );
         }
       } catch (e) {
-        // ignore
+        if (process.env.NODE_ENV === 'development') {
+          console.error('BabylonViewer: error finding/applying cloth meshes:', e);
+        }
       }
     } catch (e) {
-      // ignore
+      if (process.env.NODE_ENV === 'development') {
+        console.error('BabylonViewer: error applying materials:', e);
+      }
     }
-  }, [config && config.body && config.body.color, config && config.body && config.body.texture, config && config.sleeves && config.sleeves.color, config && config.sleeves && config.sleeves.texture, config && config.neckTrim && config.neckTrim.color, config && config.neckTrim && config.neckTrim.texture, selectedModel]);
+  }, [selectedModel, config]);
 
   useEffect(() => {
     const canvas = canvasRef.current!;

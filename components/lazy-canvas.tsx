@@ -25,6 +25,8 @@ function CanvasContent({
   setRenderer,
   onPanelTouch,
   autoRotate,
+  showBody,
+  debugDumpMeshes,
 }: {
   config: GarmentConfig;
   selectedModel: string;

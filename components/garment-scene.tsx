@@ -154,7 +154,10 @@ export function GarmentScene({
   // Center model horizontally only, keep vertical relationships intact
   useLayoutEffect(() => {
     if (!contentRef.current) return;
-
+    // Resolve the root group to operate on. Prefer the instantiated model ref
+    // (the actual loaded GLTF node) but fall back to the content group.
+    const root = modelRef.current ?? contentRef.current;
+    if (!root) return;
 
     // Apply materials to all parts
     applyPanelMaterial(root, modelConfig.panels.body, config.body.color, config.body.texture);
@@ -189,8 +192,10 @@ export function GarmentScene({
       // ignore
     }
     try {
+      // Compute safe bounds for the model to size the podium
+      const { size } = getSafeBounds(root);
       const footprint = Math.max(size.x, size.z);
-      const radius = Math.max(0.6, footprint / 2 * 1.05);
+      const radius = Math.max(0.6, (footprint / 2) * 1.05);
       const height = Math.max(0.08, size.y * 0.04);
       setPodiumRadius(radius);
       setPodiumHeight(height);
@@ -198,6 +203,44 @@ export function GarmentScene({
       // ignore
     }
   }, [model, getSafeBounds]);
+
+  // Re-apply panel materials when configuration changes (colors/textures).
+  // This mirrors the Babylon viewer which updates materials reactively when
+  // the `config` changes. Without this, three.js only applied overrides on
+  // model load and color changes would appear to have no effect.
+  useEffect(() => {
+    const root = modelRef.current ?? contentRef.current;
+    if (!root) {
+      console.log('GarmentScene: no root available for color application');
+      return;
+    }
+
+    console.log('GarmentScene: applying colors - body:', config.body.color);
+
+    try {
+      applyPanelMaterial(root, modelConfig.panels.body, config.body.color, config.body.texture);
+      applyPanelMaterial(root, modelConfig.panels.sleeves, config.sleeves.color, config.sleeves.texture);
+      applyPanelMaterial(root, modelConfig.panels.neckTrim, config.neckTrim.color, config.neckTrim.texture);
+
+      // Also apply garment color to any mesh whose name includes 'cloth'
+      const clothNames: string[] = [];
+      root.traverse((child) => {
+        if ((child as any).isMesh) {
+          const nm = ((child as any).name || '').toLowerCase();
+          if (nm.includes('cloth')) {
+            clothNames.push((child as any).name || '');
+          }
+        }
+      });
+      console.log('GarmentScene: found cloth meshes:', clothNames);
+      if (clothNames.length > 0) {
+        console.log('GarmentScene: applying body color', config.body.color, 'to cloth meshes:', clothNames);
+        applyPanelMaterial(root, clothNames, config.body.color, config.body.texture);
+      }
+    } catch (e) {
+      console.error('GarmentScene: error applying materials:', e);
+    }
+  }, [model, modelKey, modelConfig, config]);
 
   useEffect(() => {
     const root = modelRef.current;
