@@ -20,6 +20,8 @@ interface ConfiguratorControlsProps {
   onSectionChange?: (section: string) => void;
   showBody?: boolean;
   onShowBodyChange?: (v: boolean) => void;
+  // Optional customizable step labels for the desktop step indicator
+  steps?: Array<{ n: number; label: string }>;
 }
 
 export function ConfiguratorControls({
@@ -33,8 +35,11 @@ export function ConfiguratorControls({
   onSectionChange,
   showBody = true,
   onShowBodyChange,
+  steps,
 }: ConfiguratorControlsProps) {
   const [currentStep, setCurrentStep] = useState(1);
+  // size tab: 'standard' shows preset sizes, 'custom' shows measurement inputs
+  const [sizeTab, setSizeTab] = useState<'standard' | 'custom'>('standard');
 
   const updateConfig = (updates: Partial<GarmentConfig>) => {
     onChange({ ...config, ...updates });
@@ -124,68 +129,157 @@ export function ConfiguratorControls({
     </div>
   );
 
-  // Step 3: Size - Size selection
+  // Step 3: Size - Size selection with Custom sizing sub-tab
+  const STANDARD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
+
   const renderStep3Size = () => (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-foreground">Step 3: Size</h2>
-        <p className="text-sm text-muted-foreground mt-1">Select your size</p>
+        <h2 className="text-2xl font-bold text-foreground">Step 3: Size & Fit</h2>
+        <p className="text-sm text-muted-foreground mt-1">Select a standard size or provide custom measurements</p>
       </div>
 
       <div className="space-y-4">
         <div>
-          <label className="text-sm font-medium mb-2 block">Size</label>
-          <div className="grid grid-cols-3 gap-2">
-            {['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((size) => (
-              <Button
-                key={size}
-                variant={config.size === size ? 'default' : 'outline'}
-                className="w-full"
-                onClick={() => updateConfig({ size })}
-              >
-                {size}
-              </Button>
-            ))}
+          <div className="flex gap-2 mb-3">
+            <button
+              type="button"
+              className={`px-3 py-2 rounded-md text-sm font-medium ${sizeTab === 'standard' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
+              onClick={() => setSizeTab('standard')}
+            >
+              Standard sizes
+            </button>
+            <button
+              type="button"
+              className={`px-3 py-2 rounded-md text-sm font-medium ${sizeTab === 'custom' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
+              onClick={() => setSizeTab('custom')}
+            >
+              Custom sizing
+            </button>
           </div>
-        </div>
 
-        <div>
-          <label className="text-sm font-medium mb-2 block">Measurements (Optional)</label>
-          <div className="space-y-2">
-            <input
-              type="number"
-              placeholder="Bust (cm)"
-              className="w-full px-3 py-2 border border-border rounded-md"
-              onChange={(e) => updateConfig({ 
-                measurements: { 
-                  ...config.measurements, 
-                  bust: e.target.value ? Number(e.target.value) : undefined 
-                } 
-              })}
-            />
-            <input
-              type="number"
-              placeholder="Waist (cm)"
-              className="w-full px-3 py-2 border border-border rounded-md"
-              onChange={(e) => updateConfig({ 
-                measurements: { 
-                  ...config.measurements, 
-                  waist: e.target.value ? Number(e.target.value) : undefined 
-                } 
-              })}
-            />
-            <input
-              type="number"
-              placeholder="Hips (cm)"
-              className="w-full px-3 py-2 border border-border rounded-md"
-              onChange={(e) => updateConfig({ 
-                measurements: { 
-                  ...config.measurements, 
-                  hips: e.target.value ? Number(e.target.value) : undefined 
-                } 
-              })}
-            />
-          </div>
+          {sizeTab === 'standard' && (
+            <div>
+              <label className="text-sm font-medium mb-2 block">Size</label>
+              <div className="grid grid-cols-3 gap-2">
+                {STANDARD_SIZES.map((size) => (
+                  <Button
+                    key={size}
+                    variant={config.size === size ? 'default' : 'outline'}
+                    className="w-full"
+                    onClick={() => {
+                      updateConfig({ size, measurements: undefined });
+                      setSizeTab('standard');
+                    }}
+                  >
+                    {size}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {sizeTab === 'custom' && (
+            <div>
+              <label className="text-sm font-medium mb-2 block">Custom measurements</label>
+              <div className="grid grid-cols-1 gap-2">
+                <div className="flex gap-2">
+                  <select
+                    value={config.measurements?.unit || 'cm'}
+                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, unit: e.target.value as 'cm' | 'in' } })}
+                    className="px-3 py-2 border border-border rounded-md"
+                  >
+                    <option value="cm">cm</option>
+                    <option value="in">in</option>
+                  </select>
+                  <input
+                    type="text"
+                    placeholder="Preset name (optional)"
+                    className="flex-1 px-3 py-2 border border-border rounded-md"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        // optional quick save action - currently persists to config.notes as a hint
+                        const name = (e.target as HTMLInputElement).value.trim();
+                        if (name) updateConfig({ measurements: { ...config.measurements, notes: `Preset: ${name}` } });
+                      }
+                    }}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="number"
+                    placeholder="Chest"
+                    className="w-full px-3 py-2 border border-border rounded-md"
+                    value={config.measurements?.chest ?? ''}
+                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, chest: e.target.value ? Number(e.target.value) : undefined } })}
+                  />
+                  <input
+                    type="number"
+                    placeholder="Waist"
+                    className="w-full px-3 py-2 border border-border rounded-md"
+                    value={config.measurements?.waist ?? ''}
+                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, waist: e.target.value ? Number(e.target.value) : undefined } })}
+                  />
+                  <input
+                    type="number"
+                    placeholder="Hips"
+                    className="w-full px-3 py-2 border border-border rounded-md"
+                    value={config.measurements?.hips ?? ''}
+                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, hips: e.target.value ? Number(e.target.value) : undefined } })}
+                  />
+                  <input
+                    type="number"
+                    placeholder="Neck"
+                    className="w-full px-3 py-2 border border-border rounded-md"
+                    value={config.measurements?.neck ?? ''}
+                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, neck: e.target.value ? Number(e.target.value) : undefined } })}
+                  />
+                  <input
+                    type="number"
+                    placeholder="Sleeve length"
+                    className="w-full px-3 py-2 border border-border rounded-md"
+                    value={config.measurements?.sleeveLength ?? ''}
+                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, sleeveLength: e.target.value ? Number(e.target.value) : undefined } })}
+                  />
+                  <input
+                    type="number"
+                    placeholder="Length"
+                    className="w-full px-3 py-2 border border-border rounded-md"
+                    value={config.measurements?.length ?? ''}
+                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, length: e.target.value ? Number(e.target.value) : undefined } })}
+                  />
+                </div>
+
+                <div>
+                  <input
+                    type="number"
+                    placeholder="Shoulder width"
+                    className="w-full px-3 py-2 border border-border rounded-md"
+                    value={config.measurements?.shoulderWidth ?? ''}
+                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, shoulderWidth: e.target.value ? Number(e.target.value) : undefined } })}
+                  />
+                </div>
+
+                <div>
+                  <textarea
+                    placeholder="Notes (e.g., store preferences or alterations)"
+                    className="w-full px-3 py-2 border border-border rounded-md"
+                    value={config.measurements?.notes ?? ''}
+                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, notes: e.target.value } })}
+                  />
+                </div>
+
+                <div className="text-xs text-muted-foreground">
+                  <p className="font-medium">Measurement tips</p>
+                  <ul className="list-disc ml-5">
+                    <li>Use a flexible tape and measure at the fullest point.</li>
+                    <li>When in doubt, provide slightly larger measurements for comfort.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -200,9 +294,8 @@ export function ConfiguratorControls({
         <Button 
           className="flex-1"
           onClick={() => {
-            // Handle completion - could emit event, save, etc.
+            // Handle completion - emit to parent via onChange already done, but we keep the existing log
             console.log('Design completed:', config);
-            // You can add export/save functionality here
           }}
         >
           Complete
@@ -393,7 +486,7 @@ export function ConfiguratorControls({
             {/* Step indicator: grid with each step vertically stacked (circle above label) */}
             <div className="mb-6">
               <div className="grid grid-cols-3 gap-8 items-center text-center">
-                {[{n:1,label:'Design'},{n:2,label:'Customize'},{n:3,label:'Size'}].map((s) => (
+                {(steps ?? [{ n: 1, label: 'Design' }, { n: 2, label: 'Customize' }, { n: 3, label: 'Size' }]).map((s) => (
                   <div key={s.n} className="flex flex-col items-center">
                     <button
                       onClick={() => setCurrentStep(s.n)}

@@ -23,9 +23,19 @@ export interface GarmentConfig {
   size?: string;
   // optional measurements
   measurements?: {
+    // common body measurements (all optional)
     bust?: number;
+    chest?: number;
     waist?: number;
     hips?: number;
+    neck?: number;
+    sleeveLength?: number;
+    length?: number; // full length
+    shoulderWidth?: number;
+    // units for measurements (defaults to cm if omitted)
+    unit?: 'cm' | 'in';
+    // free-form notes (e.g., "extra room in hips")
+    notes?: string;
   };
 }
 

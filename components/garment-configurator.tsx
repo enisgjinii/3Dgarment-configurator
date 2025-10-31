@@ -63,6 +63,12 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
     // TODO: could also set a focusedPanel state to scroll/highlight the specific panel in controls
     // noop in Babylon viewer for now
   };
+  const steps = [
+    { n: 1, label: 'Design' },
+    { n: 2, label: 'Customize' },
+    { n: 3, label: 'Size & Fit' },
+  ];
+
   return (
     <div className="flex w-full h-full bg-background">
       <ConfiguratorControls
@@ -76,9 +82,10 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
         onShowBodyChange={(v: boolean) => setShowBody(v)}
         activeSection={activeSection}
         onSectionChange={(section) => setActiveSection((prev) => (prev === section ? '' : section))}
+        steps={steps}
       />
 
-  <BabylonViewer selectedModel={selectedModel} autoRotate={autoRotate} showBody={showBody} config={config} />
+      <BabylonViewer selectedModel={selectedModel} autoRotate={autoRotate} showBody={showBody} config={config} />
     </div>
   );
 }
