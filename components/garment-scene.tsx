@@ -25,6 +25,7 @@ interface GarmentSceneProps {
   modelKey?: string;
   onCenterChange?: (center: THREE.Vector3) => void;
   onPanelTouch?: (panelKey: string | null) => void;
+  onModelLoaded?: (loaded: boolean) => void;
   autoRotate?: boolean;
   showBody?: boolean;
   debugDumpMeshes?: boolean; // when true in development, print mesh names + parent chains
@@ -35,6 +36,7 @@ export function GarmentScene({
   modelKey = 'default',
   onCenterChange,
   onPanelTouch,
+  onModelLoaded,
   autoRotate = false,
   showBody = true,
   debugDumpMeshes = false,
@@ -253,6 +255,7 @@ export function GarmentScene({
     }
 
     setModelLoaded(true);
+  onModelLoaded?.(true);
     // Optionally dump mesh names + parent chain for debugging in development
     if (process.env.NODE_ENV === 'development' && debugDumpMeshes) {
       console.group(`Mesh dump for model ${modelKey}`);
@@ -309,6 +312,7 @@ export function GarmentScene({
 
   useEffect(() => {
     setModelLoaded(false);
+    onModelLoaded?.(false);
   }, [model]);
 
   // Reset any accumulated rotation whenever the user switches models so each starts from a neutral orientation.

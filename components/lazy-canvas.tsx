@@ -27,6 +27,7 @@ function CanvasContent({
   autoRotate,
   showBody,
   debugDumpMeshes,
+  setModelLoaded,
 }: {
   config: GarmentConfig;
   selectedModel: string;
@@ -35,6 +36,7 @@ function CanvasContent({
   autoRotate?: boolean;
   showBody?: boolean;
   debugDumpMeshes?: boolean;
+  setModelLoaded?: (loaded: boolean) => void;
 }) {
   const [orbitTarget, setOrbitTarget] = useState<[number, number, number]>([0, 0, 0]);
   const controlsRef = useRef<OrbitControlsImpl>(null);
@@ -120,6 +122,7 @@ function CanvasContent({
         autoRotate={!!autoRotate}
         showBody={showBody}
         debugDumpMeshes={debugDumpMeshes}
+        onModelLoaded={(loaded: boolean) => setModelLoaded?.(loaded)}
       />
 
       <OrbitControls
@@ -144,12 +147,18 @@ function CanvasContent({
 export function LazyCanvas({ config, selectedModel, onPanelTouch, autoRotate = false, onRendererReady, showBody = true, debugDumpMeshes = false }: LazyCanvasProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [_renderer, setRenderer] = useState<THREE.WebGLRenderer | undefined>(undefined);
+  const [isModelLoaded, setIsModelLoaded] = useState(false);
 
   // wrapper so we store locally but also notify parent
   const handleSetRenderer = (r: THREE.WebGLRenderer | undefined) => {
     setRenderer(r);
     if (onRendererReady) onRendererReady(r);
   };
+
+  useEffect(() => {
+    // Reset model loaded state when user switches models
+    setIsModelLoaded(false);
+  }, [selectedModel]);
 
   useEffect(() => {
     // Lazy load canvas when component mounts
@@ -189,6 +198,7 @@ export function LazyCanvas({ config, selectedModel, onPanelTouch, autoRotate = f
             config={config}
             selectedModel={selectedModel}
             setRenderer={handleSetRenderer}
+            setModelLoaded={setIsModelLoaded}
             onPanelTouch={onPanelTouch}
             autoRotate={autoRotate}
             showBody={showBody}
@@ -197,15 +207,17 @@ export function LazyCanvas({ config, selectedModel, onPanelTouch, autoRotate = f
         </Suspense>
       </Canvas>
 
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <Suspense
-          fallback={
-            <div className="flex flex-col items-center gap-4 bg-background/80 backdrop-blur-sm p-8 rounded-lg">
-              <Spinner className="w-8 h-8" />
-              <p className="text-sm text-muted-foreground">Loading 3D model...</p>
-            </div>
-          }
-        />
+      <div
+        className={`absolute inset-0 flex items-center justify-center z-50 ${
+          !isModelLoaded ? 'bg-white/80 backdrop-blur-sm pointer-events-auto' : 'pointer-events-none'
+        }`}
+      >
+        {!isModelLoaded ? (
+          <div className="flex flex-col items-center gap-4 p-6 rounded">
+            <Spinner className="w-12 h-12 text-black" />
+            <p className="text-sm text-black">Loading 3D model...</p>
+          </div>
+        ) : null}
       </div>
     </div>
   );
