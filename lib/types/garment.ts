@@ -11,6 +11,64 @@ export interface LogoConfig {
   rotation: number;
 }
 
+// Custom measurements for Quick Fit (basic measurements)
+export interface QuickFitMeasurements {
+  // Basic Info
+  height?: number;
+  preferredFit?: 'slim' | 'regular' | 'loose';
+  
+  // Upper Body (Quick Fit - simplified)
+  bust?: number;
+  waist?: number;
+  
+  // Lower Body (Quick Fit - simplified)
+  hips?: number;
+  
+  // Additional
+  sleeveLength?: number;
+  dressLength?: number;
+  
+  // Units and notes
+  unit?: 'cm' | 'in';
+  notes?: string;
+}
+
+// Full Fit measurements (comprehensive)
+export interface FullFitMeasurements {
+  // Basic Info
+  height?: number;
+  preferredFit?: 'slim' | 'regular' | 'loose';
+  
+  // Upper Body Measurements
+  shoulderWidth?: number;
+  shoulderToBustPoint?: number;
+  bustPointToBustPoint?: number;
+  chest?: number; // Full bust
+  underbust?: number;
+  waist?: number;
+  shoulderToWaistFront?: number;
+  shoulderToWaistBack?: number;
+  armhole?: number;
+  sleeveLength?: number;
+  bicepCircumference?: number;
+  elbowCircumference?: number;
+  wristCircumference?: number;
+  neckCircumference?: number;
+  
+  // Lower Body Measurements
+  waistToHip?: number;
+  hipCircumference?: number;
+  thighCircumference?: number;
+  kneeCircumference?: number;
+  calfCircumference?: number;
+  waistToFloor?: number;
+  dressLength?: number; // shoulder to hem
+  
+  // Units and custom preferences
+  unit?: 'cm' | 'in';
+  notes?: string;
+}
+
 export interface GarmentConfig {
   body: PanelConfig;
   sleeves: PanelConfig;
@@ -21,22 +79,10 @@ export interface GarmentConfig {
   podiumColor?: string;
   // size selection
   size?: string;
-  // optional measurements
-  measurements?: {
-    // common body measurements (all optional)
-    bust?: number;
-    chest?: number;
-    waist?: number;
-    hips?: number;
-    neck?: number;
-    sleeveLength?: number;
-    length?: number; // full length
-    shoulderWidth?: number;
-    // units for measurements (defaults to cm if omitted)
-    unit?: 'cm' | 'in';
-    // free-form notes (e.g., "extra room in hips")
-    notes?: string;
-  };
+  // Custom sizing type
+  customSizingType?: 'quick-fit' | 'full-fit';
+  // optional measurements (supporting both quick and full fit)
+  measurements?: QuickFitMeasurements | FullFitMeasurements;
 }
 
 export interface GarmentModel {

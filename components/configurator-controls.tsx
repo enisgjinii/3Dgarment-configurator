@@ -4,10 +4,11 @@ import { useState } from 'react';
 import { BottomNavigation } from './bottom-navigation';
 import { ColorPicker } from './color-picker';
 import { ModelSelector } from './model-selector';
+import { CustomSizing } from './custom-sizing';
 import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import type { GarmentConfig } from '@/lib/types/garment';
+import type { GarmentConfig, QuickFitMeasurements, FullFitMeasurements } from '@/lib/types/garment';
 
 interface ConfiguratorControlsProps {
   config: GarmentConfig;
@@ -180,105 +181,17 @@ export function ConfiguratorControls({
           )}
 
           {sizeTab === 'custom' && (
-            <div>
-              <label className="text-sm font-medium mb-2 block">Custom measurements</label>
-              <div className="grid grid-cols-1 gap-2">
-                <div className="flex gap-2">
-                  <select
-                    value={config.measurements?.unit || 'cm'}
-                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, unit: e.target.value as 'cm' | 'in' } })}
-                    className="px-3 py-2 border border-border rounded-md"
-                  >
-                    <option value="cm">cm</option>
-                    <option value="in">in</option>
-                  </select>
-                  <input
-                    type="text"
-                    placeholder="Preset name (optional)"
-                    className="flex-1 px-3 py-2 border border-border rounded-md"
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        // optional quick save action - currently persists to config.notes as a hint
-                        const name = (e.target as HTMLInputElement).value.trim();
-                        if (name) updateConfig({ measurements: { ...config.measurements, notes: `Preset: ${name}` } });
-                      }
-                    }}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="number"
-                    placeholder="Chest"
-                    className="w-full px-3 py-2 border border-border rounded-md"
-                    value={config.measurements?.chest ?? ''}
-                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, chest: e.target.value ? Number(e.target.value) : undefined } })}
-                  />
-                  <input
-                    type="number"
-                    placeholder="Waist"
-                    className="w-full px-3 py-2 border border-border rounded-md"
-                    value={config.measurements?.waist ?? ''}
-                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, waist: e.target.value ? Number(e.target.value) : undefined } })}
-                  />
-                  <input
-                    type="number"
-                    placeholder="Hips"
-                    className="w-full px-3 py-2 border border-border rounded-md"
-                    value={config.measurements?.hips ?? ''}
-                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, hips: e.target.value ? Number(e.target.value) : undefined } })}
-                  />
-                  <input
-                    type="number"
-                    placeholder="Neck"
-                    className="w-full px-3 py-2 border border-border rounded-md"
-                    value={config.measurements?.neck ?? ''}
-                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, neck: e.target.value ? Number(e.target.value) : undefined } })}
-                  />
-                  <input
-                    type="number"
-                    placeholder="Sleeve length"
-                    className="w-full px-3 py-2 border border-border rounded-md"
-                    value={config.measurements?.sleeveLength ?? ''}
-                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, sleeveLength: e.target.value ? Number(e.target.value) : undefined } })}
-                  />
-                  <input
-                    type="number"
-                    placeholder="Length"
-                    className="w-full px-3 py-2 border border-border rounded-md"
-                    value={config.measurements?.length ?? ''}
-                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, length: e.target.value ? Number(e.target.value) : undefined } })}
-                  />
-                </div>
-
-                <div>
-                  <input
-                    type="number"
-                    placeholder="Shoulder width"
-                    className="w-full px-3 py-2 border border-border rounded-md"
-                    value={config.measurements?.shoulderWidth ?? ''}
-                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, shoulderWidth: e.target.value ? Number(e.target.value) : undefined } })}
-                  />
-                </div>
-
-                <div>
-                  <textarea
-                    placeholder="Notes (e.g., store preferences or alterations)"
-                    className="w-full px-3 py-2 border border-border rounded-md"
-                    value={config.measurements?.notes ?? ''}
-                    onChange={(e) => updateConfig({ measurements: { ...config.measurements, notes: e.target.value } })}
-                  />
-                </div>
-
-                <div className="text-xs text-muted-foreground">
-                  <p className="font-medium">Measurement tips</p>
-                  <ul className="list-disc ml-5">
-                    <li>Use a flexible tape and measure at the fullest point.</li>
-                    <li>When in doubt, provide slightly larger measurements for comfort.</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
+            <CustomSizing
+              measurements={config.measurements}
+              customSizingType={config.customSizingType}
+              onMeasurementsChange={(measurements, type) => {
+                updateConfig({ 
+                  measurements, 
+                  customSizingType: type,
+                  size: undefined // Clear standard size when using custom
+                });
+              }}
+            />
           )}
         </div>
       </div>
