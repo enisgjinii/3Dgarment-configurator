@@ -5,6 +5,9 @@
   const iframe = document.getElementById('garment-configurator-iframe');
   if (!iframe) return;
 
+  // Store config in memory only (no persistence)
+  let currentConfig = {};
+
   // Listen for messages from configurator
   window.addEventListener('message', (event) => {
     // Validate origin in production
@@ -18,8 +21,8 @@
 
       case 'CONFIG_UPDATED':
         console.log('Configuration updated:', event.data.config);
-        // Store config in localStorage or send to server
-        localStorage.setItem('garment_config', JSON.stringify(event.data.config));
+        // Store config in memory only
+        currentConfig = event.data.config;
 
         // Trigger custom WordPress event
         const customEvent = new CustomEvent('garmentConfigUpdated', {
@@ -43,24 +46,12 @@
     }
   }
 
-  // Example: Load saved config on page load
-  window.addEventListener('load', () => {
-    const savedConfig = localStorage.getItem('garment_config');
-    if (savedConfig) {
-      try {
-        const config = JSON.parse(savedConfig);
-        sendToConfigurator('SET_CONFIG', { config: config });
-      } catch (e) {
-        console.error('Failed to parse saved config:', e);
-      }
-    }
-  });
-
   // Expose API for WordPress themes/plugins
   window.GarmentConfigurator = {
     setConfig: (config) => {
+      currentConfig = config;
       sendToConfigurator('SET_CONFIG', { config: config });
     },
-    getConfig: () => JSON.parse(localStorage.getItem('garment_config') || '{}'),
+    getConfig: () => currentConfig,
   };
 })();
