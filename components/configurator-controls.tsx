@@ -5,6 +5,7 @@ import { BottomNavigation } from './bottom-navigation';
 import { ColorPicker } from './color-picker';
 import { ModelSelector } from './model-selector';
 import { CustomSizing } from './custom-sizing';
+import { SizeChart } from './size-chart';
 import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
@@ -161,7 +162,10 @@ export function ConfiguratorControls({
 
           {sizeTab === 'standard' && (
             <div>
-              <label className="text-sm font-medium mb-2 block">Size</label>
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-sm font-medium">Size</label>
+                <SizeChart />
+              </div>
               <div className="grid grid-cols-3 gap-2">
                 {STANDARD_SIZES.map((size) => (
                   <Button
