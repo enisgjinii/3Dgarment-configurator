@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Info } from 'lucide-react';
+import { Info, ChevronRight, ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -21,6 +21,7 @@ interface CustomSizingProps {
 
 export function CustomSizing({ measurements = {}, customSizingType = 'quick-fit', onMeasurementsChange }: CustomSizingProps) {
   const [fitType, setFitType] = useState<'quick-fit' | 'full-fit'>(customSizingType);
+  const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
 
   const currentMeasurements = fitType === 'quick-fit' ? QUICK_FIT_MEASUREMENTS : FULL_FIT_MEASUREMENTS;
   const sections = fitType === 'quick-fit' ? MEASUREMENT_SECTIONS.quickFit : MEASUREMENT_SECTIONS.fullFit;
@@ -32,9 +33,26 @@ export function CustomSizing({ measurements = {}, customSizingType = 'quick-fit'
 
   const handleFitTypeChange = (type: 'quick-fit' | 'full-fit') => {
     setFitType(type);
+    setCurrentSectionIndex(0); // Reset to first section
     // Reset measurements when switching types
     onMeasurementsChange({}, type);
   };
+
+  const handleNext = () => {
+    if (currentSectionIndex < sections.length - 1) {
+      setCurrentSectionIndex(currentSectionIndex + 1);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentSectionIndex > 0) {
+      setCurrentSectionIndex(currentSectionIndex - 1);
+    }
+  };
+
+  const isFirstSection = currentSectionIndex === 0;
+  const isLastSection = currentSectionIndex === sections.length - 1;
+  const currentSection = sections[currentSectionIndex];
 
   const renderField = (field: MeasurementField) => {
     const value = (measurements as any)?.[field.key] ?? '';
@@ -111,67 +129,96 @@ export function CustomSizing({ measurements = {}, customSizingType = 'quick-fit'
         </Button>
       </div>
 
-      {/* Unit Selection */}
+      {/* Progress Indicator */}
       <div className="space-y-2">
-        <Label htmlFor="unit" className="text-sm font-medium">
-          Unit
-        </Label>
-        <select
-          id="unit"
-          value={(measurements as any)?.unit || 'cm'}
-          onChange={(e) => updateMeasurement('unit', e.target.value as 'cm' | 'in')}
-          className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground"
-        >
-          <option value="cm">Centimeters (cm)</option>
-          <option value="in">Inches (in)</option>
-        </select>
+        <div className="flex items-center justify-between text-sm">
+          <span className="font-medium text-foreground">
+            Step {currentSectionIndex + 1} of {sections.length}
+          </span>
+          <span className="text-muted-foreground">{currentSection.title}</span>
+        </div>
+        <div className="w-full bg-muted rounded-full h-2">
+          <div
+            className="bg-primary h-2 rounded-full transition-all duration-300"
+            style={{ width: `${((currentSectionIndex + 1) / sections.length) * 100}%` }}
+          />
+        </div>
       </div>
 
-      {/* Measurement Sections */}
-      {sections.map((section) => (
-        <div key={section.title} className="space-y-4">
-          <h3 className="text-lg font-semibold text-foreground border-b border-border pb-2">
+      {/* Section Navigation Pills */}
+      <div className="flex gap-2 flex-wrap">
+        {sections.map((section, index) => (
+          <button
+            key={section.title}
+            type="button"
+            onClick={() => setCurrentSectionIndex(index)}
+            className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+              index === currentSectionIndex
+                ? 'bg-primary text-primary-foreground'
+                : index < currentSectionIndex
+                ? 'bg-primary/20 text-primary hover:bg-primary/30'
+                : 'bg-muted text-muted-foreground hover:bg-muted/80'
+            }`}
+          >
             {section.title}
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {section.fields.map((fieldKey) => {
-              const field = currentMeasurements.find((f) => f.key === fieldKey);
-              return field ? renderField(field) : null;
-            })}
-          </div>
-        </div>
-      ))}
-
-      {/* Custom Notes */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-2">
-          <Label htmlFor="notes" className="text-sm font-medium">
-            Custom Preferences / Notes
-          </Label>
-          <Popover>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="Info about custom notes"
-              >
-                <Info className="h-4 w-4" />
-              </button>
-            </PopoverTrigger>
-            <PopoverContent className="w-80 text-sm" align="start">
-              Add any fit preferences, design adjustments, or special tailoring requests.
-            </PopoverContent>
-          </Popover>
-        </div>
-        <textarea
-          id="notes"
-          placeholder="Add any fit preferences, design adjustments, or special tailoring requests..."
-          value={(measurements as any)?.notes ?? ''}
-          onChange={(e) => updateMeasurement('notes', e.target.value)}
-          rows={4}
-          className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground resize-none"
-        />
+          </button>
+        ))}
       </div>
+
+      {/* Current Section Content */}
+      <div className="space-y-4 min-h-[300px]">
+        <div className="border-b border-border pb-3">
+          <h3 className="text-lg font-semibold text-foreground">
+            {currentSection.title}
+          </h3>
+          <p className="text-sm text-muted-foreground mt-1">
+            {currentSection.title === 'Basic Information' && 'Start with your basic measurements and preferences'}
+            {currentSection.title === 'Upper Body Measurements' && 'Detailed measurements for the upper body'}
+            {currentSection.title === 'Lower Body Measurements' && 'Detailed measurements for the lower body'}
+            {currentSection.title === 'Additional Details' && 'Any special preferences or notes'}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {currentSection.fields.map((fieldKey) => {
+            const field = currentMeasurements.find((f) => f.key === fieldKey);
+            return field ? renderField(field) : null;
+          })}
+        </div>
+      </div>
+
+      {/* Navigation Buttons */}
+      <div className="flex gap-3 pt-4 border-t border-border">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleBack}
+          disabled={isFirstSection}
+          className="flex-1"
+        >
+          <ChevronLeft className="h-4 w-4 mr-1" />
+          Back
+        </Button>
+        <Button
+          type="button"
+          onClick={handleNext}
+          disabled={isLastSection}
+          className="flex-1"
+        >
+          Next
+          <ChevronRight className="h-4 w-4 ml-1" />
+        </Button>
+      </div>
+
+      {/* Summary when on last step */}
+      {isLastSection && (
+        <div className="mt-4 p-4 bg-muted rounded-lg">
+          <h4 className="text-sm font-semibold mb-2">Review Your Measurements</h4>
+          <p className="text-xs text-muted-foreground">
+            You're on the final step. Review all sections using the pills above, then click "Complete" to finish.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
