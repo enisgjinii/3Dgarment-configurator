@@ -86,7 +86,14 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
         steps={steps}
       />
 
-      <BabylonViewer selectedModel={selectedModel} autoRotate={autoRotate} showBody={showBody} config={config} />
+      <BabylonViewer
+        selectedModel={selectedModel}
+        autoRotate={autoRotate}
+        showBody={showBody}
+        config={config}
+        onAutoRotateChange={handleAutoRotateChange}
+        onShowBodyChange={setShowBody}
+      />
     </div>
   );
 }

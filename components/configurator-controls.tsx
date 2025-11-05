@@ -223,41 +223,7 @@ export function ConfiguratorControls({
     </div>
   );
 
-  // View options section (always visible)
-  const renderViewOptions = () => (
-    <div className="border-t border-border pt-4 mt-4 space-y-3">
-      <h3 className="text-sm font-semibold text-muted-foreground">View Options</h3>
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-medium">Auto-rotate model</span>
-        <button
-          type="button"
-          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${autoRotate ? 'bg-primary' : 'bg-input'
-            }`}
-          onClick={() => onAutoRotateChange && onAutoRotateChange(!autoRotate)}
-        >
-          <span
-            className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${autoRotate ? 'translate-x-6' : 'translate-x-1'
-              }`}
-          />
-        </button>
-      </div>
 
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-medium">Show body</span>
-        <button
-          type="button"
-          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${showBody ? 'bg-primary' : 'bg-input'
-            }`}
-          onClick={() => onShowBodyChange && onShowBodyChange(!showBody)}
-        >
-          <span
-            className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${showBody ? 'translate-x-6' : 'translate-x-1'
-              }`}
-          />
-        </button>
-      </div>
-    </div>
-  );
 
   const renderCurrentStep = () => {
     switch (currentStep) {
@@ -291,35 +257,6 @@ export function ConfiguratorControls({
       />
 
       <div className="mt-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-medium">Auto-rotate model</span>
-          <button
-            type="button"
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${autoRotate ? 'bg-primary' : 'bg-input'
-              }`}
-            onClick={() => onAutoRotateChange && onAutoRotateChange(!autoRotate)}
-          >
-            <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${autoRotate ? 'translate-x-6' : 'translate-x-1'
-                }`}
-            />
-          </button>
-        </div>
-
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-medium">Show body</span>
-          <button
-            type="button"
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${showBody ? 'bg-primary' : 'bg-input'
-              }`}
-            onClick={() => onShowBodyChange && onShowBodyChange(!showBody)}
-          >
-            <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${showBody ? 'translate-x-6' : 'translate-x-1'
-                }`}
-            />
-          </button>
-        </div>
         {/* Garment-wide color (applies to body, sleeves, neckTrim) */}
         <div>
           <ColorPicker
@@ -415,7 +352,6 @@ export function ConfiguratorControls({
             </div>
 
             {renderCurrentStep()}
-            {renderViewOptions()}
           </div>
         </ScrollArea>
       </Card>

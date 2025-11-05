@@ -16,9 +16,11 @@ export interface BabylonViewerProps {
   showBody?: boolean;
   debugDumpMeshes?: boolean;
   config?: GarmentConfig;
+  onAutoRotateChange?: (value: boolean) => void;
+  onShowBodyChange?: (value: boolean) => void;
 }
 
-const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = false, showBody = true, debugDumpMeshes = false, config }) => {
+const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = false, showBody = true, debugDumpMeshes = false, config, onAutoRotateChange, onShowBodyChange }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<Engine | null>(null);
@@ -46,7 +48,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
       meshes.forEach((m) => {
         try {
           if (!panelNames.includes(m.name)) return;
-          
+
           let mat = m.material;
 
           // If neither color nor texture provided -> leave authored material
@@ -54,7 +56,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
           // Check if it's a PBR material (common in glTF) or Standard material
           const isPBR = mat && (mat as any).getClassName && (mat as any).getClassName() === 'PBRMaterial';
-          
+
           if (process.env.NODE_ENV === 'development') {
             console.log('BabylonViewer: mesh', m.name, 'has material type:', mat ? (mat as any).getClassName?.() : 'none');
           }
@@ -74,7 +76,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
           if (color) {
             try {
               const newColor = Color3.FromHexString(color);
-              
+
               if (isPBR) {
                 // PBR Material (glTF standard)
                 (mat as PBRMaterial).albedoColor = newColor;
@@ -104,7 +106,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
                   (mat as StandardMaterial).diffuseTexture = null as any;
                 }
               }
-              
+
               applied++;
               if (process.env.NODE_ENV === 'development') {
                 console.log('BabylonViewer: applied color', color, 'to', isPBR ? 'PBR' : 'Standard', 'material on mesh', m.name);
@@ -269,24 +271,24 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
   useEffect(() => {
     const canvas = canvasRef.current!;
-  const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, stencil: false, disableWebGL2Support: false, alpha: true, premultipliedAlpha: false });
-  engineRef.current = engine;
-  // Make the engine's internal canvas background transparent so the page
-  // underneath can show through when the scene clear alpha is 0.
-  engine.getRenderingCanvas()?.style.setProperty('background-color', 'transparent', 'important');
+    const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, stencil: false, disableWebGL2Support: false, alpha: true, premultipliedAlpha: false });
+    engineRef.current = engine;
+    // Make the engine's internal canvas background transparent so the page
+    // underneath can show through when the scene clear alpha is 0.
+    engine.getRenderingCanvas()?.style.setProperty('background-color', 'transparent', 'important');
 
-  const scene = new Scene(engine);
+    const scene = new Scene(engine);
     sceneRef.current = scene;
-  // root URL where model files are served from and the requested file name
-  const rootUrl = '/models/';
-  const file = selectedModel;
-  // Fully transparent clear color so underlying content shows through the canvas
-  scene.clearColor = new Color4(0, 0, 0, 0);
-  // Keep the scene cleared every frame (with an alpha-clear) so the
-  // underlying page shows through reliably. Using premultipliedAlpha:false
-  // on the engine and a transparent clearColor produces true transparency.
-  scene.autoClear = true;
-      // Force the canvas CSS background to transparent (use !important to override global styles)
+    // root URL where model files are served from and the requested file name
+    const rootUrl = '/models/';
+    const file = selectedModel;
+    // Fully transparent clear color so underlying content shows through the canvas
+    scene.clearColor = new Color4(0, 0, 0, 0);
+    // Keep the scene cleared every frame (with an alpha-clear) so the
+    // underlying page shows through reliably. Using premultipliedAlpha:false
+    // on the engine and a transparent clearColor produces true transparency.
+    scene.autoClear = true;
+    // Force the canvas CSS background to transparent (use !important to override global styles)
     if (canvas) {
       // Make the canvas CSS background transparent so the GL clear alpha is visible
       canvas.style.setProperty('background-color', 'transparent', 'important');
@@ -371,11 +373,11 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     dirLight.position = new Vector3(5, 8, 5);
     // Choose a shadow map size based on device capabilities but prefer higher quality
     const maxTex = engine.getCaps()?.maxTextureSize || 4096;
-  // Prefer higher-resolution shadow maps when possible for sharper contact shadows
-  // but scale down on low-end devices.
-  let shadowMapSize = Math.min(4096, maxTex);
-  if (perfTier === 'low') shadowMapSize = Math.min(1024, maxTex);
-  else if (perfTier === 'medium') shadowMapSize = Math.min(2048, maxTex);
+    // Prefer higher-resolution shadow maps when possible for sharper contact shadows
+    // but scale down on low-end devices.
+    let shadowMapSize = Math.min(4096, maxTex);
+    if (perfTier === 'low') shadowMapSize = Math.min(1024, maxTex);
+    else if (perfTier === 'medium') shadowMapSize = Math.min(2048, maxTex);
     const shadowGen = new ShadowGenerator(shadowMapSize, dirLight);
     shadowGen.useBlurExponentialShadowMap = true;
     // Higher blur kernel yields softer, more natural shadows (costlier)
@@ -392,9 +394,9 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     shadowGenRef.current = shadowGen;
 
     // Simple podium (optional)
-  const podium = MeshBuilder.CreateCylinder('podium', { diameter: 2.0, height: 0.12, tessellation: 64 }, scene);
-  // Place podium so its top sits at y=0, keeping it under the model without overlap
-  podium.position = new Vector3(0, -0.06, 0);
+    const podium = MeshBuilder.CreateCylinder('podium', { diameter: 2.0, height: 0.12, tessellation: 64 }, scene);
+    // Place podium so its top sits at y=0, keeping it under the model without overlap
+    podium.position = new Vector3(0, -0.06, 0);
     const podiumMat = new StandardMaterial('podiumMat', scene);
     try {
       const hex = (config && config.podiumColor) ? config.podiumColor : '#f5f5f5';
@@ -405,7 +407,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     podiumMat.specularColor = new Color3(0, 0, 0);
     podium.material = podiumMat;
     podium.isPickable = false;
-  podium.receiveShadows = true;
+    podium.receiveShadows = true;
 
     // Container to optionally rotate model
     const modelRoot = new TransformNode('modelRoot', scene);
@@ -477,7 +479,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
       // ignore
     }
 
-  const load = async () => {
+    const load = async () => {
       try {
         // Strategy:
         // 1) Peek the first bytes to detect true GLB vs JSON glTF (some files are mislabeled .glb but are JSON)
@@ -562,15 +564,15 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
           }
         });
 
-  // Ensure the scene has a simple environment for PBR/Irradiance if none provided
+        // Ensure the scene has a simple environment for PBR/Irradiance if none provided
         try {
           // createDefaultEnvironment will create an environmentTexture suitable for PBR on supported Babylon versions
-            if (typeof (scene as any).createDefaultEnvironment === 'function') {
+          if (typeof (scene as any).createDefaultEnvironment === 'function') {
             // Disable the generated skybox so it doesn't draw an opaque background
             // behind the model. We still allow generation of an environmentTexture
             // for PBR lighting when available.
             const envHelper = (scene as any).createDefaultEnvironment({ createGround: false, createSkybox: false });
-              if (envHelper) {
+            if (envHelper) {
               // Some Babylon versions attach the environmentTexture directly to the scene
               if ((envHelper as any).environmentTexture) {
                 scene.environmentTexture = (envHelper as any).environmentTexture;
@@ -760,6 +762,41 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   return (
     <div ref={wrapperRef} className="flex-1 relative" style={{ backgroundColor: 'transparent' }}>
       <canvas ref={canvasRef} className="w-full h-full" style={{ backgroundColor: 'transparent' }} />
+
+      {/* View Controls Overlay */}
+      <div className="absolute top-4 right-4 bg-background/95 backdrop-blur-sm border border-border rounded-lg shadow-lg p-3 space-y-3 z-10">
+        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">View Options</h3>
+
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-sm font-medium">Auto-rotate</span>
+          <button
+            type="button"
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${autoRotate ? 'bg-primary' : 'bg-input'
+              }`}
+            onClick={() => onAutoRotateChange && onAutoRotateChange(!autoRotate)}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${autoRotate ? 'translate-x-6' : 'translate-x-1'
+                }`}
+            />
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-sm font-medium">Show body</span>
+          <button
+            type="button"
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${showBody ? 'bg-primary' : 'bg-input'
+              }`}
+            onClick={() => onShowBodyChange && onShowBodyChange(!showBody)}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${showBody ? 'translate-x-6' : 'translate-x-1'
+                }`}
+            />
+          </button>
+        </div>
+      </div>
     </div>
   );
 };
