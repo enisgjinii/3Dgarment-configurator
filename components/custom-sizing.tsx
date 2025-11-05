@@ -172,12 +172,31 @@ export function CustomSizing({ measurements = {}, customSizingType = 'quick-fit'
             {currentSection.title}
           </h3>
           <p className="text-sm text-muted-foreground mt-1">
-            {currentSection.title === 'Basic Information' && 'Start with your basic measurements and preferences'}
-            {currentSection.title === 'Upper Body Measurements' && 'Detailed measurements for the upper body'}
-            {currentSection.title === 'Lower Body Measurements' && 'Detailed measurements for the lower body'}
-            {currentSection.title === 'Additional Details' && 'Any special preferences or notes'}
+            {currentSection.title === 'Basic Info' && 'Let\'s start with your essential measurements and fit preference'}
+            {currentSection.title === 'Body Measurements' && 'Now provide your body measurements for a perfect fit'}
+            {currentSection.title === 'Upper Body Measurements' && 'Detailed measurements for the upper portion of your garment'}
+            {currentSection.title === 'Lower Body Measurements' && 'Complete with lower body measurements for the perfect fit'}
           </p>
         </div>
+
+        {/* Unit Selection - Show only on first section */}
+        {isFirstSection && (
+          <div className="space-y-2 bg-muted/50 p-4 rounded-lg border border-border">
+            <Label htmlFor="unit" className="text-sm font-medium">
+              Measurement Unit
+            </Label>
+            <select
+              id="unit"
+              value={(measurements as any)?.unit || 'cm'}
+              onChange={(e) => updateMeasurement('unit', e.target.value as 'cm' | 'in')}
+              className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground"
+            >
+              <option value="cm">Centimeters (cm)</option>
+              <option value="in">Inches (in)</option>
+            </select>
+            <p className="text-xs text-muted-foreground">All measurements will be in this unit</p>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {currentSection.fields.map((fieldKey) => {
@@ -185,37 +204,84 @@ export function CustomSizing({ measurements = {}, customSizingType = 'quick-fit'
             return field ? renderField(field) : null;
           })}
         </div>
+
+        {/* Notes field - Show only on last section */}
+        {isLastSection && (
+          <div className="space-y-2 mt-4">
+            <div className="flex items-center gap-2">
+              <Label htmlFor="notes" className="text-sm font-medium">
+                Additional Notes or Preferences (Optional)
+              </Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    className="text-muted-foreground hover:text-foreground transition-colors"
+                    aria-label="Info about custom notes"
+                  >
+                    <Info className="h-4 w-4" />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent className="w-80 text-sm" align="start">
+                  Add any fit preferences, design adjustments, or special tailoring requests (e.g., "I prefer a slightly loose fit around the waist", "Please add extra room in the shoulders").
+                </PopoverContent>
+              </Popover>
+            </div>
+            <textarea
+              id="notes"
+              placeholder="E.g., 'I prefer slightly loose fit around waist' or 'Extra room needed in shoulders'..."
+              value={(measurements as any)?.notes ?? ''}
+              onChange={(e) => updateMeasurement('notes', e.target.value)}
+              rows={3}
+              className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary"
+            />
+          </div>
+        )}
       </div>
 
       {/* Navigation Buttons */}
       <div className="flex gap-3 pt-4 border-t border-border">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={handleBack}
-          disabled={isFirstSection}
-          className="flex-1"
-        >
-          <ChevronLeft className="h-4 w-4 mr-1" />
-          Back
-        </Button>
-        <Button
-          type="button"
-          onClick={handleNext}
-          disabled={isLastSection}
-          className="flex-1"
-        >
-          Next
-          <ChevronRight className="h-4 w-4 ml-1" />
-        </Button>
+        {!isFirstSection && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleBack}
+            className="flex-1"
+          >
+            <ChevronLeft className="h-4 w-4 mr-1" />
+            Previous
+          </Button>
+        )}
+        
+        {!isLastSection ? (
+          <Button
+            type="button"
+            onClick={handleNext}
+            className={isFirstSection ? "w-full" : "flex-1"}
+          >
+            Continue
+            <ChevronRight className="h-4 w-4 ml-1" />
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            variant="default"
+            onClick={() => {
+              // Optionally scroll to top or show completion message
+            }}
+            className={isFirstSection ? "w-full" : "flex-1"}
+          >
+            Done - Review & Complete
+          </Button>
+        )}
       </div>
 
       {/* Summary when on last step */}
       {isLastSection && (
-        <div className="mt-4 p-4 bg-muted rounded-lg">
-          <h4 className="text-sm font-semibold mb-2">Review Your Measurements</h4>
+        <div className="mt-4 p-4 bg-primary/10 border border-primary/20 rounded-lg">
+          <h4 className="text-sm font-semibold mb-2 text-primary">✓ All Sections Complete</h4>
           <p className="text-xs text-muted-foreground">
-            You're on the final step. Review all sections using the pills above, then click "Complete" to finish.
+            Review your measurements using the section pills above. When ready, click the main "Complete" button below to finish your custom order.
           </p>
         </div>
       )}
