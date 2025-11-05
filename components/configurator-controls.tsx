@@ -67,9 +67,11 @@ export function ConfiguratorControls({
           onModelChange(m);
           if (onSectionChange) onSectionChange('');
         }}
+        addPocket={config.addPocket}
+        onAddPocketChange={(addPocket) => updateConfig({ addPocket })}
       />
 
-      <Button 
+      <Button
         className="w-full"
         onClick={() => setCurrentStep(2)}
       >
@@ -114,14 +116,14 @@ export function ConfiguratorControls({
       </div>
 
       <div className="flex gap-2">
-        <Button 
+        <Button
           variant="outline"
           className="flex-1"
           onClick={() => setCurrentStep(1)}
         >
           Back
         </Button>
-        <Button 
+        <Button
           className="flex-1"
           onClick={() => setCurrentStep(3)}
         >
@@ -189,8 +191,8 @@ export function ConfiguratorControls({
               measurements={config.measurements}
               customSizingType={config.customSizingType}
               onMeasurementsChange={(measurements, type) => {
-                updateConfig({ 
-                  measurements, 
+                updateConfig({
+                  measurements,
                   customSizingType: type,
                   size: undefined // Clear standard size when using custom
                 });
@@ -201,14 +203,14 @@ export function ConfiguratorControls({
       </div>
 
       <div className="flex gap-2">
-        <Button 
+        <Button
           variant="outline"
           className="flex-1"
           onClick={() => setCurrentStep(2)}
         >
           Back
         </Button>
-        <Button 
+        <Button
           className="flex-1"
           onClick={() => {
             // Handle completion - emit to parent via onChange already done, but we keep the existing log
@@ -229,15 +231,13 @@ export function ConfiguratorControls({
         <span className="text-sm font-medium">Auto-rotate model</span>
         <button
           type="button"
-          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
-            autoRotate ? 'bg-primary' : 'bg-input'
-          }`}
+          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${autoRotate ? 'bg-primary' : 'bg-input'
+            }`}
           onClick={() => onAutoRotateChange && onAutoRotateChange(!autoRotate)}
         >
           <span
-            className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${
-              autoRotate ? 'translate-x-6' : 'translate-x-1'
-            }`}
+            className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${autoRotate ? 'translate-x-6' : 'translate-x-1'
+              }`}
           />
         </button>
       </div>
@@ -246,15 +246,13 @@ export function ConfiguratorControls({
         <span className="text-sm font-medium">Show body</span>
         <button
           type="button"
-          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
-            showBody ? 'bg-primary' : 'bg-input'
-          }`}
+          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${showBody ? 'bg-primary' : 'bg-input'
+            }`}
           onClick={() => onShowBodyChange && onShowBodyChange(!showBody)}
         >
           <span
-            className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${
-              showBody ? 'translate-x-6' : 'translate-x-1'
-            }`}
+            className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${showBody ? 'translate-x-6' : 'translate-x-1'
+              }`}
           />
         </button>
       </div>
@@ -288,6 +286,8 @@ export function ConfiguratorControls({
           // If a section change handler is provided (mobile sheet), close it after selecting a model
           if (onSectionChange) onSectionChange('');
         }}
+        addPocket={config.addPocket}
+        onAddPocketChange={(addPocket) => updateConfig({ addPocket })}
       />
 
       <div className="mt-4 space-y-3">
@@ -295,15 +295,13 @@ export function ConfiguratorControls({
           <span className="text-sm font-medium">Auto-rotate model</span>
           <button
             type="button"
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
-              autoRotate ? 'bg-primary' : 'bg-input'
-            }`}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${autoRotate ? 'bg-primary' : 'bg-input'
+              }`}
             onClick={() => onAutoRotateChange && onAutoRotateChange(!autoRotate)}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${
-                autoRotate ? 'translate-x-6' : 'translate-x-1'
-              }`}
+              className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${autoRotate ? 'translate-x-6' : 'translate-x-1'
+                }`}
             />
           </button>
         </div>
@@ -312,15 +310,13 @@ export function ConfiguratorControls({
           <span className="text-sm font-medium">Show body</span>
           <button
             type="button"
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
-              showBody ? 'bg-primary' : 'bg-input'
-            }`}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${showBody ? 'bg-primary' : 'bg-input'
+              }`}
             onClick={() => onShowBodyChange && onShowBodyChange(!showBody)}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${
-                showBody ? 'translate-x-6' : 'translate-x-1'
-              }`}
+              className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${showBody ? 'translate-x-6' : 'translate-x-1'
+                }`}
             />
           </button>
         </div>
@@ -407,9 +403,8 @@ export function ConfiguratorControls({
                   <div key={s.n} className="flex flex-col items-center">
                     <button
                       onClick={() => setCurrentStep(s.n)}
-                      className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-colors ${
-                        currentStep === s.n ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
-                      }`}
+                      className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-colors ${currentStep === s.n ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+                        }`}
                     >
                       {s.n}
                     </button>

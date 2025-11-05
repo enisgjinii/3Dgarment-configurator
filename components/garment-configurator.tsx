@@ -24,6 +24,7 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
     variant: 'neck-scoop_sleeve-ruffle_skirt-drawstring.glb',
     // default podium color
     podiumColor: '#f5f5f5',
+    addPocket: false,
   });
 
   useEffect(() => {

@@ -16,18 +16,18 @@ export interface QuickFitMeasurements {
   // Basic Info
   height?: number;
   preferredFit?: 'slim' | 'regular' | 'loose';
-  
+
   // Upper Body (Quick Fit - simplified)
   bust?: number;
   waist?: number;
-  
+
   // Lower Body (Quick Fit - simplified)
   hips?: number;
-  
+
   // Additional
   sleeveLength?: number;
   dressLength?: number;
-  
+
   // Units and notes
   unit?: 'cm' | 'in';
   notes?: string;
@@ -38,7 +38,7 @@ export interface FullFitMeasurements {
   // Basic Info
   height?: number;
   preferredFit?: 'slim' | 'regular' | 'loose';
-  
+
   // Upper Body Measurements
   shoulderWidth?: number;
   shoulderToBustPoint?: number;
@@ -54,7 +54,7 @@ export interface FullFitMeasurements {
   elbowCircumference?: number;
   wristCircumference?: number;
   neckCircumference?: number;
-  
+
   // Lower Body Measurements
   waistToHip?: number;
   hipCircumference?: number;
@@ -63,7 +63,7 @@ export interface FullFitMeasurements {
   calfCircumference?: number;
   waistToFloor?: number;
   dressLength?: number; // shoulder to hem
-  
+
   // Units and custom preferences
   unit?: 'cm' | 'in';
   notes?: string;
@@ -83,6 +83,8 @@ export interface GarmentConfig {
   customSizingType?: 'quick-fit' | 'full-fit';
   // optional measurements (supporting both quick and full fit)
   measurements?: QuickFitMeasurements | FullFitMeasurements;
+  // pocket option
+  addPocket?: boolean;
 }
 
 export interface GarmentModel {

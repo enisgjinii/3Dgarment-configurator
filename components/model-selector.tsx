@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import {
   Command,
   CommandEmpty,
@@ -18,9 +20,11 @@ import { getCategorizedModels, type CategorizedModel } from '@/lib/garment-model
 interface ModelSelectorProps {
   currentModel: string;
   onModelChange: (model: string) => void;
+  addPocket?: boolean;
+  onAddPocketChange?: (addPocket: boolean) => void;
 }
 
-export function ModelSelector({ currentModel, onModelChange }: ModelSelectorProps) {
+export function ModelSelector({ currentModel, onModelChange, addPocket = false, onAddPocketChange }: ModelSelectorProps) {
   const [open, setOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const categories = getCategorizedModels();
@@ -139,6 +143,23 @@ export function ModelSelector({ currentModel, onModelChange }: ModelSelectorProp
           </PopoverContent>
         </Popover>
       </div>
+
+      {/* Add Pocket checkbox - shown only if model has a skirt */}
+      {currentFound && currentFound.skirt && !currentFound.isTopOnly && onAddPocketChange && (
+        <div className="flex items-center space-x-2 pt-2">
+          <Checkbox
+            id="add-pocket"
+            checked={addPocket}
+            onCheckedChange={onAddPocketChange}
+          />
+          <Label
+            htmlFor="add-pocket"
+            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+          >
+            Add Pocket
+          </Label>
+        </div>
+      )}
     </div>
   );
 }
