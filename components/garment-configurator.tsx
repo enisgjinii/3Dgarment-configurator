@@ -8,9 +8,11 @@ import type { GarmentConfig } from '@/lib/types/garment';
 
 interface GarmentConfiguratorProps {
   initialConfig?: GarmentConfig | null;
+  garmentType?: 'dress' | 'co-ord' | null;
+  coordBottom?: 'skirt' | 'pants' | null;
 }
 
-export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps) {
+export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }: GarmentConfiguratorProps) {
   const [selectedModel, setSelectedModel] = useState('neck-scoop_sleeve-ruffle_skirt-drawstring.gltf');
   const [autoRotate, setAutoRotate] = useState(false);
   const [showBody, setShowBody] = useState(true);

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { LandingPage } from '@/components/landing-page';
+import { GarmentTypeSelector } from '@/components/garment-type-selector';
+import { CoordBottomSelector } from '@/components/coord-bottom-selector';
 import { GarmentConfigurator } from '@/components/garment-configurator';
 import { checkWebGLSupport } from '@/lib/asset-preloader';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -9,7 +11,9 @@ import { AlertCircle } from 'lucide-react';
 
 export default function Home() {
   const [webglSupported, setWebglSupported] = useState(true);
-  const [showConfigurator, setShowConfigurator] = useState(false);
+  const [currentStep, setCurrentStep] = useState<'landing' | 'type-selection' | 'coord-bottom' | 'configurator'>('landing');
+  const [garmentType, setGarmentType] = useState<'dress' | 'co-ord' | null>(null);
+  const [coordBottom, setCoordBottom] = useState<'skirt' | 'pants' | null>(null);
 
   useEffect(() => {
     const { supported } = checkWebGLSupport();
@@ -31,17 +35,48 @@ export default function Home() {
     );
   }
 
-  if (!showConfigurator) {
+  if (currentStep === 'landing') {
     return (
       <main className="w-full h-screen">
-        <LandingPage onGetStarted={() => setShowConfigurator(true)} />
+        <LandingPage onGetStarted={() => setCurrentStep('type-selection')} />
+      </main>
+    );
+  }
+
+  if (currentStep === 'type-selection') {
+    return (
+      <main className="w-full h-screen">
+        <GarmentTypeSelector
+          onSelectType={(type) => {
+            setGarmentType(type);
+            if (type === 'co-ord') {
+              setCurrentStep('coord-bottom');
+            } else {
+              setCurrentStep('configurator');
+            }
+          }}
+        />
+      </main>
+    );
+  }
+
+  if (currentStep === 'coord-bottom') {
+    return (
+      <main className="w-full h-screen">
+        <CoordBottomSelector
+          onSelectBottom={(bottom) => {
+            setCoordBottom(bottom);
+            setCurrentStep('configurator');
+          }}
+          onBack={() => setCurrentStep('type-selection')}
+        />
       </main>
     );
   }
 
   return (
     <main className="w-full h-screen">
-      <GarmentConfigurator />
+      <GarmentConfigurator garmentType={garmentType} coordBottom={coordBottom} />
     </main>
   );
 }
