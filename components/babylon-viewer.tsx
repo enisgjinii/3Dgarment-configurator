@@ -481,46 +481,9 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
     const load = async () => {
       try {
-        // Strategy:
-        // 1) Peek the first bytes to detect true GLB vs JSON glTF (some files are mislabeled .glb but are JSON)
-        // 2) Load accordingly:
-        //    - GLB: normal LoadAssetContainerAsync(rootUrl, file)
-        //    - JSON glTF: fetch full text and load via data: URI, forcing the .gltf plugin so external .bin resolves via rootUrl
-
-        const abs = new URL(rootUrl + file, window.location.origin).toString();
-
-        let isBinaryGLB = false;
-        try {
-          const headResp = await fetch(abs);
-          const headBuf = await headResp.arrayBuffer();
-          if (headBuf.byteLength >= 4) {
-            const magic = new DataView(headBuf).getUint32(0, true);
-            // GLB header magic is 0x46546C67 ('glTF' in little-endian)
-            isBinaryGLB = magic === 0x46546c67;
-          }
-        } catch {
-          // If peeking fails, fall back to normal loader path below
-        }
-
-        let container: AssetContainer | null = null;
-        if (isBinaryGLB) {
-          container = await SceneLoader.LoadAssetContainerAsync(rootUrl, file, scene);
-          container.addAllToScene();
-        } else {
-          // Treat as JSON glTF: fetch text and load as data URI with forced .gltf plugin
-          const textResp = await fetch(abs);
-          const gltfText = await textResp.text();
-          const dataUri = 'data:' + gltfText;
-          container = await SceneLoader.LoadAssetContainerAsync(
-            rootUrl,
-            dataUri,
-            scene,
-            undefined,
-            undefined,
-            '.gltf',
-          );
-          container.addAllToScene();
-        }
+        // Load the model - all files are now .gltf format
+        const container = await SceneLoader.LoadAssetContainerAsync(rootUrl, file, scene);
+        container.addAllToScene();
 
         if (!modelRootRef.current) return;
         // Parent all root nodes to modelRoot

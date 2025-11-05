@@ -4,7 +4,7 @@ import modelFiles from './model-files.json';
 export const GARMENT_MODELS: Record<string, GarmentModel> = {
   default: {
     // Use an existing model file in public/models as the default
-    url: '/models/neck-highneck_only.glb',
+    url: '/models/neck-highneck_only.gltf',
     panels: {
       body: ['Body_Mesh', 'Body_Front', 'Body_Back'],
       sleeves: ['Sleeve_Left', 'Sleeve_Right', 'Sleeves_Mesh'],
@@ -25,7 +25,7 @@ export const GARMENT_MODELS: Record<string, GarmentModel> = {
     hideMeshes: ['eye_l', 'eye_r', 'eyelash_l', 'eyelash_r', 'joint'],
   },
   hoodie: {
-    url: '/models/neck-highneck_only.glb',
+    url: '/models/neck-highneck_only.gltf',
     panels: {
       body: ['Hoodie_Body_Front', 'Hoodie_Body_Back'],
       sleeves: ['Hoodie_Sleeve_Left', 'Hoodie_Sleeve_Right'],
@@ -43,7 +43,7 @@ export const GARMENT_MODELS: Record<string, GarmentModel> = {
     hideMeshes: ['eye_l', 'eye_r', 'eyelash_l', 'eyelash_r', 'joint'],
   },
   tshirt: {
-    url: '/models/neck-tube_only.glb',
+    url: '/models/neck-tube_only.gltf',
     panels: {
       body: ['Tshirt_Body_Front', 'Tshirt_Body_Back'],
       sleeves: ['Tshirt_Sleeve_Left', 'Tshirt_Sleeve_Right'],
@@ -63,8 +63,8 @@ export const GARMENT_MODELS: Record<string, GarmentModel> = {
 // All available model files (dynamically generated from filenames)
 export const ALL_MODEL_FILES = [
   // This would be generated from the directory, but for now listing some
-  'neck-vneck_sleeve-flounce_skirt-maxifullcircle.glb',
-  'neck-jewel_sleeve-sleeveless_skirt-draped.glb',
+  'neck-vneck_sleeve-flounce_skirt-maxifullcircle.gltf',
+  'neck-jewel_sleeve-sleeveless_skirt-draped.gltf',
   // ... add more or generate dynamically
 ];
 
@@ -78,7 +78,7 @@ export interface CategorizedModel {
 }
 
 export function parseModelFilename(filename: string): CategorizedModel | null {
-  const parts = filename.replace('.glb', '').replace('.gltf', '').split('_');
+  const parts = filename.replace('.gltf', '').replace('.gltf', '').split('_');
   if (parts.length < 2) return null;
 
   const neck = parts.find((p) => p.startsWith('neck-'))?.replace('neck-', '') || '';

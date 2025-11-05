@@ -11,7 +11,7 @@ interface GarmentConfiguratorProps {
 }
 
 export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps) {
-  const [selectedModel, setSelectedModel] = useState('neck-scoop_sleeve-ruffle_skirt-drawstring.glb');
+  const [selectedModel, setSelectedModel] = useState('neck-scoop_sleeve-ruffle_skirt-drawstring.gltf');
   const [autoRotate, setAutoRotate] = useState(false);
   const [showBody, setShowBody] = useState(true);
   const [activeSection, setActiveSection] = useState('');
@@ -21,7 +21,7 @@ export function GarmentConfigurator({ initialConfig }: GarmentConfiguratorProps)
     sleeves: { color: '#ffffff', texture: null },
     neckTrim: { color: '#000000', texture: null },
     logo: null,
-    variant: 'neck-scoop_sleeve-ruffle_skirt-drawstring.glb',
+    variant: 'neck-scoop_sleeve-ruffle_skirt-drawstring.gltf',
     // default podium color
     podiumColor: '#f5f5f5',
     addPocket: false,
