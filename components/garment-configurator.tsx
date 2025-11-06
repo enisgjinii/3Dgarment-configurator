@@ -20,6 +20,7 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
   const [activeSection, setActiveSection] = useState('');
   const [currentStep, setCurrentStep] = useState(1);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
   // no renderer reference needed
   const [config, setConfig] = useState<GarmentConfig>({
     body: { color: '#ffffff', texture: null },
@@ -56,6 +57,34 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
   const handleAutoRotateChange = (newAutoRotate: boolean) => {
     setAutoRotate(newAutoRotate);
   };
+
+  const handleStepChange = (step: number) => {
+    setCurrentStep(step);
+    setHasInteracted(true);
+    // Auto-open sheet when changing steps on mobile
+    if (window.innerWidth < 768) {
+      setIsSheetOpen(true);
+    }
+  };
+
+  const handleSheetToggle = () => {
+    setIsSheetOpen(!isSheetOpen);
+    setHasInteracted(true);
+  };
+
+  const handleSheetClose = () => {
+    setIsSheetOpen(false);
+  };
+
+  // Auto-open sheet on first load for mobile to show instructions
+  useEffect(() => {
+    if (!hasInteracted && window.innerWidth < 768) {
+      const timer = setTimeout(() => {
+        setIsSheetOpen(true);
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [hasInteracted]);
 
   const handlePanelTouch = (_panelKey: string | null) => {
     // Open the colors section and ensure controls are visible on mobile
@@ -106,21 +135,39 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
         {/* Backdrop */}
         {isSheetOpen && (
           <div
-            className="fixed inset-0 bg-black/50 z-40"
-            onClick={() => setIsSheetOpen(false)}
+            className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm"
+            onClick={handleSheetClose}
           />
         )}
 
         {/* Bottom Sheet */}
         <div
-          className={`fixed left-0 right-0 bottom-0 bg-black border-t border-slate-800 rounded-t-2xl z-50 transition-transform duration-300 ease-out ${isSheetOpen ? 'translate-y-0' : 'translate-y-full'
+          className={`fixed left-0 right-0 bottom-16 bg-black border-t border-slate-800 rounded-t-2xl z-50 transition-transform duration-300 ease-out shadow-2xl ${isSheetOpen ? 'translate-y-0' : 'translate-y-full'
             }`}
-          style={{ maxHeight: '85vh' }}
+          style={{ maxHeight: '80vh' }}
         >
-          <div className="flex flex-col h-full max-h-[85vh]">
-            {/* Sheet Handle */}
-            <div className="flex justify-center py-2 border-b border-slate-800">
-              <div className="w-12 h-1 bg-slate-600 rounded-full" />
+          <div className="flex flex-col h-full max-h-[80vh]">
+            {/* Sheet Handle and Header */}
+            <div className="flex-shrink-0 border-b border-slate-800">
+              <div className="flex justify-center py-2">
+                <button
+                  onClick={handleSheetClose}
+                  className="w-12 h-1 bg-slate-600 rounded-full hover:bg-slate-500 transition-colors"
+                  aria-label="Close"
+                />
+              </div>
+              <div className="px-4 pb-3">
+                <h2 className="text-lg font-bold text-white">
+                  {currentStep === 1 && 'Design Your Garment'}
+                  {currentStep === 2 && 'Customize Colors'}
+                  {currentStep === 3 && 'Select Size'}
+                </h2>
+                <p className="text-xs text-slate-400 mt-1">
+                  {currentStep === 1 && 'Choose neck, sleeve, and skirt styles'}
+                  {currentStep === 2 && 'Pick colors and add special requirements'}
+                  {currentStep === 3 && 'Select standard size or enter custom measurements'}
+                </p>
+              </div>
             </div>
 
             {/* Sheet Content */}
@@ -131,9 +178,44 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
                 garmentType={garmentType}
                 coordBottom={coordBottom}
                 currentStep={currentStep}
-                onStepChange={setCurrentStep}
+                onStepChange={handleStepChange}
                 isMobileSheet={true}
               />
+            </div>
+
+            {/* Mobile Sheet Footer with Actions */}
+            <div className="flex-shrink-0 p-3 border-t border-slate-800 bg-black">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  onClick={() => {
+                    if (currentStep > 1) {
+                      setCurrentStep(currentStep - 1);
+                    } else {
+                      handleSheetClose();
+                    }
+                  }}
+                  className="px-4 py-2 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800 transition-colors text-sm font-medium"
+                >
+                  {currentStep === 1 ? 'Close' : 'Back'}
+                </button>
+
+                <div className="text-lg font-bold text-purple-400">
+                  50 AED
+                </div>
+
+                <button
+                  onClick={() => {
+                    if (currentStep < 3) {
+                      setCurrentStep(currentStep + 1);
+                    } else {
+                      handleSheetClose();
+                    }
+                  }}
+                  className="px-4 py-2 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white transition-colors text-sm font-medium"
+                >
+                  {currentStep === 3 ? 'Done' : 'Next'}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -141,8 +223,9 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
         {/* Bottom Navigation */}
         <MobileBottomNav
           currentStep={currentStep}
-          onStepChange={setCurrentStep}
-          onToggleSheet={() => setIsSheetOpen(!isSheetOpen)}
+          onStepChange={handleStepChange}
+          onToggleSheet={handleSheetToggle}
+          isSheetOpen={isSheetOpen}
         />
       </div>
     </div>
