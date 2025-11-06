@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FC } from 'react';
 import { Engine, Scene, ArcRotateCamera, Vector3, HemisphericLight, Color4, SceneLoader, MeshBuilder, StandardMaterial, Color3, TransformNode, AbstractMesh, AssetsManager, AssetContainer, ImageProcessingConfiguration, Texture, PBRMaterial } from '@babylonjs/core';
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
@@ -9,6 +9,7 @@ import { DefaultRenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPi
 import '@babylonjs/loaders/glTF';
 import { GARMENT_MODELS } from '@/lib/garment-models';
 import type { GarmentConfig } from '@/lib/types/garment';
+import { Loader2 } from 'lucide-react';
 
 export interface BabylonViewerProps {
   selectedModel: string; // glb/gltf filename under public/models
@@ -32,6 +33,11 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   const autoRotateRef = useRef<boolean>(autoRotate);
   const showBodyRef = useRef<boolean | undefined>(undefined);
   const isMountedRef = useRef<boolean>(true);
+  const isLoadingRef = useRef<boolean>(false);
+
+  // Loading state
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadingProgress, setLoadingProgress] = useState(0);
 
   // Helper: apply a color/texture to named meshes under the modelRoot for Babylon scene
   const applyBabylonPanelMaterial = (
@@ -271,7 +277,17 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   }, [selectedModel, config]);
 
   useEffect(() => {
-    const canvas = canvasRef.current!;
+    const canvas = canvasRef.current;
+    if (!canvas) {
+      console.error('BabylonViewer: Canvas ref is null');
+      return;
+    }
+
+    // Reset loading state for new model
+    isMountedRef.current = true;
+    isLoadingRef.current = false;
+
+    console.log('BabylonViewer: Initializing engine with canvas:', canvas.width, 'x', canvas.height);
     const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, stencil: false, disableWebGL2Support: false, alpha: true, premultipliedAlpha: false });
     engineRef.current = engine;
     // Make the engine's internal canvas background transparent so the page
@@ -280,9 +296,12 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
     const scene = new Scene(engine);
     sceneRef.current = scene;
+    console.log('BabylonViewer: Scene created');
+
     // root URL where model files are served from and the requested file name
     const rootUrl = '/models/';
     const file = selectedModel;
+    console.log('BabylonViewer: Loading model from:', rootUrl + file);
     // Fully transparent clear color so underlying content shows through the canvas
     scene.clearColor = new Color4(0, 0, 0, 0);
     // Keep the scene cleared every frame (with an alpha-clear) so the
@@ -479,6 +498,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     };
 
     engine.runRenderLoop(renderStep);
+    console.log('BabylonViewer: Render loop started');
 
     const onVisibility = () => {
       try {
@@ -526,8 +546,42 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
         // Check if component is still mounted before loading
         if (!isMountedRef.current) return;
 
-        // Load the model - all files are now .gltf format
-        const container = await SceneLoader.LoadAssetContainerAsync(rootUrl, file, scene);
+        // Prevent concurrent loads
+        if (isLoadingRef.current) {
+          console.log('BabylonViewer: Already loading, skipping duplicate load request');
+          return;
+        }
+
+        isLoadingRef.current = true;
+
+        console.log('BabylonViewer: Starting to load model:', selectedModel);
+        console.log('BabylonViewer: Full path:', rootUrl + file);
+        console.log('BabylonViewer: Scene exists:', !!scene, 'Scene disposed:', scene?.isDisposed);
+        console.log('BabylonViewer: isMounted:', isMountedRef.current);
+        setIsLoading(true);
+        setLoadingProgress(10);
+
+        // Load the model with progress tracking
+        console.log('BabylonViewer: About to call SceneLoader.LoadAssetContainerAsync...');
+        const container = await SceneLoader.LoadAssetContainerAsync(
+          rootUrl,
+          file,
+          scene,
+          (evt) => {
+            console.log('BabylonViewer: Progress event:', evt.loaded, '/', evt.total);
+            if (evt.lengthComputable && evt.total > 0) {
+              const progress = (evt.loaded / evt.total) * 100;
+              console.log('BabylonViewer: Progress:', progress + '%');
+              setLoadingProgress(Math.round(Math.max(10, progress)));
+            } else {
+              // If not computable, show indeterminate progress
+              console.log('BabylonViewer: Progress not computable, showing 50%');
+              setLoadingProgress(50);
+            }
+          }
+        );
+
+        console.log('BabylonViewer: Container loaded, has', container.meshes.length, 'meshes');
 
         // Check again after async operation
         if (!isMountedRef.current || !scene || scene.isDisposed) {
@@ -536,6 +590,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
         }
 
         container.addAllToScene();
+        setLoadingProgress(100);
+        console.log('BabylonViewer: Model container added to scene');
 
         if (!modelRootRef.current || !isMountedRef.current) return;
         // Parent all root nodes to modelRoot
@@ -713,7 +769,14 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
           camera.alpha = Math.PI / 2;
           camera.beta = Math.PI / 2.3;
         }
+
+        // Model loaded successfully
+        console.log('BabylonViewer: Model loaded successfully');
+        setIsLoading(false);
+        isLoadingRef.current = false;
       } catch (err) {
+        console.error('BabylonViewer: Error loading model:', err);
+        isLoadingRef.current = false;
         // Check if still mounted before fallback attempts
         if (!isMountedRef.current || !scene || scene.isDisposed) return;
 
@@ -727,6 +790,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
           }
 
           container.addAllToScene();
+          setIsLoading(false);
+          isLoadingRef.current = false;
         } catch (err2) {
           if (!isMountedRef.current || !scene || scene.isDisposed) return;
 
@@ -747,10 +812,14 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
             }
 
             forcedAbs.addAllToScene();
+            setIsLoading(false);
+            isLoadingRef.current = false;
           } catch (e) {
             // final log
             // eslint-disable-next-line no-console
             console.error('Failed to load model with Babylon:', e);
+            setIsLoading(false);
+            isLoadingRef.current = false;
           }
         }
       }
@@ -761,6 +830,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     return () => {
       // Mark component as unmounted to prevent async operations from continuing
       isMountedRef.current = false;
+
+      console.log('BabylonViewer: Cleanup called, isLoadingRef:', isLoadingRef.current);
 
       try {
         window.removeEventListener('resize', resize);
@@ -776,6 +847,12 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
         }
       } catch (e) {
         // ignore
+      }
+
+      // Wait a bit if loading to allow cleanup
+      if (isLoadingRef.current) {
+        console.log('BabylonViewer: Waiting for load to complete before cleanup...');
+        isLoadingRef.current = false;
       }
 
       // Safely attempt to restore saved visibility on cleanup using available refs
@@ -819,6 +896,14 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   return (
     <div ref={wrapperRef} className="absolute inset-0" style={{ backgroundColor: 'transparent' }}>
       <canvas ref={canvasRef} className="w-full h-full" style={{ backgroundColor: 'transparent' }} />
+
+      {/* Loading Overlay */}
+      {isLoading && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm z-20">
+          <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
+          <p className="text-sm text-muted-foreground">Loading model... {loadingProgress}%</p>
+        </div>
+      )}
 
       {/* View Controls Overlay */}
       <div className="absolute top-4 right-4 bg-background/95 backdrop-blur-sm border border-border rounded-lg shadow-lg p-3 space-y-3 z-10">
