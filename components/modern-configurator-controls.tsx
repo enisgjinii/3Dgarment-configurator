@@ -113,12 +113,14 @@ export function ModernConfiguratorControls({
     };
 
     const renderStepIndicator = () => (
-        <div className="flex items-center gap-2 md:gap-3 overflow-x-auto pb-1 scrollbar-hide">
-            {steps.map((step, idx) => (
-                <div key={step.n} className="flex items-center flex-shrink-0">
-                    <div className="flex items-center gap-2">
+        <div className="flex flex-col items-center gap-2">
+            {/* Circles and Lines Row */}
+            <div className="flex items-center justify-center gap-0">
+                {steps.map((step, idx) => (
+                    <div key={step.n} className="flex items-center">
+                        {/* Step Circle */}
                         <div
-                            className={`w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center text-sm md:text-base font-semibold transition-colors ${step.active
+                            className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-base md:text-lg font-semibold transition-colors ${step.active
                                 ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
                                 : currentStep > step.n
                                     ? 'bg-purple-500/30 text-purple-300'
@@ -127,18 +129,34 @@ export function ModernConfiguratorControls({
                         >
                             {step.n}
                         </div>
+
+                        {/* Connector Line */}
+                        {idx < steps.length - 1 && (
+                            <div className="w-8 md:w-12 h-0.5 bg-slate-700" />
+                        )}
+                    </div>
+                ))}
+            </div>
+
+            {/* Labels Row */}
+            <div className="flex items-center justify-center gap-0">
+                {steps.map((step, idx) => (
+                    <div key={step.n} className="flex items-center">
+                        {/* Step Label */}
                         <span
-                            className={`text-xs md:text-sm font-medium whitespace-nowrap ${step.active ? 'text-white' : 'text-slate-400'
+                            className={`w-10 md:w-12 text-center text-xs md:text-sm font-medium whitespace-nowrap ${step.active ? 'text-white' : 'text-slate-400'
                                 }`}
                         >
                             {step.label}
                         </span>
+
+                        {/* Spacer for line */}
+                        {idx < steps.length - 1 && (
+                            <div className="w-8 md:w-12" />
+                        )}
                     </div>
-                    {idx < steps.length - 1 && (
-                        <div className="w-2 md:w-4 h-0.5 bg-slate-700 mx-2 flex-shrink-0" />
-                    )}
-                </div>
-            ))}
+                ))}
+            </div>
         </div>
     );
 
