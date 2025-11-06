@@ -350,7 +350,7 @@ export function ModernConfiguratorControls({
     };
 
     return (
-        <div className="w-full h-full bg-black flex flex-col md:w-[400px] md:border-r md:border-slate-800">
+        <div className="w-full md:w-[400px] h-full bg-black flex flex-col flex-shrink-0 md:border-r md:border-slate-800">
             {/* Header - Fixed height */}
             <div className="flex-shrink-0 p-4 md:p-6 border-b border-slate-800">
                 {onBack && (

@@ -303,9 +303,10 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
       wrapperRef.current.style.setProperty('background-color', 'transparent', 'important');
     }
 
-    const camera = new ArcRotateCamera('camera', Math.PI / 2, Math.PI / 2.5, 3.5, new Vector3(0, 1.2, 0), scene);
-    camera.lowerRadiusLimit = 1.0;
+    const camera = new ArcRotateCamera('camera', Math.PI / 2, Math.PI / 2.3, 4.5, new Vector3(0, 1.0, 0), scene);
+    camera.lowerRadiusLimit = 1.5;
     camera.upperRadiusLimit = 50;
+    camera.wheelPrecision = 50; // Smoother zoom
     camera.attachControl(canvas, true);
 
     // Performance-aware rendering tweaks
@@ -647,12 +648,19 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
           const size = max.subtract(min);
           const center = min.add(size.scale(0.5));
 
+          // Center the model at origin, with bottom at y=0
           modelRootRef.current.position = new Vector3(-center.x, -min.y, -center.z);
 
           const camera = scene.activeCamera as ArcRotateCamera;
           const maxDim = Math.max(size.x, size.y, size.z);
-          camera.radius = Math.max(3.5, maxDim * 1.8);
-          camera.target = new Vector3(0, size.y * 0.5, 0);
+
+          // Adjust camera to frame the model better
+          camera.radius = Math.max(3.5, maxDim * 2.2);
+          // Target the center of the model vertically
+          camera.target = new Vector3(0, size.y * 0.45, 0);
+          // Adjust camera angle for better view
+          camera.alpha = Math.PI / 2;
+          camera.beta = Math.PI / 2.3;
         }
       } catch (err) {
         // Last-chance fallbacks using Babylon's inference and forced plugin with absolute URL
@@ -723,7 +731,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   }, [selectedModel]); // Removed autoRotate - it's tracked via autoRotateRef to avoid scene recreation
 
   return (
-    <div ref={wrapperRef} className="flex-1 relative" style={{ backgroundColor: 'transparent' }}>
+    <div ref={wrapperRef} className="absolute inset-0" style={{ backgroundColor: 'transparent' }}>
       <canvas ref={canvasRef} className="w-full h-full" style={{ backgroundColor: 'transparent' }} />
 
       {/* View Controls Overlay */}

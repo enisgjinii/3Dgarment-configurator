@@ -73,7 +73,7 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
   ];
 
   return (
-    <div className="flex flex-col md:flex-row w-full h-full bg-slate-900 overflow-hidden">
+    <div className="flex w-full h-full bg-slate-900 overflow-hidden">
       <ModernConfiguratorControls
         config={config}
         onChange={setConfig}
@@ -81,7 +81,7 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
         coordBottom={coordBottom}
       />
 
-      <div className="flex-1 min-h-0">
+      <div className="flex-1 relative min-w-0">
         <BabylonViewer
           selectedModel={selectedModel}
           autoRotate={autoRotate}
