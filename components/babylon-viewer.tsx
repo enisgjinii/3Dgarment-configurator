@@ -31,6 +31,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   const savedVisibilityRef = useRef<Map<number, boolean>>(new Map());
   const autoRotateRef = useRef<boolean>(autoRotate);
   const showBodyRef = useRef<boolean | undefined>(undefined);
+  const isMountedRef = useRef<boolean>(true);
 
   // Helper: apply a color/texture to named meshes under the modelRoot for Babylon scene
   const applyBabylonPanelMaterial = (
@@ -522,11 +523,21 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
     const load = async () => {
       try {
+        // Check if component is still mounted before loading
+        if (!isMountedRef.current) return;
+
         // Load the model - all files are now .gltf format
         const container = await SceneLoader.LoadAssetContainerAsync(rootUrl, file, scene);
+
+        // Check again after async operation
+        if (!isMountedRef.current || !scene || scene.isDisposed) {
+          container.dispose();
+          return;
+        }
+
         container.addAllToScene();
 
-        if (!modelRootRef.current) return;
+        if (!modelRootRef.current || !isMountedRef.current) return;
         // Parent all root nodes to modelRoot
         container.rootNodes.forEach((node: any) => {
           // Avoid reparenting camera/lights created by us
@@ -703,11 +714,22 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
           camera.beta = Math.PI / 2.3;
         }
       } catch (err) {
+        // Check if still mounted before fallback attempts
+        if (!isMountedRef.current || !scene || scene.isDisposed) return;
+
         // Last-chance fallbacks using Babylon's inference and forced plugin with absolute URL
         try {
           const container = await SceneLoader.LoadAssetContainerAsync(rootUrl, file, scene);
+
+          if (!isMountedRef.current || !scene || scene.isDisposed) {
+            container.dispose();
+            return;
+          }
+
           container.addAllToScene();
         } catch (err2) {
+          if (!isMountedRef.current || !scene || scene.isDisposed) return;
+
           try {
             const abs2 = new URL(rootUrl + file, window.location.origin).toString();
             const forcedAbs = await SceneLoader.LoadAssetContainerAsync(
@@ -718,6 +740,12 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
               undefined,
               '.gltf',
             );
+
+            if (!isMountedRef.current || !scene || scene.isDisposed) {
+              forcedAbs.dispose();
+              return;
+            }
+
             forcedAbs.addAllToScene();
           } catch (e) {
             // final log
@@ -731,19 +759,21 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     load();
 
     return () => {
+      // Mark component as unmounted to prevent async operations from continuing
+      isMountedRef.current = false;
+
       try {
         window.removeEventListener('resize', resize);
         document.removeEventListener('visibilitychange', onVisibility);
       } catch (e) {
         // ignore
       }
+
+      // Stop render loop before disposing
       try {
-        scene.dispose();
-      } catch (e) {
-        // ignore
-      }
-      try {
-        engine.dispose();
+        if (engine) {
+          engine.stopRenderLoop();
+        }
       } catch (e) {
         // ignore
       }
@@ -766,6 +796,22 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
         }
       } catch (e) {
         // ignore cleanup visibility failures
+      }
+
+      // Dispose scene and engine
+      try {
+        if (scene && !scene.isDisposed) {
+          scene.dispose();
+        }
+      } catch (e) {
+        // ignore
+      }
+      try {
+        if (engine && !engine.isDisposed) {
+          engine.dispose();
+        }
+      } catch (e) {
+        // ignore
       }
     };
   }, [selectedModel]); // Removed autoRotate - it's tracked via autoRotateRef to avoid scene recreation
