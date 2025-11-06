@@ -1,165 +1,181 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
+import { Check, ChevronsUpDown, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
 import {
   Command,
   CommandEmpty,
   CommandGroup,
   CommandInput,
   CommandItem,
-  CommandList,
 } from '@/components/ui/command';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import { getCategorizedModels, type CategorizedModel } from '@/lib/garment-models';
+import modelFiles from '@/lib/model-files.json';
 
 interface ModelSelectorProps {
-  currentModel: string;
-  onModelChange: (model: string) => void;
-  addPocket?: boolean;
-  onAddPocketChange?: (addPocket: boolean) => void;
+  value: string;
+  onChange: (value: string) => void;
 }
 
-export function ModelSelector({ currentModel, onModelChange, addPocket = false, onAddPocketChange }: ModelSelectorProps) {
+// Parse model filename to extract readable parts
+function parseModelName(filename: string): {
+  neck: string;
+  sleeve: string;
+  skirt: string;
+  display: string;
+} {
+  const name = filename.replace('.gltf', '');
+  const parts = name.split('_');
+
+  const neck = parts.find(p => p.startsWith('neck-'))?.replace('neck-', '') || '';
+  const sleeve = parts.find(p => p.startsWith('sleeve-'))?.replace('sleeve-', '') || '';
+  const skirt = parts.find(p => p.startsWith('skirt-'))?.replace('skirt-', '') || '';
+
+  // Create display name
+  const displayParts: string[] = [];
+  if (neck) displayParts.push(formatName(neck));
+  if (sleeve) displayParts.push(formatName(sleeve));
+  if (skirt && skirt !== 'only') displayParts.push(formatName(skirt));
+
+  return {
+    neck,
+    sleeve,
+    skirt,
+    display: displayParts.join(' • ') || filename,
+  };
+}
+
+function formatName(str: string): string {
+  return str
+    .split(/(?=[A-Z])/)
+    .join(' ')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .split('-')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+export function ModelSelector({ value, onChange }: ModelSelectorProps) {
   const [open, setOpen] = useState(false);
-  const [searchValue, setSearchValue] = useState('');
-  const categories = getCategorizedModels();
-  const allModels = categories['All'] || [];
-  const currentFound = allModels.find((m) => m.filename === currentModel);
+  const [search, setSearch] = useState('');
 
-  const formatModelName = (model: CategorizedModel) => {
-    const parts = [];
-    if (model.neck) parts.push(`Neck: ${model.neck}`);
-    if (model.sleeve) parts.push(`Sleeve: ${model.sleeve}`);
-    if (model.skirt && !model.isTopOnly) parts.push(`Skirt: ${model.skirt}`);
-    return parts.join(', ') || model.filename;
-  };
+  // Group models by neck type
+  const groupedModels = useMemo(() => {
+    const groups: Record<string, typeof modelFiles> = {};
 
-  // Produce a shortened, human-friendly label for use in tight UI places (dropdowns)
-  const shortenToken = (s: string, max = 10) => {
-    if (!s) return s;
-    if (s.length <= max) return s;
-    // Try a simple vowel-removal strategy to compact long words while keeping readability
-    const noVowels = s.replace(/[aeiouAEIOU]/g, '');
-    if (noVowels.length <= max) return noVowels;
-    // Fallback to truncation
-    return s.slice(0, max - 1) + '…';
-  };
+    modelFiles.forEach((file) => {
+      const parsed = parseModelName(file);
+      const neckType = formatName(parsed.neck) || 'Other';
 
-  const formatModelNameShort = (model: CategorizedModel, maxTotal = 40) => {
-    const parts: string[] = [];
-    if (model.neck) parts.push(`N:${shortenToken(model.neck, 8)}`);
-    if (model.sleeve) parts.push(`S:${shortenToken(model.sleeve, 8)}`);
-    if (model.skirt && !model.isTopOnly) parts.push(`Sk:${shortenToken(model.skirt, 8)}`);
-    const joined = parts.join(' • ') || shortenToken(model.filename, maxTotal);
-    if (joined.length <= maxTotal) return joined;
-    return joined.slice(0, maxTotal - 1) + '…';
-  };
+      if (!groups[neckType]) {
+        groups[neckType] = [];
+      }
+      groups[neckType].push(file);
+    });
 
-  const getCurrentModelDisplay = () => {
-    const found = allModels.find((m) => m.filename === currentModel);
-    return found ? formatModelNameShort(found) : shortenToken(currentModel, 30);
-  };
+    return groups;
+  }, []);
 
-  const matchesSearch = (model: CategorizedModel) =>
-    !searchValue ||
-    formatModelName(model).toLowerCase().includes(searchValue.toLowerCase()) ||
-    model.filename.toLowerCase().includes(searchValue.toLowerCase());
-
-  // Return filtered arrays per category so we can render grouped UI automatically
-  const filteredByCategory: Record<string, CategorizedModel[]> = Object.keys(categories).reduce(
-    (acc, key) => {
-      const list = categories[key] || [];
-      acc[key] = list.filter(matchesSearch);
-      return acc;
-    },
-    {} as Record<string, CategorizedModel[]>,
-  );
+  const currentModel = parseModelName(value);
 
   return (
-    <div className="space-y-3">
-      <h3 className="text-sm font-semibold text-foreground">Garment Selector</h3>
-      <div className="w-full">
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <Button
-              variant="outline"
-              role="combobox"
-              aria-expanded={open}
-              className="w-full justify-between"
-            >
-              <span title={currentFound ? formatModelName(currentFound) : currentModel}>
-                {getCurrentModelDisplay() || 'Select garment...'}
-              </span>
-              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-full p-0">
-            <Command>
-              <CommandInput
-                placeholder="Search garments..."
-                value={searchValue}
-                onValueChange={setSearchValue}
-              />
-              <CommandList>
-                <CommandEmpty>No garments found.</CommandEmpty>
-                {
-                  // Preferred order for categories; fall back to whatever keys exist
-                  (['All', 'Necks', 'Sleeves', 'Skirts'] as string[])
-                    .concat(Object.keys(filteredByCategory).filter((k) => !['All', 'Necks', 'Sleeves', 'Skirts'].includes(k)))
-                    .map((cat) => {
-                      const items = filteredByCategory[cat] || [];
-                      if (!items || items.length === 0) return null;
-                      return (
-                        <CommandGroup key={cat} heading={cat}>
-                          {items.map((model: CategorizedModel) => (
-                            <CommandItem
-                              key={model.filename}
-                              value={model.filename}
-                              onSelect={() => {
-                                onModelChange(model.filename);
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-expanded={open}
+          className="w-full justify-between bg-slate-800 border-slate-700 hover:bg-slate-700 text-white"
+        >
+          <span className="truncate">{currentModel.display}</span>
+          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[400px] p-0 bg-slate-900 border-slate-700" align="start">
+        <Command className="bg-slate-900">
+          <div className="flex items-center border-b border-slate-700 px-3">
+            <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+            <input
+              placeholder="Search models..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-slate-500 disabled:cursor-not-allowed disabled:opacity-50"
+            />
+          </div>
+          <div className="max-h-[400px] overflow-y-auto">
+            {Object.keys(groupedModels).length === 0 ? (
+              <div className="py-6 text-center text-sm text-slate-500">
+                No models found.
+              </div>
+            ) : (
+              Object.entries(groupedModels)
+                .sort(([a], [b]) => a.localeCompare(b))
+                .map(([neckType, models]) => {
+                  const filteredModels = models.filter((model) => {
+                    const parsed = parseModelName(model);
+                    return (
+                      parsed.display.toLowerCase().includes(search.toLowerCase()) ||
+                      model.toLowerCase().includes(search.toLowerCase())
+                    );
+                  });
+
+                  if (filteredModels.length === 0) return null;
+
+                  return (
+                    <div key={neckType} className="px-2 py-2">
+                      <div className="px-2 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wide">
+                        {neckType}
+                      </div>
+                      <div className="space-y-1">
+                        {filteredModels.map((model) => {
+                          const parsed = parseModelName(model);
+                          const isSelected = value === model;
+
+                          return (
+                            <button
+                              key={model}
+                              onClick={() => {
+                                onChange(model);
                                 setOpen(false);
                               }}
+                              className={cn(
+                                'relative flex w-full cursor-pointer select-none items-center rounded-sm px-2 py-2 text-sm outline-none transition-colors',
+                                isSelected
+                                  ? 'bg-purple-600 text-white'
+                                  : 'hover:bg-slate-800 text-slate-300'
+                              )}
                             >
                               <Check
                                 className={cn(
                                   'mr-2 h-4 w-4',
-                                  currentModel === model.filename ? 'opacity-100' : 'opacity-0',
+                                  isSelected ? 'opacity-100' : 'opacity-0'
                                 )}
                               />
-                              <span title={formatModelName(model)}>{formatModelNameShort(model)}</span>
-                            </CommandItem>
-                          ))}
-                        </CommandGroup>
-                      );
-                    })
-                }
-              </CommandList>
-            </Command>
-          </PopoverContent>
-        </Popover>
-      </div>
-
-      {/* Add Pocket checkbox - shown only if model has a skirt */}
-      {currentFound && currentFound.skirt && !currentFound.isTopOnly && onAddPocketChange && (
-        <div className="flex items-center space-x-2 pt-2">
-          <Checkbox
-            id="add-pocket"
-            checked={addPocket}
-            onCheckedChange={onAddPocketChange}
-          />
-          <Label
-            htmlFor="add-pocket"
-            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-          >
-            Add Pocket
-          </Label>
-        </div>
-      )}
-    </div>
+                              <div className="flex-1 text-left">
+                                <div className="font-medium">{parsed.display}</div>
+                                {parsed.skirt && parsed.skirt !== 'only' && (
+                                  <div className="text-xs opacity-70">
+                                    Skirt: {formatName(parsed.skirt)}
+                                  </div>
+                                )}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })
+            )}
+          </div>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }

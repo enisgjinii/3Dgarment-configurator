@@ -123,6 +123,20 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
 
   return (
     <div className="flex w-full h-full bg-slate-900 overflow-hidden relative">
+      {/* Desktop Sidebar - Left Side */}
+      <div className="hidden md:block h-full">
+        <ModernConfiguratorControls
+          config={config}
+          onChange={setConfig}
+          garmentType={garmentType}
+          coordBottom={coordBottom}
+          currentStep={currentStep}
+          onStepChange={setCurrentStep}
+          selectedModel={selectedModel}
+          onModelChange={setSelectedModel}
+        />
+      </div>
+
       {/* 3D Viewer - Full screen */}
       <div className="flex-1 relative min-w-0 pb-20 md:pb-0">
         <BabylonViewer
@@ -132,18 +146,6 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
           config={config}
           onAutoRotateChange={handleAutoRotateChange}
           onShowBodyChange={setShowBody}
-        />
-      </div>
-
-      {/* Desktop Sidebar */}
-      <div className="hidden md:block h-full">
-        <ModernConfiguratorControls
-          config={config}
-          onChange={setConfig}
-          garmentType={garmentType}
-          coordBottom={coordBottom}
-          currentStep={currentStep}
-          onStepChange={setCurrentStep}
         />
       </div>
 
@@ -227,6 +229,8 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
                     currentStep={currentStep}
                     onStepChange={handleStepChange}
                     isMobileSheet={true}
+                    selectedModel={selectedModel}
+                    onModelChange={setSelectedModel}
                   />
                 </div>
 

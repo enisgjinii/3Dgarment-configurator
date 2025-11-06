@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { ArrowLeft, ArrowRight, Info } from 'lucide-react';
 import type { GarmentConfig } from '@/lib/types/garment';
+import { ModelSelector } from '@/components/model-selector';
 
 interface ModernConfiguratorControlsProps {
     config: GarmentConfig;
@@ -18,6 +19,8 @@ interface ModernConfiguratorControlsProps {
     currentStep?: number;
     onStepChange?: (step: number) => void;
     isMobileSheet?: boolean;
+    selectedModel?: string;
+    onModelChange?: (model: string) => void;
 }
 
 const NECK_DESIGNS = [
@@ -65,6 +68,8 @@ export function ModernConfiguratorControls({
     currentStep: externalStep,
     onStepChange: externalStepChange,
     isMobileSheet = false,
+    selectedModel = 'neck-scoop_sleeve-ruffle_skirt-drawstring.gltf',
+    onModelChange,
 }: ModernConfiguratorControlsProps) {
     const [internalStep, setInternalStep] = useState(1);
     const currentStep = externalStep ?? internalStep;
@@ -108,12 +113,12 @@ export function ModernConfiguratorControls({
     };
 
     const renderStepIndicator = () => (
-        <div className="flex items-center gap-1 md:gap-3 overflow-x-auto pb-1">
+        <div className="flex items-center gap-2 md:gap-3 overflow-x-auto pb-1 scrollbar-hide">
             {steps.map((step, idx) => (
                 <div key={step.n} className="flex items-center flex-shrink-0">
-                    <div className="flex items-center gap-1 md:gap-2">
+                    <div className="flex items-center gap-2">
                         <div
-                            className={`w-7 h-7 md:w-10 md:h-10 rounded-full flex items-center justify-center text-xs md:text-base font-semibold transition-colors ${step.active
+                            className={`w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center text-sm md:text-base font-semibold transition-colors ${step.active
                                 ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
                                 : currentStep > step.n
                                     ? 'bg-purple-500/30 text-purple-300'
@@ -123,14 +128,14 @@ export function ModernConfiguratorControls({
                             {step.n}
                         </div>
                         <span
-                            className={`text-[10px] md:text-sm font-medium whitespace-nowrap ${step.active ? 'text-white' : 'text-slate-400'
+                            className={`text-xs md:text-sm font-medium whitespace-nowrap ${step.active ? 'text-white' : 'text-slate-400'
                                 }`}
                         >
                             {step.label}
                         </span>
                     </div>
                     {idx < steps.length - 1 && (
-                        <div className="w-1.5 md:w-4 h-0.5 bg-slate-700 mx-1 md:mx-2 flex-shrink-0" />
+                        <div className="w-2 md:w-4 h-0.5 bg-slate-700 mx-2 flex-shrink-0" />
                     )}
                 </div>
             ))}
@@ -139,6 +144,31 @@ export function ModernConfiguratorControls({
 
     const renderStep1Design = () => (
         <div className="space-y-3 md:space-y-6">
+            {/* Quick Model Selector */}
+            {onModelChange && (
+                <Card className="bg-slate-800/50 border-slate-700 p-3 md:p-6">
+                    <div className="flex items-center justify-between mb-3">
+                        <h3 className="text-base md:text-lg font-semibold text-white">Quick Model Selection</h3>
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <button className="text-slate-400 hover:text-white transition-colors">
+                                        <Info className="w-4 h-4" />
+                                    </button>
+                                </TooltipTrigger>
+                                <TooltipContent className="bg-slate-800 border-slate-700 text-white max-w-xs">
+                                    <p className="text-sm">Browse and select from our complete collection of pre-designed 3D models. Each model combines different neck, sleeve, and skirt styles.</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                    </div>
+                    <ModelSelector value={selectedModel} onChange={onModelChange} />
+                    <p className="text-xs text-slate-400 mt-2">
+                        Or customize individual components below
+                    </p>
+                </Card>
+            )}
+
             {/* Neck Design */}
             <Card className="bg-slate-800/50 border-slate-700 p-3 md:p-6">
                 <div className="flex items-center justify-between mb-3 md:mb-4">
@@ -368,7 +398,7 @@ export function ModernConfiguratorControls({
     };
 
     return (
-        <div className="w-full md:w-[400px] h-full bg-black flex flex-col flex-shrink-0 md:border-r border-slate-800">
+        <div className="w-full md:w-[420px] lg:w-[450px] h-full bg-black flex flex-col flex-shrink-0 md:border-r border-slate-800">
             {/* Header - Hidden on mobile sheet, visible on desktop */}
             {!isMobileSheet && (
                 <div className="flex-shrink-0 p-3 md:p-6 border-b border-slate-800">
