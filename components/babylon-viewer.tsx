@@ -309,18 +309,21 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     camera.wheelPrecision = 50; // Smoother zoom
     camera.attachControl(canvas, true);
 
-    // Performance-aware rendering tweaks
-    // Determine a simple performance tier from available hints so we can lower
-    // quality on weak devices (mobile / low RAM / few cores).
+    // Performance-aware rendering tweaks with enhanced detection
     const getPerformanceTier = () => {
       try {
         const ua = navigator.userAgent || '';
         const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
-        // deviceMemory is in GB (fractional), navigator.hardwareConcurrency is logical cores
         const deviceMemory = (navigator as any).deviceMemory || 4;
         const cores = navigator.hardwareConcurrency || 4;
-        if (isMobile || deviceMemory <= 1 || cores <= 2) return 'low';
-        if (deviceMemory <= 4 || cores <= 4) return 'medium';
+
+        // Enhanced mobile detection
+        const isLowEndMobile = isMobile && (deviceMemory <= 2 || cores <= 4);
+        const isHighEndMobile = isMobile && deviceMemory >= 6 && cores >= 6;
+
+        if (isLowEndMobile || deviceMemory <= 1 || cores <= 2) return 'low';
+        if (isHighEndMobile && deviceMemory >= 8 && cores >= 8) return 'high';
+        if (isMobile || deviceMemory <= 4 || cores <= 4) return 'medium';
         return 'high';
       } catch (e) {
         return 'medium';
@@ -332,8 +335,16 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
       // Choose DPR based on performance tier to trade quality vs. speed
       const rawDPR = window.devicePixelRatio || 1;
       let targetDpr = Math.min(rawDPR, 2);
-      if (perfTier === 'high') targetDpr = Math.min(rawDPR, 3);
-      if (perfTier === 'low') targetDpr = Math.min(rawDPR, 1.25);
+
+      // More aggressive DPR scaling for better performance
+      if (perfTier === 'high') {
+        targetDpr = Math.min(rawDPR, 2); // Cap at 2x even on high-end
+      } else if (perfTier === 'medium') {
+        targetDpr = Math.min(rawDPR, 1.5);
+      } else {
+        targetDpr = Math.min(rawDPR, 1); // 1x for low-end devices
+      }
+
       engine.setHardwareScalingLevel(1 / targetDpr);
     };
     setDPR();
@@ -420,20 +431,49 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     };
     window.addEventListener('resize', resize);
 
-    // Throttled render loop with visibility handling
+    // Throttled render loop with visibility handling and adaptive FPS
     let lastFrame = performance.now();
-    const frameInterval = perfTier === 'low' ? 1000 / 30 : perfTier === 'medium' ? 1000 / 45 : 1000 / 60;
+    let frameInterval = perfTier === 'low' ? 1000 / 30 : perfTier === 'medium' ? 1000 / 45 : 1000 / 60;
+    let frameCount = 0;
+    let fpsCheckTime = performance.now();
+
+    // Adaptive FPS adjustment
+    const adjustFPS = () => {
+      frameCount++;
+      const now = performance.now();
+      const elapsed = now - fpsCheckTime;
+
+      // Check every 2 seconds
+      if (elapsed >= 2000) {
+        const actualFPS = (frameCount / elapsed) * 1000;
+        const targetFPS = perfTier === 'low' ? 30 : perfTier === 'medium' ? 45 : 60;
+
+        // If FPS is consistently low, reduce target
+        if (actualFPS < targetFPS * 0.8) {
+          frameInterval = Math.min(frameInterval * 1.2, 1000 / 20); // Don't go below 20 FPS
+        } else if (actualFPS > targetFPS * 0.95 && frameInterval > 1000 / 60) {
+          frameInterval = Math.max(frameInterval * 0.9, 1000 / 60); // Don't go above 60 FPS
+        }
+
+        frameCount = 0;
+        fpsCheckTime = now;
+      }
+    };
 
     const renderStep = () => {
       // skip rendering when the document is hidden
       if (document.hidden) return;
+
       const now = performance.now();
       if (now - lastFrame >= frameInterval) {
         lastFrame = now;
+
         if (autoRotateRef.current && modelRootRef.current) {
           modelRootRef.current.addRotation(0, engine.getDeltaTime() * 0.001, 0);
         }
+
         scene.render();
+        adjustFPS();
       }
     };
 

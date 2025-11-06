@@ -9,7 +9,7 @@ import {
   useMemo,
   useCallback,
 } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import type { GarmentConfig } from '@/lib/types/garment';
@@ -19,6 +19,7 @@ import { applyPanelMaterial } from '@/lib/garment-loader';
 import { LogoDecal } from './logo-decal';
 import type { Group } from 'three';
 import { Podium } from './podium';
+import { detectDeviceCapabilities, getOptimalSettings, AdaptiveQualityManager } from '@/lib/performance-utils';
 
 interface GarmentSceneProps {
   config: GarmentConfig;
@@ -48,6 +49,32 @@ export function GarmentScene({
   const [modelLoaded, setModelLoaded] = useState(false);
   const [podiumRadius, setPodiumRadius] = useState(1.2);
   const [podiumHeight, setPodiumHeight] = useState(0.15);
+
+  // Performance optimization
+  const { gl } = useThree();
+  const qualityManager = useRef<AdaptiveQualityManager | null>(null);
+  const deviceCapabilities = useRef(detectDeviceCapabilities());
+  const performanceSettings = useRef(getOptimalSettings(deviceCapabilities.current));
+
+  // Initialize quality manager
+  useEffect(() => {
+    if (!qualityManager.current) {
+      qualityManager.current = new AdaptiveQualityManager(performanceSettings.current.targetFPS);
+    }
+
+    // Apply optimal renderer settings
+    gl.setPixelRatio(performanceSettings.current.pixelRatio);
+
+    // Enable performance optimizations
+    gl.shadowMap.enabled = true;
+    gl.shadowMap.type = THREE.PCFSoftShadowMap;
+    gl.shadowMap.autoUpdate = false; // Manual shadow updates for better performance
+
+    // Set power preference
+    if (deviceCapabilities.current.tier === 'low') {
+      gl.powerPreference = 'low-power';
+    }
+  }, [gl]);
 
   // Ensure every object under the rotating group inherits parent transforms when auto-rotate is enabled.
   useEffect(() => {
@@ -255,7 +282,7 @@ export function GarmentScene({
     }
 
     setModelLoaded(true);
-  onModelLoaded?.(true);
+    onModelLoaded?.(true);
     // Optionally dump mesh names + parent chain for debugging in development
     if (process.env.NODE_ENV === 'development' && debugDumpMeshes) {
       console.group(`Mesh dump for model ${modelKey}`);
@@ -397,10 +424,10 @@ export function GarmentScene({
         const { box, size, center } = getSafeBounds(contentRef.current);
         const maxDim = Math.max(size.x, size.y, size.z);
         const fov = camera.fov * (Math.PI / 180);
-  // Move camera a bit further to ensure full model framing across variants
-  const computedZ = Math.abs(maxDim / 2 / Math.tan(fov / 2)) * 2.2;
-  // Ensure a sensible non-zero distance even for empty/very small bounds
-  const cameraZ = Math.max(3.5, isFinite(computedZ) ? computedZ : 6);
+        // Move camera a bit further to ensure full model framing across variants
+        const computedZ = Math.abs(maxDim / 2 / Math.tan(fov / 2)) * 2.2;
+        // Ensure a sensible non-zero distance even for empty/very small bounds
+        const cameraZ = Math.max(3.5, isFinite(computedZ) ? computedZ : 6);
         const safeY = isFinite(center.y)
           ? center.y
           : isFinite(box.min.y) && isFinite(box.max.y)
@@ -428,7 +455,7 @@ export function GarmentScene({
     <group ref={groupRef} position={[0, 0, 0]}>
       {/* Rotate podium, garment, and decals together so the entire presentation turns in sync */}
       <group ref={autoRotateGroupRef}>
-  <Podium radius={podiumRadius} height={podiumHeight} color={config.podiumColor || '#f5f5f5'} />
+        <Podium radius={podiumRadius} height={podiumHeight} color={config.podiumColor || '#f5f5f5'} />
         <group ref={contentRef}>
           <primitive ref={modelRef} object={model} onPointerDown={handlePointerDown} />
         </group>

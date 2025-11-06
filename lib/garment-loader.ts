@@ -44,10 +44,12 @@ export function getGLTFLoader(): GLTFLoader {
   if (!gltfLoader) {
     gltfLoader = new GLTFLoader();
 
-    // Setup Draco compression support
+    // Setup Draco compression support with optimized settings
     if (!dracoLoader) {
       dracoLoader = new DRACOLoader();
       dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+      // Use WASM decoder for better performance
+      dracoLoader.setDecoderConfig({ type: 'wasm' });
       dracoLoader.preload();
     }
 
@@ -77,10 +79,23 @@ export async function loadGarmentModel(url: string, options: LoadOptions = {}): 
             // Enable frustum culling
             child.frustumCulled = true;
 
-            // Normalize geometry attributes if needed
+            // Optimize geometry
             const geom = child.geometry as THREE.BufferGeometry;
-            if (geom && !geom.attributes.normal) {
-              geom.computeVertexNormals();
+            if (geom) {
+              // Compute normals if missing
+              if (!geom.attributes.normal) {
+                geom.computeVertexNormals();
+              }
+
+              // Compute bounding sphere for faster frustum culling
+              if (!geom.boundingSphere) {
+                geom.computeBoundingSphere();
+              }
+
+              // Compute bounding box for better culling
+              if (!geom.boundingBox) {
+                geom.computeBoundingBox();
+              }
             }
 
             // Handle material(s)
