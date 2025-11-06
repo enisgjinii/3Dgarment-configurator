@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { ArrowLeft, ArrowRight, Info } from 'lucide-react';
 import type { GarmentConfig } from '@/lib/types/garment';
 
@@ -313,38 +314,47 @@ export function ModernConfiguratorControls({
                         ))}
                     </div>
                 ) : (
-                    <div className="space-y-3 md:space-y-4">
-                        {Object.entries({
-                            'Bust/Chest': 'bust',
-                            'Waist': 'waist',
-                            'Hips': 'hips',
-                            'Shoulder Width': 'shoulder',
-                            'Arm Length': 'armLength',
-                            'Garment Length': 'garmentLength',
-                        }).map(([label, key]) => (
-                            <div key={key}>
-                                <label className="flex items-center gap-1.5 md:gap-2 text-xs md:text-sm font-medium text-slate-300 mb-1.5 md:mb-2">
-                                    {label}
-                                    <Info className="w-3 h-3 md:w-4 md:h-4 text-slate-500" />
-                                </label>
-                                <div className="flex gap-2">
-                                    <Input
-                                        type="number"
-                                        value={customMeasurements[key as keyof typeof customMeasurements]}
-                                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                                            setCustomMeasurements({
-                                                ...customMeasurements,
-                                                [key]: e.target.value,
-                                            })
-                                        }
-                                        placeholder="0"
-                                        className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 text-sm h-9 md:h-10"
-                                    />
-                                    <span className="flex items-center text-slate-400 text-xs md:text-sm px-2 md:px-3">inches</span>
+                    <TooltipProvider>
+                        <div className="space-y-3 md:space-y-4">
+                            {Object.entries({
+                                'Bust/Chest': { key: 'bust', tooltip: 'Measure around the fullest part of your chest' },
+                                'Waist': { key: 'waist', tooltip: 'Measure around your natural waistline' },
+                                'Hips': { key: 'hips', tooltip: 'Measure around the fullest part of your hips' },
+                                'Shoulder Width': { key: 'shoulder', tooltip: 'Measure from shoulder point to shoulder point across the back' },
+                                'Arm Length': { key: 'armLength', tooltip: 'Measure from shoulder to wrist with arm slightly bent' },
+                                'Garment Length': { key: 'garmentLength', tooltip: 'Measure from shoulder to desired hem length' },
+                            }).map(([label, { key, tooltip }]) => (
+                                <div key={key}>
+                                    <label className="flex items-center gap-1.5 md:gap-2 text-xs md:text-sm font-medium text-slate-300 mb-1.5 md:mb-2">
+                                        {label}
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <Info className="w-3 h-3 md:w-4 md:h-4 text-slate-500 cursor-help hover:text-purple-400 transition-colors" />
+                                            </TooltipTrigger>
+                                            <TooltipContent side="top" className="max-w-xs">
+                                                <p>{tooltip}</p>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    </label>
+                                    <div className="flex gap-2">
+                                        <Input
+                                            type="number"
+                                            value={customMeasurements[key as keyof typeof customMeasurements]}
+                                            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                                                setCustomMeasurements({
+                                                    ...customMeasurements,
+                                                    [key]: e.target.value,
+                                                })
+                                            }
+                                            placeholder="0"
+                                            className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 text-sm h-9 md:h-10"
+                                        />
+                                        <span className="flex items-center text-slate-400 text-xs md:text-sm px-2 md:px-3">inches</span>
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
-                    </div>
+                            ))}
+                        </div>
+                    </TooltipProvider>
                 )}
             </Card>
         </div>
