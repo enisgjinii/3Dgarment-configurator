@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ConfiguratorControls } from './configurator-controls';
+import { ModernConfiguratorControls } from './modern-configurator-controls';
 import BabylonViewer from './babylon-viewer';
 import type { GarmentConfig } from '@/lib/types/garment';
 // Babylon viewer does not expose a renderer; we keep the UI simple
@@ -73,29 +73,24 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
   ];
 
   return (
-    <div className="flex w-full h-full bg-background">
-      <ConfiguratorControls
+    <div className="flex flex-col md:flex-row w-full h-full bg-slate-900 overflow-hidden">
+      <ModernConfiguratorControls
         config={config}
         onChange={setConfig}
-        selectedModel={selectedModel}
-        onModelChange={setSelectedModel}
-        autoRotate={autoRotate}
-        onAutoRotateChange={handleAutoRotateChange}
-        showBody={showBody}
-        onShowBodyChange={(v: boolean) => setShowBody(v)}
-        activeSection={activeSection}
-        onSectionChange={(section) => setActiveSection((prev) => (prev === section ? '' : section))}
-        steps={steps}
+        garmentType={garmentType}
+        coordBottom={coordBottom}
       />
 
-      <BabylonViewer
-        selectedModel={selectedModel}
-        autoRotate={autoRotate}
-        showBody={showBody}
-        config={config}
-        onAutoRotateChange={handleAutoRotateChange}
-        onShowBodyChange={setShowBody}
-      />
+      <div className="flex-1 min-h-0">
+        <BabylonViewer
+          selectedModel={selectedModel}
+          autoRotate={autoRotate}
+          showBody={showBody}
+          config={config}
+          onAutoRotateChange={handleAutoRotateChange}
+          onShowBodyChange={setShowBody}
+        />
+      </div>
     </div>
   );
 }
