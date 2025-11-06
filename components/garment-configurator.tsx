@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { ModernConfiguratorControls } from './modern-configurator-controls';
+import { MobileBottomNav } from './mobile-bottom-nav';
 import BabylonViewer from './babylon-viewer';
 import type { GarmentConfig } from '@/lib/types/garment';
 // Babylon viewer does not expose a renderer; we keep the UI simple
@@ -17,6 +18,8 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
   const [autoRotate, setAutoRotate] = useState(false);
   const [showBody, setShowBody] = useState(true);
   const [activeSection, setActiveSection] = useState('');
+  const [currentStep, setCurrentStep] = useState(1);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   // no renderer reference needed
   const [config, setConfig] = useState<GarmentConfig>({
     body: { color: '#ffffff', texture: null },
@@ -73,15 +76,9 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
   ];
 
   return (
-    <div className="flex w-full h-full bg-slate-900 overflow-hidden">
-      <ModernConfiguratorControls
-        config={config}
-        onChange={setConfig}
-        garmentType={garmentType}
-        coordBottom={coordBottom}
-      />
-
-      <div className="flex-1 relative min-w-0">
+    <div className="flex w-full h-full bg-slate-900 overflow-hidden relative">
+      {/* 3D Viewer - Full screen */}
+      <div className="flex-1 relative min-w-0 pb-20 md:pb-0">
         <BabylonViewer
           selectedModel={selectedModel}
           autoRotate={autoRotate}
@@ -89,6 +86,63 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
           config={config}
           onAutoRotateChange={handleAutoRotateChange}
           onShowBodyChange={setShowBody}
+        />
+      </div>
+
+      {/* Desktop Sidebar */}
+      <div className="hidden md:block h-full">
+        <ModernConfiguratorControls
+          config={config}
+          onChange={setConfig}
+          garmentType={garmentType}
+          coordBottom={coordBottom}
+          currentStep={currentStep}
+          onStepChange={setCurrentStep}
+        />
+      </div>
+
+      {/* Mobile Bottom Sheet */}
+      <div className="md:hidden">
+        {/* Backdrop */}
+        {isSheetOpen && (
+          <div
+            className="fixed inset-0 bg-black/50 z-40"
+            onClick={() => setIsSheetOpen(false)}
+          />
+        )}
+
+        {/* Bottom Sheet */}
+        <div
+          className={`fixed left-0 right-0 bottom-0 bg-black border-t border-slate-800 rounded-t-2xl z-50 transition-transform duration-300 ease-out ${isSheetOpen ? 'translate-y-0' : 'translate-y-full'
+            }`}
+          style={{ maxHeight: '85vh' }}
+        >
+          <div className="flex flex-col h-full max-h-[85vh]">
+            {/* Sheet Handle */}
+            <div className="flex justify-center py-2 border-b border-slate-800">
+              <div className="w-12 h-1 bg-slate-600 rounded-full" />
+            </div>
+
+            {/* Sheet Content */}
+            <div className="flex-1 overflow-hidden">
+              <ModernConfiguratorControls
+                config={config}
+                onChange={setConfig}
+                garmentType={garmentType}
+                coordBottom={coordBottom}
+                currentStep={currentStep}
+                onStepChange={setCurrentStep}
+                isMobileSheet={true}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Navigation */}
+        <MobileBottomNav
+          currentStep={currentStep}
+          onStepChange={setCurrentStep}
+          onToggleSheet={() => setIsSheetOpen(!isSheetOpen)}
         />
       </div>
     </div>

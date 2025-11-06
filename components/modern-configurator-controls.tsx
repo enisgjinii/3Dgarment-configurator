@@ -14,6 +14,9 @@ interface ModernConfiguratorControlsProps {
     garmentType?: 'dress' | 'co-ord' | null;
     coordBottom?: 'skirt' | 'pants' | null;
     onBack?: () => void;
+    currentStep?: number;
+    onStepChange?: (step: number) => void;
+    isMobileSheet?: boolean;
 }
 
 const NECK_DESIGNS = [
@@ -58,8 +61,13 @@ export function ModernConfiguratorControls({
     garmentType,
     coordBottom,
     onBack,
+    currentStep: externalStep,
+    onStepChange: externalStepChange,
+    isMobileSheet = false,
 }: ModernConfiguratorControlsProps) {
-    const [currentStep, setCurrentStep] = useState(1);
+    const [internalStep, setInternalStep] = useState(1);
+    const currentStep = externalStep ?? internalStep;
+    const setCurrentStep = externalStepChange ?? setInternalStep;
     const [selectedNeck, setSelectedNeck] = useState('Spaghetti');
     const [selectedSleeve, setSelectedSleeve] = useState<string | null>(null);
     const [selectedSkirt, setSelectedSkirt] = useState<string | null>(null);
@@ -99,12 +107,12 @@ export function ModernConfiguratorControls({
     };
 
     const renderStepIndicator = () => (
-        <div className="flex items-center gap-2 md:gap-3">
+        <div className="flex items-center gap-1 md:gap-3 overflow-x-auto pb-1">
             {steps.map((step, idx) => (
-                <div key={step.n} className="flex items-center">
-                    <div className="flex items-center gap-1.5 md:gap-2">
+                <div key={step.n} className="flex items-center flex-shrink-0">
+                    <div className="flex items-center gap-1 md:gap-2">
                         <div
-                            className={`w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center text-sm md:text-base font-semibold transition-colors ${step.active
+                            className={`w-7 h-7 md:w-10 md:h-10 rounded-full flex items-center justify-center text-xs md:text-base font-semibold transition-colors ${step.active
                                 ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
                                 : currentStep > step.n
                                     ? 'bg-purple-500/30 text-purple-300'
@@ -114,14 +122,14 @@ export function ModernConfiguratorControls({
                             {step.n}
                         </div>
                         <span
-                            className={`text-xs md:text-sm font-medium ${step.active ? 'text-white' : 'text-slate-400'
+                            className={`text-[10px] md:text-sm font-medium whitespace-nowrap ${step.active ? 'text-white' : 'text-slate-400'
                                 }`}
                         >
                             {step.label}
                         </span>
                     </div>
                     {idx < steps.length - 1 && (
-                        <div className="w-2 md:w-4 h-0.5 bg-slate-700 mx-1 md:mx-2" />
+                        <div className="w-1.5 md:w-4 h-0.5 bg-slate-700 mx-1 md:mx-2 flex-shrink-0" />
                     )}
                 </div>
             ))}
@@ -129,9 +137,9 @@ export function ModernConfiguratorControls({
     );
 
     const renderStep1Design = () => (
-        <div className="space-y-4 md:space-y-6">
+        <div className="space-y-3 md:space-y-6">
             {/* Neck Design */}
-            <Card className="bg-slate-800/50 border-slate-700 p-4 md:p-6">
+            <Card className="bg-slate-800/50 border-slate-700 p-3 md:p-6">
                 <div className="flex items-center justify-between mb-3 md:mb-4">
                     <h3 className="text-base md:text-lg font-semibold text-white">Neck Design</h3>
                     {selectedNeck && (
@@ -157,7 +165,7 @@ export function ModernConfiguratorControls({
             </Card>
 
             {/* Sleeve Design */}
-            <Card className="bg-slate-800/50 border-slate-700 p-4 md:p-6">
+            <Card className="bg-slate-800/50 border-slate-700 p-3 md:p-6">
                 <h3 className="text-base md:text-lg font-semibold text-white mb-3 md:mb-4">Sleeve Design</h3>
                 {selectedNeck === 'Spaghetti' || selectedNeck === 'Tube' ? (
                     <div className="text-center py-6 md:py-8 text-slate-400">
@@ -184,7 +192,7 @@ export function ModernConfiguratorControls({
 
             {/* Skirt Design (only for dress or co-ord with skirt) */}
             {(garmentType === 'dress' || coordBottom === 'skirt') && (
-                <Card className="bg-slate-800/50 border-slate-700 p-4 md:p-6">
+                <Card className="bg-slate-800/50 border-slate-700 p-3 md:p-6">
                     <h3 className="text-base md:text-lg font-semibold text-white mb-3 md:mb-4">Skirt Design</h3>
                     <div className="grid grid-cols-2 gap-2 md:gap-3">
                         {SKIRT_DESIGNS.map((skirt) => (
@@ -206,9 +214,9 @@ export function ModernConfiguratorControls({
     );
 
     const renderStep2Customize = () => (
-        <div className="space-y-4 md:space-y-6">
+        <div className="space-y-3 md:space-y-6">
             {/* Color Selection */}
-            <Card className="bg-slate-800/50 border-slate-700 p-4 md:p-6">
+            <Card className="bg-slate-800/50 border-slate-700 p-3 md:p-6">
                 <h3 className="text-base md:text-lg font-semibold text-white mb-3 md:mb-4">Color</h3>
                 <div className="grid grid-cols-6 gap-1.5 md:gap-2 mb-3 md:mb-4">
                     {COLORS.map((color, index) => (
@@ -246,7 +254,7 @@ export function ModernConfiguratorControls({
             </Card>
 
             {/* Additional Requirements */}
-            <Card className="bg-slate-800/50 border-slate-700 p-4 md:p-6">
+            <Card className="bg-slate-800/50 border-slate-700 p-3 md:p-6">
                 <h3 className="text-base md:text-lg font-semibold text-white mb-3 md:mb-4">Additional Requirements</h3>
                 <Textarea
                     value={additionalNotes}
@@ -259,8 +267,8 @@ export function ModernConfiguratorControls({
     );
 
     const renderStep3Size = () => (
-        <div className="space-y-4 md:space-y-6">
-            <Card className="bg-slate-800/50 border-slate-700 p-4 md:p-6">
+        <div className="space-y-3 md:space-y-6">
+            <Card className="bg-slate-800/50 border-slate-700 p-3 md:p-6">
                 <h3 className="text-base md:text-lg font-semibold text-white mb-3 md:mb-4">Size Selection</h3>
 
                 <div className="flex gap-2 mb-4 md:mb-6">
@@ -350,62 +358,66 @@ export function ModernConfiguratorControls({
     };
 
     return (
-        <div className="w-full md:w-[400px] h-full bg-black flex flex-col flex-shrink-0 md:border-r md:border-slate-800">
-            {/* Header - Fixed height */}
-            <div className="flex-shrink-0 p-4 md:p-6 border-b border-slate-800">
-                {onBack && (
-                    <Button
-                        variant="ghost"
-                        onClick={onBack}
-                        className="text-white hover:text-purple-400 hover:bg-slate-800/50 mb-3 -ml-2"
-                    >
-                        <ArrowLeft className="w-4 h-4 mr-2" />
-                        Back
-                    </Button>
-                )}
-                <h1 className="text-xl md:text-2xl font-bold text-white mb-3 md:mb-4">{title}</h1>
-                {renderStepIndicator()}
-            </div>
+        <div className="w-full md:w-[400px] h-full bg-black flex flex-col flex-shrink-0 md:border-r border-slate-800">
+            {/* Header - Hidden on mobile sheet, visible on desktop */}
+            {!isMobileSheet && (
+                <div className="flex-shrink-0 p-3 md:p-6 border-b border-slate-800">
+                    {onBack && (
+                        <Button
+                            variant="ghost"
+                            onClick={onBack}
+                            className="text-white hover:text-purple-400 hover:bg-slate-800/50 mb-2 md:mb-3 -ml-2 h-8 md:h-10"
+                            size="sm"
+                        >
+                            <ArrowLeft className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+                            <span className="text-xs md:text-sm">Back</span>
+                        </Button>
+                    )}
+                    <h1 className="text-lg md:text-2xl font-bold text-white mb-2 md:mb-4">{title}</h1>
+                    {renderStepIndicator()}
+                </div>
+            )}
 
             {/* Content - Scrollable area that takes remaining space */}
-            <div className="flex-1 overflow-y-auto min-h-0">
-                <div className="p-4 md:p-6">
+            <div className="flex-1 overflow-y-auto min-h-0 overscroll-contain">
+                <div className="p-3 md:p-6">
                     {currentStep === 1 && renderStep1Design()}
                     {currentStep === 2 && renderStep2Customize()}
                     {currentStep === 3 && renderStep3Size()}
                 </div>
             </div>
 
-            {/* Footer - Fixed height */}
-            <div className="flex-shrink-0 p-4 md:p-6 border-t border-slate-800 bg-black">
-                <div className="flex items-center justify-between gap-2">
-                    <Button
-                        variant="outline"
-                        onClick={handlePrevious}
-                        disabled={currentStep === 1}
-                        className="border-slate-700 text-slate-300 hover:bg-slate-800 flex-shrink-0"
-                        size="sm"
-                    >
-                        <ArrowLeft className="w-4 h-4 mr-1 md:mr-2" />
-                        <span className="hidden sm:inline">Back</span>
-                    </Button>
+            {/* Footer - Hidden on mobile sheet, visible on desktop */}
+            {!isMobileSheet && (
+                <div className="flex-shrink-0 p-3 md:p-6 border-t border-slate-800 bg-black">
+                    <div className="flex items-center justify-between gap-2">
+                        <Button
+                            variant="outline"
+                            onClick={handlePrevious}
+                            disabled={currentStep === 1}
+                            className="border-slate-700 text-slate-300 hover:bg-slate-800 flex-shrink-0 h-9 md:h-10 px-3 md:px-4"
+                            size="sm"
+                        >
+                            <ArrowLeft className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+                            <span className="text-xs md:text-sm">Back</span>
+                        </Button>
 
-                    <div className="text-lg md:text-2xl font-bold text-purple-400 flex-shrink-0">
-                        {calculatePrice()} AED
+                        <div className="text-base md:text-2xl font-bold text-purple-400 flex-shrink-0">
+                            {calculatePrice()} AED
+                        </div>
+
+                        <Button
+                            onClick={handleNext}
+                            disabled={currentStep === 3}
+                            className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white flex-shrink-0 h-9 md:h-10 px-3 md:px-4"
+                            size="sm"
+                        >
+                            <span className="text-xs md:text-sm">Next</span>
+                            <ArrowRight className="w-3 h-3 md:w-4 md:h-4 ml-1 md:ml-2" />
+                        </Button>
                     </div>
-
-                    <Button
-                        onClick={handleNext}
-                        disabled={currentStep === 3}
-                        className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white flex-shrink-0"
-                        size="sm"
-                    >
-                        <span className="hidden sm:inline">Next</span>
-                        <span className="sm:hidden">Next</span>
-                        <ArrowRight className="w-4 h-4 ml-1 md:ml-2" />
-                    </Button>
                 </div>
-            </div>
+            )}
         </div>
     );
 }
