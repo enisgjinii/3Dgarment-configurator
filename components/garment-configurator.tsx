@@ -122,7 +122,7 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
   ];
 
   return (
-    <div className="flex w-full h-full bg-slate-900 dark:bg-background overflow-hidden relative">
+    <div className="flex w-full h-full bg-slate-100 dark:bg-slate-900 overflow-hidden relative">
       {/* Desktop Sidebar - Left Side */}
       <div className="hidden md:block h-full">
         <ModernConfiguratorControls

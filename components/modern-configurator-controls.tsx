@@ -126,7 +126,7 @@ export function ModernConfiguratorControls({
                                 ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
                                 : currentStep > step.n
                                     ? 'bg-purple-500/30 text-purple-300'
-                                    : 'bg-slate-700 dark:bg-muted text-slate-400 dark:text-muted-foreground'
+                                    : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
                                 }`}
                         >
                             {step.n}
@@ -134,7 +134,7 @@ export function ModernConfiguratorControls({
 
                         {/* Connector Line */}
                         {idx < steps.length - 1 && (
-                            <div className="w-8 md:w-12 h-0.5 bg-slate-700 dark:bg-border" />
+                            <div className="w-8 md:w-12 h-0.5 bg-slate-200 dark:bg-slate-700" />
                         )}
                     </div>
                 ))}
@@ -146,7 +146,7 @@ export function ModernConfiguratorControls({
                     <div key={step.n} className="flex items-center">
                         {/* Step Label */}
                         <span
-                            className={`w-10 md:w-12 text-center text-xs md:text-sm font-medium whitespace-nowrap ${step.active ? 'text-white dark:text-foreground' : 'text-slate-400 dark:text-muted-foreground'
+                            className={`w-10 md:w-12 text-center text-xs md:text-sm font-medium whitespace-nowrap ${step.active ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'
                                 }`}
                         >
                             {step.label}
@@ -166,33 +166,33 @@ export function ModernConfiguratorControls({
         <div className="space-y-3 md:space-y-6">
             {/* Quick Model Selector */}
             {onModelChange && (
-                <Card className="bg-slate-800/50 dark:bg-card/80 border-slate-700 dark:border-border p-3 md:p-6">
+                <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
                     <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-base md:text-lg font-semibold text-white dark:text-foreground">Quick Model Selection</h3>
+                        <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white">Quick Model Selection</h3>
                         <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <button className="text-slate-400 dark:text-muted-foreground hover:text-white dark:hover:text-foreground transition-colors">
+                                    <button className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
                                         <Info className="w-4 h-4" />
                                     </button>
                                 </TooltipTrigger>
-                                <TooltipContent className="bg-slate-800 dark:bg-popover border-slate-700 dark:border-border text-white dark:text-popover-foreground max-w-xs">
+                                <TooltipContent className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white max-w-xs">
                                     <p className="text-sm">Browse and select from our complete collection of pre-designed 3D models. Each model combines different neck, sleeve, and skirt styles.</p>
                                 </TooltipContent>
                             </Tooltip>
                         </TooltipProvider>
                     </div>
                     <ModelSelector value={selectedModel} onChange={onModelChange} />
-                    <p className="text-xs text-slate-400 dark:text-muted-foreground mt-2">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-2">
                         Or customize individual components below
                     </p>
                 </Card>
             )}
 
             {/* Neck Design */}
-            <Card className="bg-slate-800/50 dark:bg-card/80 border-slate-700 dark:border-border p-3 md:p-6">
+            <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
                 <div className="flex items-center justify-between mb-3 md:mb-4">
-                    <h3 className="text-base md:text-lg font-semibold text-white dark:text-foreground">Neck Design</h3>
+                    <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white">Neck Design</h3>
                     {selectedNeck && (
                         <span className="px-2 md:px-3 py-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs md:text-sm rounded-full">
                             {selectedNeck}
@@ -206,7 +206,7 @@ export function ModernConfiguratorControls({
                             onClick={() => setSelectedNeck(neck)}
                             className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${selectedNeck === neck
                                 ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                                : 'bg-slate-700/50 dark:bg-muted border-slate-600 dark:border-border text-slate-300 dark:text-muted-foreground hover:border-purple-500'
+                                : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
                                 }`}
                         >
                             {neck}
@@ -216,10 +216,10 @@ export function ModernConfiguratorControls({
             </Card>
 
             {/* Sleeve Design */}
-            <Card className="bg-slate-800/50 dark:bg-card/80 border-slate-700 dark:border-border p-3 md:p-6">
-                <h3 className="text-base md:text-lg font-semibold text-white dark:text-foreground mb-3 md:mb-4">Sleeve Design</h3>
+            <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+                <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">Sleeve Design</h3>
                 {selectedNeck === 'Spaghetti' || selectedNeck === 'Tube' ? (
-                    <div className="text-center py-6 md:py-8 text-slate-400 dark:text-muted-foreground">
+                    <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
                         <p className="mb-2 text-sm md:text-base">This neck design doesn't require sleeves.</p>
                         <p className="text-xs md:text-sm">You can proceed to the next step.</p>
                     </div>
@@ -231,7 +231,7 @@ export function ModernConfiguratorControls({
                                 onClick={() => setSelectedSleeve(sleeve)}
                                 className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${selectedSleeve === sleeve
                                     ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                                    : 'bg-slate-700/50 dark:bg-muted border-slate-600 dark:border-border text-slate-300 dark:text-muted-foreground hover:border-purple-500'
+                                    : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
                                     }`}
                             >
                                 {sleeve}
@@ -243,8 +243,8 @@ export function ModernConfiguratorControls({
 
             {/* Skirt Design (only for dress or co-ord with skirt) */}
             {(garmentType === 'dress' || coordBottom === 'skirt') && (
-                <Card className="bg-slate-800/50 dark:bg-card/80 border-slate-700 dark:border-border p-3 md:p-6">
-                    <h3 className="text-base md:text-lg font-semibold text-white dark:text-foreground mb-3 md:mb-4">Skirt Design</h3>
+                <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+                    <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">Skirt Design</h3>
                     <div className="grid grid-cols-2 gap-2 md:gap-3">
                         {SKIRT_DESIGNS.map((skirt) => (
                             <button
@@ -252,7 +252,7 @@ export function ModernConfiguratorControls({
                                 onClick={() => setSelectedSkirt(skirt)}
                                 className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${selectedSkirt === skirt
                                     ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                                    : 'bg-slate-700/50 dark:bg-muted border-slate-600 dark:border-border text-slate-300 dark:text-muted-foreground hover:border-purple-500'
+                                    : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
                                     }`}
                             >
                                 {skirt}
@@ -267,8 +267,8 @@ export function ModernConfiguratorControls({
     const renderStep2Customize = () => (
         <div className="space-y-3 md:space-y-6">
             {/* Color Selection */}
-            <Card className="bg-slate-800/50 dark:bg-card/80 border-slate-700 dark:border-border p-3 md:p-6">
-                <h3 className="text-base md:text-lg font-semibold text-white dark:text-foreground mb-3 md:mb-4">Color</h3>
+            <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+                <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">Color</h3>
                 <div className="grid grid-cols-6 gap-1.5 md:gap-2 mb-3 md:mb-4">
                     {COLORS.map((color, index) => (
                         <button
@@ -298,20 +298,20 @@ export function ModernConfiguratorControls({
                         </button>
                     ))}
                 </div>
-                <div className="flex items-center gap-2 text-xs md:text-sm text-slate-300 dark:text-muted-foreground">
-                    <div className="w-5 h-5 md:w-6 md:h-6 rounded border border-slate-600 dark:border-border" style={{ backgroundColor: selectedColor }} />
+                <div className="flex items-center gap-2 text-xs md:text-sm text-slate-700 dark:text-slate-300">
+                    <div className="w-5 h-5 md:w-6 md:h-6 rounded border border-slate-300 dark:border-slate-600" style={{ backgroundColor: selectedColor }} />
                     <span>Selected: {selectedColor}</span>
                 </div>
             </Card>
 
             {/* Additional Requirements */}
-            <Card className="bg-slate-800/50 dark:bg-card/80 border-slate-700 dark:border-border p-3 md:p-6">
-                <h3 className="text-base md:text-lg font-semibold text-white dark:text-foreground mb-3 md:mb-4">Additional Requirements</h3>
+            <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+                <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">Additional Requirements</h3>
                 <Textarea
                     value={additionalNotes}
                     onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setAdditionalNotes(e.target.value)}
                     placeholder="Enter any special requirements or notes..."
-                    className="bg-slate-700/50 dark:bg-muted border-slate-600 dark:border-border text-white dark:text-foreground placeholder:text-slate-400 dark:placeholder:text-muted-foreground min-h-[100px] md:min-h-[120px] text-sm"
+                    className="bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400 min-h-[100px] md:min-h-[120px] text-sm"
                 />
             </Card>
         </div>
@@ -319,15 +319,15 @@ export function ModernConfiguratorControls({
 
     const renderStep3Size = () => (
         <div className="space-y-3 md:space-y-6">
-            <Card className="bg-slate-800/50 dark:bg-card/80 border-slate-700 dark:border-border p-3 md:p-6">
-                <h3 className="text-base md:text-lg font-semibold text-white dark:text-foreground mb-3 md:mb-4">Size Selection</h3>
+            <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+                <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">Size Selection</h3>
 
                 <div className="flex gap-2 mb-4 md:mb-6">
                     <button
                         onClick={() => setSizeMode('standard')}
                         className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${sizeMode === 'standard'
                             ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
-                            : 'bg-slate-700/50 dark:bg-muted text-slate-300 dark:text-muted-foreground hover:bg-slate-700 dark:hover:bg-muted/80'
+                            : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
                             }`}
                     >
                         Standard Sizes
@@ -336,7 +336,7 @@ export function ModernConfiguratorControls({
                         onClick={() => setSizeMode('custom')}
                         className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${sizeMode === 'custom'
                             ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
-                            : 'bg-slate-700/50 dark:bg-muted text-slate-300 dark:text-muted-foreground hover:bg-slate-700 dark:hover:bg-muted/80'
+                            : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
                             }`}
                     >
                         Custom Measurements
@@ -354,7 +354,7 @@ export function ModernConfiguratorControls({
                                 onClick={() => setSelectedSize(size)}
                                 className={`p-3 md:p-4 rounded-lg border transition-all ${selectedSize === size
                                     ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                                    : 'bg-slate-700/50 dark:bg-muted border-slate-600 dark:border-border text-slate-300 dark:text-muted-foreground hover:border-purple-500'
+                                    : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
                                     }`}
                             >
                                 <div className="text-xl md:text-2xl font-bold mb-1 md:mb-2">{size}</div>
@@ -378,11 +378,11 @@ export function ModernConfiguratorControls({
                                 'Garment Length': { key: 'garmentLength', tooltip: 'Measure from shoulder to desired hem length' },
                             }).map(([label, { key, tooltip }]) => (
                                 <div key={key}>
-                                    <label className="flex items-center gap-1.5 md:gap-2 text-xs md:text-sm font-medium text-slate-300 dark:text-muted-foreground mb-1.5 md:mb-2">
+                                    <label className="flex items-center gap-1.5 md:gap-2 text-xs md:text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 md:mb-2">
                                         {label}
                                         <Tooltip>
                                             <TooltipTrigger asChild>
-                                                <Info className="w-3 h-3 md:w-4 md:h-4 text-slate-500 dark:text-muted-foreground cursor-help hover:text-purple-400 transition-colors" />
+                                                <Info className="w-3 h-3 md:w-4 md:h-4 text-slate-500 dark:text-slate-400 cursor-help hover:text-purple-400 transition-colors" />
                                             </TooltipTrigger>
                                             <TooltipContent side="top" className="max-w-xs">
                                                 <p>{tooltip}</p>
@@ -400,9 +400,9 @@ export function ModernConfiguratorControls({
                                                 })
                                             }
                                             placeholder="0"
-                                            className="bg-slate-700/50 dark:bg-muted border-slate-600 dark:border-border text-white dark:text-foreground placeholder:text-slate-500 dark:placeholder:text-muted-foreground text-sm h-9 md:h-10"
+                                            className="bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm h-9 md:h-10"
                                         />
-                                        <span className="flex items-center text-slate-400 dark:text-muted-foreground text-xs md:text-sm px-2 md:px-3">inches</span>
+                                        <span className="flex items-center text-slate-600 dark:text-slate-400 text-xs md:text-sm px-2 md:px-3">inches</span>
                                     </div>
                                 </div>
                             ))}
@@ -421,10 +421,10 @@ export function ModernConfiguratorControls({
     };
 
     return (
-        <div className="w-full md:w-[420px] lg:w-[450px] h-full bg-black dark:bg-card flex flex-col flex-shrink-0 md:border-r border-slate-800 dark:border-border">
+        <div className="w-full md:w-[420px] lg:w-[450px] h-full bg-white dark:bg-black flex flex-col flex-shrink-0 md:border-r border-slate-200 dark:border-slate-800">
             {/* Header - Hidden on mobile sheet, visible on desktop */}
             {!isMobileSheet && (
-                <div className="flex-shrink-0 p-3 md:p-6 border-b border-slate-800 dark:border-border">
+                <div className="flex-shrink-0 p-3 md:p-6 border-b border-slate-200 dark:border-slate-800">
                     <div className="flex justify-between items-start mb-2">
                         {onBack && (
                             <Button
@@ -439,7 +439,7 @@ export function ModernConfiguratorControls({
                         )}
                         <ThemeToggle />
                     </div>
-                    <h1 className="text-lg md:text-2xl font-bold text-white dark:text-foreground mb-2 md:mb-4">{title}</h1>
+                    <h1 className="text-lg md:text-2xl font-bold text-slate-900 dark:text-white mb-2 md:mb-4">{title}</h1>
                     {renderStepIndicator()}
                 </div>
             )}
@@ -455,7 +455,7 @@ export function ModernConfiguratorControls({
 
             {/* Footer - Hidden on mobile sheet, visible on desktop */}
             {!isMobileSheet && (
-                <div className="flex-shrink-0 p-3 md:p-6 border-t border-slate-800 dark:border-border bg-black dark:bg-card">
+                <div className="flex-shrink-0 p-3 md:p-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-black">
                     <div className="flex items-center justify-between gap-2">
                         <Button
                             variant="outline"

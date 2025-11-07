@@ -12,7 +12,7 @@ interface CoordBottomSelectorProps {
 
 export function CoordBottomSelector({ onSelectBottom, onBack }: CoordBottomSelectorProps) {
     return (
-        <div className="relative w-full h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 overflow-hidden">
+        <div className="relative w-full h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-purple-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 overflow-hidden">
             {/* Animated background dots */}
             <div className="absolute top-20 left-10 w-3 h-3 bg-purple-400 rounded-full animate-pulse" />
             <div className="absolute top-36 right-24 w-2 h-2 bg-foreground/80 rounded-full animate-pulse" style={{ animationDelay: '1s' }} />
@@ -23,7 +23,7 @@ export function CoordBottomSelector({ onSelectBottom, onBack }: CoordBottomSelec
                 <Button
                     variant="ghost"
                     onClick={onBack}
-                    className="text-white dark:text-foreground hover:text-purple-400 hover:bg-slate-800/50 dark:hover:bg-muted"
+                    className="text-slate-900 dark:text-white hover:text-purple-600 dark:hover:text-purple-400 hover:bg-white/50 dark:hover:bg-slate-800/50"
                 >
                     <ArrowLeft className="w-4 h-4 mr-2" />
                     Back
@@ -37,11 +37,11 @@ export function CoordBottomSelector({ onSelectBottom, onBack }: CoordBottomSelec
 
             {/* Main content */}
             <div className="relative z-10 flex flex-col items-center justify-center h-full px-4">
-                <h1 className="text-4xl md:text-6xl font-bold text-white dark:text-foreground mb-4 text-center">
+                <h1 className="text-4xl md:text-6xl font-bold text-slate-900 dark:text-white mb-4 text-center">
                     Choose your Co-ord bottom
                 </h1>
 
-                <p className="text-lg md:text-xl text-gray-300 dark:text-muted-foreground mb-12 text-center max-w-2xl">
+                <p className="text-lg md:text-xl text-slate-700 dark:text-gray-300 mb-12 text-center max-w-2xl">
                     Select the bottom piece for your coordinated set
                 </p>
 
@@ -49,16 +49,16 @@ export function CoordBottomSelector({ onSelectBottom, onBack }: CoordBottomSelec
                     {/* Co-ord with Skirt Card */}
                     <Card
                         onClick={() => onSelectBottom('skirt')}
-                        className="group relative bg-slate-800/50 dark:bg-card/50 backdrop-blur-sm border-slate-700 dark:border-border hover:border-purple-500 transition-all duration-300 cursor-pointer overflow-hidden p-8 hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/20"
+                        className="group relative bg-white/80 dark:bg-slate-800/50 backdrop-blur-sm border-slate-200 dark:border-slate-700 hover:border-purple-500 transition-all duration-300 cursor-pointer overflow-hidden p-8 hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/20"
                     >
                         <div className="flex flex-col items-center text-center space-y-4">
                             <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                                 <Shirt className="w-10 h-10 text-white" />
                             </div>
 
-                            <h2 className="text-2xl font-bold text-white dark:text-foreground">Co-ord with Skirt</h2>
+                            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Co-ord with Skirt</h2>
 
-                            <p className="text-gray-400 dark:text-muted-foreground leading-relaxed">
+                            <p className="text-slate-600 dark:text-gray-400 leading-relaxed">
                                 Design a coordinated set with a custom skirt
                             </p>
                         </div>
@@ -70,16 +70,16 @@ export function CoordBottomSelector({ onSelectBottom, onBack }: CoordBottomSelec
                     {/* Co-ord with Pants Card */}
                     <Card
                         onClick={() => onSelectBottom('pants')}
-                        className="group relative bg-slate-800/50 dark:bg-card/50 backdrop-blur-sm border-slate-700 dark:border-border hover:border-purple-500 transition-all duration-300 cursor-pointer overflow-hidden p-8 hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/20"
+                        className="group relative bg-white/80 dark:bg-slate-800/50 backdrop-blur-sm border-slate-200 dark:border-slate-700 hover:border-purple-500 transition-all duration-300 cursor-pointer overflow-hidden p-8 hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/20"
                     >
                         <div className="flex flex-col items-center text-center space-y-4">
                             <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                                 <Shirt className="w-10 h-10 text-white" />
                             </div>
 
-                            <h2 className="text-2xl font-bold text-white dark:text-foreground">Co-ord with Pants</h2>
+                            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Co-ord with Pants</h2>
 
-                            <p className="text-gray-400 dark:text-muted-foreground leading-relaxed">
+                            <p className="text-slate-600 dark:text-gray-400 leading-relaxed">
                                 Design a coordinated set with custom pants
                             </p>
                         </div>
