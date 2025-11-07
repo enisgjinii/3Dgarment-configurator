@@ -122,7 +122,7 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
   ];
 
   return (
-    <div className="flex w-full h-full bg-slate-900 overflow-hidden relative">
+    <div className="flex w-full h-full bg-slate-900 dark:bg-background overflow-hidden relative">
       {/* Desktop Sidebar - Left Side */}
       <div className="hidden md:block h-full">
         <ModernConfiguratorControls
@@ -155,7 +155,7 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
 
         {/* Bottom Sheet */}
         <div
-          className={`fixed left-0 right-0 bottom-16 bg-black border-t border-slate-800 rounded-t-2xl z-50 transition-all duration-300 ease-out shadow-2xl ${isSheetOpen ? 'translate-y-0' : 'translate-y-full'
+          className={`fixed left-0 right-0 bottom-16 bg-black dark:bg-card border-t border-slate-800 dark:border-border rounded-t-2xl z-50 transition-all duration-300 ease-out shadow-2xl ${isSheetOpen ? 'translate-y-0' : 'translate-y-full'
             }`}
           style={{
             height: sheetHeight === 'peek' ? '120px' : sheetHeight === 'half' ? '50vh' : '85vh',
@@ -163,7 +163,7 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
         >
           <div className="flex flex-col h-full">
             {/* Sheet Handle and Header */}
-            <div className="flex-shrink-0 border-b border-slate-800">
+            <div className="flex-shrink-0 border-b border-slate-800 dark:border-border">
               <div className="flex justify-center py-2">
                 <button
                   onClick={() => {
@@ -175,18 +175,18 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
                       setSheetHeight('peek');
                     }
                   }}
-                  className="w-12 h-1 bg-slate-600 rounded-full hover:bg-slate-500 transition-colors cursor-pointer"
+                  className="w-12 h-1 bg-slate-600 dark:bg-muted-foreground rounded-full hover:bg-slate-500 dark:hover:bg-foreground transition-colors cursor-pointer"
                   aria-label="Adjust sheet height"
                 />
               </div>
               {sheetHeight !== 'peek' && (
                 <div className="px-4 pb-3">
-                  <h2 className="text-lg font-bold text-white">
+                  <h2 className="text-lg font-bold text-white dark:text-foreground">
                     {currentStep === 1 && 'Design Your Garment'}
                     {currentStep === 2 && 'Customize Colors'}
                     {currentStep === 3 && 'Select Size'}
                   </h2>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-slate-400 dark:text-muted-foreground mt-1">
                     {currentStep === 1 && 'Choose neck, sleeve, and skirt styles'}
                     {currentStep === 2 && 'Pick colors and add special requirements'}
                     {currentStep === 3 && 'Select standard size or enter custom measurements'}
@@ -199,10 +199,10 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
             {sheetHeight === 'peek' && (
               <div className="flex-1 px-4 py-3 flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-semibold text-white">
+                  <p className="text-sm font-semibold text-white dark:text-foreground">
                     Step {currentStep} of 3
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-400 dark:text-muted-foreground">
                     {currentStep === 1 && 'Design'}
                     {currentStep === 2 && 'Customize'}
                     {currentStep === 3 && 'Size'}
@@ -235,7 +235,7 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
                 </div>
 
                 {/* Mobile Sheet Footer with Actions */}
-                <div className="flex-shrink-0 p-3 border-t border-slate-800 bg-black">
+                <div className="flex-shrink-0 p-3 border-t border-slate-800 dark:border-border bg-black dark:bg-card">
                   <div className="flex items-center justify-between gap-2">
                     <button
                       onClick={() => {
@@ -245,7 +245,7 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
                           handleSheetClose();
                         }
                       }}
-                      className="px-4 py-2 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800 transition-colors text-sm font-medium"
+                      className="px-4 py-2 rounded-lg border border-slate-700 dark:border-border text-slate-300 dark:text-muted-foreground hover:bg-slate-800 dark:hover:bg-muted transition-colors text-sm font-medium"
                     >
                       {currentStep === 1 ? 'Close' : 'Back'}
                     </button>
