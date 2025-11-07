@@ -1195,8 +1195,12 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
         onStart={startRecording}
       />
 
-      {/* Advanced Recording Border */}
-      <RecordingBorder isRecording={isRecording} progress={recordingProgress} />
+      {/* Advanced Recording Border - Only around 3D canvas */}
+      {isRecording && (
+        <div className="absolute inset-0 pointer-events-none z-40">
+          <RecordingBorder isRecording={isRecording} progress={recordingProgress} />
+        </div>
+      )}
     </div>
   );
 };

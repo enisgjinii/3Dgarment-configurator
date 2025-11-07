@@ -29,10 +29,13 @@ export function RecordingBorder({ isRecording, progress }: RecordingBorderProps)
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        // Set canvas size to match window
+        // Set canvas size to match parent container (3D viewer area)
         const resize = () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+            const parent = canvas.parentElement;
+            if (parent) {
+                canvas.width = parent.clientWidth;
+                canvas.height = parent.clientHeight;
+            }
         };
         resize();
         window.addEventListener('resize', resize);
@@ -144,7 +147,7 @@ export function RecordingBorder({ isRecording, progress }: RecordingBorderProps)
     return (
         <canvas
             ref={canvasRef}
-            className="fixed inset-0 pointer-events-none z-40"
+            className="absolute inset-0 w-full h-full pointer-events-none"
             style={{ mixBlendMode: 'normal' }}
         />
     );
