@@ -9,7 +9,10 @@ import { DefaultRenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPi
 import '@babylonjs/loaders/glTF';
 import { GARMENT_MODELS } from '@/lib/garment-models';
 import type { GarmentConfig } from '@/lib/types/garment';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Camera, Video } from 'lucide-react';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { RecordingSettingsDialog, type RecordingSettings } from '@/components/recording-settings-dialog';
+import { RecordingBorder } from '@/components/recording-border';
 
 export interface BabylonViewerProps {
   selectedModel: string; // glb/gltf filename under public/models
@@ -38,6 +41,160 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   // Loading state
   const [isLoading, setIsLoading] = useState(true);
   const [loadingProgress, setLoadingProgress] = useState(0);
+
+  // Recording state
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingProgress, setRecordingProgress] = useState(0);
+  const [showRecordingDialog, setShowRecordingDialog] = useState(false);
+  const [recordingSettings, setRecordingSettings] = useState<RecordingSettings | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
+  const recordingStartTimeRef = useRef<number>(0);
+  const cameraAnimationRef = useRef<any>(null);
+
+  // Start advanced recording with settings
+  const startRecording = async (settings: RecordingSettings) => {
+    const canvas = canvasRef.current;
+    const scene = sceneRef.current;
+    const camera = scene?.activeCamera as any;
+
+    if (!canvas || !scene || !camera) return;
+
+    try {
+      // Setup camera animation
+      if (settings.cameraAnimation !== 'none') {
+        const { createCameraAnimation } = await import('@/lib/camera-animations');
+        cameraAnimationRef.current = createCameraAnimation(
+          camera,
+          settings.cameraAnimation,
+          settings.duration
+        );
+        cameraAnimationRef.current.start();
+      }
+
+      // Setup recording
+      const stream = canvas.captureStream(settings.fps);
+      const qualityBitrates = {
+        low: 2000000,
+        medium: 5000000,
+        high: 8000000,
+        ultra: 15000000,
+      };
+
+      const options = {
+        mimeType: 'video/webm;codecs=vp9',
+        videoBitsPerSecond: qualityBitrates[settings.quality]
+      };
+
+      if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+        options.mimeType = 'video/webm;codecs=vp8';
+      }
+
+      const mediaRecorder = new MediaRecorder(stream, options);
+      mediaRecorderRef.current = mediaRecorder;
+      recordedChunksRef.current = [];
+      recordingStartTimeRef.current = Date.now();
+      setRecordingSettings(settings);
+
+      // Update progress
+      const progressInterval = setInterval(() => {
+        const elapsed = Date.now() - recordingStartTimeRef.current;
+        const progress = Math.min(elapsed / (settings.duration * 1000), 1);
+        setRecordingProgress(progress);
+
+        if (progress >= 1) {
+          clearInterval(progressInterval);
+          if (mediaRecorder.state !== 'inactive') {
+            mediaRecorder.stop();
+          }
+        }
+      }, 100);
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          recordedChunksRef.current.push(event.data);
+        }
+      };
+
+      mediaRecorder.onstop = async () => {
+        try {
+          clearInterval(progressInterval);
+
+          if (cameraAnimationRef.current) {
+            cameraAnimationRef.current.stop();
+            cameraAnimationRef.current = null;
+          }
+
+          const webmBlob = new Blob(recordedChunksRef.current, { type: 'video/webm' });
+
+          // Show converting message
+          const convertingMsg = document.createElement('div');
+          convertingMsg.className = 'fixed top-4 left-1/2 -translate-x-1/2 bg-purple-500 text-white px-4 py-2 rounded-lg shadow-lg z-50';
+          convertingMsg.textContent = `Converting to ${settings.format.toUpperCase()}...`;
+          document.body.appendChild(convertingMsg);
+
+          let finalBlob: Blob;
+          let extension: string;
+
+          if (settings.format === 'mp4') {
+            const { convertWebMToMP4 } = await import('@/lib/video-converter');
+            finalBlob = await convertWebMToMP4(webmBlob);
+            extension = 'mp4';
+          } else if (settings.format === 'gif') {
+            const { convertWebMToGIF } = await import('@/lib/video-converter');
+            finalBlob = await convertWebMToGIF(webmBlob);
+            extension = 'gif';
+          } else {
+            finalBlob = webmBlob;
+            extension = 'webm';
+          }
+
+          // Download
+          const url = URL.createObjectURL(finalBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `garment-${Date.now()}.${extension}`;
+          a.click();
+          URL.revokeObjectURL(url);
+
+          document.body.removeChild(convertingMsg);
+        } catch (error) {
+          console.error('Error processing video:', error);
+          // Fallback
+          const webmBlob = new Blob(recordedChunksRef.current, { type: 'video/webm' });
+          const url = URL.createObjectURL(webmBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `garment-${Date.now()}.webm`;
+          a.click();
+          URL.revokeObjectURL(url);
+        }
+
+        setIsRecording(false);
+        setRecordingProgress(0);
+        setRecordingSettings(null);
+        recordedChunksRef.current = [];
+      };
+
+      mediaRecorder.start();
+      setIsRecording(true);
+
+      // Auto-stop after duration
+      setTimeout(() => {
+        if (mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+      }, settings.duration * 1000);
+
+    } catch (error) {
+      console.error('Error starting recording:', error);
+      alert('Failed to start recording. Please check browser permissions.');
+      if (cameraAnimationRef.current) {
+        cameraAnimationRef.current.stop();
+        cameraAnimationRef.current = null;
+      }
+    }
+  };
 
   // Helper: apply a color/texture to named meshes under the modelRoot for Babylon scene
   const applyBabylonPanelMaterial = (
@@ -487,9 +644,15 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
       const now = performance.now();
       if (now - lastFrame >= frameInterval) {
         lastFrame = now;
+        const deltaTime = engine.getDeltaTime();
 
         if (autoRotateRef.current && modelRootRef.current) {
-          modelRootRef.current.addRotation(0, engine.getDeltaTime() * 0.001, 0);
+          modelRootRef.current.addRotation(0, deltaTime * 0.001, 0);
+        }
+
+        // Update camera animation during recording
+        if (cameraAnimationRef.current) {
+          cameraAnimationRef.current.update(deltaTime);
         }
 
         scene.render();
@@ -895,7 +1058,11 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
   return (
     <div ref={wrapperRef} className="absolute inset-0" style={{ backgroundColor: 'transparent' }}>
-      <canvas ref={canvasRef} className="w-full h-full" style={{ backgroundColor: 'transparent' }} />
+      <canvas
+        ref={canvasRef}
+        className="w-full h-full"
+        style={{ backgroundColor: 'transparent' }}
+      />
 
       {/* Loading Overlay */}
       {isLoading && (
@@ -905,40 +1072,131 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
         </div>
       )}
 
+      {/* Recording Indicator */}
+      {isRecording && (
+        <div className="absolute top-4 left-4 bg-red-500 text-white px-4 py-2 rounded-lg shadow-lg z-20 flex items-center gap-2 animate-pulse">
+          <div className="w-3 h-3 bg-white rounded-full animate-pulse" />
+          <span className="font-semibold">Recording...</span>
+        </div>
+      )}
+
       {/* View Controls Overlay */}
-      <div className="absolute top-4 right-4 bg-background/95 backdrop-blur-sm border border-border rounded-lg shadow-lg p-3 space-y-3 z-10">
-        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">View Options</h3>
+      <div className="absolute top-4 right-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg p-3 space-y-3 z-10">
+        <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide">View Options</h3>
 
         <div className="flex items-center justify-between gap-3">
-          <span className="text-sm font-medium">Auto-rotate</span>
+          <span className="text-sm font-medium text-slate-900 dark:text-white">Auto-rotate</span>
           <button
             type="button"
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${autoRotate ? 'bg-primary' : 'bg-input'
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${autoRotate ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
               }`}
             onClick={() => onAutoRotateChange && onAutoRotateChange(!autoRotate)}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${autoRotate ? 'translate-x-6' : 'translate-x-1'
+              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform ${autoRotate ? 'translate-x-6' : 'translate-x-1'
                 }`}
             />
           </button>
         </div>
 
         <div className="flex items-center justify-between gap-3">
-          <span className="text-sm font-medium">Show body</span>
+          <span className="text-sm font-medium text-slate-900 dark:text-white">Show body</span>
           <button
             type="button"
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${showBody ? 'bg-primary' : 'bg-input'
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${showBody ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
               }`}
             onClick={() => onShowBodyChange && onShowBodyChange(!showBody)}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-lg transition-transform ${showBody ? 'translate-x-6' : 'translate-x-1'
+              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform ${showBody ? 'translate-x-6' : 'translate-x-1'
                 }`}
             />
           </button>
         </div>
+
+        <div className="border-t border-slate-200 dark:border-slate-700 pt-3 space-y-2">
+          <button
+            type="button"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white rounded-lg transition-colors text-sm font-medium"
+            onClick={() => {
+              const canvas = canvasRef.current;
+              const engine = engineRef.current;
+              if (canvas && engine) {
+                // Temporarily increase resolution for high-quality screenshot
+                const originalWidth = engine.getRenderWidth();
+                const originalHeight = engine.getRenderHeight();
+
+                // Render at 4K resolution for high quality
+                const targetWidth = 3840;
+                const targetHeight = 2160;
+
+                engine.setSize(targetWidth, targetHeight);
+
+                // Force a render at high resolution
+                sceneRef.current?.render();
+
+                // Capture the high-res image
+                canvas.toBlob((blob) => {
+                  if (blob) {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `garment-${Date.now()}.png`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }
+
+                  // Restore original resolution
+                  engine.setSize(originalWidth, originalHeight);
+                }, 'image/png', 1.0);
+              }
+            }}
+          >
+            <Camera className="w-4 h-4" />
+            Screenshot
+          </button>
+
+          <button
+            type="button"
+            className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-colors text-sm font-medium ${isRecording
+              ? 'bg-red-500 hover:bg-red-600 text-white'
+              : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white'
+              }`}
+            onClick={() => {
+              if (isRecording) {
+                // Stop recording manually
+                if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+                  mediaRecorderRef.current.stop();
+                }
+                if (cameraAnimationRef.current) {
+                  cameraAnimationRef.current.stop();
+                  cameraAnimationRef.current = null;
+                }
+              } else {
+                // Show settings dialog
+                setShowRecordingDialog(true);
+              }
+            }}
+          >
+            <Video className="w-4 h-4" />
+            {isRecording ? 'Stop Recording' : 'Record Video'}
+          </button>
+
+          <div className="flex justify-center pt-1">
+            <ThemeToggle />
+          </div>
+        </div>
       </div>
+
+      {/* Recording Settings Dialog */}
+      <RecordingSettingsDialog
+        isOpen={showRecordingDialog}
+        onClose={() => setShowRecordingDialog(false)}
+        onStart={startRecording}
+      />
+
+      {/* Advanced Recording Border */}
+      <RecordingBorder isRecording={isRecording} progress={recordingProgress} />
     </div>
   );
 };
