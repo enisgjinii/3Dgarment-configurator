@@ -9,6 +9,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { ArrowLeft, ArrowRight, Info } from 'lucide-react';
 import type { GarmentConfig } from '@/lib/types/garment';
 import { ModelSelector } from '@/components/model-selector';
+import { SizeChart } from '@/components/size-chart';
 
 interface ModernConfiguratorControlsProps {
     config: GarmentConfig;
@@ -343,6 +344,9 @@ export function ModernConfiguratorControls({
 
                 {sizeMode === 'standard' ? (
                     <div className="grid grid-cols-2 gap-2 md:gap-3">
+                        <div className="col-span-2 flex justify-end mb-2">
+                            <SizeChart />
+                        </div>
                         {STANDARD_SIZES.map((size) => (
                             <button
                                 key={size}
