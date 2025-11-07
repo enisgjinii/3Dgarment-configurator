@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { BottomNavigation } from './bottom-navigation';
 import { ColorPicker } from './color-picker';
 import { ModelSelector } from './model-selector';
@@ -62,13 +63,11 @@ export function ConfiguratorControls({
       </div>
 
       <ModelSelector
-        currentModel={selectedModel}
-        onModelChange={(m) => {
+        value={selectedModel}
+        onChange={(m: string) => {
           onModelChange(m);
           if (onSectionChange) onSectionChange('');
         }}
-        addPocket={config.addPocket}
-        onAddPocketChange={(addPocket) => updateConfig({ addPocket })}
       />
 
       <Button
@@ -121,13 +120,15 @@ export function ConfiguratorControls({
           className="flex-1"
           onClick={() => setCurrentStep(1)}
         >
+          <ArrowLeft className="h-4 w-4 mr-2" />
           Back
         </Button>
         <Button
-          className="flex-1"
+          className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
           onClick={() => setCurrentStep(3)}
         >
           Next: Size
+          <ArrowRight className="h-4 w-4 ml-2" />
         </Button>
       </div>
     </div>
@@ -208,16 +209,18 @@ export function ConfiguratorControls({
           className="flex-1"
           onClick={() => setCurrentStep(2)}
         >
+          <ArrowLeft className="h-4 w-4 mr-2" />
           Back
         </Button>
         <Button
-          className="flex-1"
+          className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
           onClick={() => {
             // Handle completion - emit to parent via onChange already done, but we keep the existing log
             console.log('Design completed:', config);
           }}
         >
           Complete
+          <Check className="h-4 w-4 ml-2" />
         </Button>
       </div>
     </div>
@@ -246,14 +249,12 @@ export function ConfiguratorControls({
       </div>
 
       <ModelSelector
-        currentModel={selectedModel}
-        onModelChange={(m) => {
+        value={selectedModel}
+        onChange={(m: string) => {
           onModelChange(m);
           // If a section change handler is provided (mobile sheet), close it after selecting a model
           if (onSectionChange) onSectionChange('');
         }}
-        addPocket={config.addPocket}
-        onAddPocketChange={(addPocket) => updateConfig({ addPocket })}
       />
 
       <div className="mt-4 space-y-3">

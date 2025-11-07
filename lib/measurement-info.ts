@@ -23,7 +23,7 @@ export const QUICK_FIT_MEASUREMENTS: MeasurementField[] = [
   },
   {
     key: 'preferredFit',
-    label: 'Preferred Fit',
+    label: 'Preferred Fit (Slim / Regular / Loose)',
     tooltip: 'Choose how you want the dress to fit: body-hugging, standard, or relaxed.',
     type: 'select',
     options: [
@@ -81,7 +81,7 @@ export const FULL_FIT_MEASUREMENTS: MeasurementField[] = [
   },
   {
     key: 'preferredFit',
-    label: 'Preferred Fit',
+    label: 'Preferred Fit (Slim / Regular / Loose)',
     tooltip: 'Choose how you want the dress to fit: body-hugging, standard, or relaxed.',
     type: 'select',
     options: [

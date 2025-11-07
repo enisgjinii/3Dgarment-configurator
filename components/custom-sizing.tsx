@@ -246,9 +246,9 @@ export function CustomSizing({ measurements = {}, customSizingType = 'quick-fit'
             type="button"
             variant="outline"
             onClick={handleBack}
-            className="flex-1"
+            className="flex-1 border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
           >
-            <ChevronLeft className="h-4 w-4 mr-1" />
+            <ChevronLeft className="h-4 w-4 mr-2" />
             Previous
           </Button>
         )}
@@ -257,10 +257,10 @@ export function CustomSizing({ measurements = {}, customSizingType = 'quick-fit'
           <Button
             type="button"
             onClick={handleNext}
-            className={isFirstSection ? "w-full" : "flex-1"}
+            className={isFirstSection ? "w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white" : "flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"}
           >
             Continue
-            <ChevronRight className="h-4 w-4 ml-1" />
+            <ChevronRight className="h-4 w-4 ml-2" />
           </Button>
         ) : (
           <Button
