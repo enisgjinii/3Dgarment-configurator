@@ -80,7 +80,7 @@ export function CoordBottomSelector({ onSelectBottom, onBack }: CoordBottomSelec
                             <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Co-ord with Pants</h2>
 
                             <p className="text-slate-600 dark:text-gray-400 leading-relaxed">
-                                Design a coordinated set with custom pants
+                                Design a coordinated set
                             </p>
                         </div>
 

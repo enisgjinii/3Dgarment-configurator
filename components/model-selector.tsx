@@ -91,26 +91,26 @@ export function ModelSelector({ value, onChange }: ModelSelectorProps) {
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="w-full justify-between bg-slate-800 border-slate-700 hover:bg-slate-700 text-white"
+          className="w-full justify-between bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-900 dark:text-white"
         >
           <span className="truncate">{currentModel.display}</span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[400px] p-0 bg-slate-900 border-slate-700" align="start">
-        <Command className="bg-slate-900">
-          <div className="flex items-center border-b border-slate-700 px-3">
-            <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+      <PopoverContent className="w-[400px] p-0 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700" align="start">
+        <Command className="bg-white dark:bg-slate-900">
+          <div className="flex items-center border-b border-slate-200 dark:border-slate-700 px-3">
+            <Search className="mr-2 h-4 w-4 shrink-0 opacity-50 text-slate-500 dark:text-slate-400" />
             <input
               placeholder="Search models..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-slate-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
           <div className="max-h-[400px] overflow-y-auto">
             {Object.keys(groupedModels).length === 0 ? (
-              <div className="py-6 text-center text-sm text-slate-500">
+              <div className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
                 No models found.
               </div>
             ) : (
@@ -129,7 +129,7 @@ export function ModelSelector({ value, onChange }: ModelSelectorProps) {
 
                   return (
                     <div key={neckType} className="px-2 py-2">
-                      <div className="px-2 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wide">
+                      <div className="px-2 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide">
                         {neckType}
                       </div>
                       <div className="space-y-1">
@@ -148,7 +148,7 @@ export function ModelSelector({ value, onChange }: ModelSelectorProps) {
                                 'relative flex w-full cursor-pointer select-none items-center rounded-sm px-2 py-2 text-sm outline-none transition-colors',
                                 isSelected
                                   ? 'bg-purple-600 text-white'
-                                  : 'hover:bg-slate-800 text-slate-300'
+                                  : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-300'
                               )}
                             >
                               <Check
