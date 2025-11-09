@@ -44,8 +44,9 @@ const nextConfig = {
         source: '/:path*',
         headers: [
           {
-            key: 'X-Frame-Options',
-            value: 'SAMEORIGIN',
+            key: 'Content-Security-Policy',
+            // allow frames from same origin and from the stitch integration domain
+            value: "frame-ancestors 'self' https://thestitch.ai;",
           },
         ],
       },
