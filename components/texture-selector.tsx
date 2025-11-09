@@ -55,7 +55,10 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
                 key={texture.url}
                 variant={currentTexture === texture.url ? 'default' : 'outline'}
                 className="h-auto flex-col gap-2 p-2"
-                onClick={() => onTextureSelect(texture.url)}
+                onClick={() => {
+                  console.log('TextureSelector (Fabric): selecting', texture.name, texture.url);
+                  onTextureSelect(texture.url);
+                }}
               >
                 <div className="w-full h-16 rounded overflow-hidden bg-muted relative">
                   <Image

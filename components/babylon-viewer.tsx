@@ -14,6 +14,9 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { RecordingSettingsDialog, type RecordingSettings } from '@/components/recording-settings-dialog';
 import { RecordingBorder } from '@/components/recording-border';
 
+// Simple in-memory texture cache to speed up texture swaps and avoid reloading the same image repeatedly.
+const textureCache: Map<string, Texture> = new Map();
+
 export interface BabylonViewerProps {
   selectedModel: string; // glb/gltf filename under public/models
   autoRotate?: boolean;
@@ -23,6 +26,69 @@ export interface BabylonViewerProps {
   onAutoRotateChange?: (value: boolean) => void;
   onShowBodyChange?: (value: boolean) => void;
 }
+
+// Helper: ensure a mesh has UVs. If missing, generate simple UVs using a box/planar projection
+const ensureMeshHasUVs = (m: AbstractMesh): boolean => {
+  try {
+    if (!m || !(m as any).getVerticesData) return false;
+    const existing = (m as any).getVerticesData('uv');
+    if (existing && existing.length > 0) return true;
+
+    // Get positions (3 floats per vertex)
+    const positions: number[] | Float32Array | undefined = (m as any).getVerticesData('position') || (m as any).getVerticesData('positions');
+    if (!positions || positions.length === 0) return false;
+
+    // Compute axis-aligned bounding box
+    let minX = Number.POSITIVE_INFINITY, minY = Number.POSITIVE_INFINITY, minZ = Number.POSITIVE_INFINITY;
+    let maxX = Number.NEGATIVE_INFINITY, maxY = Number.NEGATIVE_INFINITY, maxZ = Number.NEGATIVE_INFINITY;
+    for (let i = 0; i < positions.length; i += 3) {
+      const x = positions[i];
+      const y = positions[i + 1];
+      const z = positions[i + 2];
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (z < minZ) minZ = z;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+      if (z > maxZ) maxZ = z;
+    }
+
+    const sizeX = (maxX - minX) || 1;
+    const sizeY = (maxY - minY) || 1;
+    const sizeZ = (maxZ - minZ) || 1;
+
+    // Create UVs per-vertex using X/Z projection (good heuristic for garments)
+    const vertexCount = positions.length / 3;
+    const uvs = new Float32Array(vertexCount * 2);
+    for (let vi = 0; vi < vertexCount; ++vi) {
+      const x = positions[vi * 3 + 0];
+      const y = positions[vi * 3 + 1];
+      const z = positions[vi * 3 + 2];
+
+      // Use XZ projection: u from X axis, v from Z axis
+      const u = (x - minX) / sizeX;
+      const v = (z - minZ) / sizeZ;
+
+      // Optional: flip V so textures aren't upside-down by default
+      uvs[vi * 2 + 0] = u;
+      uvs[vi * 2 + 1] = 1 - v;
+    }
+
+    // Apply UVs to mesh (updating vertex buffer)
+    try {
+      m.setVerticesData('uv', uvs, true);
+      if (process.env.NODE_ENV === 'development') {
+        console.log('BabylonViewer: generated UVs for mesh', m.name || m.id, 'vertexCount', vertexCount);
+      }
+      return true;
+    } catch (e) {
+      if (process.env.NODE_ENV === 'development') console.warn('BabylonViewer: failed to set generated UVs', e);
+      return false;
+    }
+  } catch (e) {
+    return false;
+  }
+};
 
 const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = false, showBody = true, debugDumpMeshes = false, config, onAutoRotateChange, onShowBodyChange }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -237,56 +303,176 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
             m.material = mat;
           }
 
-          if (color) {
-            try {
-              const newColor = Color3.FromHexString(color);
+          // Set color (will be used as tint if texture is also present, or white if only texture)
+          const colorToApply = color ? Color3.FromHexString(color) : new Color3(1, 1, 1);
 
-              if (isPBR) {
-                // PBR Material (glTF standard)
-                (mat as PBRMaterial).albedoColor = newColor;
-                (mat as PBRMaterial).metallic = 0;
-                (mat as PBRMaterial).roughness = 0.9;
-                // Clear albedo texture
-                if ((mat as PBRMaterial).albedoTexture) {
-                  try {
-                    (mat as PBRMaterial).albedoTexture?.dispose();
-                  } catch (e) {
-                    // ignore
+          if (isPBR) {
+            // PBR Material (glTF standard)
+            (mat as PBRMaterial).albedoColor = colorToApply;
+            (mat as PBRMaterial).metallic = 0;
+            (mat as PBRMaterial).roughness = 0.9;
+          } else {
+            // Standard Material
+            (mat as StandardMaterial).diffuseColor = colorToApply;
+            (mat as StandardMaterial).emissiveColor = new Color3(0, 0, 0);
+            (mat as StandardMaterial).specularColor = new Color3(0.2, 0.2, 0.2);
+          }
+
+          if (process.env.NODE_ENV === 'development') {
+            console.log('BabylonViewer: Processing mesh', m.name, '- color:', color, 'texture:', texture);
+          }
+
+          // Handle texture
+          if (texture && scene) {
+            try {
+              // Ensure the mesh has UVs. Colors work without UVs because we set material color directly,
+              // but textures require UVs. If UVs are missing, generate a simple projection so textures map.
+              try {
+                ensureMeshHasUVs(m);
+              } catch (e) {
+                // ignore UV generation failures
+              }
+              // Use cached texture when available to speed up swaps and avoid reloading.
+              const cacheKey = texture;
+              const oldTex = isPBR ? (mat as PBRMaterial).albedoTexture : (mat as StandardMaterial).diffuseTexture;
+
+              const applyTexToMaterial = (texToApply: Texture) => {
+                try {
+                  if (isPBR) {
+                    (mat as PBRMaterial).albedoTexture = texToApply;
+                    (mat as PBRMaterial).useAlphaFromAlbedoTexture = false;
+                    (mat as PBRMaterial).metallic = 0;
+                    (mat as PBRMaterial).roughness = 0.9;
+                    (mat as PBRMaterial).unlit = false;
+                    if (color) (mat as PBRMaterial).albedoColor = colorToApply;
+                    else (mat as PBRMaterial).albedoColor = new Color3(1, 1, 1);
+                  } else {
+                    (mat as StandardMaterial).diffuseTexture = texToApply;
+                    (mat as StandardMaterial).useAlphaFromDiffuseTexture = false;
+                    if (color) (mat as StandardMaterial).diffuseColor = colorToApply;
+                    else (mat as StandardMaterial).diffuseColor = new Color3(1, 1, 1);
+                    (mat as StandardMaterial).emissiveColor = new Color3(0, 0, 0);
+                    (mat as StandardMaterial).specularColor = new Color3(0.2, 0.2, 0.2);
+                    (mat as StandardMaterial).ambientColor = new Color3(0.3, 0.3, 0.3);
                   }
-                  (mat as PBRMaterial).albedoTexture = null;
+                  try { (mat as any).markAsDirty(1); } catch (e) { /* ignore */ }
+                } catch (e) {
+                  // ignore
                 }
+              };
+
+              const cached = textureCache.get(cacheKey);
+              if (cached) {
+                // reuse existing cached texture instance
+                try {
+                  // Update tiling if needed
+                  const isWoodTexture = texture.toLowerCase().includes('wood');
+                  const isPattern = texture.startsWith('data:image/svg+xml');
+                  if (isWoodTexture) { cached.uScale = 2; cached.vScale = 2; }
+                  else if (isPattern) { cached.uScale = 6; cached.vScale = 6; }
+                  else { cached.uScale = 3; cached.vScale = 3; }
+                  cached.wrapU = Texture.WRAP_ADDRESSMODE;
+                  cached.wrapV = Texture.WRAP_ADDRESSMODE;
+                  cached.coordinatesIndex = 0;
+                  cached.gammaSpace = true;
+                  const maxAniso = scene.getEngine().getCaps().maxAnisotropy || 16;
+                  cached.anisotropicFilteringLevel = maxAniso;
+                } catch (e) {
+                  // ignore
+                }
+
+                applyTexToMaterial(cached);
+                applied++;
               } else {
-                // Standard Material
-                (mat as StandardMaterial).diffuseColor = newColor;
-                (mat as StandardMaterial).emissiveColor = new Color3(0, 0, 0);
-                (mat as StandardMaterial).specularColor = new Color3(0.2, 0.2, 0.2);
-                // Clear diffuse texture
-                if ((mat as StandardMaterial).diffuseTexture) {
-                  try {
-                    (mat as StandardMaterial).diffuseTexture?.dispose();
-                  } catch (e) {
-                    // ignore
+                // Create a new texture but don't dispose the old one until the new texture is loaded and assigned.
+                const tex = new Texture(
+                  texture,
+                  scene,
+                  false, // noMipmap (false to keep mipmaps; change to true for even faster swaps)
+                  true,  // invertY
+                  Texture.TRILINEAR_SAMPLINGMODE,
+                  () => {
+                    // onLoad: assign to material and render
+                    try {
+                      // Configure tiling on loaded texture
+                      const isWoodTexture = texture.toLowerCase().includes('wood');
+                      const isPattern = texture.startsWith('data:image/svg+xml');
+                      if (isWoodTexture) { tex.uScale = 2; tex.vScale = 2; }
+                      else if (isPattern) { tex.uScale = 6; tex.vScale = 6; }
+                      else { tex.uScale = 3; tex.vScale = 3; }
+                      tex.wrapU = Texture.WRAP_ADDRESSMODE;
+                      tex.wrapV = Texture.WRAP_ADDRESSMODE;
+                      tex.coordinatesIndex = 0;
+                      tex.gammaSpace = true;
+                      const maxAniso = scene.getEngine().getCaps().maxAnisotropy || 16;
+                      tex.anisotropicFilteringLevel = maxAniso;
+
+                      // Cache the ready texture for next time
+                      textureCache.set(cacheKey, tex);
+
+                      // Apply texture to the material now that it is ready
+                      applyTexToMaterial(tex);
+
+                      // Dispose previous texture if it is not cached anywhere
+                      try {
+                        const oldUrl = (oldTex as any)?.url;
+                        if (oldTex && (!oldUrl || !textureCache.has(oldUrl))) {
+                          try { oldTex.dispose(); } catch (e) { /* ignore */ }
+                        }
+                      } catch (e) {
+                        // ignore
+                      }
+
+                      // Force a render after texture loads
+                      scene.render();
+                    } catch (e) {
+                      console.error('BabylonViewer: error in texture onLoad handler', e);
+                    }
+                  },
+                  (message, exception) => {
+                    // onError callback
+                    console.error('BabylonViewer: texture load error:', message, exception);
                   }
-                  (mat as StandardMaterial).diffuseTexture = null as any;
-                }
+                );
+
+                // Ensure some default runtime config while texture loads
+                tex.hasAlpha = false;
+
+                applied++;
               }
 
-              applied++;
               if (process.env.NODE_ENV === 'development') {
-                console.log('BabylonViewer: applied color', color, 'to', isPBR ? 'PBR' : 'Standard', 'material on mesh', m.name);
+                console.log('BabylonViewer: applied texture', texture, 'with color tint', color, 'to', isPBR ? 'PBR' : 'Standard', 'material on mesh', m.name);
               }
             } catch (e) {
-              console.error('BabylonViewer: error setting color:', e);
+              console.error('BabylonViewer: error loading texture:', e);
+            }
+          } else {
+            // No texture - clear any existing texture
+            if (isPBR) {
+              if ((mat as PBRMaterial).albedoTexture) {
+                try {
+                  (mat as PBRMaterial).albedoTexture?.dispose();
+                } catch (e) {
+                  // ignore
+                }
+                (mat as PBRMaterial).albedoTexture = null;
+              }
+            } else {
+              if ((mat as StandardMaterial).diffuseTexture) {
+                try {
+                  (mat as StandardMaterial).diffuseTexture?.dispose();
+                } catch (e) {
+                  // ignore
+                }
+                (mat as StandardMaterial).diffuseTexture = null as any;
+              }
             }
           }
 
-          if (texture && scene) {
-            try {
-              const tex = new Texture(texture, scene);
-              (mat as StandardMaterial).diffuseTexture = tex;
-            } catch (e) {
-              // ignore texture load errors
-            }
+          applied++;
+          if (process.env.NODE_ENV === 'development') {
+            console.log('BabylonViewer: applied material to mesh', m.name, '- color:', color, 'texture:', texture);
           }
         } catch (e) {
           // ignore per-mesh failures
@@ -367,7 +553,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   // to the Babylon model to mirror the three.js behavior.
   useEffect(() => {
     if (process.env.NODE_ENV === 'development') {
-      console.log('BabylonViewer: config changed, applying colors');
+      console.log('BabylonViewer: config changed, applying colors and textures');
+      console.log('BabylonViewer: body color:', config?.body?.color, 'body texture:', config?.body?.texture);
     }
     try {
       if (!modelRootRef.current) {

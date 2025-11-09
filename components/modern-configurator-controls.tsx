@@ -10,6 +10,8 @@ import { ArrowLeft, ArrowRight, Info } from 'lucide-react';
 import type { GarmentConfig } from '@/lib/types/garment';
 import { ModelSelector } from '@/components/model-selector';
 import { SizeChart } from '@/components/size-chart';
+import { TextureSelector } from '@/components/texture-selector';
+import { Checkbox } from '@/components/ui/checkbox';
 
 
 interface ModernConfiguratorControlsProps {
@@ -304,6 +306,46 @@ export function ModernConfiguratorControls({
                 </div>
             </Card>
 
+            {/* Pattern Selection */}
+            <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+                <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">Pattern</h3>
+                <TextureSelector
+                    currentTexture={config.body.texture}
+                    onTextureSelect={(texture) => {
+                        console.log('Texture selected:', texture);
+                        onChange({
+                            ...config,
+                            body: { ...config.body, texture },
+                        });
+                    }}
+                />
+            </Card>
+
+            {/* Add Pockets Option */}
+            <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+                <div className="flex items-center space-x-3">
+                    <Checkbox
+                        id="add-pockets"
+                        checked={config.addPocket}
+                        onCheckedChange={(checked) => {
+                            onChange({
+                                ...config,
+                                addPocket: checked as boolean,
+                            });
+                        }}
+                    />
+                    <label
+                        htmlFor="add-pockets"
+                        className="text-sm md:text-base font-medium text-slate-900 dark:text-white cursor-pointer"
+                    >
+                        Add Pockets
+                    </label>
+                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 ml-7">
+                    Include functional pockets in your garment (+5 AED)
+                </p>
+            </Card>
+
             {/* Additional Requirements */}
             <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
                 <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">Additional Requirements</h3>
@@ -417,6 +459,7 @@ export function ModernConfiguratorControls({
         let price = 50; // Base price
         if (selectedSleeve) price += 15;
         if (selectedSkirt) price += 10;
+        if (config.addPocket) price += 5;
         return price;
     };
 
