@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -8,10 +8,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { ArrowLeft, ArrowRight, Info } from 'lucide-react';
 import type { GarmentConfig } from '@/lib/types/garment';
-import { ModelSelector } from '@/components/model-selector';
 import { SizeChart } from '@/components/size-chart';
 import { TextureSelector } from '@/components/texture-selector';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useAvailableModels } from '@/lib/hooks/use-available-models';
+import { toFilename, toDisplayName } from '@/lib/utils/model-name-mapping';
 
 
 interface ModernConfiguratorControlsProps {
@@ -23,26 +24,8 @@ interface ModernConfiguratorControlsProps {
     currentStep?: number;
     onStepChange?: (step: number) => void;
     isMobileSheet?: boolean;
-    selectedModel?: string;
     onModelChange?: (model: string) => void;
 }
-
-const NECK_DESIGNS = [
-    'Asymmetrical', 'Bateau', 'Cowl', 'Halter', 'Highneck', 'Illusion',
-    'Jewel', 'Off Shoulder', 'Scoop', 'Spaghetti', 'Square', 'Sweetheart',
-    'Tube', 'Vneck'
-];
-
-const SLEEVE_DESIGNS = [
-    'Bell', 'Bishop', 'Cowl', 'Flounce', 'Lantern', 'Peasant',
-    'Puffed', 'Ruffle', 'Shorter Waterfall', 'Sleeveless', 'Slit', 'Waterfall'
-];
-
-const SKIRT_DESIGNS = [
-    'Cake', 'Draped', 'Drawstring', 'Fishtail', 'Flamenco', 'Full Pleated',
-    'Gore', 'Knot', 'Maxi Full Circle', 'Midi Full Circle', 'Mini Full Circle',
-    'Pleated', 'Ruched', 'Ruffle'
-];
 
 const STANDARD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
@@ -72,13 +55,14 @@ export function ModernConfiguratorControls({
     currentStep: externalStep,
     onStepChange: externalStepChange,
     isMobileSheet = false,
-    selectedModel = 'neck-scoop_sleeve-ruffle_skirt-drawstring.gltf',
     onModelChange,
 }: ModernConfiguratorControlsProps) {
+    const { loading, getAvailableNecks, getAvailableSleeves, getAvailableSkirts } = useAvailableModels();
+
     const [internalStep, setInternalStep] = useState(1);
     const currentStep = externalStep ?? internalStep;
     const setCurrentStep = externalStepChange ?? setInternalStep;
-    const [selectedNeck, setSelectedNeck] = useState('Spaghetti');
+    const [selectedNeck, setSelectedNeck] = useState<string | null>(null);
     const [selectedSleeve, setSelectedSleeve] = useState<string | null>(null);
     const [selectedSkirt, setSelectedSkirt] = useState<string | null>(null);
     const [selectedColor, setSelectedColor] = useState('#FFFFFF');
@@ -97,6 +81,38 @@ export function ModernConfiguratorControls({
     const title = garmentType === 'co-ord'
         ? `Design Your Co-ord Set`
         : 'Design Your Dress';
+
+    // Get dynamically filtered options based on current selections
+    const availableNecks = useMemo(() => {
+        if (loading) return [];
+        return getAvailableNecks().map(toDisplayName);
+    }, [loading, getAvailableNecks]);
+
+    const availableSleeves = useMemo(() => {
+        if (loading || !selectedNeck) return [];
+        const neckFilename = toFilename(selectedNeck);
+        return getAvailableSleeves(neckFilename).map(toDisplayName);
+    }, [loading, selectedNeck, getAvailableSleeves]);
+
+    const availableSkirts = useMemo(() => {
+        if (loading || !selectedNeck || !selectedSleeve) return [];
+        const neckFilename = toFilename(selectedNeck);
+        const sleeveFilename = toFilename(selectedSleeve);
+        return getAvailableSkirts(neckFilename, sleeveFilename).map(toDisplayName);
+    }, [loading, selectedNeck, selectedSleeve, getAvailableSkirts]);
+
+    // Build model filename from selections and update 3D model
+    const updateModel = (neck: string | null, sleeve: string | null, skirt: string | null) => {
+        if (!onModelChange || !neck || !sleeve || !skirt) return;
+
+        const neckPart = toFilename(neck);
+        const sleevePart = toFilename(sleeve);
+        const skirtPart = toFilename(skirt);
+
+        const modelFilename = `neck-${neckPart}_sleeve-${sleevePart}_skirt-${skirtPart}.gltf`;
+        console.log('Loading model:', modelFilename);
+        onModelChange(modelFilename);
+    };
 
     const steps = [
         { n: 1, label: 'Design', active: currentStep === 1 },
@@ -166,32 +182,7 @@ export function ModernConfiguratorControls({
 
     const renderStep1Design = () => (
         <div className="space-y-3 md:space-y-6">
-            {/* Quick Model Selector */}
-            {onModelChange && (
-                <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-                    <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white">Quick Model Selection</h3>
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <button className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
-                                        <Info className="w-4 h-4" />
-                                    </button>
-                                </TooltipTrigger>
-                                <TooltipContent className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white max-w-xs">
-                                    <p className="text-sm">Browse and select from our complete collection of pre-designed 3D models. Each model combines different neck, sleeve, and skirt styles.</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                    </div>
-                    <ModelSelector value={selectedModel} onChange={onModelChange} />
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-2">
-                        Or customize individual components below
-                    </p>
-                </Card>
-            )}
-
-            {/* Neck Design */}
+            {/* Neck Design (Top/Avatar) */}
             <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
                 <div className="flex items-center justify-between mb-3 md:mb-4">
                     <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white">Neck Design</h3>
@@ -201,36 +192,54 @@ export function ModernConfiguratorControls({
                         </span>
                     )}
                 </div>
-                <div className="grid grid-cols-2 gap-2 md:gap-3">
-                    {NECK_DESIGNS.map((neck) => (
-                        <button
-                            key={neck}
-                            onClick={() => setSelectedNeck(neck)}
-                            className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${selectedNeck === neck
-                                ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                                : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                                }`}
-                        >
-                            {neck}
-                        </button>
-                    ))}
-                </div>
+                {loading ? (
+                    <div className="text-center py-8 text-slate-500 dark:text-slate-400">
+                        <p>Loading available designs...</p>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-2 gap-2 md:gap-3">
+                        {availableNecks.map((neck) => (
+                            <button
+                                key={neck}
+                                onClick={() => {
+                                    setSelectedNeck(neck);
+                                    // Reset subsequent selections
+                                    setSelectedSleeve(null);
+                                    setSelectedSkirt(null);
+                                }}
+                                className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${selectedNeck === neck
+                                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                                    : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                                    }`}
+                            >
+                                {neck}
+                            </button>
+                        ))}
+                    </div>
+                )}
             </Card>
 
             {/* Sleeve Design */}
             <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
                 <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">Sleeve Design</h3>
-                {selectedNeck === 'Spaghetti' || selectedNeck === 'Tube' ? (
+                {!selectedNeck ? (
                     <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
-                        <p className="mb-2 text-sm md:text-base">This neck design doesn't require sleeves.</p>
-                        <p className="text-xs md:text-sm">You can proceed to the next step.</p>
+                        <p className="mb-2 text-sm md:text-base">Please select a neck design first</p>
+                    </div>
+                ) : availableSleeves.length === 0 ? (
+                    <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
+                        <p className="mb-2 text-sm md:text-base">Loading available sleeves...</p>
                     </div>
                 ) : (
                     <div className="grid grid-cols-2 gap-2 md:gap-3">
-                        {SLEEVE_DESIGNS.map((sleeve) => (
+                        {availableSleeves.map((sleeve) => (
                             <button
                                 key={sleeve}
-                                onClick={() => setSelectedSleeve(sleeve)}
+                                onClick={() => {
+                                    setSelectedSleeve(sleeve);
+                                    // Reset skirt selection
+                                    setSelectedSkirt(null);
+                                }}
                                 className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${selectedSleeve === sleeve
                                     ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
                                     : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
@@ -247,20 +256,33 @@ export function ModernConfiguratorControls({
             {(garmentType === 'dress' || coordBottom === 'skirt') && (
                 <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
                     <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">Skirt Design</h3>
-                    <div className="grid grid-cols-2 gap-2 md:gap-3">
-                        {SKIRT_DESIGNS.map((skirt) => (
-                            <button
-                                key={skirt}
-                                onClick={() => setSelectedSkirt(skirt)}
-                                className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${selectedSkirt === skirt
-                                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                                    : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                                    }`}
-                            >
-                                {skirt}
-                            </button>
-                        ))}
-                    </div>
+                    {!selectedNeck || !selectedSleeve ? (
+                        <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
+                            <p className="mb-2 text-sm md:text-base">Please select neck and sleeve designs first</p>
+                        </div>
+                    ) : availableSkirts.length === 0 ? (
+                        <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
+                            <p className="mb-2 text-sm md:text-base">Loading available skirts...</p>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-2 gap-2 md:gap-3">
+                            {availableSkirts.map((skirt) => (
+                                <button
+                                    key={skirt}
+                                    onClick={() => {
+                                        setSelectedSkirt(skirt);
+                                        updateModel(selectedNeck, selectedSleeve, skirt);
+                                    }}
+                                    className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${selectedSkirt === skirt
+                                        ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                                        : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                                        }`}
+                                >
+                                    {skirt}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </Card>
             )}
         </div>
