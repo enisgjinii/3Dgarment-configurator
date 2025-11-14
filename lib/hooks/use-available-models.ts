@@ -11,16 +11,42 @@ export function useAvailableModels() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/available-models.json')
-      .then((res) => res.json())
-      .then((models: string[]) => {
-        setAvailableModels(new Set(models));
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error('Failed to load available models:', err);
-        setLoading(false);
-      });
+    let cancelled = false;
+
+    async function loadModels() {
+      try {
+        const [availRes, activeRes] = await Promise.all([
+          fetch('/available-models.json'),
+          fetch('/api/models/active'),
+        ]);
+
+        const availModels: string[] = await availRes.json();
+        const activeJson = await activeRes.json();
+        const activeModels: string[] = Array.isArray(activeJson?.models)
+          ? activeJson.models
+          : [];
+
+        // Build a set of active model base names (without extension) for quick lookup
+        const activeSet = new Set(activeModels.map((m) => m.replace(/\.gltf|\.glb$/i, '')));
+
+        // Filter available models to only those that are present in activeSet
+        const filtered = availModels.filter((m) => activeSet.has(m));
+
+        if (!cancelled) {
+          setAvailableModels(new Set(filtered));
+        }
+      } catch (err) {
+        console.error('Failed to load available or active models:', err);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadModels();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const parseModelName = (modelName: string): ModelCombination | null => {

@@ -54,6 +54,16 @@ function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
         });
         engineRef.current = engine;
 
+        if (!engine) {
+          console.error('Failed to create Babylon.js engine');
+          setError('Failed to initialize 3D engine - WebGL not supported or canvas not ready');
+          return;
+        }
+
+        // Completely hide Babylon.js default loading UI
+        engine.hideLoadingUI();
+        engine.displayLoadingUI = () => {}; // Override to prevent it from showing
+
         // Set high quality rendering options
         engine.setHardwareScalingLevel(1);
         engine.enableOfflineSupport = false;
@@ -88,6 +98,7 @@ function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
 
         try {
           const result = await SceneLoader.AppendAsync(modelUrl, '', scene);
+          engine.hideLoadingUI(); // Ensure loading UI is hidden after model loads
           setIsLoading(false);
 
           // Auto-center the camera on the loaded model
@@ -232,10 +243,7 @@ function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
     <div className="w-64 h-48 relative">
       {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center bg-muted rounded border z-10">
-          <div className="text-sm text-muted-foreground flex items-center gap-2">
-            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-400"></div>
-            Loading 3D model...
-          </div>
+          <div className="text-sm text-muted-foreground text-center p-2">Loading 3D model...</div>
         </div>
       )}
       {error && (
@@ -248,7 +256,7 @@ function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
         className="w-full h-full rounded border"
         style={{
           background: 'linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%)',
-          display: isLoading || error ? 'none' : 'block'
+          visibility: isLoading || error ? 'hidden' : 'visible'
         }}
         width={640}
         height={480}

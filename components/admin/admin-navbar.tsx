@@ -15,11 +15,14 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { AppSidebar } from './app-sidebar';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 interface AdminNavbarProps {
   user: {
     email?: string;
     name?: string;
+    avatar_url?: string;
   };
   onLogout: () => void;
   sidebarCollapsed: boolean;
@@ -39,6 +42,21 @@ export function AdminNavbar({
     if (paths.length <= 2) return 'Dashboard';
     const page = paths[paths.length - 1];
     return page.charAt(0).toUpperCase() + page.slice(1);
+  };
+
+  const getUserInitials = () => {
+    if (user.name) {
+      return user.name
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2);
+    }
+    if (user.email) {
+      return user.email.slice(0, 2).toUpperCase();
+    }
+    return 'AD';
   };
 
   return (
@@ -84,12 +102,21 @@ export function AdminNavbar({
           </div>
         </div>
 
+        {/* Theme Toggle */}
+        <div className="hidden sm:flex items-center mr-2">
+          <ThemeToggle />
+        </div>
+
         {/* User Menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="rounded-full">
-              <User className="h-5 w-5" />
-              <span className="sr-only">User menu</span>
+            <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0">
+              <Avatar className="h-10 w-10">
+                <AvatarImage src={user.avatar_url} alt={user.name || user.email} />
+                <AvatarFallback className="bg-primary text-primary-foreground">
+                  {getUserInitials()}
+                </AvatarFallback>
+              </Avatar>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">

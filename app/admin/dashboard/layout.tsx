@@ -17,7 +17,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
     return false;
   });
-  const [user, setUser] = React.useState<{ email?: string; name?: string }>({});
+  const [user, setUser] = React.useState<{ email?: string; name?: string; avatar_url?: string }>({});
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
@@ -30,6 +30,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           setUser({
             email: user.email,
             name: user.user_metadata?.full_name || user.email?.split('@')[0],
+            avatar_url: user.user_metadata?.avatar_url || user.user_metadata?.picture,
           });
           localStorage.setItem('admin_email', user.email || '');
         } else {
@@ -75,7 +76,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return (
       <div className="flex h-screen items-center justify-center">
         <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto" />
           <p className="text-sm text-muted-foreground">Loading admin panel...</p>
         </div>
       </div>
