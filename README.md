@@ -7,8 +7,28 @@ Automatically synced with your Garment Design 2000+ deployments
 
 ## Overview
 
-This repository will stay in sync with your deployed projects on Garment Design 2000+.
-Any changes you make to your deployed app will be automatically pushed to this repository from Garment Design 2000+.
+This repository contains a 3D Garment Configurator with an integrated admin portal for managing models, user configurations, and design patterns.
+
+### Features
+
+- **3D Garment Visualization**: Interactive 3D model viewer with real-time customization
+- **Admin Portal**: Complete management system with authentication
+  - Model management (enable/disable models)
+  - User configuration viewer and exports
+  - Design pattern/texture management
+  - Real-time statistics and analytics
+- **Supabase Integration**: Secure authentication and database management
+- **Responsive Design**: Works on desktop, tablet, and mobile devices
+
+### Admin Portal
+
+Access the admin portal at `/admin` to:
+- Manage which 3D models appear in the configurator
+- View and export user-saved configurations
+- Add, edit, and organize design patterns/textures
+- Monitor platform usage and statistics
+
+**Setup Guide**: See [ADMIN-SETUP-GUIDE.md](./ADMIN-SETUP-GUIDE.md) for complete setup instructions.
 
 ## Deployment
 
