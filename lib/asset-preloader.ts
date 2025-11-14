@@ -70,15 +70,20 @@ export function checkWebGLSupport(): { supported: boolean; version: number } {
  */
 export function getPerformanceTier(): 'high' | 'medium' | 'low' {
   const canvas = document.createElement('canvas');
-  const gl = (canvas.getContext('webgl') as WebGLRenderingContext | null) ||
+  const gl =
+    (canvas.getContext('webgl') as WebGLRenderingContext | null) ||
     (canvas.getContext('experimental-webgl') as WebGLRenderingContext | null);
 
   if (!gl) return 'low';
 
   // Check for high-end GPU
-  const debugInfo = (gl as WebGLRenderingContext).getExtension('WEBGL_debug_renderer_info' as any) as any;
+  const debugInfo = (gl as WebGLRenderingContext).getExtension(
+    'WEBGL_debug_renderer_info' as any,
+  ) as any;
   if (debugInfo) {
-    const renderer = (gl as WebGLRenderingContext).getParameter((debugInfo as any).UNMASKED_RENDERER_WEBGL as number) as string;
+    const renderer = (gl as WebGLRenderingContext).getParameter(
+      (debugInfo as any).UNMASKED_RENDERER_WEBGL as number,
+    ) as string;
     if (renderer.includes('NVIDIA') || renderer.includes('AMD') || renderer.includes('Apple')) {
       return 'high';
     }

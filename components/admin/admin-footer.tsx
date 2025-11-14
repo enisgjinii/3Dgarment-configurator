@@ -1,10 +1,10 @@
-"use client"
+'use client';
 
-import Link from "next/link"
-import { Package, Github, Twitter, Mail } from "lucide-react"
+import Link from 'next/link';
+import { Package, Github, Twitter, Mail } from 'lucide-react';
 
 export function AdminFooter() {
-  const currentYear = new Date().getFullYear()
+  const currentYear = new Date().getFullYear();
 
   return (
     <footer className="border-t bg-background">
@@ -145,5 +145,5 @@ export function AdminFooter() {
         </div>
       </div>
     </footer>
-  )
+  );
 }

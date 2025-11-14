@@ -13,8 +13,14 @@ interface GarmentConfiguratorProps {
   coordBottom?: 'skirt' | 'pants' | null;
 }
 
-export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }: GarmentConfiguratorProps) {
-  const [selectedModel, setSelectedModel] = useState('neck-scoop_sleeve-ruffle_skirt-drawstring.gltf');
+export function GarmentConfigurator({
+  initialConfig,
+  garmentType,
+  coordBottom,
+}: GarmentConfiguratorProps) {
+  const [selectedModel, setSelectedModel] = useState(
+    'neck-scoop_sleeve-ruffle_skirt-drawstring.gltf',
+  );
   const [autoRotate, setAutoRotate] = useState(false);
   const [showBody, setShowBody] = useState(true);
   const [activeSection, setActiveSection] = useState('');
@@ -155,8 +161,9 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
 
         {/* Bottom Sheet */}
         <div
-          className={`fixed left-0 right-0 bottom-16 bg-black dark:bg-card border-t border-slate-800 dark:border-border rounded-t-2xl z-50 transition-all duration-300 ease-out shadow-2xl ${isSheetOpen ? 'translate-y-0' : 'translate-y-full'
-            }`}
+          className={`fixed left-0 right-0 bottom-16 bg-black dark:bg-card border-t border-slate-800 dark:border-border rounded-t-2xl z-50 transition-all duration-300 ease-out shadow-2xl ${
+            isSheetOpen ? 'translate-y-0' : 'translate-y-full'
+          }`}
           style={{
             height: sheetHeight === 'peek' ? '120px' : sheetHeight === 'half' ? '50vh' : '85vh',
           }}
@@ -250,9 +257,7 @@ export function GarmentConfigurator({ initialConfig, garmentType, coordBottom }:
                       {currentStep === 1 ? 'Close' : 'Back'}
                     </button>
 
-                    <div className="text-lg font-bold text-purple-400">
-                      50 AED
-                    </div>
+                    <div className="text-lg font-bold text-purple-400">50 AED</div>
 
                     <button
                       onClick={() => {

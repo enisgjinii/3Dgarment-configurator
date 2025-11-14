@@ -11,7 +11,9 @@ import { AlertCircle } from 'lucide-react';
 
 export default function Home() {
   const [webglSupported, setWebglSupported] = useState(true);
-  const [currentStep, setCurrentStep] = useState<'landing' | 'type-selection' | 'coord-bottom' | 'configurator'>('landing');
+  const [currentStep, setCurrentStep] = useState<
+    'landing' | 'type-selection' | 'coord-bottom' | 'configurator'
+  >('landing');
   const [garmentType, setGarmentType] = useState<'dress' | 'co-ord' | null>(null);
   const [coordBottom, setCoordBottom] = useState<'skirt' | 'pants' | null>(null);
 

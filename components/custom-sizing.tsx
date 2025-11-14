@@ -16,15 +16,24 @@ import {
 interface CustomSizingProps {
   measurements?: QuickFitMeasurements | FullFitMeasurements;
   customSizingType?: 'quick-fit' | 'full-fit';
-  onMeasurementsChange: (measurements: QuickFitMeasurements | FullFitMeasurements, type: 'quick-fit' | 'full-fit') => void;
+  onMeasurementsChange: (
+    measurements: QuickFitMeasurements | FullFitMeasurements,
+    type: 'quick-fit' | 'full-fit',
+  ) => void;
 }
 
-export function CustomSizing({ measurements = {}, customSizingType = 'quick-fit', onMeasurementsChange }: CustomSizingProps) {
+export function CustomSizing({
+  measurements = {},
+  customSizingType = 'quick-fit',
+  onMeasurementsChange,
+}: CustomSizingProps) {
   const [fitType, setFitType] = useState<'quick-fit' | 'full-fit'>(customSizingType);
   const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
 
-  const currentMeasurements = fitType === 'quick-fit' ? QUICK_FIT_MEASUREMENTS : FULL_FIT_MEASUREMENTS;
-  const sections = fitType === 'quick-fit' ? MEASUREMENT_SECTIONS.quickFit : MEASUREMENT_SECTIONS.fullFit;
+  const currentMeasurements =
+    fitType === 'quick-fit' ? QUICK_FIT_MEASUREMENTS : FULL_FIT_MEASUREMENTS;
+  const sections =
+    fitType === 'quick-fit' ? MEASUREMENT_SECTIONS.quickFit : MEASUREMENT_SECTIONS.fullFit;
 
   const updateMeasurement = (key: string, value: any) => {
     const updated = { ...measurements, [key]: value };
@@ -99,7 +108,9 @@ export function CustomSizing({ measurements = {}, customSizingType = 'quick-fit'
             type="number"
             placeholder={field.placeholder}
             value={value}
-            onChange={(e) => updateMeasurement(field.key, e.target.value ? Number(e.target.value) : undefined)}
+            onChange={(e) =>
+              updateMeasurement(field.key, e.target.value ? Number(e.target.value) : undefined)
+            }
             className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground"
           />
         )}
@@ -156,8 +167,8 @@ export function CustomSizing({ measurements = {}, customSizingType = 'quick-fit'
               index === currentSectionIndex
                 ? 'bg-primary text-primary-foreground'
                 : index < currentSectionIndex
-                ? 'bg-primary/20 text-primary hover:bg-primary/30'
-                : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                  ? 'bg-primary/20 text-primary hover:bg-primary/30'
+                  : 'bg-muted text-muted-foreground hover:bg-muted/80'
             }`}
           >
             {section.title}
@@ -168,14 +179,16 @@ export function CustomSizing({ measurements = {}, customSizingType = 'quick-fit'
       {/* Current Section Content */}
       <div className="space-y-4 min-h-[300px]">
         <div className="border-b border-border pb-3">
-          <h3 className="text-lg font-semibold text-foreground">
-            {currentSection.title}
-          </h3>
+          <h3 className="text-lg font-semibold text-foreground">{currentSection.title}</h3>
           <p className="text-sm text-muted-foreground mt-1">
-            {currentSection.title === 'Basic Info' && 'Let\'s start with your essential measurements and fit preference'}
-            {currentSection.title === 'Body Measurements' && 'Now provide your body measurements for a perfect fit'}
-            {currentSection.title === 'Upper Body Measurements' && 'Detailed measurements for the upper portion of your garment'}
-            {currentSection.title === 'Lower Body Measurements' && 'Complete with lower body measurements for the perfect fit'}
+            {currentSection.title === 'Basic Info' &&
+              "Let's start with your essential measurements and fit preference"}
+            {currentSection.title === 'Body Measurements' &&
+              'Now provide your body measurements for a perfect fit'}
+            {currentSection.title === 'Upper Body Measurements' &&
+              'Detailed measurements for the upper portion of your garment'}
+            {currentSection.title === 'Lower Body Measurements' &&
+              'Complete with lower body measurements for the perfect fit'}
           </p>
         </div>
 
@@ -223,7 +236,9 @@ export function CustomSizing({ measurements = {}, customSizingType = 'quick-fit'
                   </button>
                 </PopoverTrigger>
                 <PopoverContent className="w-80 text-sm" align="start">
-                  Add any fit preferences, design adjustments, or special tailoring requests (e.g., "I prefer a slightly loose fit around the waist", "Please add extra room in the shoulders").
+                  Add any fit preferences, design adjustments, or special tailoring requests (e.g.,
+                  "I prefer a slightly loose fit around the waist", "Please add extra room in the
+                  shoulders").
                 </PopoverContent>
               </Popover>
             </div>
@@ -252,12 +267,16 @@ export function CustomSizing({ measurements = {}, customSizingType = 'quick-fit'
             Previous
           </Button>
         )}
-        
+
         {!isLastSection ? (
           <Button
             type="button"
             onClick={handleNext}
-            className={isFirstSection ? "w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white" : "flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"}
+            className={
+              isFirstSection
+                ? 'w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white'
+                : 'flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white'
+            }
           >
             Continue
             <ChevronRight className="h-4 w-4 ml-2" />
@@ -269,7 +288,7 @@ export function CustomSizing({ measurements = {}, customSizingType = 'quick-fit'
             onClick={() => {
               // Optionally scroll to top or show completion message
             }}
-            className={isFirstSection ? "w-full" : "flex-1"}
+            className={isFirstSection ? 'w-full' : 'flex-1'}
           >
             Done - Review & Complete
           </Button>
@@ -281,7 +300,8 @@ export function CustomSizing({ measurements = {}, customSizingType = 'quick-fit'
         <div className="mt-4 p-4 bg-primary/10 border border-primary/20 rounded-lg">
           <h4 className="text-sm font-semibold mb-2 text-primary">✓ All Sections Complete</h4>
           <p className="text-xs text-muted-foreground">
-            Review your measurements using the section pills above. When ready, click the main "Complete" button below to finish your custom order.
+            Review your measurements using the section pills above. When ready, click the main
+            "Complete" button below to finish your custom order.
           </p>
         </div>
       )}

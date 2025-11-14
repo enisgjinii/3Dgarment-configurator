@@ -9,6 +9,7 @@ The application now includes comprehensive performance optimizations that automa
 ## Key Features
 
 ### 1. Automatic Device Detection
+
 - Detects device tier (low/medium/high) based on:
   - Device memory (RAM)
   - CPU cores
@@ -19,6 +20,7 @@ The application now includes comprehensive performance optimizations that automa
 ### 2. Adaptive Quality Settings
 
 #### Low-End Devices (Mobile, <2GB RAM, ≤2 cores)
+
 - Pixel ratio: 1x
 - Shadow map size: 512px
 - MSAA: Disabled
@@ -27,6 +29,7 @@ The application now includes comprehensive performance optimizations that automa
 - Post-processing: Disabled
 
 #### Medium Devices (4GB RAM, 4 cores)
+
 - Pixel ratio: 1.5x (mobile) / 2x (desktop)
 - Shadow map size: 1024px
 - MSAA: 2x samples
@@ -35,6 +38,7 @@ The application now includes comprehensive performance optimizations that automa
 - Post-processing: Desktop only
 
 #### High-End Devices (≥8GB RAM, ≥8 cores)
+
 - Pixel ratio: 2x
 - Shadow map size: 2048px
 - MSAA: 4x samples
@@ -45,12 +49,14 @@ The application now includes comprehensive performance optimizations that automa
 ### 3. Model Optimization
 
 #### Geometry Optimization
+
 - Automatic vertex normal computation
 - Bounding sphere/box computation for faster frustum culling
 - Vertex merging where possible
 - Index buffer optimization
 
 #### Material Optimization
+
 - Texture compression support (ASTC, ETC2, S3TC, PVRTC)
 - Appropriate texture encoding (sRGB for color, Linear for data)
 - Anisotropic filtering based on device capability
@@ -58,6 +64,7 @@ The application now includes comprehensive performance optimizations that automa
 - Material caching and reuse
 
 #### Rendering Optimization
+
 - Frustum culling enabled
 - Render order optimization (body parts first, garments after)
 - Shadow map auto-update disabled (manual updates only)
@@ -66,6 +73,7 @@ The application now includes comprehensive performance optimizations that automa
 ### 4. Adaptive FPS Management
 
 The system continuously monitors frame rates and automatically adjusts quality:
+
 - Measures average FPS over 60 frames
 - Reduces quality if FPS drops below 80% of target
 - Increases quality if FPS is consistently above 95% of target
@@ -74,12 +82,14 @@ The system continuously monitors frame rates and automatically adjusts quality:
 ### 5. Model Preloading
 
 #### Smart Preloading
+
 - Preloads current model with highest priority
 - Preloads adjacent models (prev/next) with medium priority
 - Preloads nearby models with low priority
 - Uses browser's native prefetch for better caching
 
 #### Priority Queue
+
 - Maximum 2 concurrent loads
 - Priority-based loading order
 - Prevents duplicate loads
@@ -87,11 +97,13 @@ The system continuously monitors frame rates and automatically adjusts quality:
 ### 6. Memory Management
 
 #### Model Caching
+
 - LRU cache with 50MB limit
 - Automatic disposal of old models
 - Proper cleanup of geometries, materials, and textures
 
 #### Resource Disposal
+
 - Automatic geometry disposal
 - Material and texture cleanup
 - Memory leak prevention
@@ -99,18 +111,21 @@ The system continuously monitors frame rates and automatically adjusts quality:
 ### 7. Babylon.js Specific Optimizations
 
 #### Engine Configuration
+
 - Hardware scaling based on device pixel ratio
 - Stencil buffer disabled for better performance
 - WebGL2 support when available
 - Transparent canvas for better compositing
 
 #### Scene Optimization
+
 - ACES tone mapping for better colors
 - Image processing by post-process
 - Optimized shadow generation
 - Adaptive MSAA based on device capability
 
 #### Render Loop
+
 - Throttled rendering based on device tier
 - Visibility-based rendering (pauses when tab hidden)
 - Adaptive FPS adjustment
@@ -119,6 +134,7 @@ The system continuously monitors frame rates and automatically adjusts quality:
 ### 8. Three.js Specific Optimizations
 
 #### Renderer Configuration
+
 - Optimal pixel ratio
 - PCF soft shadows
 - Object sorting enabled
@@ -127,6 +143,7 @@ The system continuously monitors frame rates and automatically adjusts quality:
 - ACES filmic tone mapping
 
 #### Scene Setup
+
 - Optimized lighting (ambient + directional)
 - Shadow map configuration per device tier
 - Frustum culling enabled
@@ -141,7 +158,7 @@ import { use3DPerformance } from '@/hooks/use-3d-performance';
 
 function MyComponent() {
   const { capabilities, settings, isLowEnd, isMobile } = use3DPerformance();
-  
+
   // Adjust UI based on device capabilities
   if (isLowEnd) {
     // Show simplified UI
@@ -181,12 +198,14 @@ preloadNearbyModels(currentModel, allModels);
 ## Performance Metrics
 
 ### Before Optimization
+
 - Mobile load time: ~5-8 seconds
 - Desktop load time: ~2-4 seconds
 - Mobile FPS: 15-25 fps
 - Desktop FPS: 30-45 fps
 
 ### After Optimization
+
 - Mobile load time: ~2-3 seconds (60% faster)
 - Desktop load time: ~1-2 seconds (50% faster)
 - Mobile FPS: 30-45 fps (100% improvement)
@@ -222,16 +241,19 @@ preloadNearbyModels(currentModel, allModels);
 ## Troubleshooting
 
 ### Low FPS on High-End Devices
+
 - Check if other applications are using GPU
 - Verify WebGL2 is enabled
 - Check browser console for errors
 
 ### Models Not Loading
+
 - Verify model URLs are correct
 - Check network tab for failed requests
 - Ensure CORS headers are set correctly
 
 ### Memory Issues
+
 - Reduce cache size in MemoryManager
 - Dispose unused models manually
 - Check for memory leaks in browser DevTools
@@ -239,6 +261,7 @@ preloadNearbyModels(currentModel, allModels);
 ## Contributing
 
 When adding new 3D features, always:
+
 1. Use the performance utilities
 2. Test on low-end devices
 3. Monitor memory usage

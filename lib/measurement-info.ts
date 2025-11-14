@@ -35,14 +35,16 @@ export const QUICK_FIT_MEASUREMENTS: MeasurementField[] = [
   {
     key: 'bust',
     label: 'Bust',
-    tooltip: 'Circumference around the fullest part of the bust, measured straight across the back.',
+    tooltip:
+      'Circumference around the fullest part of the bust, measured straight across the back.',
     placeholder: 'Enter bust measurement',
     type: 'number',
   },
   {
     key: 'waist',
     label: 'Waist',
-    tooltip: 'Circumference around the narrowest part of your torso, usually above the belly button.',
+    tooltip:
+      'Circumference around the narrowest part of your torso, usually above the belly button.',
     placeholder: 'Enter waist measurement',
     type: 'number',
   },
@@ -63,7 +65,8 @@ export const QUICK_FIT_MEASUREMENTS: MeasurementField[] = [
   {
     key: 'dressLength',
     label: 'Dress Length',
-    tooltip: 'From the top of the shoulder (neck point) down to the desired dress end point (knee, ankle, or floor).',
+    tooltip:
+      'From the top of the shoulder (neck point) down to the desired dress end point (knee, ankle, or floor).',
     placeholder: 'Enter dress length',
     type: 'number',
   },
@@ -115,7 +118,8 @@ export const FULL_FIT_MEASUREMENTS: MeasurementField[] = [
   {
     key: 'chest',
     label: 'Chest (Full Bust)',
-    tooltip: 'Circumference around the fullest part of the bust, measured straight across the back.',
+    tooltip:
+      'Circumference around the fullest part of the bust, measured straight across the back.',
     placeholder: 'Enter chest measurement',
     type: 'number',
   },
@@ -129,14 +133,16 @@ export const FULL_FIT_MEASUREMENTS: MeasurementField[] = [
   {
     key: 'waist',
     label: 'Waist',
-    tooltip: 'Circumference around the narrowest part of your torso, usually above the belly button.',
+    tooltip:
+      'Circumference around the narrowest part of your torso, usually above the belly button.',
     placeholder: 'Enter waist measurement',
     type: 'number',
   },
   {
     key: 'shoulderToWaistFront',
     label: 'Shoulder to Waist (Front)',
-    tooltip: 'Measure from the shoulder (base of neck) down the front of the body to the waistline.',
+    tooltip:
+      'Measure from the shoulder (base of neck) down the front of the body to the waistline.',
     placeholder: 'Enter measurement',
     type: 'number',
   },
@@ -235,7 +241,8 @@ export const FULL_FIT_MEASUREMENTS: MeasurementField[] = [
   {
     key: 'dressLength',
     label: 'Dress Length (Shoulder to Hem)',
-    tooltip: 'From the top of the shoulder (neck point) down to the desired dress end point (knee, ankle, or floor).',
+    tooltip:
+      'From the top of the shoulder (neck point) down to the desired dress end point (knee, ankle, or floor).',
     placeholder: 'Enter dress length',
     type: 'number',
   },

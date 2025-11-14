@@ -1,6 +1,6 @@
-"use client"
+'use client';
 
-import * as React from "react"
+import * as React from 'react';
 import {
   Book,
   Settings,
@@ -12,17 +12,22 @@ import {
   Zap,
   ChevronRight,
   Search,
-} from "lucide-react"
-import { Input } from "@/components/ui/input"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Separator } from "@/components/ui/separator"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import { Badge } from "@/components/ui/badge"
+} from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { Badge } from '@/components/ui/badge';
 
 export default function DocumentationPage() {
-  const [searchQuery, setSearchQuery] = React.useState("")
+  const [searchQuery, setSearchQuery] = React.useState('');
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -70,9 +75,9 @@ export default function DocumentationPage() {
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold">Overview</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  The 3D Garment Configurator Admin Panel allows you to manage 3D models, design patterns,
-                  and user configurations. This comprehensive system provides tools for uploading, organizing,
-                  and controlling the garment customization experience.
+                  The 3D Garment Configurator Admin Panel allows you to manage 3D models, design
+                  patterns, and user configurations. This comprehensive system provides tools for
+                  uploading, organizing, and controlling the garment customization experience.
                 </p>
               </div>
 
@@ -84,9 +89,7 @@ export default function DocumentationPage() {
                   <AccordionItem value="item-1">
                     <AccordionTrigger>1. Understanding the Dashboard</AccordionTrigger>
                     <AccordionContent className="space-y-2 text-sm text-muted-foreground">
-                      <p>
-                        The dashboard provides an overview of your system's activity including:
-                      </p>
+                      <p>The dashboard provides an overview of your system's activity including:</p>
                       <ul className="list-disc list-inside space-y-1 ml-4">
                         <li>Total number of active models</li>
                         <li>Available design patterns</li>
@@ -94,7 +97,8 @@ export default function DocumentationPage() {
                         <li>Recent activity and trends</li>
                       </ul>
                       <p className="mt-2">
-                        Use the dashboard to monitor system performance and user engagement at a glance.
+                        Use the dashboard to monitor system performance and user engagement at a
+                        glance.
                       </p>
                     </AccordionContent>
                   </AccordionItem>
@@ -104,10 +108,18 @@ export default function DocumentationPage() {
                     <AccordionContent className="space-y-2 text-sm text-muted-foreground">
                       <p>Navigate through the admin panel using:</p>
                       <ul className="list-disc list-inside space-y-1 ml-4">
-                        <li><strong>Sidebar:</strong> Main navigation menu (collapsible on desktop)</li>
-                        <li><strong>Mobile Menu:</strong> Hamburger menu for mobile devices</li>
-                        <li><strong>Breadcrumbs:</strong> Track your current location</li>
-                        <li><strong>Search:</strong> Quickly find what you need</li>
+                        <li>
+                          <strong>Sidebar:</strong> Main navigation menu (collapsible on desktop)
+                        </li>
+                        <li>
+                          <strong>Mobile Menu:</strong> Hamburger menu for mobile devices
+                        </li>
+                        <li>
+                          <strong>Breadcrumbs:</strong> Track your current location
+                        </li>
+                        <li>
+                          <strong>Search:</strong> Quickly find what you need
+                        </li>
                       </ul>
                     </AccordionContent>
                   </AccordionItem>
@@ -115,7 +127,9 @@ export default function DocumentationPage() {
                   <AccordionItem value="item-3">
                     <AccordionTrigger>3. User Account</AccordionTrigger>
                     <AccordionContent className="space-y-2 text-sm text-muted-foreground">
-                      <p>Access your account settings through the user menu in the top-right corner:</p>
+                      <p>
+                        Access your account settings through the user menu in the top-right corner:
+                      </p>
                       <ul className="list-disc list-inside space-y-1 ml-4">
                         <li>View your profile information</li>
                         <li>Access settings and preferences</li>
@@ -161,8 +175,8 @@ export default function DocumentationPage() {
                   </CardHeader>
                   <CardContent className="space-y-2 text-sm text-muted-foreground">
                     <p>
-                      All data is secured using Supabase Row Level Security (RLS).
-                      Only authenticated admins can access this panel.
+                      All data is secured using Supabase Row Level Security (RLS). Only
+                      authenticated admins can access this panel.
                     </p>
                   </CardContent>
                 </Card>
@@ -189,7 +203,9 @@ export default function DocumentationPage() {
                 <div className="grid gap-3 md:grid-cols-3">
                   <div className="rounded-lg border p-4 space-y-2">
                     <Badge>Tops</Badge>
-                    <p className="text-sm text-muted-foreground">T-shirts, hoodies, jackets, shirts</p>
+                    <p className="text-sm text-muted-foreground">
+                      T-shirts, hoodies, jackets, shirts
+                    </p>
                   </div>
                   <div className="rounded-lg border p-4 space-y-2">
                     <Badge>Bottoms</Badge>
@@ -258,7 +274,9 @@ export default function DocumentationPage() {
                   <AccordionItem value="delete">
                     <AccordionTrigger>Deleting Models</AccordionTrigger>
                     <AccordionContent className="space-y-2 text-sm text-muted-foreground">
-                      <p className="text-destructive font-medium">⚠️ Warning: This action is permanent</p>
+                      <p className="text-destructive font-medium">
+                        ⚠️ Warning: This action is permanent
+                      </p>
                       <p>To delete a model:</p>
                       <ol className="list-decimal list-inside space-y-1 ml-4">
                         <li>Locate the model you want to remove</li>
@@ -266,7 +284,8 @@ export default function DocumentationPage() {
                         <li>Confirm the deletion</li>
                       </ol>
                       <p className="mt-2">
-                        Note: Deleted models cannot be recovered. Consider disabling models instead of deleting them.
+                        Note: Deleted models cannot be recovered. Consider disabling models instead
+                        of deleting them.
                       </p>
                     </AccordionContent>
                   </AccordionItem>
@@ -355,11 +374,21 @@ export default function DocumentationPage() {
                     <AccordionContent className="space-y-2 text-sm text-muted-foreground">
                       <p>Organize patterns by category:</p>
                       <ul className="list-disc list-inside space-y-1 ml-4">
-                        <li><strong>Solid Colors:</strong> Plain color textures</li>
-                        <li><strong>Patterns:</strong> Stripes, checks, geometric designs</li>
-                        <li><strong>Textures:</strong> Fabric textures (denim, leather, etc.)</li>
-                        <li><strong>Graphics:</strong> Prints and graphic designs</li>
-                        <li><strong>Custom:</strong> User-uploaded patterns</li>
+                        <li>
+                          <strong>Solid Colors:</strong> Plain color textures
+                        </li>
+                        <li>
+                          <strong>Patterns:</strong> Stripes, checks, geometric designs
+                        </li>
+                        <li>
+                          <strong>Textures:</strong> Fabric textures (denim, leather, etc.)
+                        </li>
+                        <li>
+                          <strong>Graphics:</strong> Prints and graphic designs
+                        </li>
+                        <li>
+                          <strong>Custom:</strong> User-uploaded patterns
+                        </li>
                       </ul>
                     </AccordionContent>
                   </AccordionItem>
@@ -415,16 +444,15 @@ export default function DocumentationPage() {
                 <FileText className="h-5 w-5" />
                 User Configurations
               </CardTitle>
-              <CardDescription>
-                View and manage user-created garment configurations
-              </CardDescription>
+              <CardDescription>View and manage user-created garment configurations</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold">About Configurations</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  Configurations are saved garment customizations created by users. Each configuration
-                  includes the selected model, colors, patterns, and other customization options.
+                  Configurations are saved garment customizations created by users. Each
+                  configuration includes the selected model, colors, patterns, and other
+                  customization options.
                 </p>
               </div>
 
@@ -483,7 +511,8 @@ export default function DocumentationPage() {
               <div className="space-y-3">
                 <h3 className="text-lg font-semibold">Privacy & Data Management</h3>
                 <p className="text-sm text-muted-foreground">
-                  User configurations may contain personal preferences. Handle this data responsibly:
+                  User configurations may contain personal preferences. Handle this data
+                  responsibly:
                 </p>
                 <ul className="space-y-2 text-sm text-muted-foreground">
                   <li className="flex gap-2">
@@ -525,14 +554,24 @@ export default function DocumentationPage() {
                     <AccordionContent className="space-y-3 text-sm text-muted-foreground">
                       <p>The system uses the following tables:</p>
                       <ul className="list-disc list-inside space-y-1 ml-4">
-                        <li><strong>admin_users:</strong> Admin authentication and permissions</li>
-                        <li><strong>model_settings:</strong> 3D model metadata</li>
-                        <li><strong>design_patterns:</strong> Texture and pattern information</li>
-                        <li><strong>user_configurations:</strong> Saved user customizations</li>
+                        <li>
+                          <strong>admin_users:</strong> Admin authentication and permissions
+                        </li>
+                        <li>
+                          <strong>model_settings:</strong> 3D model metadata
+                        </li>
+                        <li>
+                          <strong>design_patterns:</strong> Texture and pattern information
+                        </li>
+                        <li>
+                          <strong>user_configurations:</strong> Saved user customizations
+                        </li>
                       </ul>
                       <div className="bg-muted p-3 rounded-lg mt-3">
                         <p className="font-medium">Security:</p>
-                        <p className="mt-1">All tables use Row Level Security (RLS) policies for data protection.</p>
+                        <p className="mt-1">
+                          All tables use Row Level Security (RLS) policies for data protection.
+                        </p>
                       </div>
                     </AccordionContent>
                   </AccordionItem>
@@ -630,5 +669,5 @@ export default function DocumentationPage() {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

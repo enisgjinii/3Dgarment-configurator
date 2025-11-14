@@ -10,11 +10,7 @@ import {
   CommandInput,
   CommandItem,
 } from '@/components/ui/command';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import modelFiles from '@/lib/model-files.json';
 
@@ -33,9 +29,9 @@ function parseModelName(filename: string): {
   const name = filename.replace('.gltf', '');
   const parts = name.split('_');
 
-  const neck = parts.find(p => p.startsWith('neck-'))?.replace('neck-', '') || '';
-  const sleeve = parts.find(p => p.startsWith('sleeve-'))?.replace('sleeve-', '') || '';
-  const skirt = parts.find(p => p.startsWith('skirt-'))?.replace('skirt-', '') || '';
+  const neck = parts.find((p) => p.startsWith('neck-'))?.replace('neck-', '') || '';
+  const sleeve = parts.find((p) => p.startsWith('sleeve-'))?.replace('sleeve-', '') || '';
+  const skirt = parts.find((p) => p.startsWith('skirt-'))?.replace('skirt-', '') || '';
 
   // Create display name
   const displayParts: string[] = [];
@@ -57,7 +53,7 @@ function formatName(str: string): string {
     .join(' ')
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .split('-')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 }
 
@@ -97,7 +93,10 @@ export function ModelSelector({ value, onChange }: ModelSelectorProps) {
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[400px] p-0 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700" align="start">
+      <PopoverContent
+        className="w-[400px] p-0 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700"
+        align="start"
+      >
         <Command className="bg-white dark:bg-slate-900">
           <div className="flex items-center border-b border-slate-200 dark:border-slate-700 px-3">
             <Search className="mr-2 h-4 w-4 shrink-0 opacity-50 text-slate-500 dark:text-slate-400" />
@@ -148,13 +147,13 @@ export function ModelSelector({ value, onChange }: ModelSelectorProps) {
                                 'relative flex w-full cursor-pointer select-none items-center rounded-sm px-2 py-2 text-sm outline-none transition-colors',
                                 isSelected
                                   ? 'bg-purple-600 text-white'
-                                  : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-300'
+                                  : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-300',
                               )}
                             >
                               <Check
                                 className={cn(
                                   'mr-2 h-4 w-4',
-                                  isSelected ? 'opacity-100' : 'opacity-0'
+                                  isSelected ? 'opacity-100' : 'opacity-0',
                                 )}
                               />
                               <div className="flex-1 text-left">

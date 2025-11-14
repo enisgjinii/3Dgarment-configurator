@@ -27,7 +27,7 @@ export function BottomNavigation({ activeSection, onSectionChange }: BottomNavig
             size="sm"
             className={cn(
               'flex flex-col items-center gap-1 h-auto py-2 px-3',
-              activeSection === id && 'bg-primary text-primary-foreground'
+              activeSection === id && 'bg-primary text-primary-foreground',
             )}
             onClick={() => onSectionChange(id)}
           >

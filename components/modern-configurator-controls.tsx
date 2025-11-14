@@ -14,537 +14,614 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useAvailableModels } from '@/lib/hooks/use-available-models';
 import { toFilename, toDisplayName } from '@/lib/utils/model-name-mapping';
 
-
 interface ModernConfiguratorControlsProps {
-    config: GarmentConfig;
-    onChange: (config: GarmentConfig) => void;
-    garmentType?: 'dress' | 'co-ord' | null;
-    coordBottom?: 'skirt' | 'pants' | null;
-    onBack?: () => void;
-    currentStep?: number;
-    onStepChange?: (step: number) => void;
-    isMobileSheet?: boolean;
-    onModelChange?: (model: string) => void;
+  config: GarmentConfig;
+  onChange: (config: GarmentConfig) => void;
+  garmentType?: 'dress' | 'co-ord' | null;
+  coordBottom?: 'skirt' | 'pants' | null;
+  onBack?: () => void;
+  currentStep?: number;
+  onStepChange?: (step: number) => void;
+  isMobileSheet?: boolean;
+  onModelChange?: (model: string) => void;
 }
 
 const STANDARD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
 const SIZE_CHART = {
-    XS: { bust: '32-33"', waist: '24-25"', hips: '34-35"' },
-    S: { bust: '34-35"', waist: '26-27"', hips: '36-37"' },
-    M: { bust: '36-37"', waist: '28-29"', hips: '38-39"' },
-    L: { bust: '38-40"', waist: '30-32"', hips: '40-42"' },
-    XL: { bust: '42-44"', waist: '34-36"', hips: '44-46"' },
-    XXL: { bust: '46-48"', waist: '38-40"', hips: '48-50"' },
+  XS: { bust: '32-33"', waist: '24-25"', hips: '34-35"' },
+  S: { bust: '34-35"', waist: '26-27"', hips: '36-37"' },
+  M: { bust: '36-37"', waist: '28-29"', hips: '38-39"' },
+  L: { bust: '38-40"', waist: '30-32"', hips: '40-42"' },
+  XL: { bust: '42-44"', waist: '34-36"', hips: '44-46"' },
+  XXL: { bust: '46-48"', waist: '38-40"', hips: '48-50"' },
 };
 
 const COLORS = [
-    '#000000', '#FFFFFF', '#FF0000', '#00FF00', '#0000FF', '#FFFF00',
-    '#FF00FF', '#00FFFF', '#FFA500', '#800080', '#FFC0CB', '#8B4513',
-    '#808080', '#FFD700', '#4B0082', '#DC143C', '#20B2AA', '#32CD32',
-    '#FF1493', '#1E90FF', '#F0E68C', '#DDA0DD', '#90EE90', '#FFB6C1',
-    '#F08080', '#FF6347', '#40E0D0', '#EE82EE', '#98FB98', '#FFDAB9'
+  '#000000',
+  '#FFFFFF',
+  '#FF0000',
+  '#00FF00',
+  '#0000FF',
+  '#FFFF00',
+  '#FF00FF',
+  '#00FFFF',
+  '#FFA500',
+  '#800080',
+  '#FFC0CB',
+  '#8B4513',
+  '#808080',
+  '#FFD700',
+  '#4B0082',
+  '#DC143C',
+  '#20B2AA',
+  '#32CD32',
+  '#FF1493',
+  '#1E90FF',
+  '#F0E68C',
+  '#DDA0DD',
+  '#90EE90',
+  '#FFB6C1',
+  '#F08080',
+  '#FF6347',
+  '#40E0D0',
+  '#EE82EE',
+  '#98FB98',
+  '#FFDAB9',
 ];
 
 export function ModernConfiguratorControls({
-    config,
-    onChange,
-    garmentType,
-    coordBottom,
-    onBack,
-    currentStep: externalStep,
-    onStepChange: externalStepChange,
-    isMobileSheet = false,
-    onModelChange,
+  config,
+  onChange,
+  garmentType,
+  coordBottom,
+  onBack,
+  currentStep: externalStep,
+  onStepChange: externalStepChange,
+  isMobileSheet = false,
+  onModelChange,
 }: ModernConfiguratorControlsProps) {
-    const { loading, getAvailableNecks, getAvailableSleeves, getAvailableSkirts } = useAvailableModels();
+  const { loading, getAvailableNecks, getAvailableSleeves, getAvailableSkirts } =
+    useAvailableModels();
 
-    const [internalStep, setInternalStep] = useState(1);
-    const currentStep = externalStep ?? internalStep;
-    const setCurrentStep = externalStepChange ?? setInternalStep;
-    const [selectedNeck, setSelectedNeck] = useState<string | null>(null);
-    const [selectedSleeve, setSelectedSleeve] = useState<string | null>(null);
-    const [selectedSkirt, setSelectedSkirt] = useState<string | null>(null);
-    const [selectedColor, setSelectedColor] = useState('#FFFFFF');
-    const [sizeMode, setSizeMode] = useState<'standard' | 'custom'>('standard');
-    const [selectedSize, setSelectedSize] = useState<string>('');
-    const [customMeasurements, setCustomMeasurements] = useState({
-        bust: '',
-        waist: '',
-        hips: '',
-        shoulder: '',
-        armLength: '',
-        garmentLength: '',
-    });
-    const [additionalNotes, setAdditionalNotes] = useState('');
+  const [internalStep, setInternalStep] = useState(1);
+  const currentStep = externalStep ?? internalStep;
+  const setCurrentStep = externalStepChange ?? setInternalStep;
+  const [selectedNeck, setSelectedNeck] = useState<string | null>(null);
+  const [selectedSleeve, setSelectedSleeve] = useState<string | null>(null);
+  const [selectedSkirt, setSelectedSkirt] = useState<string | null>(null);
+  const [selectedColor, setSelectedColor] = useState('#FFFFFF');
+  const [sizeMode, setSizeMode] = useState<'standard' | 'custom'>('standard');
+  const [selectedSize, setSelectedSize] = useState<string>('');
+  const [customMeasurements, setCustomMeasurements] = useState({
+    bust: '',
+    waist: '',
+    hips: '',
+    shoulder: '',
+    armLength: '',
+    garmentLength: '',
+  });
+  const [additionalNotes, setAdditionalNotes] = useState('');
 
-    const title = garmentType === 'co-ord'
-        ? `Design Your Co-ord Set`
-        : 'Design Your Dress';
+  const title = garmentType === 'co-ord' ? `Design Your Co-ord Set` : 'Design Your Dress';
 
-    // Get dynamically filtered options based on current selections
-    const availableNecks = useMemo(() => {
-        if (loading) return [];
-        return getAvailableNecks().map(toDisplayName);
-    }, [loading, getAvailableNecks]);
+  // Get dynamically filtered options based on current selections
+  const availableNecks = useMemo(() => {
+    if (loading) return [];
+    return getAvailableNecks().map(toDisplayName);
+  }, [loading, getAvailableNecks]);
 
-    const availableSleeves = useMemo(() => {
-        if (loading || !selectedNeck) return [];
-        const neckFilename = toFilename(selectedNeck);
-        return getAvailableSleeves(neckFilename).map(toDisplayName);
-    }, [loading, selectedNeck, getAvailableSleeves]);
+  const availableSleeves = useMemo(() => {
+    if (loading || !selectedNeck) return [];
+    const neckFilename = toFilename(selectedNeck);
+    return getAvailableSleeves(neckFilename).map(toDisplayName);
+  }, [loading, selectedNeck, getAvailableSleeves]);
 
-    const availableSkirts = useMemo(() => {
-        if (loading || !selectedNeck || !selectedSleeve) return [];
-        const neckFilename = toFilename(selectedNeck);
-        const sleeveFilename = toFilename(selectedSleeve);
-        return getAvailableSkirts(neckFilename, sleeveFilename).map(toDisplayName);
-    }, [loading, selectedNeck, selectedSleeve, getAvailableSkirts]);
+  const availableSkirts = useMemo(() => {
+    if (loading || !selectedNeck || !selectedSleeve) return [];
+    const neckFilename = toFilename(selectedNeck);
+    const sleeveFilename = toFilename(selectedSleeve);
+    return getAvailableSkirts(neckFilename, sleeveFilename).map(toDisplayName);
+  }, [loading, selectedNeck, selectedSleeve, getAvailableSkirts]);
 
-    // Build model filename from selections and update 3D model
-    const updateModel = (neck: string | null, sleeve: string | null, skirt: string | null) => {
-        if (!onModelChange || !neck || !sleeve || !skirt) return;
+  // Build model filename from selections and update 3D model
+  const updateModel = (neck: string | null, sleeve: string | null, skirt: string | null) => {
+    if (!onModelChange || !neck || !sleeve || !skirt) return;
 
-        const neckPart = toFilename(neck);
-        const sleevePart = toFilename(sleeve);
-        const skirtPart = toFilename(skirt);
+    const neckPart = toFilename(neck);
+    const sleevePart = toFilename(sleeve);
+    const skirtPart = toFilename(skirt);
 
-        const modelFilename = `neck-${neckPart}_sleeve-${sleevePart}_skirt-${skirtPart}.gltf`;
-        console.log('Loading model:', modelFilename);
-        onModelChange(modelFilename);
-    };
+    const modelFilename = `neck-${neckPart}_sleeve-${sleevePart}_skirt-${skirtPart}.gltf`;
+    console.log('Loading model:', modelFilename);
+    onModelChange(modelFilename);
+  };
 
-    const steps = [
-        { n: 1, label: 'Design', active: currentStep === 1 },
-        { n: 2, label: 'Customize', active: currentStep === 2 },
-        { n: 3, label: 'Size', active: currentStep === 3 },
-    ];
+  const steps = [
+    { n: 1, label: 'Design', active: currentStep === 1 },
+    { n: 2, label: 'Customize', active: currentStep === 2 },
+    { n: 3, label: 'Size', active: currentStep === 3 },
+  ];
 
-    const handleNext = () => {
-        if (currentStep < 3) {
-            setCurrentStep(currentStep + 1);
-        }
-    };
+  const handleNext = () => {
+    if (currentStep < 3) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
 
-    const handlePrevious = () => {
-        if (currentStep > 1) {
-            setCurrentStep(currentStep - 1);
-        }
-    };
+  const handlePrevious = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
 
-    const renderStepIndicator = () => (
-        <div className="flex flex-col items-center gap-2">
-            {/* Circles and Lines Row */}
-            <div className="flex items-center justify-center gap-0">
-                {steps.map((step, idx) => (
-                    <div key={step.n} className="flex items-center">
-                        {/* Step Circle */}
-                        <div
-                            className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-base md:text-lg font-semibold transition-colors ${step.active
-                                ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
-                                : currentStep > step.n
-                                    ? 'bg-purple-500/30 text-purple-300'
-                                    : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
-                                }`}
-                        >
-                            {step.n}
-                        </div>
-
-                        {/* Connector Line */}
-                        {idx < steps.length - 1 && (
-                            <div className="w-8 md:w-12 h-0.5 bg-slate-200 dark:bg-slate-700" />
-                        )}
-                    </div>
-                ))}
+  const renderStepIndicator = () => (
+    <div className="flex flex-col items-center gap-2">
+      {/* Circles and Lines Row */}
+      <div className="flex items-center justify-center gap-0">
+        {steps.map((step, idx) => (
+          <div key={step.n} className="flex items-center">
+            {/* Step Circle */}
+            <div
+              className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-base md:text-lg font-semibold transition-colors ${
+                step.active
+                  ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
+                  : currentStep > step.n
+                    ? 'bg-purple-500/30 text-purple-300'
+                    : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
+              }`}
+            >
+              {step.n}
             </div>
 
-            {/* Labels Row */}
-            <div className="flex items-center justify-center gap-0">
-                {steps.map((step, idx) => (
-                    <div key={step.n} className="flex items-center">
-                        {/* Step Label */}
-                        <span
-                            className={`w-10 md:w-12 text-center text-xs md:text-sm font-medium whitespace-nowrap ${step.active ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'
-                                }`}
-                        >
-                            {step.label}
-                        </span>
-
-                        {/* Spacer for line */}
-                        {idx < steps.length - 1 && (
-                            <div className="w-8 md:w-12" />
-                        )}
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-
-    const renderStep1Design = () => (
-        <div className="space-y-3 md:space-y-6">
-            {/* Neck Design (Top/Avatar) */}
-            <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-                <div className="flex items-center justify-between mb-3 md:mb-4">
-                    <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white">Neck Design</h3>
-                    {selectedNeck && (
-                        <span className="px-2 md:px-3 py-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs md:text-sm rounded-full">
-                            {selectedNeck}
-                        </span>
-                    )}
-                </div>
-                {loading ? (
-                    <div className="text-center py-8 text-slate-500 dark:text-slate-400">
-                        <p>Loading available designs...</p>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-2 gap-2 md:gap-3">
-                        {availableNecks.map((neck) => (
-                            <button
-                                key={neck}
-                                onClick={() => {
-                                    setSelectedNeck(neck);
-                                    // Reset subsequent selections
-                                    setSelectedSleeve(null);
-                                    setSelectedSkirt(null);
-                                }}
-                                className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${selectedNeck === neck
-                                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                                    : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                                    }`}
-                            >
-                                {neck}
-                            </button>
-                        ))}
-                    </div>
-                )}
-            </Card>
-
-            {/* Sleeve Design */}
-            <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-                <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">Sleeve Design</h3>
-                {!selectedNeck ? (
-                    <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
-                        <p className="mb-2 text-sm md:text-base">Please select a neck design first</p>
-                    </div>
-                ) : availableSleeves.length === 0 ? (
-                    <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
-                        <p className="mb-2 text-sm md:text-base">Loading available sleeves...</p>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-2 gap-2 md:gap-3">
-                        {availableSleeves.map((sleeve) => (
-                            <button
-                                key={sleeve}
-                                onClick={() => {
-                                    setSelectedSleeve(sleeve);
-                                    // Reset skirt selection
-                                    setSelectedSkirt(null);
-                                }}
-                                className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${selectedSleeve === sleeve
-                                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                                    : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                                    }`}
-                            >
-                                {sleeve}
-                            </button>
-                        ))}
-                    </div>
-                )}
-            </Card>
-
-            {/* Skirt Design (only for dress or co-ord with skirt) */}
-            {(garmentType === 'dress' || coordBottom === 'skirt') && (
-                <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-                    <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">Skirt Design</h3>
-                    {!selectedNeck || !selectedSleeve ? (
-                        <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
-                            <p className="mb-2 text-sm md:text-base">Please select neck and sleeve designs first</p>
-                        </div>
-                    ) : availableSkirts.length === 0 ? (
-                        <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
-                            <p className="mb-2 text-sm md:text-base">Loading available skirts...</p>
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-2 gap-2 md:gap-3">
-                            {availableSkirts.map((skirt) => (
-                                <button
-                                    key={skirt}
-                                    onClick={() => {
-                                        setSelectedSkirt(skirt);
-                                        updateModel(selectedNeck, selectedSleeve, skirt);
-                                    }}
-                                    className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${selectedSkirt === skirt
-                                        ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                                        : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                                        }`}
-                                >
-                                    {skirt}
-                                </button>
-                            ))}
-                        </div>
-                    )}
-                </Card>
+            {/* Connector Line */}
+            {idx < steps.length - 1 && (
+              <div className="w-8 md:w-12 h-0.5 bg-slate-200 dark:bg-slate-700" />
             )}
+          </div>
+        ))}
+      </div>
+
+      {/* Labels Row */}
+      <div className="flex items-center justify-center gap-0">
+        {steps.map((step, idx) => (
+          <div key={step.n} className="flex items-center">
+            {/* Step Label */}
+            <span
+              className={`w-10 md:w-12 text-center text-xs md:text-sm font-medium whitespace-nowrap ${
+                step.active
+                  ? 'text-slate-900 dark:text-white'
+                  : 'text-slate-500 dark:text-slate-400'
+              }`}
+            >
+              {step.label}
+            </span>
+
+            {/* Spacer for line */}
+            {idx < steps.length - 1 && <div className="w-8 md:w-12" />}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderStep1Design = () => (
+    <div className="space-y-3 md:space-y-6">
+      {/* Neck Design (Top/Avatar) */}
+      <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+        <div className="flex items-center justify-between mb-3 md:mb-4">
+          <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white">
+            Neck Design
+          </h3>
+          {selectedNeck && (
+            <span className="px-2 md:px-3 py-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs md:text-sm rounded-full">
+              {selectedNeck}
+            </span>
+          )}
         </div>
-    );
+        {loading ? (
+          <div className="text-center py-8 text-slate-500 dark:text-slate-400">
+            <p>Loading available designs...</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-2 md:gap-3">
+            {availableNecks.map((neck) => (
+              <button
+                key={neck}
+                onClick={() => {
+                  setSelectedNeck(neck);
+                  // Reset subsequent selections
+                  setSelectedSleeve(null);
+                  setSelectedSkirt(null);
+                }}
+                className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
+                  selectedNeck === neck
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                    : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                }`}
+              >
+                {neck}
+              </button>
+            ))}
+          </div>
+        )}
+      </Card>
 
-    const renderStep2Customize = () => (
-        <div className="space-y-3 md:space-y-6">
-            {/* Color Selection */}
-            <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-                <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">Color</h3>
-                <div className="grid grid-cols-6 gap-1.5 md:gap-2 mb-3 md:mb-4">
-                    {COLORS.map((color, index) => (
-                        <button
-                            key={`${color}-${index}`}
-                            onClick={() => {
-                                setSelectedColor(color);
-                                onChange({
-                                    ...config,
-                                    body: { ...config.body, color },
-                                    sleeves: { ...config.sleeves, color },
-                                    neckTrim: { ...config.neckTrim, color },
-                                });
-                            }}
-                            className={`w-full aspect-square rounded-lg border-2 transition-all ${selectedColor === color
-                                ? 'border-white scale-110'
-                                : 'border-slate-600 hover:scale-105'
-                                }`}
-                            style={{ backgroundColor: color }}
-                        >
-                            {selectedColor === color && (
-                                <div className="w-full h-full flex items-center justify-center">
-                                    <svg className="w-6 h-6 text-white drop-shadow-lg" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                    </svg>
-                                </div>
-                            )}
-                        </button>
-                    ))}
-                </div>
-                <div className="flex items-center gap-2 text-xs md:text-sm text-slate-700 dark:text-slate-300">
-                    <div className="w-5 h-5 md:w-6 md:h-6 rounded border border-slate-300 dark:border-slate-600" style={{ backgroundColor: selectedColor }} />
-                    <span>Selected: {selectedColor}</span>
-                </div>
-            </Card>
+      {/* Sleeve Design */}
+      <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+        <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">
+          Sleeve Design
+        </h3>
+        {!selectedNeck ? (
+          <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
+            <p className="mb-2 text-sm md:text-base">Please select a neck design first</p>
+          </div>
+        ) : availableSleeves.length === 0 ? (
+          <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
+            <p className="mb-2 text-sm md:text-base">Loading available sleeves...</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-2 md:gap-3">
+            {availableSleeves.map((sleeve) => (
+              <button
+                key={sleeve}
+                onClick={() => {
+                  setSelectedSleeve(sleeve);
+                  // Reset skirt selection
+                  setSelectedSkirt(null);
+                }}
+                className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
+                  selectedSleeve === sleeve
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                    : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                }`}
+              >
+                {sleeve}
+              </button>
+            ))}
+          </div>
+        )}
+      </Card>
 
-            {/* Pattern Selection */}
-            <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-                <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">Pattern</h3>
-                <TextureSelector
-                    currentTexture={config.body.texture}
-                    onTextureSelect={(texture) => {
-                        console.log('Texture selected:', texture);
-                        onChange({
-                            ...config,
-                            body: { ...config.body, texture },
-                        });
-                    }}
-                />
-            </Card>
+      {/* Skirt Design (only for dress or co-ord with skirt) */}
+      {(garmentType === 'dress' || coordBottom === 'skirt') && (
+        <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+          <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">
+            Skirt Design
+          </h3>
+          {!selectedNeck || !selectedSleeve ? (
+            <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
+              <p className="mb-2 text-sm md:text-base">
+                Please select neck and sleeve designs first
+              </p>
+            </div>
+          ) : availableSkirts.length === 0 ? (
+            <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
+              <p className="mb-2 text-sm md:text-base">Loading available skirts...</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2 md:gap-3">
+              {availableSkirts.map((skirt) => (
+                <button
+                  key={skirt}
+                  onClick={() => {
+                    setSelectedSkirt(skirt);
+                    updateModel(selectedNeck, selectedSleeve, skirt);
+                  }}
+                  className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
+                    selectedSkirt === skirt
+                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                      : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                  }`}
+                >
+                  {skirt}
+                </button>
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
+    </div>
+  );
 
-            {/* Add Pockets Option */}
-            <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-                <div className="flex items-center space-x-3">
-                    <Checkbox
-                        id="add-pockets"
-                        checked={config.addPocket}
-                        onCheckedChange={(checked) => {
-                            onChange({
-                                ...config,
-                                addPocket: checked as boolean,
-                            });
-                        }}
+  const renderStep2Customize = () => (
+    <div className="space-y-3 md:space-y-6">
+      {/* Color Selection */}
+      <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+        <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">
+          Color
+        </h3>
+        <div className="grid grid-cols-6 gap-1.5 md:gap-2 mb-3 md:mb-4">
+          {COLORS.map((color, index) => (
+            <button
+              key={`${color}-${index}`}
+              onClick={() => {
+                setSelectedColor(color);
+                onChange({
+                  ...config,
+                  body: { ...config.body, color },
+                  sleeves: { ...config.sleeves, color },
+                  neckTrim: { ...config.neckTrim, color },
+                });
+              }}
+              className={`w-full aspect-square rounded-lg border-2 transition-all ${
+                selectedColor === color
+                  ? 'border-white scale-110'
+                  : 'border-slate-600 hover:scale-105'
+              }`}
+              style={{ backgroundColor: color }}
+            >
+              {selectedColor === color && (
+                <div className="w-full h-full flex items-center justify-center">
+                  <svg
+                    className="w-6 h-6 text-white drop-shadow-lg"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clipRule="evenodd"
                     />
-                    <label
-                        htmlFor="add-pockets"
-                        className="text-sm md:text-base font-medium text-slate-900 dark:text-white cursor-pointer"
-                    >
-                        Add Pockets
-                    </label>
+                  </svg>
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 ml-7">
-                    Include functional pockets in your garment (+5 AED)
-                </p>
-            </Card>
-
-            {/* Additional Requirements */}
-            <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-                <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">Additional Requirements</h3>
-                <Textarea
-                    value={additionalNotes}
-                    onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setAdditionalNotes(e.target.value)}
-                    placeholder="Enter any special requirements or notes..."
-                    className="bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400 min-h-[100px] md:min-h-[120px] text-sm"
-                />
-            </Card>
+              )}
+            </button>
+          ))}
         </div>
-    );
-
-    const renderStep3Size = () => (
-        <div className="space-y-3 md:space-y-6">
-            <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-                <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">Size Selection</h3>
-
-                <div className="flex gap-2 mb-4 md:mb-6">
-                    <button
-                        onClick={() => setSizeMode('standard')}
-                        className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${sizeMode === 'standard'
-                            ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
-                            : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
-                            }`}
-                    >
-                        Standard Sizes
-                    </button>
-                    <button
-                        onClick={() => setSizeMode('custom')}
-                        className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${sizeMode === 'custom'
-                            ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
-                            : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
-                            }`}
-                    >
-                        Custom Measurements
-                    </button>
-                </div>
-
-                {sizeMode === 'standard' ? (
-                    <div className="grid grid-cols-2 gap-2 md:gap-3">
-                        <div className="col-span-2 flex justify-end mb-2">
-                            <SizeChart />
-                        </div>
-                        {STANDARD_SIZES.map((size) => (
-                            <button
-                                key={size}
-                                onClick={() => setSelectedSize(size)}
-                                className={`p-3 md:p-4 rounded-lg border transition-all ${selectedSize === size
-                                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                                    : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                                    }`}
-                            >
-                                <div className="text-xl md:text-2xl font-bold mb-1 md:mb-2">{size}</div>
-                                <div className="text-[10px] md:text-xs space-y-0.5 md:space-y-1">
-                                    <div>Bust: {SIZE_CHART[size as keyof typeof SIZE_CHART].bust}</div>
-                                    <div>Waist: {SIZE_CHART[size as keyof typeof SIZE_CHART].waist}</div>
-                                    <div>Hips: {SIZE_CHART[size as keyof typeof SIZE_CHART].hips}</div>
-                                </div>
-                            </button>
-                        ))}
-                    </div>
-                ) : (
-                    <TooltipProvider>
-                        <div className="space-y-3 md:space-y-4">
-                            {Object.entries({
-                                'Bust/Chest': { key: 'bust', tooltip: 'Measure around the fullest part of your chest' },
-                                'Waist': { key: 'waist', tooltip: 'Measure around your natural waistline' },
-                                'Hips': { key: 'hips', tooltip: 'Measure around the fullest part of your hips' },
-                                'Shoulder Width': { key: 'shoulder', tooltip: 'Measure from shoulder point to shoulder point across the back' },
-                                'Arm Length': { key: 'armLength', tooltip: 'Measure from shoulder to wrist with arm slightly bent' },
-                                'Garment Length': { key: 'garmentLength', tooltip: 'Measure from shoulder to desired hem length' },
-                            }).map(([label, { key, tooltip }]) => (
-                                <div key={key}>
-                                    <label className="flex items-center gap-1.5 md:gap-2 text-xs md:text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 md:mb-2">
-                                        {label}
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <Info className="w-3 h-3 md:w-4 md:h-4 text-slate-500 dark:text-slate-400 cursor-help hover:text-purple-400 transition-colors" />
-                                            </TooltipTrigger>
-                                            <TooltipContent side="top" className="max-w-xs">
-                                                <p>{tooltip}</p>
-                                            </TooltipContent>
-                                        </Tooltip>
-                                    </label>
-                                    <div className="flex gap-2">
-                                        <Input
-                                            type="number"
-                                            value={customMeasurements[key as keyof typeof customMeasurements]}
-                                            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                                                setCustomMeasurements({
-                                                    ...customMeasurements,
-                                                    [key]: e.target.value,
-                                                })
-                                            }
-                                            placeholder="0"
-                                            className="bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm h-9 md:h-10"
-                                        />
-                                        <span className="flex items-center text-slate-600 dark:text-slate-400 text-xs md:text-sm px-2 md:px-3">inches</span>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </TooltipProvider>
-                )}
-            </Card>
+        <div className="flex items-center gap-2 text-xs md:text-sm text-slate-700 dark:text-slate-300">
+          <div
+            className="w-5 h-5 md:w-6 md:h-6 rounded border border-slate-300 dark:border-slate-600"
+            style={{ backgroundColor: selectedColor }}
+          />
+          <span>Selected: {selectedColor}</span>
         </div>
-    );
+      </Card>
 
-    const calculatePrice = () => {
-        let price = 50; // Base price
-        if (selectedSleeve) price += 15;
-        if (selectedSkirt) price += 10;
-        if (config.addPocket) price += 5;
-        return price;
-    };
+      {/* Pattern Selection */}
+      <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+        <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">
+          Pattern
+        </h3>
+        <TextureSelector
+          currentTexture={config.body.texture}
+          onTextureSelect={(texture) => {
+            console.log('Texture selected:', texture);
+            onChange({
+              ...config,
+              body: { ...config.body, texture },
+            });
+          }}
+        />
+      </Card>
 
-    return (
-        <div className="w-full md:w-[420px] lg:w-[450px] h-full bg-white dark:bg-black flex flex-col flex-shrink-0 md:border-r border-slate-200 dark:border-slate-800">
-            {/* Header - Hidden on mobile sheet, visible on desktop */}
-            {!isMobileSheet && (
-                <div className="flex-shrink-0 p-3 md:p-6 border-b border-slate-200 dark:border-slate-800">
-                    {onBack && (
-                        <Button
-                            variant="ghost"
-                            onClick={onBack}
-                            className="mb-2 md:mb-3 -ml-2 h-8 md:h-10"
-                            size="sm"
-                        >
-                            <ArrowLeft className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
-                            <span className="text-xs md:text-sm">Back</span>
-                        </Button>
-                    )}
-                    <h1 className="text-lg md:text-2xl font-bold text-slate-900 dark:text-white mb-2 md:mb-4">{title}</h1>
-                    {renderStepIndicator()}
+      {/* Add Pockets Option */}
+      <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+        <div className="flex items-center space-x-3">
+          <Checkbox
+            id="add-pockets"
+            checked={config.addPocket}
+            onCheckedChange={(checked) => {
+              onChange({
+                ...config,
+                addPocket: checked as boolean,
+              });
+            }}
+          />
+          <label
+            htmlFor="add-pockets"
+            className="text-sm md:text-base font-medium text-slate-900 dark:text-white cursor-pointer"
+          >
+            Add Pockets
+          </label>
+        </div>
+        <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 ml-7">
+          Include functional pockets in your garment (+5 AED)
+        </p>
+      </Card>
+
+      {/* Additional Requirements */}
+      <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+        <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">
+          Additional Requirements
+        </h3>
+        <Textarea
+          value={additionalNotes}
+          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+            setAdditionalNotes(e.target.value)
+          }
+          placeholder="Enter any special requirements or notes..."
+          className="bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400 min-h-[100px] md:min-h-[120px] text-sm"
+        />
+      </Card>
+    </div>
+  );
+
+  const renderStep3Size = () => (
+    <div className="space-y-3 md:space-y-6">
+      <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+        <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">
+          Size Selection
+        </h3>
+
+        <div className="flex gap-2 mb-4 md:mb-6">
+          <button
+            onClick={() => setSizeMode('standard')}
+            className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${
+              sizeMode === 'standard'
+                ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
+                : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
+            }`}
+          >
+            Standard Sizes
+          </button>
+          <button
+            onClick={() => setSizeMode('custom')}
+            className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${
+              sizeMode === 'custom'
+                ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
+                : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
+            }`}
+          >
+            Custom Measurements
+          </button>
+        </div>
+
+        {sizeMode === 'standard' ? (
+          <div className="grid grid-cols-2 gap-2 md:gap-3">
+            <div className="col-span-2 flex justify-end mb-2">
+              <SizeChart />
+            </div>
+            {STANDARD_SIZES.map((size) => (
+              <button
+                key={size}
+                onClick={() => setSelectedSize(size)}
+                className={`p-3 md:p-4 rounded-lg border transition-all ${
+                  selectedSize === size
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                    : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                }`}
+              >
+                <div className="text-xl md:text-2xl font-bold mb-1 md:mb-2">{size}</div>
+                <div className="text-[10px] md:text-xs space-y-0.5 md:space-y-1">
+                  <div>Bust: {SIZE_CHART[size as keyof typeof SIZE_CHART].bust}</div>
+                  <div>Waist: {SIZE_CHART[size as keyof typeof SIZE_CHART].waist}</div>
+                  <div>Hips: {SIZE_CHART[size as keyof typeof SIZE_CHART].hips}</div>
                 </div>
-            )}
-
-            {/* Content - Scrollable area that takes remaining space */}
-            <div className="flex-1 overflow-y-auto min-h-0 overscroll-contain">
-                <div className="p-3 md:p-6">
-                    {currentStep === 1 && renderStep1Design()}
-                    {currentStep === 2 && renderStep2Customize()}
-                    {currentStep === 3 && renderStep3Size()}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <TooltipProvider>
+            <div className="space-y-3 md:space-y-4">
+              {Object.entries({
+                'Bust/Chest': {
+                  key: 'bust',
+                  tooltip: 'Measure around the fullest part of your chest',
+                },
+                Waist: { key: 'waist', tooltip: 'Measure around your natural waistline' },
+                Hips: { key: 'hips', tooltip: 'Measure around the fullest part of your hips' },
+                'Shoulder Width': {
+                  key: 'shoulder',
+                  tooltip: 'Measure from shoulder point to shoulder point across the back',
+                },
+                'Arm Length': {
+                  key: 'armLength',
+                  tooltip: 'Measure from shoulder to wrist with arm slightly bent',
+                },
+                'Garment Length': {
+                  key: 'garmentLength',
+                  tooltip: 'Measure from shoulder to desired hem length',
+                },
+              }).map(([label, { key, tooltip }]) => (
+                <div key={key}>
+                  <label className="flex items-center gap-1.5 md:gap-2 text-xs md:text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 md:mb-2">
+                    {label}
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Info className="w-3 h-3 md:w-4 md:h-4 text-slate-500 dark:text-slate-400 cursor-help hover:text-purple-400 transition-colors" />
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="max-w-xs">
+                        <p>{tooltip}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </label>
+                  <div className="flex gap-2">
+                    <Input
+                      type="number"
+                      value={customMeasurements[key as keyof typeof customMeasurements]}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        setCustomMeasurements({
+                          ...customMeasurements,
+                          [key]: e.target.value,
+                        })
+                      }
+                      placeholder="0"
+                      className="bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm h-9 md:h-10"
+                    />
+                    <span className="flex items-center text-slate-600 dark:text-slate-400 text-xs md:text-sm px-2 md:px-3">
+                      inches
+                    </span>
+                  </div>
                 </div>
+              ))}
+            </div>
+          </TooltipProvider>
+        )}
+      </Card>
+    </div>
+  );
+
+  const calculatePrice = () => {
+    let price = 50; // Base price
+    if (selectedSleeve) price += 15;
+    if (selectedSkirt) price += 10;
+    if (config.addPocket) price += 5;
+    return price;
+  };
+
+  return (
+    <div className="w-full md:w-[420px] lg:w-[450px] h-full bg-white dark:bg-black flex flex-col flex-shrink-0 md:border-r border-slate-200 dark:border-slate-800">
+      {/* Header - Hidden on mobile sheet, visible on desktop */}
+      {!isMobileSheet && (
+        <div className="flex-shrink-0 p-3 md:p-6 border-b border-slate-200 dark:border-slate-800">
+          {onBack && (
+            <Button
+              variant="ghost"
+              onClick={onBack}
+              className="mb-2 md:mb-3 -ml-2 h-8 md:h-10"
+              size="sm"
+            >
+              <ArrowLeft className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+              <span className="text-xs md:text-sm">Back</span>
+            </Button>
+          )}
+          <h1 className="text-lg md:text-2xl font-bold text-slate-900 dark:text-white mb-2 md:mb-4">
+            {title}
+          </h1>
+          {renderStepIndicator()}
+        </div>
+      )}
+
+      {/* Content - Scrollable area that takes remaining space */}
+      <div className="flex-1 overflow-y-auto min-h-0 overscroll-contain">
+        <div className="p-3 md:p-6">
+          {currentStep === 1 && renderStep1Design()}
+          {currentStep === 2 && renderStep2Customize()}
+          {currentStep === 3 && renderStep3Size()}
+        </div>
+      </div>
+
+      {/* Footer - Hidden on mobile sheet, visible on desktop */}
+      {!isMobileSheet && (
+        <div className="flex-shrink-0 p-3 md:p-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-black">
+          <div className="flex items-center justify-between gap-2">
+            <Button
+              variant="outline"
+              onClick={handlePrevious}
+              disabled={currentStep === 1}
+              size="sm"
+            >
+              <ArrowLeft className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+              <span className="text-xs md:text-sm">Back</span>
+            </Button>
+
+            <div className="text-base md:text-2xl font-bold text-purple-400 flex-shrink-0">
+              {calculatePrice()} AED
             </div>
 
-            {/* Footer - Hidden on mobile sheet, visible on desktop */}
-            {!isMobileSheet && (
-                <div className="flex-shrink-0 p-3 md:p-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-black">
-                    <div className="flex items-center justify-between gap-2">
-                        <Button
-                            variant="outline"
-                            onClick={handlePrevious}
-                            disabled={currentStep === 1}
-                            size="sm"
-                        >
-                            <ArrowLeft className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
-                            <span className="text-xs md:text-sm">Back</span>
-                        </Button>
-
-                        <div className="text-base md:text-2xl font-bold text-purple-400 flex-shrink-0">
-                            {calculatePrice()} AED
-                        </div>
-
-                        <Button
-                            onClick={handleNext}
-                            disabled={currentStep === 3}
-                            className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white flex-shrink-0 h-9 md:h-10 px-3 md:px-4"
-                            size="sm"
-                        >
-                            <span className="text-xs md:text-sm">Next</span>
-                            <ArrowRight className="w-3 h-3 md:w-4 md:h-4 ml-1 md:ml-2" />
-                        </Button>
-                    </div>
-                </div>
-            )}
+            <Button
+              onClick={handleNext}
+              disabled={currentStep === 3}
+              className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white flex-shrink-0 h-9 md:h-10 px-3 md:px-4"
+              size="sm"
+            >
+              <span className="text-xs md:text-sm">Next</span>
+              <ArrowRight className="w-3 h-3 md:w-4 md:h-4 ml-1 md:ml-2" />
+            </Button>
+          </div>
         </div>
-    );
+      )}
+    </div>
+  );
 }

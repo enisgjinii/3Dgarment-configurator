@@ -1,10 +1,19 @@
-"use client"
+'use client';
 
-import * as React from "react"
-import Link from "next/link"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { BarChart3, TrendingUp, Package, Palette, Settings, Users, BookOpen, Activity } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import * as React from 'react';
+import Link from 'next/link';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  BarChart3,
+  TrendingUp,
+  Package,
+  Palette,
+  Settings,
+  Users,
+  BookOpen,
+  Activity,
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 export default function DashboardPage() {
   // Mock dynamic data - in a real app, this would come from an API
@@ -13,67 +22,65 @@ export default function DashboardPage() {
     activePatterns: 156,
     configurations: 2847,
     activeUsers: 1284,
-  })
+  });
 
   const [recentActivity] = React.useState([
     {
       id: 1,
-      type: "model",
-      title: "New model uploaded",
-      time: "2 minutes ago",
+      type: 'model',
+      title: 'New model uploaded',
+      time: '2 minutes ago',
       icon: Package,
     },
     {
       id: 2,
-      type: "pattern",
-      title: "Pattern updated",
-      time: "1 hour ago",
+      type: 'pattern',
+      title: 'Pattern updated',
+      time: '1 hour ago',
       icon: Palette,
     },
     {
       id: 3,
-      type: "config",
-      title: "Configuration saved",
-      time: "3 hours ago",
+      type: 'config',
+      title: 'Configuration saved',
+      time: '3 hours ago',
       icon: Settings,
     },
     {
       id: 4,
-      type: "user",
-      title: "New user registered",
-      time: "5 hours ago",
+      type: 'user',
+      title: 'New user registered',
+      time: '5 hours ago',
       icon: Users,
     },
-  ])
+  ]);
 
   const [systemStatus] = React.useState([
-    { name: "Database", status: "operational", color: "text-green-600" },
-    { name: "Storage", status: "operational", color: "text-green-600" },
-    { name: "API", status: "operational", color: "text-green-600" },
-    { name: "CDN", status: "warning", color: "text-yellow-600" },
-  ])
+    { name: 'Database', status: 'operational', color: 'text-green-600' },
+    { name: 'Storage', status: 'operational', color: 'text-green-600' },
+    { name: 'API', status: 'operational', color: 'text-green-600' },
+    { name: 'CDN', status: 'warning', color: 'text-yellow-600' },
+  ]);
 
   // Simulate real-time updates
   React.useEffect(() => {
     const interval = setInterval(() => {
-      setStats(prev => ({
+      setStats((prev) => ({
         ...prev,
         configurations: prev.configurations + Math.floor(Math.random() * 3),
         activeUsers: prev.activeUsers + Math.floor(Math.random() * 2),
-      }))
-    }, 30000) // Update every 30 seconds
+      }));
+    }, 30000); // Update every 30 seconds
 
-    return () => clearInterval(interval)
-  }, [])
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="space-y-2">
           <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
-          <p className="text-muted-foreground">
-            Overview of your 3D Garment Configurator system
-          </p>
+          <p className="text-muted-foreground">Overview of your 3D Garment Configurator system</p>
         </div>
         <Badge variant="secondary" className="flex items-center gap-2">
           <Activity className="h-3 w-3" />
@@ -153,7 +160,7 @@ export default function DashboardPage() {
           <CardContent>
             <div className="space-y-4">
               {recentActivity.map((activity) => {
-                const Icon = activity.icon
+                const Icon = activity.icon;
                 return (
                   <div key={activity.id} className="flex items-start gap-4">
                     <div className="rounded-full bg-primary/10 p-2">
@@ -164,7 +171,7 @@ export default function DashboardPage() {
                       <p className="text-xs text-muted-foreground">{activity.time}</p>
                     </div>
                   </div>
-                )
+                );
               })}
             </div>
           </CardContent>
@@ -180,7 +187,10 @@ export default function DashboardPage() {
               {systemStatus.map((service) => (
                 <div key={service.name} className="flex items-center justify-between">
                   <span className="text-sm">{service.name}</span>
-                  <Badge variant={service.status === "operational" ? "default" : "secondary"} className={service.color}>
+                  <Badge
+                    variant={service.status === 'operational' ? 'default' : 'secondary'}
+                    className={service.color}
+                  >
                     {service.status}
                   </Badge>
                 </div>
@@ -237,13 +247,11 @@ export default function DashboardPage() {
             >
               <BookOpen className="h-10 w-10 mb-2 text-muted-foreground" />
               <h3 className="font-semibold">Documentation</h3>
-              <p className="text-xs text-muted-foreground text-center mt-1">
-                Read the admin guide
-              </p>
+              <p className="text-xs text-muted-foreground text-center mt-1">Read the admin guide</p>
             </Link>
           </div>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

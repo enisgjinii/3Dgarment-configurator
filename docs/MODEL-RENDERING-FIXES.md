@@ -23,6 +23,7 @@ Some 3D garment models were showing body parts (skin, eyes, etc.) bleeding throu
 ### 2. Enhanced Body Part Detection
 
 Extended the body part detection patterns to include:
+
 - Basic anatomy: `neck`, `chest`, `arm`, `hand`, `finger`, `leg`, `foot`, `toe`
 - Joints: `shoulder`, `hip`, `elbow`, `knee`, `ankle`, `wrist`
 - Detailed anatomy: `spine`, `pelvis`, `ribcage`, `skull`, `jaw`, `chin`
@@ -38,6 +39,7 @@ Extended the body part detection patterns to include:
 ### 4. Automatic Model Fixing (`lib/model-utils.ts`)
 
 Created a comprehensive utility that automatically:
+
 - Detects body vs. garment meshes based on naming patterns
 - Fixes transparency settings appropriately for each mesh type
 - Sets correct render orders
@@ -48,6 +50,7 @@ Created a comprehensive utility that automatically:
 ### 5. Debug and Diagnostics
 
 Added development-mode logging that shows:
+
 - All mesh names in each model
 - Material issues detected
 - Fixes applied automatically
@@ -65,14 +68,17 @@ testModelFixes(modelObject, 'model-name');
 ## Model-Specific Considerations
 
 ### Models with Complex Geometry
+
 - Ruffles, flounces, and flowing elements automatically get double-sided rendering
 - Cape and cowl elements are detected and handled appropriately
 
 ### Models with Transparency
+
 - Sheer or transparent garment elements maintain transparency while preventing body bleed-through
 - Alpha testing prevents transparent pixels from interfering with depth
 
 ### Models with Unusual Naming
+
 - The system falls back to pattern matching if explicit panel names aren't available
 - Unknown meshes are logged for manual review
 
@@ -88,6 +94,7 @@ To test the fixes:
 ## Performance Impact
 
 The fixes have minimal performance impact:
+
 - Applied once when models load
 - No runtime overhead during rendering
 - Diagnostic logging only in development mode

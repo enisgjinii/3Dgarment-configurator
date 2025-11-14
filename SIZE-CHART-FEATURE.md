@@ -1,6 +1,7 @@
 # Size Chart Feature
 
 ## Overview
+
 Added a size chart dialog that displays the "Stitch Women Size Chart" for users to reference when selecting their garment size.
 
 ## Implementation
@@ -27,6 +28,7 @@ Added a size chart dialog that displays the "Stitch Women Size Chart" for users 
 ## User Experience
 
 ### How it Works:
+
 1. User navigates to **Step 3: Size & Fit**
 2. In the **Standard sizes** tab, they see a "Size Chart" button next to the size label
 3. Clicking the button opens a modal dialog with the size chart image
@@ -34,6 +36,7 @@ Added a size chart dialog that displays the "Stitch Women Size Chart" for users 
 5. Dialog can be closed by clicking the X button or clicking outside
 
 ### Features:
+
 - ✅ Clean, accessible dialog with proper ARIA labels
 - ✅ Mobile-responsive (dialog adjusts to screen size)
 - ✅ Scrollable content for large images
@@ -43,6 +46,7 @@ Added a size chart dialog that displays the "Stitch Women Size Chart" for users 
 ## Future Enhancements
 
 Consider adding:
+
 - Multiple size charts for different garment types (men's, children's, etc.)
 - Interactive size calculator based on measurements
 - Unit conversion (inches/cm toggle)
@@ -52,16 +56,19 @@ Consider adding:
 ## Technical Details
 
 ### Dependencies:
+
 - `@radix-ui/react-dialog` (already installed)
 - `lucide-react` (already installed)
 
 ### Image Format:
+
 - Original: PDF
 - Converted: PNG (57KB)
 - Resolution: 300 DPI for print quality
 - Background: White (alpha removed)
 
 ### Conversion Command Used:
+
 ```bash
 sips -s format png "Stitch Women Size Chart.pdf" --out "public/size-chart.png"
 ```

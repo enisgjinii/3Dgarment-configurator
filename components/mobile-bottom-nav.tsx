@@ -18,7 +18,12 @@ const steps = [
   { n: 3, label: 'Size', icon: Image },
 ];
 
-export function MobileBottomNav({ currentStep, onStepChange, onToggleSheet, isSheetOpen }: MobileBottomNavProps) {
+export function MobileBottomNav({
+  currentStep,
+  onStepChange,
+  onToggleSheet,
+  isSheetOpen,
+}: MobileBottomNavProps) {
   return (
     <div className="fixed bottom-0 left-0 right-0 bg-background border-t border-border md:hidden z-50">
       <div className="flex items-center justify-around py-2 px-4">
@@ -29,7 +34,7 @@ export function MobileBottomNav({ currentStep, onStepChange, onToggleSheet, isSh
             size="sm"
             className={cn(
               'flex flex-col items-center gap-1 h-auto py-2 px-3',
-              currentStep === n && 'bg-primary text-primary-foreground'
+              currentStep === n && 'bg-primary text-primary-foreground',
             )}
             onClick={() => onStepChange(n)}
           >
@@ -37,7 +42,7 @@ export function MobileBottomNav({ currentStep, onStepChange, onToggleSheet, isSh
             <span className="text-xs">{label}</span>
           </Button>
         ))}
-        
+
         {/* Theme Toggle Button */}
         <div className="flex flex-col items-center gap-1 h-auto py-2 px-3">
           <ThemeToggle />

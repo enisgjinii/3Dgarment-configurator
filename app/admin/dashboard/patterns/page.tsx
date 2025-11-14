@@ -1,80 +1,98 @@
-'use client'
+'use client';
 
-import * as React from "react"
-import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Palette, Search, RefreshCw, Image as ImageIcon, Plus, Eye } from 'lucide-react'
+import * as React from 'react';
+import { createClient } from '@/lib/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Palette, Search, RefreshCw, Image as ImageIcon, Plus, Eye } from 'lucide-react';
+import { Pagination } from '@/components/ui/pagination';
 
 interface DesignPattern {
-  id: string
-  name: string
-  category: string
-  texture_url: string
-  thumbnail_url: string | null
-  is_active: boolean
-  created_at: string
-  updated_at: string
+  id: string;
+  name: string;
+  category: string;
+  texture_url: string;
+  thumbnail_url: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
-const PATTERN_CATEGORIES = [
-  'fabric',
-  'print',
-  'embroidery',
-  'solid',
-  'gradient',
-  'pattern'
-]
+const PATTERN_CATEGORIES = ['fabric', 'print', 'embroidery', 'solid', 'gradient', 'pattern'];
 
 export default function PatternsPage() {
-  const [patterns, setPatterns] = React.useState<DesignPattern[]>([])
-  const [loading, setLoading] = React.useState(true)
-  const [searchTerm, setSearchTerm] = React.useState('')
-  const [selectedCategory, setSelectedCategory] = React.useState<string>('all')
-  const [error, setError] = React.useState<string | null>(null)
-  const [success, setSuccess] = React.useState<string | null>(null)
-  const supabase = createClient()
+  const [patterns, setPatterns] = React.useState<DesignPattern[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const [searchTerm, setSearchTerm] = React.useState('');
+  const [selectedCategory, setSelectedCategory] = React.useState<string>('all');
+  const [error, setError] = React.useState<string | null>(null);
+  const [success, setSuccess] = React.useState<string | null>(null);
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(25);
+  const supabase = createClient();
 
   React.useEffect(() => {
-    fetchPatterns()
-  }, [])
+    fetchPatterns();
+  }, []);
 
   const fetchPatterns = async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
 
     try {
       const { data, error } = await supabase
         .from('design_patterns')
         .select('*')
-        .order('created_at', { ascending: false })
+        .order('created_at', { ascending: false });
 
-      if (error) throw error
-      setPatterns(data || [])
+      if (error) throw error;
+      setPatterns(data || []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch patterns')
+      setError(err instanceof Error ? err.message : 'Failed to fetch patterns');
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
-  const filteredPatterns = patterns.filter(pattern => {
-    const matchesSearch = pattern.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         pattern.category.toLowerCase().includes(searchTerm.toLowerCase())
-    const matchesCategory = selectedCategory === 'all' || pattern.category === selectedCategory
-    return matchesSearch && matchesCategory
-  })
+  const filteredPatterns = patterns.filter((pattern) => {
+    const matchesSearch =
+      pattern.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      pattern.category.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = selectedCategory === 'all' || pattern.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  // Pagination logic
+  const totalItems = filteredPatterns.length;
+  const totalPages = Math.ceil(totalItems / pageSize);
+  const startIndex = (currentPage - 1) * pageSize;
+  const endIndex = startIndex + pageSize;
+  const paginatedPatterns = filteredPatterns.slice(startIndex, endIndex);
+
+  // Reset to first page when search or category changes
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, selectedCategory]);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
+
+  const handlePageSizeChange = (newPageSize: number) => {
+    setPageSize(newPageSize);
+    setCurrentPage(1); // Reset to first page when page size changes
+  };
 
   const stats = React.useMemo(() => {
-    const total = patterns.length
-    const active = patterns.filter(p => p.is_active).length
-    const categories = [...new Set(patterns.map(p => p.category))].length
+    const total = patterns.length;
+    const active = patterns.filter((p) => p.is_active).length;
+    const categories = [...new Set(patterns.map((p) => p.category))].length;
 
-    return { total, active, categories }
-  }, [patterns])
+    return { total, active, categories };
+  }, [patterns]);
 
   return (
     <div className="space-y-6">
@@ -106,9 +124,7 @@ export default function PatternsPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.total}</div>
-            <p className="text-xs text-muted-foreground">
-              {stats.active} active
-            </p>
+            <p className="text-xs text-muted-foreground">{stats.active} active</p>
           </CardContent>
         </Card>
 
@@ -119,9 +135,7 @@ export default function PatternsPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.categories}</div>
-            <p className="text-xs text-muted-foreground">
-              Pattern types
-            </p>
+            <p className="text-xs text-muted-foreground">Pattern types</p>
           </CardContent>
         </Card>
 
@@ -132,9 +146,7 @@ export default function PatternsPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.active}</div>
-            <p className="text-xs text-muted-foreground">
-              Currently available
-            </p>
+            <p className="text-xs text-muted-foreground">Currently available</p>
           </CardContent>
         </Card>
       </div>
@@ -158,7 +170,7 @@ export default function PatternsPage() {
             className="px-3 py-2 border border-input bg-background rounded-md text-sm"
           >
             <option value="all">All Categories</option>
-            {PATTERN_CATEGORIES.map(category => (
+            {PATTERN_CATEGORIES.map((category) => (
               <option key={category} value={category}>
                 {category.charAt(0).toUpperCase() + category.slice(1)}
               </option>
@@ -195,18 +207,16 @@ export default function PatternsPage() {
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredPatterns.map((pattern) => (
+          {paginatedPatterns.map((pattern) => (
             <Card key={pattern.id} className="transition-all hover:shadow-md">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-lg truncate">{pattern.name}</CardTitle>
-                  <Badge variant={pattern.is_active ? "default" : "secondary"}>
-                    {pattern.is_active ? "Active" : "Inactive"}
+                  <Badge variant={pattern.is_active ? 'default' : 'secondary'}>
+                    {pattern.is_active ? 'Active' : 'Inactive'}
                   </Badge>
                 </div>
-                <CardDescription>
-                  Category: {pattern.category}
-                </CardDescription>
+                <CardDescription>Category: {pattern.category}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
@@ -233,16 +243,15 @@ export default function PatternsPage() {
         </div>
       )}
 
-      {filteredPatterns.length === 0 && !loading && (
+      {paginatedPatterns.length === 0 && !loading && (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Palette className="h-12 w-12 text-muted-foreground mb-4" />
             <h3 className="text-lg font-semibold mb-2">No patterns found</h3>
             <p className="text-muted-foreground text-center mb-4">
               {searchTerm || selectedCategory !== 'all'
-                ? "Try adjusting your search or filter criteria"
-                : "Get started by adding your first design pattern"
-              }
+                ? 'Try adjusting your search or filter criteria'
+                : 'Get started by adding your first design pattern'}
             </p>
             <Button>
               <Plus className="h-4 w-4 mr-2" />
@@ -251,6 +260,18 @@ export default function PatternsPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* Pagination */}
+      {!loading && totalItems > 0 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
+        />
+      )}
     </div>
-  )
+  );
 }

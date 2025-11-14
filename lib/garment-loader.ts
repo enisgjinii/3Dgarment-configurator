@@ -6,9 +6,13 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 function rendererCapabilitiesMaxAnisotropy(): number | null {
   try {
     const canvas = document.createElement('canvas');
-    const gl = (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')) as WebGLRenderingContext | null;
+    const gl = (canvas.getContext('webgl') ||
+      canvas.getContext('experimental-webgl')) as WebGLRenderingContext | null;
     if (!gl) return null;
-    const ext = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('MOZ_EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+    const ext =
+      gl.getExtension('EXT_texture_filter_anisotropic') ||
+      gl.getExtension('MOZ_EXT_texture_filter_anisotropic') ||
+      gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
     if (!ext) return null;
     const max = gl.getParameter((ext as any).MAX_TEXTURE_MAX_ANISOTROPY_EXT as number) as number;
     return max || null;
@@ -66,7 +70,10 @@ export function getTextureLoader(): THREE.TextureLoader {
   return textureLoader;
 }
 
-export async function loadGarmentModel(url: string, options: LoadOptions = {}): Promise<THREE.Group> {
+export async function loadGarmentModel(
+  url: string,
+  options: LoadOptions = {},
+): Promise<THREE.Group> {
   const loader = getGLTFLoader();
 
   return new Promise((resolve, reject) => {
@@ -111,7 +118,10 @@ export async function loadGarmentModel(url: string, options: LoadOptions = {}): 
               // side, depthTest/depthWrite, or alpha settings.
               if (options.forceDoubleSide) {
                 material.side = THREE.DoubleSide;
-              } else if (Array.isArray(options.doubleSideMeshNames) && options.doubleSideMeshNames.includes(child.name)) {
+              } else if (
+                Array.isArray(options.doubleSideMeshNames) &&
+                options.doubleSideMeshNames.includes(child.name)
+              ) {
                 material.side = THREE.DoubleSide;
               }
 
@@ -123,9 +133,13 @@ export async function loadGarmentModel(url: string, options: LoadOptions = {}): 
                 // Modern three uses colorSpace; fall back to encoding for older versions
                 try {
                   if ((THREE as any).SRGBColorSpace !== undefined) {
-                    aTex.colorSpace = isColor ? (THREE as any).SRGBColorSpace : (THREE as any).LinearSRGBColorSpace;
+                    aTex.colorSpace = isColor
+                      ? (THREE as any).SRGBColorSpace
+                      : (THREE as any).LinearSRGBColorSpace;
                   } else if ((THREE as any).sRGBEncoding !== undefined) {
-                    aTex.encoding = isColor ? (THREE as any).sRGBEncoding : (THREE as any).LinearEncoding;
+                    aTex.encoding = isColor
+                      ? (THREE as any).sRGBEncoding
+                      : (THREE as any).LinearEncoding;
                   }
                 } catch (e) {
                   // ignore if properties are not present
@@ -151,8 +165,10 @@ export async function loadGarmentModel(url: string, options: LoadOptions = {}): 
               // Albedo / base color
               if ((material as any).map) setTextureProps((material as any).map, true);
               if ((material as any).normalMap) setTextureProps((material as any).normalMap, false);
-              if ((material as any).roughnessMap) setTextureProps((material as any).roughnessMap, false);
-              if ((material as any).metalnessMap) setTextureProps((material as any).metalnessMap, false);
+              if ((material as any).roughnessMap)
+                setTextureProps((material as any).roughnessMap, false);
+              if ((material as any).metalnessMap)
+                setTextureProps((material as any).metalnessMap, false);
               if ((material as any).aoMap) setTextureProps((material as any).aoMap, false);
 
               material.needsUpdate = true;
@@ -195,7 +211,9 @@ export function getModelDiagnostics(model: THREE.Group): MeshDiagnostic[] {
 
       const hasNormals = !!geom.attributes.normal;
 
-      const mats: THREE.Material[] = Array.isArray(child.material) ? (child.material as THREE.Material[]) : [child.material as THREE.Material];
+      const mats: THREE.Material[] = Array.isArray(child.material)
+        ? (child.material as THREE.Material[])
+        : [child.material as THREE.Material];
       const materialSides = mats.map((m) => (m as THREE.MeshStandardMaterial).side || 0);
 
       out.push({
@@ -225,7 +243,9 @@ export function applyPanelMaterial(
 
     try {
       // Normalize to array to support multi-material meshes
-      const origMaterials = Array.isArray(child.material) ? (child.material as THREE.Material[]) : [child.material as THREE.Material];
+      const origMaterials = Array.isArray(child.material)
+        ? (child.material as THREE.Material[])
+        : [child.material as THREE.Material];
 
       const newMaterials: THREE.MeshStandardMaterial[] = origMaterials.map((m: THREE.Material) => {
         const std = m as THREE.MeshStandardMaterial;

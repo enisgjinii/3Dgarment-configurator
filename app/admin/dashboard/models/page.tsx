@@ -1,241 +1,656 @@
-'use client'
+'use client';
 
-import * as React from "react"
-import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Switch } from '@/components/ui/switch'
-import { Badge } from '@/components/ui/badge'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Package, Search, RefreshCw, Shirt, Palette, Settings, Eye, Plus } from 'lucide-react'
+import * as React from 'react';
+import { createClient } from '@/lib/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Package, Search, RefreshCw, Shirt, Eye, Plus, TableIcon, Grid3X3 } from 'lucide-react';
+import { Pagination } from '@/components/ui/pagination';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+
+interface ModelPreviewProps {
+  modelId: string;
+  modelName: string;
+}
+
+function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
+  const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const engineRef = React.useRef<any>(null); // Using any to avoid import issues
+  const sceneRef = React.useRef<any>(null); // Using any to avoid import issues
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!canvasRef.current) return;
+
+    const init3DPreview = async () => {
+      try {
+        const { Engine, Scene, ArcRotateCamera, Vector3, HemisphericLight, SceneLoader, Color4 } =
+          await import('@babylonjs/core');
+        const { DefaultRenderingPipeline } = await import(
+          '@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline'
+        );
+        await import('@babylonjs/loaders/glTF');
+
+        // Create engine with high quality settings
+        const engine = new Engine(canvasRef.current!, true, {
+          preserveDrawingBuffer: true,
+          stencil: true,
+          antialias: true,
+          adaptToDeviceRatio: true,
+          powerPreference: 'high-performance',
+        });
+        engineRef.current = engine;
+
+        // Set high quality rendering options
+        engine.setHardwareScalingLevel(1);
+        engine.enableOfflineSupport = false;
+
+        // Create scene
+        const scene = new Scene(engine);
+        sceneRef.current = scene;
+        scene.clearColor = new Color4(0.95, 0.95, 0.95, 1);
+
+        // Create camera
+        const camera = new ArcRotateCamera(
+          'camera',
+          -Math.PI / 2,
+          Math.PI / 2.5,
+          3,
+          Vector3.Zero(),
+          scene,
+        );
+        camera.attachControl(canvasRef.current!, true);
+        camera.minZ = 0.1;
+        camera.maxZ = 10;
+        camera.wheelPrecision = 3.0;
+
+        // Create light
+        const light = new HemisphericLight('light', new Vector3(0, 1, 0), scene);
+        light.intensity = 0.7;
+
+        // Load model - try .gltf first, then .glb as fallback
+        let modelUrl = `/models/${modelId}.gltf`;
+        console.log('Loading 3D preview from:', modelUrl);
+        setIsLoading(true);
+
+        try {
+          const result = await SceneLoader.AppendAsync(modelUrl, '', scene);
+          setIsLoading(false);
+
+          // Auto-center the camera on the loaded model
+          if (result && result.meshes && result.meshes.length > 0) {
+            // Calculate bounding box of all meshes
+            let min = new Vector3(Number.MAX_VALUE, Number.MAX_VALUE, Number.MAX_VALUE);
+            let max = new Vector3(-Number.MAX_VALUE, -Number.MAX_VALUE, -Number.MAX_VALUE);
+
+            result.meshes.forEach((mesh) => {
+              if (mesh && mesh.name !== '__root__') {
+                // Skip root nodes
+                const boundingInfo = mesh.getBoundingInfo();
+                if (boundingInfo) {
+                  min = Vector3.Minimize(min, boundingInfo.minimum);
+                  max = Vector3.Maximize(max, boundingInfo.maximum);
+                }
+              }
+            });
+
+            // Calculate center and radius
+            const center = Vector3.Center(min, max);
+            const radius = Vector3.Distance(min, max) / 2;
+
+            // Set camera target to center
+            camera.setTarget(center);
+
+            // Adjust camera distance based on model size
+            const distance = radius * 2.5;
+            camera.radius = distance;
+            camera.lowerRadiusLimit = radius * 1.5;
+            camera.upperRadiusLimit = radius * 4;
+          }
+        } catch (modelError) {
+          console.warn('Failed to load GLTF, trying GLB:', modelError);
+          try {
+            modelUrl = `/models/${modelId}.glb`;
+            const result = await SceneLoader.AppendAsync(modelUrl, '', scene);
+            setIsLoading(false);
+
+            // Auto-center for GLB as well
+            if (result && result.meshes && result.meshes.length > 0) {
+              let min = new Vector3(Number.MAX_VALUE, Number.MAX_VALUE, Number.MAX_VALUE);
+              let max = new Vector3(-Number.MAX_VALUE, -Number.MAX_VALUE, -Number.MAX_VALUE);
+
+              result.meshes.forEach((mesh) => {
+                if (mesh && mesh.name !== '__root__') {
+                  const boundingInfo = mesh.getBoundingInfo();
+                  if (boundingInfo) {
+                    min = Vector3.Minimize(min, boundingInfo.minimum);
+                    max = Vector3.Maximize(max, boundingInfo.maximum);
+                  }
+                }
+              });
+
+              const center = Vector3.Center(min, max);
+              const radius = Vector3.Distance(min, max) / 2;
+              camera.setTarget(center);
+              const distance = radius * 2.5;
+              camera.radius = distance;
+              camera.lowerRadiusLimit = radius * 1.5;
+              camera.upperRadiusLimit = radius * 4;
+            }
+          } catch (glbError) {
+            console.error('Failed to load both GLTF and GLB:', glbError);
+            setError('Failed to load 3D model');
+            setIsLoading(false);
+            return; // Don't start render loop if model failed to load
+          }
+        }
+
+        // Setup rendering pipeline for better quality
+        const pipeline = new DefaultRenderingPipeline('defaultPipeline', true, scene, [camera]);
+        pipeline.samples = 8; // Increased for better quality
+        pipeline.fxaaEnabled = true;
+        pipeline.bloomEnabled = true;
+        pipeline.bloomThreshold = 0.8;
+        pipeline.bloomWeight = 0.3;
+        pipeline.bloomKernel = 64;
+        pipeline.bloomScale = 0.5;
+
+        // Enable high quality rendering
+        scene.imageProcessingConfiguration.exposure = 1.2;
+        scene.imageProcessingConfiguration.contrast = 1.1;
+        scene.imageProcessingConfiguration.toneMappingEnabled = true;
+
+        // Start render loop with proper error handling
+        if (engine && scene && !engine.isDisposed && !scene.isDisposed) {
+          const renderCallback = () => {
+            try {
+              if (scene && !scene.isDisposed) {
+                scene.render();
+              }
+            } catch (renderError) {
+              console.error('Render loop error:', renderError);
+              // Stop render loop on error
+              if (engine && !engine.isDisposed) {
+                engine.stopRenderLoop();
+              }
+            }
+          };
+
+          engine.runRenderLoop(renderCallback);
+        } else {
+          console.error('Engine or scene not properly initialized');
+          setError('Failed to initialize 3D engine');
+          return;
+        }
+
+        // Handle resize
+        const handleResize = () => {
+          engine.resize();
+        };
+        window.addEventListener('resize', handleResize);
+
+        return () => {
+          window.removeEventListener('resize', handleResize);
+        };
+      } catch (error) {
+        console.error('Failed to load 3D preview:', error);
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        setError(`Failed to load 3D model: ${errorMessage}`);
+        setIsLoading(false);
+      }
+    };
+
+    init3DPreview();
+
+    return () => {
+      if (sceneRef.current) {
+        sceneRef.current.dispose();
+        sceneRef.current = null;
+      }
+      if (engineRef.current) {
+        engineRef.current.stopRenderLoop();
+        engineRef.current.dispose();
+        engineRef.current = null;
+      }
+    };
+  }, [modelId]);
+
+  return (
+    <div className="w-64 h-48 relative">
+      {isLoading && (
+        <div className="absolute inset-0 flex items-center justify-center bg-muted rounded border z-10">
+          <div className="text-sm text-muted-foreground flex items-center gap-2">
+            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-400"></div>
+            Loading 3D model...
+          </div>
+        </div>
+      )}
+      {error && (
+        <div className="absolute inset-0 flex items-center justify-center bg-muted rounded border z-10">
+          <div className="text-sm text-muted-foreground text-center p-2">{error}</div>
+        </div>
+      )}
+      <canvas
+        ref={canvasRef}
+        className="w-full h-full rounded border"
+        style={{
+          background: 'linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%)',
+          display: isLoading || error ? 'none' : 'block'
+        }}
+        width={640}
+        height={480}
+      />
+      <div className="absolute bottom-2 left-2 text-xs text-muted-foreground bg-background/90 px-2 py-1 rounded backdrop-blur-sm">
+        {modelName}
+      </div>
+    </div>
+  );
+}
 
 interface ModelSetting {
-  id: string
-  model_id: string
-  model_name: string
-  category: string
-  is_enabled: boolean
-  updated_at: string
+  id: string;
+  model_id: string;
+  model_name: string;
+  category: string;
+  is_enabled: boolean;
+  updated_at: string;
 }
 
 export default function ModelsPage() {
-  const [models, setModels] = React.useState<ModelSetting[]>([])
-  const [loading, setLoading] = React.useState(true)
-  const [searchTerm, setSearchTerm] = React.useState('')
-  const [error, setError] = React.useState<string | null>(null)
-  const [success, setSuccess] = React.useState<string | null>(null)
-  const supabase = createClient()
+  const [models, setModels] = React.useState<ModelSetting[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const [searchTerm, setSearchTerm] = React.useState('');
+  const [error, setError] = React.useState<string | null>(null);
+  const [success, setSuccess] = React.useState<string | null>(null);
+  const [viewMode, setViewMode] = React.useState<'table' | 'cards'>('table');
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(25);
+  const supabase = createClient();
 
   React.useEffect(() => {
-    fetchModels()
-  }, [])
+    fetchModels();
+  }, []);
 
   const fetchModels = async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
 
     try {
-      const { data, error } = await supabase
-        .from('model_settings')
-        .select('*')
-        .order('category', { ascending: true })
-        .limit(10000) // Increase limit to fetch all models
+      const allModels: ModelSetting[] = [];
+      const batchSize = 1000;
+      let from = 0;
 
-      if (error) throw error
-      setModels(data || [])
+      // Fetch models in batches due to Supabase's 1000 row limit
+      while (true) {
+        const { data, error } = await supabase
+          .from('model_settings')
+          .select('*')
+          .order('category', { ascending: true })
+          .range(from, from + batchSize - 1);
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) break;
+
+        allModels.push(...data);
+        from += batchSize;
+
+        // Safety check to prevent infinite loops
+        if (data.length < batchSize) break;
+      }
+
+      setModels(allModels);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch models')
+      setError(err instanceof Error ? err.message : 'Failed to fetch models');
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const toggleModelStatus = async (modelId: string, isEnabled: boolean) => {
     try {
       const { error } = await supabase
         .from('model_settings')
         .update({ is_enabled: isEnabled })
-        .eq('id', modelId)
+        .eq('id', modelId);
 
-      if (error) throw error
+      if (error) throw error;
 
-      setModels(models.map(model =>
-        model.id === modelId ? { ...model, is_enabled: isEnabled } : model
-      ))
+      setModels(
+        models.map((model) => (model.id === modelId ? { ...model, is_enabled: isEnabled } : model)),
+      );
 
-      setSuccess(`Model ${isEnabled ? 'enabled' : 'disabled'} successfully`)
-      setTimeout(() => setSuccess(null), 3000)
+      setSuccess(`Model ${isEnabled ? 'enabled' : 'disabled'} successfully`);
+      setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update model status')
+      setError(err instanceof Error ? err.message : 'Failed to update model status');
     }
-  }
+  };
 
-  const filteredModels = models.filter(model =>
-    model.model_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    model.category.toLowerCase().includes(searchTerm.toLowerCase())
-  )
+  const filteredModels = models.filter(
+    (model) =>
+      model.model_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      model.category.toLowerCase().includes(searchTerm.toLowerCase()),
+  );
+
+  // Pagination logic
+  const totalItems = filteredModels.length;
+  const totalPages = Math.ceil(totalItems / pageSize);
+  const startIndex = (currentPage - 1) * pageSize;
+  const endIndex = startIndex + pageSize;
+  const paginatedModels = filteredModels.slice(startIndex, endIndex);
+
+  // Reset to first page when search changes
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
+
+  const handlePageSizeChange = (newPageSize: number) => {
+    setPageSize(newPageSize);
+    setCurrentPage(1); // Reset to first page when page size changes
+  };
 
   const stats = React.useMemo(() => {
-    const total = models.length
-    const enabled = models.filter(m => m.is_enabled).length
-    const categories = [...new Set(models.map(m => m.category))].length
+    const total = models.length;
+    const enabled = models.filter((m) => m.is_enabled).length;
+    const categories = [...new Set(models.map((m) => m.category))].length;
 
-    return { total, enabled, categories }
-  }, [models])
+    return { total, enabled, categories };
+  }, [models]);
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight">Models</h2>
-        <p className="text-muted-foreground">
-          Manage and configure 3D garment models in your system
-        </p>
-      </div>
-
-      {error && (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
-
-      {success && (
-        <Alert>
-          <AlertDescription>{success}</AlertDescription>
-        </Alert>
-      )}
-
-      {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="transition-all hover:shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Models</CardTitle>
-            <Package className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.total}</div>
-            <p className="text-xs text-muted-foreground">
-              {stats.enabled} enabled
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="transition-all hover:shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Categories</CardTitle>
-            <Shirt className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.categories}</div>
-            <p className="text-xs text-muted-foreground">
-              Model types
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="transition-all hover:shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Models</CardTitle>
-            <Eye className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.enabled}</div>
-            <p className="text-xs text-muted-foreground">
-              Currently enabled
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Search and Actions */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="relative max-w-md">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            type="search"
-            placeholder="Search models..."
-            className="pl-8"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+    <TooltipProvider>
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <h2 className="text-3xl font-bold tracking-tight">Models</h2>
+          <p className="text-muted-foreground">
+            Manage and configure 3D garment models in your system
+          </p>
         </div>
-        <div className="flex gap-2">
-          <Button onClick={fetchModels} variant="outline" size="sm">
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Refresh
-          </Button>
-          <Button size="sm">
-            <Plus className="h-4 w-4 mr-2" />
-            Add Model
-          </Button>
-        </div>
-      </div>
 
-      {/* Models Grid */}
-      {loading ? (
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+
+        {success && (
+          <Alert>
+            <AlertDescription>{success}</AlertDescription>
+          </Alert>
+        )}
+
+        {/* Stats Cards */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {[...Array(6)].map((_, i) => (
-            <Card key={i} className="animate-pulse">
-              <CardHeader>
-                <div className="h-4 bg-muted rounded w-3/4"></div>
-                <div className="h-3 bg-muted rounded w-1/2"></div>
-              </CardHeader>
-              <CardContent>
-                <div className="h-8 bg-muted rounded w-full mb-2"></div>
-                <div className="h-3 bg-muted rounded w-2/3"></div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filteredModels.map((model) => (
-            <Card key={model.id} className="transition-all hover:shadow-md">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg">{model.model_name}</CardTitle>
-                  <Badge variant={model.is_enabled ? "default" : "secondary"}>
-                    {model.is_enabled ? "Enabled" : "Disabled"}
-                  </Badge>
-                </div>
-                <CardDescription>
-                  Category: {model.category}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium">Status</span>
-                    <Switch
-                      checked={model.is_enabled}
-                      onCheckedChange={(checked) => toggleModelStatus(model.id, checked)}
-                    />
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    Updated: {new Date(model.updated_at).toLocaleDateString()}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
+          <Card className="transition-all hover:shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Models</CardTitle>
+              <Package className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.total}</div>
+              <p className="text-xs text-muted-foreground">{stats.enabled} enabled</p>
+            </CardContent>
+          </Card>
 
-      {filteredModels.length === 0 && !loading && (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12">
-            <Package className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-semibold mb-2">No models found</h3>
-            <p className="text-muted-foreground text-center mb-4">
-              {searchTerm ? "Try adjusting your search terms" : "Get started by adding your first model"}
-            </p>
-            <Button>
+          <Card className="transition-all hover:shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Categories</CardTitle>
+              <Shirt className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.categories}</div>
+              <p className="text-xs text-muted-foreground">Model types</p>
+            </CardContent>
+          </Card>
+
+          <Card className="transition-all hover:shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Active Models</CardTitle>
+              <Eye className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.enabled}</div>
+              <p className="text-xs text-muted-foreground">Currently enabled</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Search and Actions */}
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="relative max-w-md">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input
+              type="search"
+              placeholder="Search models..."
+              className="pl-8"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <div className="flex gap-2">
+            <Button
+              onClick={() => setViewMode(viewMode === 'table' ? 'cards' : 'table')}
+              variant="outline"
+              size="sm"
+            >
+              {viewMode === 'table' ? (
+                <>
+                  <Grid3X3 className="h-4 w-4 mr-2" />
+                  Cards
+                </>
+              ) : (
+                <>
+                  <TableIcon className="h-4 w-4 mr-2" />
+                  Table
+                </>
+              )}
+            </Button>
+            <Button onClick={fetchModels} variant="outline" size="sm">
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Refresh
+            </Button>
+            <Button size="sm">
               <Plus className="h-4 w-4 mr-2" />
               Add Model
             </Button>
-          </CardContent>
-        </Card>
-      )}
-    </div>
-  )
+          </div>
+        </div>
+
+        {/* Models Display */}
+        {loading ? (
+          viewMode === 'table' ? (
+            <div className="border rounded-lg">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Model Name</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Last Updated</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {[...Array(6)].map((_, i) => (
+                    <TableRow key={i}>
+                      <TableCell>
+                        <div className="h-4 bg-muted rounded w-32 animate-pulse"></div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="h-4 bg-muted rounded w-24 animate-pulse"></div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="h-4 bg-muted rounded w-16 animate-pulse"></div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="h-4 bg-muted rounded w-20 animate-pulse"></div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="h-8 bg-muted rounded w-12 animate-pulse"></div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {[...Array(6)].map((_, i) => (
+                <Card key={i} className="animate-pulse">
+                  <CardHeader>
+                    <div className="h-4 bg-muted rounded w-3/4"></div>
+                    <div className="h-3 bg-muted rounded w-1/2"></div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="h-8 bg-muted rounded w-full mb-2"></div>
+                    <div className="h-3 bg-muted rounded w-2/3"></div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )
+        ) : viewMode === 'table' ? (
+          <div className="border rounded-lg">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Model Name</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Last Updated</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {paginatedModels.map((model) => (
+                  <TableRow key={model.id}>
+                    <TableCell className="font-medium">
+                      <Tooltip delayDuration={300}>
+                        <TooltipTrigger asChild>
+                          <button className="text-left hover:text-primary transition-colors underline decoration-dotted underline-offset-2 flex items-center gap-1">
+                            {model.model_name}
+                            <Eye className="h-3 w-3 opacity-50" />
+                          </button>
+                        </TooltipTrigger>
+                      <TooltipContent className="w-auto p-0" side="bottom" align="center">
+                        <ModelPreview modelId={model.model_id} modelName={model.model_name} />
+                      </TooltipContent>
+                      </Tooltip>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{model.category}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={model.is_enabled ? 'default' : 'secondary'}>
+                        {model.is_enabled ? 'Enabled' : 'Disabled'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      {new Date(model.updated_at).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell>
+                      <Switch
+                        checked={model.is_enabled}
+                        onCheckedChange={(checked) => toggleModelStatus(model.id, checked)}
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {paginatedModels.map((model) => (
+              <Card key={model.id} className="transition-all hover:shadow-md">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Tooltip delayDuration={300}>
+                        <TooltipTrigger asChild>
+                          <CardTitle className="text-lg cursor-pointer hover:text-primary transition-colors underline decoration-dotted underline-offset-2 flex items-center gap-1">
+                            {model.model_name}
+                            <Eye className="h-3 w-3 opacity-50" />
+                          </CardTitle>
+                        </TooltipTrigger>
+                        <TooltipContent className="w-auto p-0" side="bottom" align="center">
+                          <ModelPreview modelId={model.model_id} modelName={model.model_name} />
+                        </TooltipContent>
+                      </Tooltip>
+                    </div>
+                    <Badge variant={model.is_enabled ? 'default' : 'secondary'}>
+                      {model.is_enabled ? 'Enabled' : 'Disabled'}
+                    </Badge>
+                  </div>
+                  <CardDescription>Category: {model.category}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium">Status</span>
+                      <Switch
+                        checked={model.is_enabled}
+                        onCheckedChange={(checked) => toggleModelStatus(model.id, checked)}
+                      />
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      Updated: {new Date(model.updated_at).toLocaleDateString()}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {paginatedModels.length === 0 && !loading && (
+          <Card>
+            <CardContent className="flex flex-col items-center justify-center py-12">
+              <Package className="h-12 w-12 text-muted-foreground mb-4" />
+              <h3 className="text-lg font-semibold mb-2">No models found</h3>
+              <p className="text-muted-foreground text-center mb-4">
+                {searchTerm
+                  ? 'Try adjusting your search terms'
+                  : 'Get started by adding your first model'}
+              </p>
+              <Button>
+                <Plus className="h-4 w-4 mr-2" />
+                Add Model
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Pagination */}
+        {!loading && totalItems > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            pageSize={pageSize}
+            totalItems={totalItems}
+            onPageChange={handlePageChange}
+            onPageSizeChange={handlePageSizeChange}
+          />
+        )}
+      </div>
+    </TooltipProvider>
+  );
 }

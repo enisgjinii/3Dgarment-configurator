@@ -1,6 +1,7 @@
 # Admin Portal Setup Checklist
 
 ## Current Status
+
 - ✅ Environment variables configured (.env.local)
 - ✅ Google OAuth credentials ready
 - ✅ Code implementation complete
@@ -10,6 +11,7 @@
 ## Setup Steps (Do in Order)
 
 ### Step 1: Enable Google OAuth in Supabase ⚠️ IMPORTANT
+
 1. Go to: https://supabase.com/dashboard/project/urblwhyobxbipeieiicm/auth/providers
 2. Find **Google** in the providers list
 3. Toggle it **ON**
@@ -19,6 +21,7 @@
 5. Click **Save**
 
 ### Step 2: Run Database Schema
+
 1. Go to: https://supabase.com/dashboard/project/urblwhyobxbipeieiicm/sql/new
 2. Copy the **entire** content from `supabase-schema.sql`
 3. Paste into the SQL Editor
@@ -26,19 +29,23 @@
 5. Wait for "Success. No rows returned"
 
 ### Step 3: Sign In with Google
+
 1. Go to: http://localhost:3000/admin
 2. Click **"Sign in with Google"** button
 3. Choose your Google account (`egjini17@gmail.com`)
 4. Authorize the app
 
 ### Step 4: Grant Admin Access
+
 After your first Google sign-in, run this SQL in Supabase:
+
 ```sql
 INSERT INTO admin_users (user_id, email)
 SELECT id, email FROM auth.users WHERE email = 'egjini17@gmail.com';
 ```
 
 Or if you already signed in, just run:
+
 ```sql
 INSERT INTO admin_users (user_id, email)
 SELECT id, email FROM auth.users WHERE email = 'egjini17@gmail.com'
@@ -46,6 +53,7 @@ ON CONFLICT (user_id) DO NOTHING;
 ```
 
 ### Step 5: Test Access
+
 1. Go to: http://localhost:3000/admin
 2. Sign in with Google
 3. You should be redirected to: http://localhost:3000/admin/dashboard
@@ -53,6 +61,7 @@ ON CONFLICT (user_id) DO NOTHING;
 ## Why the Callback Was Blank
 
 The callback page (`/admin/auth/callback`) was blank because:
+
 1. Google authenticated you ✅
 2. The callback tried to check `admin_users` table ❌ (doesn't exist yet)
 3. The auto-provisioning tried to insert you into `admin_users` ❌ (table doesn't exist)
@@ -68,10 +77,11 @@ The callback page (`/admin/auth/callback`) was blank because:
 ## Your Google OAuth Configuration ✅
 
 From your `client_secret` file:
+
 - ✅ Project: dgarment
 - ✅ Client ID: 32586772356-h4nbc939k5tr4kstonrudgkltuue3m8t.apps.googleusercontent.com
 - ✅ Client Secret: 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
-- ✅ Redirect URIs: 
+- ✅ Redirect URIs:
   - http://localhost:3000
   - https://urblwhyobxbipeieiicm.supabase.co/auth/v1/callback ✅ CORRECT!
 - ✅ JavaScript Origins: http://localhost:3000
@@ -79,15 +89,18 @@ From your `client_secret` file:
 ## Troubleshooting
 
 ### If you still see blank callback page:
+
 1. Clear browser cookies for localhost:3000
 2. Make sure Step 1 (Enable Google OAuth) is done
 3. Make sure Step 2 (Run schema) is done
 4. Try signing in again
 
 ### If you get "Unauthorized" error:
+
 - Run Step 4 SQL to add yourself to admin_users table
 
 ### Check if Google OAuth is enabled:
+
 Go to Supabase → Authentication → Providers → Look for green toggle next to Google
 
 ---

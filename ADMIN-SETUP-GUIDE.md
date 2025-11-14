@@ -5,6 +5,7 @@ This guide will help you set up and configure the admin portal for the 3D Garmen
 ## Overview
 
 The admin portal provides:
+
 - **Model Management**: Enable/disable 3D models in the configurator
 - **User Configurations**: View and manage saved user configurations
 - **Design Patterns**: Add, edit, and remove textures/patterns
@@ -31,6 +32,7 @@ The admin portal provides:
 ### 2. Configure Environment Variables
 
 1. Create `.env.local` file in your project root:
+
 ```bash
 cp .env.local.example .env.local
 ```
@@ -42,6 +44,7 @@ cp .env.local.example .env.local
    - Copy the `service_role` secret key (click "Reveal")
 
 3. Update `.env.local`:
+
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key_here
@@ -68,6 +71,7 @@ GOOGLE_CLIENT_SECRET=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
 6. Click "Run" to execute the schema
 
 This creates:
+
 - `admin_users` table
 - `model_settings` table
 - `user_configurations` table
@@ -78,7 +82,9 @@ This creates:
 ### 4. Create Your First Admin User
 
 #### Step 1: Sign Up
+
 1. Start your development server:
+
 ```bash
 pnpm dev
 ```
@@ -89,9 +95,11 @@ pnpm dev
 5. Check your email for the confirmation link and verify your account
 
 #### Step 2: Grant Admin Access
+
 1. Go to Supabase Dashboard > Authentication > Users
 2. Find your newly created user and copy the User UID
 3. Go to SQL Editor and run:
+
 ```sql
 INSERT INTO admin_users (user_id, email)
 VALUES ('your-user-uid-here', 'your-email@example.com');
@@ -123,12 +131,14 @@ After logging in to the admin dashboard:
 ## Admin Portal Features
 
 ### Model Management (`/admin/dashboard/models`)
+
 - View all 3D models
 - Enable/disable models for the configurator
 - Search and filter models by category
 - Sync models from file system
 
 ### User Configurations (`/admin/dashboard/configurations`)
+
 - View all saved user configurations
 - Filter by user email or session ID
 - Export configurations as JSON
@@ -140,6 +150,7 @@ After logging in to the admin dashboard:
   - Screenshots (if saved)
 
 ### Design Patterns (`/admin/dashboard/patterns`)
+
 - Add new textures/patterns
 - Edit existing patterns
 - Delete patterns
@@ -164,6 +175,7 @@ To add additional admin users:
 1. Have them sign up at `/admin`
 2. As an existing admin, get their User UID from Supabase Dashboard
 3. Run SQL:
+
 ```sql
 INSERT INTO admin_users (user_id, email, role)
 VALUES ('new-admin-user-uid', 'new-admin@example.com', 'admin');
@@ -174,66 +186,71 @@ VALUES ('new-admin-user-uid', 'new-admin@example.com', 'admin');
 To use the admin-managed models and patterns in your configurator:
 
 ### Fetch Enabled Models
-```typescript
-import { createClient } from '@/lib/supabase/client'
 
-const supabase = createClient()
+```typescript
+import { createClient } from '@/lib/supabase/client';
+
+const supabase = createClient();
 
 // Get only enabled models
 const { data: models } = await supabase
   .from('model_settings')
   .select('*')
   .eq('is_enabled', true)
-  .order('category')
+  .order('category');
 ```
 
 ### Fetch Active Patterns
+
 ```typescript
 // Get only active patterns
 const { data: patterns } = await supabase
   .from('design_patterns')
   .select('*')
   .eq('is_active', true)
-  .order('category')
+  .order('category');
 ```
 
 ### Save User Configuration
+
 ```typescript
 const saveConfiguration = async (config: any) => {
-  const { data, error } = await supabase
-    .from('user_configurations')
-    .insert({
-      user_email: userEmail, // optional
-      session_id: sessionId, // optional
-      model_id: currentModelId,
-      configuration: config,
-      screenshot_url: screenshotUrl, // optional
-    })
-  
-  return { data, error }
-}
+  const { data, error } = await supabase.from('user_configurations').insert({
+    user_email: userEmail, // optional
+    session_id: sessionId, // optional
+    model_id: currentModelId,
+    configuration: config,
+    screenshot_url: screenshotUrl, // optional
+  });
+
+  return { data, error };
+};
 ```
 
 ## Troubleshooting
 
 ### Can't Access Admin Dashboard
+
 - Verify your email is in `admin_users` table
 - Check that you're logged in
 - Clear cookies and try again
 - Check browser console for errors
 
 ### Models Not Syncing
+
 - Ensure `public/models` directory exists
 - Verify `.glb` files are present
 - Check file permissions
 - Review API route logs in terminal
 
 ### Database Connection Issues
+
 - Verify environment variables are set correctly
 - Check Supabase project is not paused (free tier pauses after inactivity)
 - Ensure database is accessible from your IP
 
 ### RLS Policy Errors
+
 - Confirm you're in `admin_users` table
 - Check RLS policies are applied correctly
 - Review Supabase logs in dashboard
@@ -258,6 +275,7 @@ You can add more API routes as needed in `app/api/admin/`.
 ## Support
 
 For issues or questions:
+
 1. Check Supabase documentation: https://supabase.com/docs
 2. Review Next.js App Router docs: https://nextjs.org/docs
 3. Check the project README.md

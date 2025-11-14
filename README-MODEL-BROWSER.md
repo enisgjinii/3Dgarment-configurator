@@ -19,6 +19,7 @@ npm run dev
 ### 2. Navigate to the Model Browser
 
 Open your browser and go to:
+
 ```
 http://localhost:3000/models
 ```
@@ -26,9 +27,10 @@ http://localhost:3000/models
 ### 3. Browse Your 1,574 Models
 
 The browser provides:
+
 - **Search bar** - Search by filename or tags
 - **Neck filter** - Choose from 14 neck types
-- **Sleeve filter** - Choose from 12 sleeve types  
+- **Sleeve filter** - Choose from 12 sleeve types
 - **Skirt filter** - Choose from 16 skirt types
 - **Type filter** - Filter by top-only, top-with-sleeve, or full-dress
 
@@ -78,17 +80,20 @@ export default function Page() {
 If you see any build errors:
 
 1. **Clear cache and rebuild:**
+
    ```bash
    rm -rf .next
    npm run dev
    ```
 
 2. **Verify all dependencies:**
+
    ```bash
    npm install
    ```
 
 3. **Check that all UI components exist:**
+
    ```bash
    ls components/ui/
    ```

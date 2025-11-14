@@ -8,7 +8,7 @@ This system automatically categorizes and organizes 3D garment models based on t
 
 - **Total Models**: 1,574
 - **Neck Types**: 14 unique styles
-- **Sleeve Types**: 12 unique styles  
+- **Sleeve Types**: 12 unique styles
 - **Skirt Types**: 16 unique styles
 - **Model Combinations**: 1,452 full dresses, 108 tops with sleeves, 14 tops only
 
@@ -37,18 +37,24 @@ This system automatically categorizes and organizes 3D garment models based on t
 ## 📁 Generated Files
 
 ### 1. `model-statistics.md`
+
 Comprehensive statistics about your model collection:
+
 - Total counts
 - Breakdown by neck, sleeve, and skirt types
 - Model type distribution
 
 ### 2. `model-catalog.md`
+
 Hierarchical catalog organized by:
+
 - Neck type → Sleeve type → Skirt type
 - Easy navigation through the entire collection
 
 ### 3. `models-data.json`
+
 Runtime data file containing:
+
 ```json
 {
   "metadata": {
@@ -65,7 +71,9 @@ Runtime data file containing:
 ```
 
 ### 4. `lib/model-categories.ts`
+
 TypeScript constants and types:
+
 ```typescript
 export type NeckType = 'asymmetrical' | 'bateau' | ...;
 export type SleeveType = 'bell' | 'bishop' | ...;
@@ -75,11 +83,13 @@ export type SkirtType = 'cake' | 'draped' | ...;
 ## 🎯 Naming Convention
 
 Models follow this pattern:
+
 ```
 neck-{neckType}_sleeve-{sleeveType}_skirt-{skirtType}.gltf
 ```
 
 Examples:
+
 - `neck-vneck_sleeve-bell_skirt-pleated.gltf` - Full dress
 - `neck-scoop_sleeve-sleeveless_only.gltf` - Top with sleeve
 - `neck-halter_only.gltf` - Top only
@@ -87,6 +97,7 @@ Examples:
 ## 🔍 Category Breakdown
 
 ### Neck Types (14)
+
 - asymmetrical (183 models)
 - highneck (181 models)
 - jewel (181 models)
@@ -99,6 +110,7 @@ Examples:
 - halter, offshoulder, spaghetti, sweetheart, tube (16 each)
 
 ### Sleeve Types (12)
+
 - sleeveless (210 models)
 - flounce (136 models)
 - bell, lantern, slit (135 each)
@@ -110,7 +122,9 @@ Examples:
 - ruffle (104 models)
 
 ### Skirt Types (16)
+
 Most skirt types have ~104 models each:
+
 - draped, fishtail, gore
 - maxifullcircle, midifullcircle, minifullcircle
 - pleated, ruched, ruffle
@@ -131,11 +145,7 @@ This will regenerate all categorization files.
 ### Using the Categorizer in Code
 
 ```typescript
-import { 
-  categorizeModels, 
-  filterModels, 
-  searchModels 
-} from '@/lib/model-categorizer';
+import { categorizeModels, filterModels, searchModels } from '@/lib/model-categorizer';
 
 // Categorize models
 const models = categorizeModels(filenames);
@@ -144,7 +154,7 @@ const models = categorizeModels(filenames);
 const filtered = filterModels(models, {
   neck: 'vneck',
   sleeve: 'bell',
-  type: 'full-dress'
+  type: 'full-dress',
 });
 
 // Search
@@ -166,22 +176,26 @@ Access at: `/models`
 ## 🎨 Features
 
 ### Filtering
+
 - Filter by neck type
 - Filter by sleeve type
 - Filter by skirt type
 - Filter by model type (top-only, top-with-sleeve, full-dress)
 
 ### Search
+
 - Search by filename
 - Search by tags
 - Search by any category attribute
 
 ### Grouping
+
 - Group models by any attribute
 - Hierarchical organization
 - Statistical analysis
 
 ### Export Formats
+
 - Markdown reports
 - JSON data
 - TypeScript types
@@ -192,39 +206,47 @@ Access at: `/models`
 ### Core Functions
 
 #### `parseModelFilename(filename: string)`
+
 Extracts category information from filename.
 
 #### `categorizeModel(filename: string, basePath?: string)`
+
 Returns a categorized model object.
 
 #### `categorizeModels(filenames: string[], basePath?: string)`
+
 Categorizes multiple models at once.
 
 #### `filterModels(models, filters)`
+
 Filters models by criteria.
 
 #### `searchModels(models, query)`
+
 Searches models by text query.
 
 #### `groupModelsBy(models, attribute)`
+
 Groups models by a specific attribute.
 
 #### `generateStats(models)`
+
 Generates statistical analysis.
 
 #### `getUniqueCategories(models)`
+
 Returns unique values for each category.
 
 ## 📈 Statistics Summary
 
-| Category | Count | Most Common |
-|----------|-------|-------------|
-| Neck Types | 14 | asymmetrical (183) |
-| Sleeve Types | 12 | sleeveless (210) |
-| Skirt Types | 16 | draped/fishtail/gore (104 each) |
-| Full Dresses | 1,452 | 92.2% of total |
-| Tops with Sleeves | 108 | 6.9% of total |
-| Tops Only | 14 | 0.9% of total |
+| Category          | Count | Most Common                     |
+| ----------------- | ----- | ------------------------------- |
+| Neck Types        | 14    | asymmetrical (183)              |
+| Sleeve Types      | 12    | sleeveless (210)                |
+| Skirt Types       | 16    | draped/fishtail/gore (104 each) |
+| Full Dresses      | 1,452 | 92.2% of total                  |
+| Tops with Sleeves | 108   | 6.9% of total                   |
+| Tops Only         | 14    | 0.9% of total                   |
 
 ## 🎯 Use Cases
 
@@ -237,6 +259,7 @@ Returns unique values for each category.
 ## 🔄 Updating
 
 When new models are added:
+
 1. Place them in `public/models/` following the naming convention
 2. Run `npx tsx scripts/analyze-models.ts`
 3. All files will be regenerated automatically

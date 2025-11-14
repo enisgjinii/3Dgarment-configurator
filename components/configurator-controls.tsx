@@ -48,11 +48,13 @@ export function ConfiguratorControls({
     onChange({ ...config, ...updates });
   };
 
-  const updatePanel = (panel: keyof Pick<GarmentConfig, 'body' | 'sleeves' | 'neckTrim'>) => (updates: Partial<GarmentConfig['body']>) => {
-    updateConfig({
-      [panel]: { ...config[panel], ...updates }
-    });
-  };
+  const updatePanel =
+    (panel: keyof Pick<GarmentConfig, 'body' | 'sleeves' | 'neckTrim'>) =>
+    (updates: Partial<GarmentConfig['body']>) => {
+      updateConfig({
+        [panel]: { ...config[panel], ...updates },
+      });
+    };
 
   // Step 1: Design - Select garment model
   const renderStep1Design = () => (
@@ -70,10 +72,7 @@ export function ConfiguratorControls({
         }}
       />
 
-      <Button
-        className="w-full"
-        onClick={() => setCurrentStep(2)}
-      >
+      <Button className="w-full" onClick={() => setCurrentStep(2)}>
         Next: Customize
       </Button>
     </div>
@@ -115,11 +114,7 @@ export function ConfiguratorControls({
       </div>
 
       <div className="flex gap-2">
-        <Button
-          variant="outline"
-          className="flex-1"
-          onClick={() => setCurrentStep(1)}
-        >
+        <Button variant="outline" className="flex-1" onClick={() => setCurrentStep(1)}>
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back
         </Button>
@@ -141,7 +136,9 @@ export function ConfiguratorControls({
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-foreground">Step 3: Size & Fit</h2>
-        <p className="text-sm text-muted-foreground mt-1">Select a standard size or provide custom measurements</p>
+        <p className="text-sm text-muted-foreground mt-1">
+          Select a standard size or provide custom measurements
+        </p>
       </div>
 
       <div className="space-y-4">
@@ -195,7 +192,7 @@ export function ConfiguratorControls({
                 updateConfig({
                   measurements,
                   customSizingType: type,
-                  size: undefined // Clear standard size when using custom
+                  size: undefined, // Clear standard size when using custom
                 });
               }}
             />
@@ -204,11 +201,7 @@ export function ConfiguratorControls({
       </div>
 
       <div className="flex gap-2">
-        <Button
-          variant="outline"
-          className="flex-1"
-          onClick={() => setCurrentStep(2)}
-        >
+        <Button variant="outline" className="flex-1" onClick={() => setCurrentStep(2)}>
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back
         </Button>
@@ -225,8 +218,6 @@ export function ConfiguratorControls({
       </div>
     </div>
   );
-
-
 
   const renderCurrentStep = () => {
     switch (currentStep) {
@@ -337,12 +328,21 @@ export function ConfiguratorControls({
             {/* Step indicator: grid with each step vertically stacked (circle above label) */}
             <div className="mb-6">
               <div className="grid grid-cols-3 gap-8 items-center text-center">
-                {(steps ?? [{ n: 1, label: 'Design' }, { n: 2, label: 'Customize' }, { n: 3, label: 'Size' }]).map((s) => (
+                {(
+                  steps ?? [
+                    { n: 1, label: 'Design' },
+                    { n: 2, label: 'Customize' },
+                    { n: 3, label: 'Size' },
+                  ]
+                ).map((s) => (
                   <div key={s.n} className="flex flex-col items-center">
                     <button
                       onClick={() => setCurrentStep(s.n)}
-                      className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-colors ${currentStep === s.n ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
-                        }`}
+                      className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-colors ${
+                        currentStep === s.n
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-muted text-muted-foreground'
+                      }`}
                     >
                       {s.n}
                     </button>
@@ -387,9 +387,7 @@ export function ConfiguratorControls({
                   </button>
                 </div>
                 <div className="h-[42vh] overflow-auto">
-                  <div className="p-1">
-                    {renderCurrentSection()}
-                  </div>
+                  <div className="p-1">{renderCurrentSection()}</div>
                 </div>
               </div>
             </div>

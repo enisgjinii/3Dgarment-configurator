@@ -1,8 +1,26 @@
-"use client";
+'use client';
 
 import { useEffect, useRef, useState } from 'react';
 import type { FC } from 'react';
-import { Engine, Scene, ArcRotateCamera, Vector3, HemisphericLight, Color4, SceneLoader, MeshBuilder, StandardMaterial, Color3, TransformNode, AbstractMesh, AssetsManager, AssetContainer, ImageProcessingConfiguration, Texture, PBRMaterial } from '@babylonjs/core';
+import {
+  Engine,
+  Scene,
+  ArcRotateCamera,
+  Vector3,
+  HemisphericLight,
+  Color4,
+  SceneLoader,
+  MeshBuilder,
+  StandardMaterial,
+  Color3,
+  TransformNode,
+  AbstractMesh,
+  AssetsManager,
+  AssetContainer,
+  ImageProcessingConfiguration,
+  Texture,
+  PBRMaterial,
+} from '@babylonjs/core';
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
 import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
 import { DefaultRenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline';
@@ -11,7 +29,10 @@ import { GARMENT_MODELS } from '@/lib/garment-models';
 import type { GarmentConfig } from '@/lib/types/garment';
 import { Loader2, Camera, Video } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { RecordingSettingsDialog, type RecordingSettings } from '@/components/recording-settings-dialog';
+import {
+  RecordingSettingsDialog,
+  type RecordingSettings,
+} from '@/components/recording-settings-dialog';
 import { RecordingBorder } from '@/components/recording-border';
 
 // Simple in-memory texture cache to speed up texture swaps and avoid reloading the same image repeatedly.
@@ -35,12 +56,17 @@ const ensureMeshHasUVs = (m: AbstractMesh): boolean => {
     if (existing && existing.length > 0) return true;
 
     // Get positions (3 floats per vertex)
-    const positions: number[] | Float32Array | undefined = (m as any).getVerticesData('position') || (m as any).getVerticesData('positions');
+    const positions: number[] | Float32Array | undefined =
+      (m as any).getVerticesData('position') || (m as any).getVerticesData('positions');
     if (!positions || positions.length === 0) return false;
 
     // Compute axis-aligned bounding box
-    let minX = Number.POSITIVE_INFINITY, minY = Number.POSITIVE_INFINITY, minZ = Number.POSITIVE_INFINITY;
-    let maxX = Number.NEGATIVE_INFINITY, maxY = Number.NEGATIVE_INFINITY, maxZ = Number.NEGATIVE_INFINITY;
+    let minX = Number.POSITIVE_INFINITY,
+      minY = Number.POSITIVE_INFINITY,
+      minZ = Number.POSITIVE_INFINITY;
+    let maxX = Number.NEGATIVE_INFINITY,
+      maxY = Number.NEGATIVE_INFINITY,
+      maxZ = Number.NEGATIVE_INFINITY;
     for (let i = 0; i < positions.length; i += 3) {
       const x = positions[i];
       const y = positions[i + 1];
@@ -53,9 +79,9 @@ const ensureMeshHasUVs = (m: AbstractMesh): boolean => {
       if (z > maxZ) maxZ = z;
     }
 
-    const sizeX = (maxX - minX) || 1;
-    const sizeY = (maxY - minY) || 1;
-    const sizeZ = (maxZ - minZ) || 1;
+    const sizeX = maxX - minX || 1;
+    const sizeY = maxY - minY || 1;
+    const sizeZ = maxZ - minZ || 1;
 
     // Create UVs per-vertex using X/Z projection (good heuristic for garments)
     const vertexCount = positions.length / 3;
@@ -78,11 +104,17 @@ const ensureMeshHasUVs = (m: AbstractMesh): boolean => {
     try {
       m.setVerticesData('uv', uvs, true);
       if (process.env.NODE_ENV === 'development') {
-        console.log('BabylonViewer: generated UVs for mesh', m.name || m.id, 'vertexCount', vertexCount);
+        console.log(
+          'BabylonViewer: generated UVs for mesh',
+          m.name || m.id,
+          'vertexCount',
+          vertexCount,
+        );
       }
       return true;
     } catch (e) {
-      if (process.env.NODE_ENV === 'development') console.warn('BabylonViewer: failed to set generated UVs', e);
+      if (process.env.NODE_ENV === 'development')
+        console.warn('BabylonViewer: failed to set generated UVs', e);
       return false;
     }
   } catch (e) {
@@ -90,7 +122,15 @@ const ensureMeshHasUVs = (m: AbstractMesh): boolean => {
   }
 };
 
-const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = false, showBody = true, debugDumpMeshes = false, config, onAutoRotateChange, onShowBodyChange }) => {
+const BabylonViewer: FC<BabylonViewerProps> = ({
+  selectedModel,
+  autoRotate = false,
+  showBody = true,
+  debugDumpMeshes = false,
+  config,
+  onAutoRotateChange,
+  onShowBodyChange,
+}) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<Engine | null>(null);
@@ -133,7 +173,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
         cameraAnimationRef.current = createCameraAnimation(
           camera,
           settings.cameraAnimation,
-          settings.duration
+          settings.duration,
         );
         cameraAnimationRef.current.start();
       }
@@ -149,7 +189,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
       const options = {
         mimeType: 'video/webm;codecs=vp9',
-        videoBitsPerSecond: qualityBitrates[settings.quality]
+        videoBitsPerSecond: qualityBitrates[settings.quality],
       };
 
       if (!MediaRecorder.isTypeSupported(options.mimeType)) {
@@ -195,7 +235,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
           // Show converting message
           const convertingMsg = document.createElement('div');
-          convertingMsg.className = 'fixed top-4 left-1/2 -translate-x-1/2 bg-purple-500 text-white px-4 py-2 rounded-lg shadow-lg z-50';
+          convertingMsg.className =
+            'fixed top-4 left-1/2 -translate-x-1/2 bg-purple-500 text-white px-4 py-2 rounded-lg shadow-lg z-50';
           convertingMsg.textContent = `Converting to ${settings.format.toUpperCase()}...`;
           document.body.appendChild(convertingMsg);
 
@@ -251,7 +292,6 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
           mediaRecorder.stop();
         }
       }, settings.duration * 1000);
-
     } catch (error) {
       console.error('Error starting recording:', error);
       alert('Failed to start recording. Please check browser permissions.');
@@ -285,10 +325,16 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
           if (!color && !texture) return;
 
           // Check if it's a PBR material (common in glTF) or Standard material
-          const isPBR = mat && (mat as any).getClassName && (mat as any).getClassName() === 'PBRMaterial';
+          const isPBR =
+            mat && (mat as any).getClassName && (mat as any).getClassName() === 'PBRMaterial';
 
           if (process.env.NODE_ENV === 'development') {
-            console.log('BabylonViewer: mesh', m.name, 'has material type:', mat ? (mat as any).getClassName?.() : 'none');
+            console.log(
+              'BabylonViewer: mesh',
+              m.name,
+              'has material type:',
+              mat ? (mat as any).getClassName?.() : 'none',
+            );
           }
 
           // Clone existing material only when we will modify it
@@ -297,7 +343,9 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
             if (isPBR) {
               mat = mat ? (mat as PBRMaterial).clone(cloneName) : new PBRMaterial(cloneName, scene);
             } else {
-              mat = mat ? (mat as StandardMaterial).clone(cloneName) : new StandardMaterial(cloneName, scene);
+              mat = mat
+                ? (mat as StandardMaterial).clone(cloneName)
+                : new StandardMaterial(cloneName, scene);
             }
             (mat as any).metadata = { isCloned: true };
             m.material = mat;
@@ -319,7 +367,14 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
           }
 
           if (process.env.NODE_ENV === 'development') {
-            console.log('BabylonViewer: Processing mesh', m.name, '- color:', color, 'texture:', texture);
+            console.log(
+              'BabylonViewer: Processing mesh',
+              m.name,
+              '- color:',
+              color,
+              'texture:',
+              texture,
+            );
           }
 
           // Handle texture
@@ -334,7 +389,9 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
               }
               // Use cached texture when available to speed up swaps and avoid reloading.
               const cacheKey = texture;
-              const oldTex = isPBR ? (mat as PBRMaterial).albedoTexture : (mat as StandardMaterial).diffuseTexture;
+              const oldTex = isPBR
+                ? (mat as PBRMaterial).albedoTexture
+                : (mat as StandardMaterial).diffuseTexture;
 
               const applyTexToMaterial = (texToApply: Texture) => {
                 try {
@@ -355,7 +412,11 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
                     (mat as StandardMaterial).specularColor = new Color3(0.2, 0.2, 0.2);
                     (mat as StandardMaterial).ambientColor = new Color3(0.3, 0.3, 0.3);
                   }
-                  try { (mat as any).markAsDirty(1); } catch (e) { /* ignore */ }
+                  try {
+                    (mat as any).markAsDirty(1);
+                  } catch (e) {
+                    /* ignore */
+                  }
                 } catch (e) {
                   // ignore
                 }
@@ -368,9 +429,16 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
                   // Update tiling if needed
                   const isWoodTexture = texture.toLowerCase().includes('wood');
                   const isPattern = texture.startsWith('data:image/svg+xml');
-                  if (isWoodTexture) { cached.uScale = 2; cached.vScale = 2; }
-                  else if (isPattern) { cached.uScale = 6; cached.vScale = 6; }
-                  else { cached.uScale = 3; cached.vScale = 3; }
+                  if (isWoodTexture) {
+                    cached.uScale = 2;
+                    cached.vScale = 2;
+                  } else if (isPattern) {
+                    cached.uScale = 6;
+                    cached.vScale = 6;
+                  } else {
+                    cached.uScale = 3;
+                    cached.vScale = 3;
+                  }
                   cached.wrapU = Texture.WRAP_ADDRESSMODE;
                   cached.wrapV = Texture.WRAP_ADDRESSMODE;
                   cached.coordinatesIndex = 0;
@@ -389,7 +457,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
                   texture,
                   scene,
                   false, // noMipmap (false to keep mipmaps; change to true for even faster swaps)
-                  true,  // invertY
+                  true, // invertY
                   Texture.TRILINEAR_SAMPLINGMODE,
                   () => {
                     // onLoad: assign to material and render
@@ -397,9 +465,16 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
                       // Configure tiling on loaded texture
                       const isWoodTexture = texture.toLowerCase().includes('wood');
                       const isPattern = texture.startsWith('data:image/svg+xml');
-                      if (isWoodTexture) { tex.uScale = 2; tex.vScale = 2; }
-                      else if (isPattern) { tex.uScale = 6; tex.vScale = 6; }
-                      else { tex.uScale = 3; tex.vScale = 3; }
+                      if (isWoodTexture) {
+                        tex.uScale = 2;
+                        tex.vScale = 2;
+                      } else if (isPattern) {
+                        tex.uScale = 6;
+                        tex.vScale = 6;
+                      } else {
+                        tex.uScale = 3;
+                        tex.vScale = 3;
+                      }
                       tex.wrapU = Texture.WRAP_ADDRESSMODE;
                       tex.wrapV = Texture.WRAP_ADDRESSMODE;
                       tex.coordinatesIndex = 0;
@@ -417,7 +492,11 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
                       try {
                         const oldUrl = (oldTex as any)?.url;
                         if (oldTex && (!oldUrl || !textureCache.has(oldUrl))) {
-                          try { oldTex.dispose(); } catch (e) { /* ignore */ }
+                          try {
+                            oldTex.dispose();
+                          } catch (e) {
+                            /* ignore */
+                          }
                         }
                       } catch (e) {
                         // ignore
@@ -432,7 +511,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
                   (message, exception) => {
                     // onError callback
                     console.error('BabylonViewer: texture load error:', message, exception);
-                  }
+                  },
                 );
 
                 // Ensure some default runtime config while texture loads
@@ -442,7 +521,16 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
               }
 
               if (process.env.NODE_ENV === 'development') {
-                console.log('BabylonViewer: applied texture', texture, 'with color tint', color, 'to', isPBR ? 'PBR' : 'Standard', 'material on mesh', m.name);
+                console.log(
+                  'BabylonViewer: applied texture',
+                  texture,
+                  'with color tint',
+                  color,
+                  'to',
+                  isPBR ? 'PBR' : 'Standard',
+                  'material on mesh',
+                  m.name,
+                );
               }
             } catch (e) {
               console.error('BabylonViewer: error loading texture:', e);
@@ -472,7 +560,14 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
           applied++;
           if (process.env.NODE_ENV === 'development') {
-            console.log('BabylonViewer: applied material to mesh', m.name, '- color:', color, 'texture:', texture);
+            console.log(
+              'BabylonViewer: applied material to mesh',
+              m.name,
+              '- color:',
+              color,
+              'texture:',
+              texture,
+            );
           }
         } catch (e) {
           // ignore per-mesh failures
@@ -554,7 +649,12 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
   useEffect(() => {
     if (process.env.NODE_ENV === 'development') {
       console.log('BabylonViewer: config changed, applying colors and textures');
-      console.log('BabylonViewer: body color:', config?.body?.color, 'body texture:', config?.body?.texture);
+      console.log(
+        'BabylonViewer: body color:',
+        config?.body?.color,
+        'body texture:',
+        config?.body?.texture,
+      );
     }
     try {
       if (!modelRootRef.current) {
@@ -569,24 +669,24 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
         if (modelCfg.panels.body && modelCfg.panels.body.length > 0) {
           applyBabylonPanelMaterial(
             modelCfg.panels.body,
-            config && config.body ? config.body.color ?? null : null,
-            config && config.body ? config.body.texture ?? null : null,
+            config && config.body ? (config.body.color ?? null) : null,
+            config && config.body ? (config.body.texture ?? null) : null,
           );
         }
         // sleeves
         if (modelCfg.panels.sleeves && modelCfg.panels.sleeves.length > 0) {
           applyBabylonPanelMaterial(
             modelCfg.panels.sleeves,
-            config && config.sleeves ? config.sleeves.color ?? null : null,
-            config && config.sleeves ? config.sleeves.texture ?? null : null,
+            config && config.sleeves ? (config.sleeves.color ?? null) : null,
+            config && config.sleeves ? (config.sleeves.texture ?? null) : null,
           );
         }
         // neckTrim
         if (modelCfg.panels.neckTrim && modelCfg.panels.neckTrim.length > 0) {
           applyBabylonPanelMaterial(
             modelCfg.panels.neckTrim,
-            config && config.neckTrim ? config.neckTrim.color ?? null : null,
-            config && config.neckTrim ? config.neckTrim.texture ?? null : null,
+            config && config.neckTrim ? (config.neckTrim.color ?? null) : null,
+            config && config.neckTrim ? (config.neckTrim.texture ?? null) : null,
           );
         }
       }
@@ -594,7 +694,9 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
       // Also apply garment color to any mesh whose name includes 'cloth' (case-insensitive)
       try {
         const meshes = modelRootRef.current.getChildMeshes();
-        const clothNames = meshes.filter((m) => ((m.name || '') + '').toLowerCase().includes('cloth')).map((m) => m.name);
+        const clothNames = meshes
+          .filter((m) => ((m.name || '') + '').toLowerCase().includes('cloth'))
+          .map((m) => m.name);
         if (process.env.NODE_ENV === 'development') {
           console.log('BabylonViewer: found cloth meshes:', clothNames);
         }
@@ -604,8 +706,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
           }
           applyBabylonPanelMaterial(
             clothNames,
-            config && config.body ? config.body.color ?? null : null,
-            config && config.body ? config.body.texture ?? null : null,
+            config && config.body ? (config.body.color ?? null) : null,
+            config && config.body ? (config.body.texture ?? null) : null,
           );
         }
       } catch (e) {
@@ -631,8 +733,19 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     isMountedRef.current = true;
     isLoadingRef.current = false;
 
-    console.log('BabylonViewer: Initializing engine with canvas:', canvas.width, 'x', canvas.height);
-    const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, stencil: false, disableWebGL2Support: false, alpha: true, premultipliedAlpha: false });
+    console.log(
+      'BabylonViewer: Initializing engine with canvas:',
+      canvas.width,
+      'x',
+      canvas.height,
+    );
+    const engine = new Engine(canvas, true, {
+      preserveDrawingBuffer: true,
+      stencil: false,
+      disableWebGL2Support: false,
+      alpha: true,
+      premultipliedAlpha: false,
+    });
     engineRef.current = engine;
     // Make the engine's internal canvas background transparent so the page
     // underneath can show through when the scene clear alpha is 0.
@@ -667,7 +780,14 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
       wrapperRef.current.style.setProperty('background-color', 'transparent', 'important');
     }
 
-    const camera = new ArcRotateCamera('camera', Math.PI / 2, Math.PI / 2.3, 4.5, new Vector3(0, 1.0, 0), scene);
+    const camera = new ArcRotateCamera(
+      'camera',
+      Math.PI / 2,
+      Math.PI / 2.3,
+      4.5,
+      new Vector3(0, 1.0, 0),
+      scene,
+    );
     camera.lowerRadiusLimit = 1.5;
     camera.upperRadiusLimit = 50;
     camera.wheelPrecision = 50; // Smoother zoom
@@ -715,7 +835,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
     // Tone mapping (ACES), mild exposure and contrast for nicer highlights
     scene.imageProcessingConfiguration.toneMappingEnabled = true;
-    scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
+    scene.imageProcessingConfiguration.toneMappingType =
+      ImageProcessingConfiguration.TONEMAPPING_ACES;
     scene.imageProcessingConfiguration.exposure = 1.05;
     scene.imageProcessingConfiguration.contrast = 1.02;
     // Apply image processing by post-process when available for consistent color output
@@ -730,7 +851,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     pipeline.fxaaEnabled = true;
     try {
       const caps: any = engine.getCaps ? engine.getCaps() : {};
-      const maxMSAA = caps && (caps.maxMSAASamples || caps.maxSamples || 8) || 8;
+      const maxMSAA = (caps && (caps.maxMSAASamples || caps.maxSamples || 8)) || 8;
       if (perfTier === 'high') {
         pipeline.samples = Math.min(8, maxMSAA);
       } else if (perfTier === 'medium') {
@@ -770,12 +891,16 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
     shadowGenRef.current = shadowGen;
 
     // Simple podium (optional)
-    const podium = MeshBuilder.CreateCylinder('podium', { diameter: 2.0, height: 0.12, tessellation: 64 }, scene);
+    const podium = MeshBuilder.CreateCylinder(
+      'podium',
+      { diameter: 2.0, height: 0.12, tessellation: 64 },
+      scene,
+    );
     // Place podium so its top sits at y=0, keeping it under the model without overlap
     podium.position = new Vector3(0, -0.06, 0);
     const podiumMat = new StandardMaterial('podiumMat', scene);
     try {
-      const hex = (config && config.podiumColor) ? config.podiumColor : '#f5f5f5';
+      const hex = config && config.podiumColor ? config.podiumColor : '#f5f5f5';
       podiumMat.diffuseColor = Color3.FromHexString(hex);
     } catch (e) {
       podiumMat.diffuseColor = new Color3(0.96, 0.96, 0.96);
@@ -797,7 +922,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
     // Throttled render loop with visibility handling and adaptive FPS
     let lastFrame = performance.now();
-    let frameInterval = perfTier === 'low' ? 1000 / 30 : perfTier === 'medium' ? 1000 / 45 : 1000 / 60;
+    let frameInterval =
+      perfTier === 'low' ? 1000 / 30 : perfTier === 'medium' ? 1000 / 45 : 1000 / 60;
     let frameCount = 0;
     let fpsCheckTime = performance.now();
 
@@ -913,23 +1039,18 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
         // Load the model with progress tracking
         console.log('BabylonViewer: About to call SceneLoader.LoadAssetContainerAsync...');
-        const container = await SceneLoader.LoadAssetContainerAsync(
-          rootUrl,
-          file,
-          scene,
-          (evt) => {
-            console.log('BabylonViewer: Progress event:', evt.loaded, '/', evt.total);
-            if (evt.lengthComputable && evt.total > 0) {
-              const progress = (evt.loaded / evt.total) * 100;
-              console.log('BabylonViewer: Progress:', progress + '%');
-              setLoadingProgress(Math.round(Math.max(10, progress)));
-            } else {
-              // If not computable, show indeterminate progress
-              console.log('BabylonViewer: Progress not computable, showing 50%');
-              setLoadingProgress(50);
-            }
+        const container = await SceneLoader.LoadAssetContainerAsync(rootUrl, file, scene, (evt) => {
+          console.log('BabylonViewer: Progress event:', evt.loaded, '/', evt.total);
+          if (evt.lengthComputable && evt.total > 0) {
+            const progress = (evt.loaded / evt.total) * 100;
+            console.log('BabylonViewer: Progress:', progress + '%');
+            setLoadingProgress(Math.round(Math.max(10, progress)));
+          } else {
+            // If not computable, show indeterminate progress
+            console.log('BabylonViewer: Progress not computable, showing 50%');
+            setLoadingProgress(50);
           }
-        );
+        });
 
         console.log('BabylonViewer: Container loaded, has', container.meshes.length, 'meshes');
 
@@ -971,7 +1092,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
             // Guess color vs non-color textures from their name and set gamma/linear appropriately
             const lname = (t.name || '').toLowerCase();
-            const isNonColor = /normal|roughness|metal|metalness|ao|emissive|height|displacement|bump/.test(lname);
+            const isNonColor =
+              /normal|roughness|metal|metalness|ao|emissive|height|displacement|bump/.test(lname);
             try {
               if ((t as any).gammaSpace !== undefined) {
                 // Babylon v5+ has gammaSpace flag
@@ -992,14 +1114,21 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
             // Disable the generated skybox so it doesn't draw an opaque background
             // behind the model. We still allow generation of an environmentTexture
             // for PBR lighting when available.
-            const envHelper = (scene as any).createDefaultEnvironment({ createGround: false, createSkybox: false });
+            const envHelper = (scene as any).createDefaultEnvironment({
+              createGround: false,
+              createSkybox: false,
+            });
             if (envHelper) {
               // Some Babylon versions attach the environmentTexture directly to the scene
               if ((envHelper as any).environmentTexture) {
                 scene.environmentTexture = (envHelper as any).environmentTexture;
               }
               // Ensure there is at least a basic scene.environmentTexture
-              if (!scene.environmentTexture && (envHelper as any).generatedScene && (envHelper as any).generatedScene.environmentTexture) {
+              if (
+                !scene.environmentTexture &&
+                (envHelper as any).generatedScene &&
+                (envHelper as any).generatedScene.environmentTexture
+              ) {
                 scene.environmentTexture = (envHelper as any).generatedScene.environmentTexture;
               }
               scene.environmentIntensity = 1.0;
@@ -1007,7 +1136,10 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
             // If an environment texture exists, ensure it's sampled at high anisotropy too
             try {
               const maxAnisoEnv = scene.getEngine().getCaps().maxAnisotropy || 8;
-              if (scene.environmentTexture && (scene.environmentTexture as any).anisotropicFilteringLevel !== undefined) {
+              if (
+                scene.environmentTexture &&
+                (scene.environmentTexture as any).anisotropicFilteringLevel !== undefined
+              ) {
                 (scene.environmentTexture as any).anisotropicFilteringLevel = maxAnisoEnv;
               }
             } catch (e) {
@@ -1033,7 +1165,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
         // Determine per-model hide substrings when selectedModel is a known key
         const isFilename = selectedModel.includes('.glb') || selectedModel.includes('.gltf');
         const modelCfg = isFilename ? null : (GARMENT_MODELS as any)[selectedModel];
-        const perModelHide: string[] = (modelCfg && Array.isArray(modelCfg.hideMeshes) ? modelCfg.hideMeshes : []);
+        const perModelHide: string[] =
+          modelCfg && Array.isArray(modelCfg.hideMeshes) ? modelCfg.hideMeshes : [];
 
         // Ensure visibility matches the current showBody toggle right after load.
         // New behavior: when showBody is false, hide everything except meshes whose
@@ -1084,7 +1217,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
                   n = n.parent;
                 }
                 // eslint-disable-next-line no-console
-                console.debug('mesh:', (m.name || m.id || '<unnamed>'), 'chain:', chain.join(' > '));
+                console.debug('mesh:', m.name || m.id || '<unnamed>', 'chain:', chain.join(' > '));
               });
             }
           } catch (e) {
@@ -1269,19 +1402,23 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
       {/* View Controls Overlay */}
       <div className="absolute top-4 right-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg p-3 space-y-3 z-10">
-        <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide">View Options</h3>
+        <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide">
+          View Options
+        </h3>
 
         <div className="flex items-center justify-between gap-3">
           <span className="text-sm font-medium text-slate-900 dark:text-white">Auto-rotate</span>
           <button
             type="button"
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${autoRotate ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
-              }`}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${
+              autoRotate ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
+            }`}
             onClick={() => onAutoRotateChange && onAutoRotateChange(!autoRotate)}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform ${autoRotate ? 'translate-x-6' : 'translate-x-1'
-                }`}
+              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform ${
+                autoRotate ? 'translate-x-6' : 'translate-x-1'
+              }`}
             />
           </button>
         </div>
@@ -1290,13 +1427,15 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
           <span className="text-sm font-medium text-slate-900 dark:text-white">Show body</span>
           <button
             type="button"
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${showBody ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
-              }`}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${
+              showBody ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
+            }`}
             onClick={() => onShowBodyChange && onShowBodyChange(!showBody)}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform ${showBody ? 'translate-x-6' : 'translate-x-1'
-                }`}
+              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform ${
+                showBody ? 'translate-x-6' : 'translate-x-1'
+              }`}
             />
           </button>
         </div>
@@ -1323,19 +1462,23 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
                 sceneRef.current?.render();
 
                 // Capture the high-res image
-                canvas.toBlob((blob) => {
-                  if (blob) {
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `garment-${Date.now()}.png`;
-                    a.click();
-                    URL.revokeObjectURL(url);
-                  }
+                canvas.toBlob(
+                  (blob) => {
+                    if (blob) {
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `garment-${Date.now()}.png`;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    }
 
-                  // Restore original resolution
-                  engine.setSize(originalWidth, originalHeight);
-                }, 'image/png', 1.0);
+                    // Restore original resolution
+                    engine.setSize(originalWidth, originalHeight);
+                  },
+                  'image/png',
+                  1.0,
+                );
               }
             }}
           >
@@ -1345,10 +1488,11 @@ const BabylonViewer: FC<BabylonViewerProps> = ({ selectedModel, autoRotate = fal
 
           <button
             type="button"
-            className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-colors text-sm font-medium ${isRecording
-              ? 'bg-red-500 hover:bg-red-600 text-white'
-              : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white'
-              }`}
+            className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-colors text-sm font-medium ${
+              isRecording
+                ? 'bg-red-500 hover:bg-red-600 text-white'
+                : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white'
+            }`}
             onClick={() => {
               if (isRecording) {
                 // Stop recording manually

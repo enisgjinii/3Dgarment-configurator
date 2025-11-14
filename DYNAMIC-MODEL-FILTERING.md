@@ -1,16 +1,19 @@
 # Dynamic Model Filtering Implementation
 
 ## Overview
+
 Implemented advanced logic to only show available model combinations, preventing "Model Not Found" errors.
 
 ## What Was Done
 
 ### 1. Model Inventory (`available-models.json`)
+
 - Generated a JSON file containing all 1,452 available model combinations
 - Located at: `public/available-models.json`
 - Automatically scanned from `public/models/*.gltf` files
 
 ### 2. Custom Hook (`use-available-models.ts`)
+
 - Loads available models on component mount
 - Provides filtering functions:
   - `getAvailableNecks()` - Returns all available neck designs
@@ -19,6 +22,7 @@ Implemented advanced logic to only show available model combinations, preventing
 - Ensures only valid combinations are shown
 
 ### 3. Name Mapping Utility (`model-name-mapping.ts`)
+
 - Converts between display names and filename formats
 - Handles special cases like:
   - "Off Shoulder" ↔ "offshoulder"
@@ -26,6 +30,7 @@ Implemented advanced logic to only show available model combinations, preventing
   - "Maxi Full Circle" ↔ "maxifullcircle"
 
 ### 4. Updated Configurator Component
+
 - Removed static design arrays
 - Uses dynamic filtering based on available models
 - Progressive selection flow:
@@ -54,7 +59,7 @@ Implemented advanced logic to only show available model combinations, preventing
 
 - **Total Models**: 1,452 available combinations
 - **Necks**: 14 unique designs
-- **Sleeves**: 12 unique designs  
+- **Sleeves**: 12 unique designs
 - **Skirts**: 16 unique designs
 - **Theoretical Max**: 2,688 combinations (14 × 12 × 16)
 - **Actual Coverage**: 54% of possible combinations

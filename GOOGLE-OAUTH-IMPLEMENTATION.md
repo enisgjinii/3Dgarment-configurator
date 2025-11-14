@@ -7,6 +7,7 @@ Successfully integrated Google OAuth authentication into the admin portal!
 ## 🎯 Features
 
 Users can now:
+
 - **Sign in with Google** - One-click authentication
 - **Sign up with Google** - No password needed
 - **Auto-admin provisioning** - First-time Google users automatically get admin access (configurable)
@@ -84,37 +85,38 @@ pnpm dev
 ## 🔐 Security Features
 
 ### Auto-Provisioning
+
 By default, any Google user who signs in will automatically be added to `admin_users` table.
 
 **To disable auto-provisioning:**
 Edit `app/admin/auth/callback/route.ts` and change:
+
 ```typescript
 if (!adminData) {
   // Disable auto-add
-  await supabase.auth.signOut()
-  return NextResponse.redirect(
-    new URL('/admin?error=unauthorized', requestUrl.origin)
-  )
+  await supabase.auth.signOut();
+  return NextResponse.redirect(new URL('/admin?error=unauthorized', requestUrl.origin));
 }
 ```
 
 ### Email Domain Restriction (Recommended)
+
 Add this to `app/admin/auth/callback/route.ts`:
+
 ```typescript
-const allowedDomains = ['yourcompany.com']
-const emailDomain = user.email?.split('@')[1]
+const allowedDomains = ['yourcompany.com'];
+const emailDomain = user.email?.split('@')[1];
 
 if (!allowedDomains.includes(emailDomain || '')) {
-  await supabase.auth.signOut()
-  return NextResponse.redirect(
-    new URL('/admin?error=unauthorized', requestUrl.origin)
-  )
+  await supabase.auth.signOut();
+  return NextResponse.redirect(new URL('/admin?error=unauthorized', requestUrl.origin));
 }
 ```
 
 ## 🎨 User Interface
 
 ### Sign In Page
+
 - Email/password fields
 - "Sign In" button
 - Visual separator with "Or continue with"
@@ -122,6 +124,7 @@ if (!allowedDomains.includes(emailDomain || '')) {
 - Same layout for both Sign In and Sign Up tabs
 
 ### OAuth Flow
+
 ```
 Admin Portal
     ↓
@@ -140,22 +143,24 @@ Redirect to Dashboard ✅
 
 ## 📊 Authentication Methods Supported
 
-| Method | Status | Notes |
-|--------|--------|-------|
-| Email/Password | ✅ Active | Traditional sign-in |
-| Google OAuth | ✅ Active | One-click sign-in |
-| Magic Link | ⚪ Optional | Can be added via Supabase |
-| GitHub | ⚪ Optional | Can be added via Supabase |
-| Other OAuth | ⚪ Optional | Can be added via Supabase |
+| Method         | Status      | Notes                     |
+| -------------- | ----------- | ------------------------- |
+| Email/Password | ✅ Active   | Traditional sign-in       |
+| Google OAuth   | ✅ Active   | One-click sign-in         |
+| Magic Link     | ⚪ Optional | Can be added via Supabase |
+| GitHub         | ⚪ Optional | Can be added via Supabase |
+| Other OAuth    | ⚪ Optional | Can be added via Supabase |
 
 ## 🛠️ Technical Implementation
 
 ### Client-Side (`app/admin/page.tsx`)
+
 - `handleGoogleSignIn()` - Initiates OAuth flow
 - Supabase handles redirect to Google
 - User authorizes, Google redirects back
 
 ### Server-Side (`app/admin/auth/callback/route.ts`)
+
 - Receives authorization code
 - Exchanges code for session
 - Validates user email
@@ -164,6 +169,7 @@ Redirect to Dashboard ✅
 - Redirects to dashboard or error page
 
 ### Security Layer
+
 - Row Level Security (RLS) policies
 - Admin table validation
 - Session management via Supabase
@@ -172,6 +178,7 @@ Redirect to Dashboard ✅
 ## 📝 Configuration Files
 
 ### `.env.local`
+
 ```env
 # Supabase
 NEXT_PUBLIC_SUPABASE_URL=your_url
@@ -184,6 +191,7 @@ GOOGLE_CLIENT_SECRET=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
 ```
 
 ### Supabase Configuration
+
 - Provider: Google
 - Enabled: ✅
 - Client ID: From Google Cloud Console
@@ -193,18 +201,21 @@ GOOGLE_CLIENT_SECRET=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
 ## 🎉 Benefits
 
 ### For Users:
+
 - ✅ Faster login (no password to remember)
 - ✅ More secure (Google authentication)
 - ✅ Familiar interface (Google OAuth)
 - ✅ No email verification needed
 
 ### For Admins:
+
 - ✅ Less password resets
 - ✅ Better security
 - ✅ Easier user management
 - ✅ Audit trail via Google
 
 ### For Developers:
+
 - ✅ Less auth code to maintain
 - ✅ Leverage Google's security
 - ✅ Built-in session management
@@ -213,6 +224,7 @@ GOOGLE_CLIENT_SECRET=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
 ## 🔍 Monitoring & Debugging
 
 ### Check OAuth Status:
+
 ```bash
 # Supabase Dashboard
 - Go to Authentication > Users
@@ -222,6 +234,7 @@ GOOGLE_CLIENT_SECRET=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
 ```
 
 ### Debug Issues:
+
 ```bash
 # Check Supabase logs
 Dashboard > API > Logs
@@ -242,6 +255,7 @@ URL parameters: ?error=unauthorized or ?error=auth_failed
 ## 🚀 Next Steps
 
 ### Optional Enhancements:
+
 1. Add other OAuth providers (GitHub, Microsoft, etc.)
 2. Implement email domain whitelisting
 3. Add audit logging for OAuth sign-ins
@@ -249,6 +263,7 @@ URL parameters: ?error=unauthorized or ?error=auth_failed
 5. Add "Link Google account" for existing users
 
 ### Production Checklist:
+
 - [ ] Configure production redirect URIs in Google Cloud Console
 - [ ] Test OAuth flow in production
 - [ ] Set up email domain restrictions (if needed)
@@ -259,6 +274,7 @@ URL parameters: ?error=unauthorized or ?error=auth_failed
 ## 💡 Usage Examples
 
 ### Sign In with Google
+
 ```typescript
 // User clicks button
 <Button onClick={handleGoogleSignIn}>
@@ -273,20 +289,24 @@ URL parameters: ?error=unauthorized or ?error=auth_failed
 ```
 
 ### Check User Provider
+
 ```typescript
-const { data: { user } } = await supabase.auth.getUser()
+const {
+  data: { user },
+} = await supabase.auth.getUser();
 
 // Check how user authenticated
 if (user?.app_metadata.provider === 'google') {
-  console.log('Google OAuth user')
+  console.log('Google OAuth user');
 } else if (user?.app_metadata.provider === 'email') {
-  console.log('Email/password user')
+  console.log('Email/password user');
 }
 ```
 
 ## ✨ Summary
 
 Google OAuth is now fully integrated! Users can sign in with one click, and the system automatically manages:
+
 - Authentication via Google
 - Session creation
 - Admin access verification

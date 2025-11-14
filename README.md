@@ -23,6 +23,7 @@ This repository contains a 3D Garment Configurator with an integrated admin port
 ### Admin Portal
 
 Access the admin portal at `/admin` to:
+
 - Manage which 3D models appear in the configurator
 - View and export user-saved configurations
 - Add, edit, and organize design patterns/textures

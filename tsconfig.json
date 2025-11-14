@@ -29,8 +29,5 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": [
-    "node_modules",
-    "lib/asset-preloader.ts"
-  ]
+  "exclude": ["node_modules", "lib/asset-preloader.ts"]
 }

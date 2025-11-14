@@ -1,56 +1,65 @@
-'use client'
+'use client';
 
-import { useState, useEffect, Suspense } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Separator } from '@/components/ui/separator'
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Separator } from '@/components/ui/separator';
 
 function AdminAuthPageContent() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [message, setMessage] = useState<string | null>(null)
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const supabase = createClient()
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const supabase = createClient();
 
   useEffect(() => {
-    const errorParam = searchParams.get('error')
-    const messageParam = searchParams.get('message')
-    
+    const errorParam = searchParams.get('error');
+    const messageParam = searchParams.get('message');
+
     if (messageParam) {
-      setError(decodeURIComponent(messageParam))
+      setError(decodeURIComponent(messageParam));
     } else if (errorParam === 'unauthorized') {
-      setError('You do not have admin privileges. Please contact an administrator.')
+      setError('You do not have admin privileges. Please contact an administrator.');
     } else if (errorParam === 'auth_failed') {
-      setError('Authentication failed. Please try again.')
+      setError('Authentication failed. Please try again.');
     } else if (errorParam === 'setup_required') {
-      setError('⚠️ Database setup required! Please run the supabase-schema.sql file in your Supabase SQL Editor first.')
+      setError(
+        '⚠️ Database setup required! Please run the supabase-schema.sql file in your Supabase SQL Editor first.',
+      );
     } else if (errorParam === 'callback_failed') {
-      setError('An error occurred during authentication. Please check the console logs.')
+      setError('An error occurred during authentication. Please check the console logs.');
     }
-  }, [searchParams])
+  }, [searchParams]);
 
   const handleSignIn = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError(null)
-    setMessage(null)
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    setMessage(null);
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
-      })
+      });
 
-      if (error) throw error
+      if (error) throw error;
 
       if (data.user) {
         // Check if user is an admin
@@ -58,28 +67,28 @@ function AdminAuthPageContent() {
           .from('admin_users')
           .select('*')
           .eq('user_id', data.user.id)
-          .single()
+          .single();
 
         if (adminError || !adminData) {
-          await supabase.auth.signOut()
-          throw new Error('You do not have admin privileges')
+          await supabase.auth.signOut();
+          throw new Error('You do not have admin privileges');
         }
 
-        router.push('/admin/dashboard')
-        router.refresh()
+        router.push('/admin/dashboard');
+        router.refresh();
       }
     } catch (err: any) {
-      setError(err.message || 'An error occurred during sign in')
+      setError(err.message || 'An error occurred during sign in');
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleSignUp = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError(null)
-    setMessage(null)
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    setMessage(null);
 
     try {
       const { data, error } = await supabase.auth.signUp({
@@ -88,24 +97,26 @@ function AdminAuthPageContent() {
         options: {
           emailRedirectTo: `${window.location.origin}/admin/dashboard`,
         },
-      })
+      });
 
-      if (error) throw error
+      if (error) throw error;
 
       if (data.user) {
-        setMessage('Check your email for the confirmation link. Admin access will be granted manually.')
+        setMessage(
+          'Check your email for the confirmation link. Admin access will be granted manually.',
+        );
       }
     } catch (err: any) {
-      setError(err.message || 'An error occurred during sign up')
+      setError(err.message || 'An error occurred during sign up');
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleGoogleSignIn = async () => {
-    setLoading(true)
-    setError(null)
-    setMessage(null)
+    setLoading(true);
+    setError(null);
+    setMessage(null);
 
     try {
       const { data, error } = await supabase.auth.signInWithOAuth({
@@ -117,14 +128,14 @@ function AdminAuthPageContent() {
             prompt: 'consent',
           },
         },
-      })
+      });
 
-      if (error) throw error
+      if (error) throw error;
     } catch (err: any) {
-      setError(err.message || 'An error occurred during Google sign in')
-      setLoading(false)
+      setError(err.message || 'An error occurred during Google sign in');
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-black p-4">
@@ -306,7 +317,7 @@ function AdminAuthPageContent() {
         </CardFooter>
       </Card>
     </div>
-  )
+  );
 }
 
 export default function AdminAuthPage() {
@@ -314,5 +325,5 @@ export default function AdminAuthPage() {
     <Suspense fallback={<div>Loading...</div>}>
       <AdminAuthPageContent />
     </Suspense>
-  )
+  );
 }

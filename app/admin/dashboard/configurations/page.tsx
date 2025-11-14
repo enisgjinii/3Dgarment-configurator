@@ -1,87 +1,110 @@
-'use client'
+'use client';
 
-import * as React from "react"
-import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Users, Search, RefreshCw, Eye, Download, Trash2, Settings } from 'lucide-react'
-import { format } from 'date-fns'
+import * as React from 'react';
+import { createClient } from '@/lib/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Users, Search, RefreshCw, Eye, Download, Trash2, Settings } from 'lucide-react';
+import { format } from 'date-fns';
+import { Pagination } from '@/components/ui/pagination';
 
 interface UserConfiguration {
-  id: string
-  user_email: string | null
-  session_id: string | null
-  model_id: string
-  configuration: any
-  screenshot_url: string | null
-  created_at: string
+  id: string;
+  user_email: string | null;
+  session_id: string | null;
+  model_id: string;
+  configuration: any;
+  screenshot_url: string | null;
+  created_at: string;
 }
 
 export default function ConfigurationsPage() {
-  const [configurations, setConfigurations] = React.useState<UserConfiguration[]>([])
-  const [loading, setLoading] = React.useState(true)
-  const [searchTerm, setSearchTerm] = React.useState('')
-  const [selectedConfig, setSelectedConfig] = React.useState<UserConfiguration | null>(null)
-  const [error, setError] = React.useState<string | null>(null)
-  const [success, setSuccess] = React.useState<string | null>(null)
-  const supabase = createClient()
+  const [configurations, setConfigurations] = React.useState<UserConfiguration[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const [searchTerm, setSearchTerm] = React.useState('');
+  const [selectedConfig, setSelectedConfig] = React.useState<UserConfiguration | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const [success, setSuccess] = React.useState<string | null>(null);
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(25);
+  const supabase = createClient();
 
   React.useEffect(() => {
-    fetchConfigurations()
-  }, [])
+    fetchConfigurations();
+  }, []);
 
   const fetchConfigurations = async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
 
     try {
       const { data, error } = await supabase
         .from('user_configurations')
         .select('*')
-        .order('created_at', { ascending: false })
+        .order('created_at', { ascending: false });
 
-      if (error) throw error
-      setConfigurations(data || [])
+      if (error) throw error;
+      setConfigurations(data || []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch configurations')
+      setError(err instanceof Error ? err.message : 'Failed to fetch configurations');
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const deleteConfiguration = async (id: string) => {
     try {
-      const { error } = await supabase
-        .from('user_configurations')
-        .delete()
-        .eq('id', id)
+      const { error } = await supabase.from('user_configurations').delete().eq('id', id);
 
-      if (error) throw error
+      if (error) throw error;
 
-      setConfigurations(configurations.filter(config => config.id !== id))
-      setSuccess('Configuration deleted successfully')
-      setTimeout(() => setSuccess(null), 3000)
+      setConfigurations(configurations.filter((config) => config.id !== id));
+      setSuccess('Configuration deleted successfully');
+      setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete configuration')
+      setError(err instanceof Error ? err.message : 'Failed to delete configuration');
     }
-  }
+  };
 
-  const filteredConfigurations = configurations.filter(config =>
-    config.user_email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    config.session_id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    config.model_id.toLowerCase().includes(searchTerm.toLowerCase())
-  )
+  const filteredConfigurations = configurations.filter(
+    (config) =>
+      config.user_email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      config.session_id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      config.model_id.toLowerCase().includes(searchTerm.toLowerCase()),
+  );
+
+  // Pagination logic
+  const totalItems = filteredConfigurations.length;
+  const totalPages = Math.ceil(totalItems / pageSize);
+  const startIndex = (currentPage - 1) * pageSize;
+  const endIndex = startIndex + pageSize;
+  const paginatedConfigurations = filteredConfigurations.slice(startIndex, endIndex);
+
+  // Reset to first page when search changes
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
+
+  const handlePageSizeChange = (newPageSize: number) => {
+    setPageSize(newPageSize);
+    setCurrentPage(1); // Reset to first page when page size changes
+  };
 
   const stats = React.useMemo(() => {
-    const total = configurations.length
-    const withScreenshots = configurations.filter(c => c.screenshot_url).length
-    const uniqueUsers = [...new Set(configurations.map(c => c.user_email).filter(Boolean))].length
+    const total = configurations.length;
+    const withScreenshots = configurations.filter((c) => c.screenshot_url).length;
+    const uniqueUsers = [...new Set(configurations.map((c) => c.user_email).filter(Boolean))]
+      .length;
 
-    return { total, withScreenshots, uniqueUsers }
-  }, [configurations])
+    return { total, withScreenshots, uniqueUsers };
+  }, [configurations]);
 
   return (
     <div className="space-y-6">
@@ -113,9 +136,7 @@ export default function ConfigurationsPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.total}</div>
-            <p className="text-xs text-muted-foreground">
-              All saved configs
-            </p>
+            <p className="text-xs text-muted-foreground">All saved configs</p>
           </CardContent>
         </Card>
 
@@ -126,9 +147,7 @@ export default function ConfigurationsPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.withScreenshots}</div>
-            <p className="text-xs text-muted-foreground">
-              Visual previews available
-            </p>
+            <p className="text-xs text-muted-foreground">Visual previews available</p>
           </CardContent>
         </Card>
 
@@ -139,9 +158,7 @@ export default function ConfigurationsPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.uniqueUsers}</div>
-            <p className="text-xs text-muted-foreground">
-              Active configurators
-            </p>
+            <p className="text-xs text-muted-foreground">Active configurators</p>
           </CardContent>
         </Card>
       </div>
@@ -188,16 +205,14 @@ export default function ConfigurationsPage() {
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filteredConfigurations.map((config) => (
+          {paginatedConfigurations.map((config) => (
             <Card key={config.id} className="transition-all hover:shadow-md">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-lg truncate">
                     {config.user_email || `Session ${config.session_id?.slice(-8)}`}
                   </CardTitle>
-                  <Badge variant="outline">
-                    {config.model_id}
-                  </Badge>
+                  <Badge variant="outline">{config.model_id}</Badge>
                 </div>
                 <CardDescription>
                   Created: {format(new Date(config.created_at), 'MMM dd, yyyy')}
@@ -253,17 +268,31 @@ export default function ConfigurationsPage() {
         </div>
       )}
 
-      {filteredConfigurations.length === 0 && !loading && (
+      {paginatedConfigurations.length === 0 && !loading && (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Settings className="h-12 w-12 text-muted-foreground mb-4" />
             <h3 className="text-lg font-semibold mb-2">No configurations found</h3>
             <p className="text-muted-foreground text-center mb-4">
-              {searchTerm ? "Try adjusting your search terms" : "User configurations will appear here"}
+              {searchTerm
+                ? 'Try adjusting your search terms'
+                : 'User configurations will appear here'}
             </p>
           </CardContent>
         </Card>
       )}
+
+      {/* Pagination */}
+      {!loading && totalItems > 0 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
+        />
+      )}
     </div>
-  )
+  );
 }

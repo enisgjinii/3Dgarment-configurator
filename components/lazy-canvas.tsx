@@ -112,7 +112,7 @@ function CanvasContent({
       />
       <directionalLight position={[-8, -10, -6]} intensity={0.25} castShadow={false} />
 
-  <Environment preset="studio" />
+      <Environment preset="studio" />
 
       <GarmentScene
         config={config}
@@ -144,7 +144,15 @@ function CanvasContent({
   );
 }
 
-export function LazyCanvas({ config, selectedModel, onPanelTouch, autoRotate = false, onRendererReady, showBody = true, debugDumpMeshes = false }: LazyCanvasProps) {
+export function LazyCanvas({
+  config,
+  selectedModel,
+  onPanelTouch,
+  autoRotate = false,
+  onRendererReady,
+  showBody = true,
+  debugDumpMeshes = false,
+}: LazyCanvasProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [_renderer, setRenderer] = useState<THREE.WebGLRenderer | undefined>(undefined);
   const [isModelLoaded, setIsModelLoaded] = useState(false);
@@ -209,7 +217,9 @@ export function LazyCanvas({ config, selectedModel, onPanelTouch, autoRotate = f
 
       <div
         className={`absolute inset-0 flex items-center justify-center z-50 ${
-          !isModelLoaded ? 'bg-white/80 backdrop-blur-sm pointer-events-auto' : 'pointer-events-none'
+          !isModelLoaded
+            ? 'bg-white/80 backdrop-blur-sm pointer-events-auto'
+            : 'pointer-events-none'
         }`}
       >
         {!isModelLoaded ? (

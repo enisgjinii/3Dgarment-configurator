@@ -19,7 +19,11 @@ import { applyPanelMaterial } from '@/lib/garment-loader';
 import { LogoDecal } from './logo-decal';
 import type { Group } from 'three';
 import { Podium } from './podium';
-import { detectDeviceCapabilities, getOptimalSettings, AdaptiveQualityManager } from '@/lib/performance-utils';
+import {
+  detectDeviceCapabilities,
+  getOptimalSettings,
+  AdaptiveQualityManager,
+} from '@/lib/performance-utils';
 
 interface GarmentSceneProps {
   config: GarmentConfig;
@@ -157,10 +161,10 @@ export function GarmentScene({
   const isFilename = modelKey.includes('.glb') || modelKey.includes('.gltf');
   const modelConfig = isFilename
     ? {
-      url: `/models/${modelKey}`,
-      panels: GARMENT_MODELS.default.panels, // Use default panels for new models
-      materialIds: GARMENT_MODELS.default.materialIds,
-    }
+        url: `/models/${modelKey}`,
+        panels: GARMENT_MODELS.default.panels, // Use default panels for new models
+        materialIds: GARMENT_MODELS.default.materialIds,
+      }
     : GARMENT_MODELS[modelKey] || GARMENT_MODELS.default;
 
   const { scene } = useGLTF(modelConfig.url);
@@ -248,8 +252,18 @@ export function GarmentScene({
 
     try {
       applyPanelMaterial(root, modelConfig.panels.body, config.body.color, config.body.texture);
-      applyPanelMaterial(root, modelConfig.panels.sleeves, config.sleeves.color, config.sleeves.texture);
-      applyPanelMaterial(root, modelConfig.panels.neckTrim, config.neckTrim.color, config.neckTrim.texture);
+      applyPanelMaterial(
+        root,
+        modelConfig.panels.sleeves,
+        config.sleeves.color,
+        config.sleeves.texture,
+      );
+      applyPanelMaterial(
+        root,
+        modelConfig.panels.neckTrim,
+        config.neckTrim.color,
+        config.neckTrim.texture,
+      );
 
       // Also apply garment color to any mesh whose name includes 'cloth'
       const clothNames: string[] = [];
@@ -263,7 +277,12 @@ export function GarmentScene({
       });
       console.log('GarmentScene: found cloth meshes:', clothNames);
       if (clothNames.length > 0) {
-        console.log('GarmentScene: applying body color', config.body.color, 'to cloth meshes:', clothNames);
+        console.log(
+          'GarmentScene: applying body color',
+          config.body.color,
+          'to cloth meshes:',
+          clothNames,
+        );
         applyPanelMaterial(root, clothNames, config.body.color, config.body.texture);
       }
     } catch (e) {
@@ -302,13 +321,15 @@ export function GarmentScene({
 
     // Apply showBody visibility rules: use regex+ancestor-aware matching to hide nodes like "Joint (89)"
     try {
-      const bodyNameRE = /\b(?:body|torso|skin|head|face|eye|eyelash|lash|brow|neck|chest|arm|hand|finger|leg|foot|toe|shoulder|hip|thigh|calf|ankle|wrist|elbow|knee|joint|joints)\b/i;
+      const bodyNameRE =
+        /\b(?:body|torso|skin|head|face|eye|eyelash|lash|brow|neck|chest|arm|hand|finger|leg|foot|toe|shoulder|hip|thigh|calf|ankle|wrist|elbow|knee|joint|joints)\b/i;
       const explicitNames = ['eye_l', 'eye_r', 'eyelash_l', 'eyelash_r'];
       const shouldShow = !!showBody;
 
       // Also allow per-model explicit hide list (substrings or exact names)
       const modelCfg = isFilename ? null : (GARMENT_MODELS[modelKey] as any);
-      const perModelHide: string[] = (modelCfg && Array.isArray(modelCfg.hideMeshes) ? modelCfg.hideMeshes : []);
+      const perModelHide: string[] =
+        modelCfg && Array.isArray(modelCfg.hideMeshes) ? modelCfg.hideMeshes : [];
 
       const nodeMatchesBody = (obj: THREE.Object3D) => {
         let n: any = obj;
@@ -316,7 +337,8 @@ export function GarmentScene({
           const nm = (n.name || '') + '';
           if (bodyNameRE.test(nm)) return true;
           // check per-model hide substrings
-          if (perModelHide.some((h) => nm.toLowerCase().includes((h || '').toLowerCase()))) return true;
+          if (perModelHide.some((h) => nm.toLowerCase().includes((h || '').toLowerCase())))
+            return true;
           n = n.parent as any;
         }
         return false;
@@ -327,7 +349,11 @@ export function GarmentScene({
         if (mesh && (mesh as any).isMesh) {
           const lname = (mesh.name || '').toLowerCase();
           const lnameNorm = lname.replace(/[^a-z0-9]+/g, '_');
-          if (explicitNames.includes(lname) || explicitNames.includes(lnameNorm) || nodeMatchesBody(mesh)) {
+          if (
+            explicitNames.includes(lname) ||
+            explicitNames.includes(lnameNorm) ||
+            nodeMatchesBody(mesh)
+          ) {
             mesh.visible = shouldShow;
           }
         }
@@ -455,7 +481,11 @@ export function GarmentScene({
     <group ref={groupRef} position={[0, 0, 0]}>
       {/* Rotate podium, garment, and decals together so the entire presentation turns in sync */}
       <group ref={autoRotateGroupRef}>
-        <Podium radius={podiumRadius} height={podiumHeight} color={config.podiumColor || '#f5f5f5'} />
+        <Podium
+          radius={podiumRadius}
+          height={podiumHeight}
+          color={config.podiumColor || '#f5f5f5'}
+        />
         <group ref={contentRef}>
           <primitive ref={modelRef} object={model} onPointerDown={handlePointerDown} />
         </group>
