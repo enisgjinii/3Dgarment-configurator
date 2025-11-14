@@ -1,243 +1,249 @@
-'use client'
+"use client"
 
-import { useEffect, useState } from 'react'
-import { useRouter, usePathname } from 'next/navigation'
-import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  LayoutDashboard,
-  Package,
-  Users,
-  Palette,
-  LogOut,
-  Menu,
-  X,
-} from 'lucide-react'
-import { cn } from '@/lib/utils'
+import * as React from "react"
+import Link from "next/link"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { BarChart3, TrendingUp, Package, Palette, Settings, Users, BookOpen, Activity } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
 
-const navigation = [
-  { name: 'Overview', href: '/admin/dashboard', icon: LayoutDashboard },
-  { name: 'Model Management', href: '/admin/dashboard/models', icon: Package },
-  { name: 'User Configurations', href: '/admin/dashboard/configurations', icon: Users },
-  { name: 'Design Patterns', href: '/admin/dashboard/patterns', icon: Palette },
-]
+export default function DashboardPage() {
+  // Mock dynamic data - in a real app, this would come from an API
+  const [stats, setStats] = React.useState({
+    totalModels: 24,
+    activePatterns: 156,
+    configurations: 2847,
+    activeUsers: 1284,
+  })
 
-export default function AdminDashboardPage() {
-  const [user, setUser] = useState<any>(null)
-  const [loading, setLoading] = useState(true)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const router = useRouter()
-  const pathname = usePathname()
-  const supabase = createClient()
+  const [recentActivity] = React.useState([
+    {
+      id: 1,
+      type: "model",
+      title: "New model uploaded",
+      time: "2 minutes ago",
+      icon: Package,
+    },
+    {
+      id: 2,
+      type: "pattern",
+      title: "Pattern updated",
+      time: "1 hour ago",
+      icon: Palette,
+    },
+    {
+      id: 3,
+      type: "config",
+      title: "Configuration saved",
+      time: "3 hours ago",
+      icon: Settings,
+    },
+    {
+      id: 4,
+      type: "user",
+      title: "New user registered",
+      time: "5 hours ago",
+      icon: Users,
+    },
+  ])
 
-  useEffect(() => {
-    const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      setUser(user)
-      setLoading(false)
-    }
-    getUser()
-  }, [supabase])
+  const [systemStatus] = React.useState([
+    { name: "Database", status: "operational", color: "text-green-600" },
+    { name: "Storage", status: "operational", color: "text-green-600" },
+    { name: "API", status: "operational", color: "text-green-600" },
+    { name: "CDN", status: "warning", color: "text-yellow-600" },
+  ])
 
-  const handleSignOut = async () => {
-    await supabase.auth.signOut()
-    router.push('/admin')
-    router.refresh()
-  }
+  // Simulate real-time updates
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      setStats(prev => ({
+        ...prev,
+        configurations: prev.configurations + Math.floor(Math.random() * 3),
+        activeUsers: prev.activeUsers + Math.floor(Math.random() * 2),
+      }))
+    }, 30000) // Update every 30 seconds
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p>Loading...</p>
-      </div>
-    )
-  }
+    return () => clearInterval(interval)
+  }, [])
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Mobile menu button */}
-      <div className="lg:hidden fixed top-4 left-4 z-50">
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </Button>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="space-y-2">
+          <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
+          <p className="text-muted-foreground">
+            Overview of your 3D Garment Configurator system
+          </p>
+        </div>
+        <Badge variant="secondary" className="flex items-center gap-2">
+          <Activity className="h-3 w-3" />
+          Live
+        </Badge>
       </div>
 
-      {/* Sidebar */}
-      <aside
-        className={cn(
-          'fixed inset-y-0 left-0 z-40 w-64 bg-gray-900 text-white transform transition-transform duration-200 ease-in-out lg:translate-x-0',
-          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-        )}
-      >
-        <div className="flex flex-col h-full">
-          <div className="flex items-center justify-center h-16 border-b border-gray-800">
-            <h1 className="text-xl font-bold">Admin Portal</h1>
-          </div>
+      {/* Stats Cards */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card className="transition-all hover:shadow-md">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Models</CardTitle>
+            <Package className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.totalModels.toLocaleString()}</div>
+            <p className="text-xs text-muted-foreground flex items-center gap-1">
+              <TrendingUp className="h-3 w-3 text-green-600" />
+              +2 from last month
+            </p>
+          </CardContent>
+        </Card>
 
-          <nav className="flex-1 overflow-y-auto py-4">
-            <div className="px-3 space-y-1">
-              {navigation.map((item) => {
-                const isActive = pathname === item.href
+        <Card className="transition-all hover:shadow-md">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Active Patterns</CardTitle>
+            <Palette className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.activePatterns.toLocaleString()}</div>
+            <p className="text-xs text-muted-foreground flex items-center gap-1">
+              <TrendingUp className="h-3 w-3 text-green-600" />
+              +12 from last month
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="transition-all hover:shadow-md">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Configurations</CardTitle>
+            <Settings className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.configurations.toLocaleString()}</div>
+            <p className="text-xs text-muted-foreground flex items-center gap-1">
+              <TrendingUp className="h-3 w-3 text-green-600" />
+              +573 from last month
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="transition-all hover:shadow-md">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Active Users</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.activeUsers.toLocaleString()}</div>
+            <p className="text-xs text-muted-foreground flex items-center gap-1">
+              <TrendingUp className="h-3 w-3 text-green-600" />
+              +18% from last month
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Activity */}
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card className="transition-all hover:shadow-md">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Activity className="h-5 w-5" />
+              Recent Activity
+            </CardTitle>
+            <CardDescription>Latest system activity</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {recentActivity.map((activity) => {
+                const Icon = activity.icon
                 return (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    className={cn(
-                      'flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors',
-                      isActive
-                        ? 'bg-gray-800 text-white'
-                        : 'text-gray-300 hover:bg-gray-800 hover:text-white'
-                    )}
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    <item.icon className="mr-3 h-5 w-5" />
-                    {item.name}
-                  </Link>
+                  <div key={activity.id} className="flex items-start gap-4">
+                    <div className="rounded-full bg-primary/10 p-2">
+                      <Icon className="h-4 w-4 text-primary" />
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-sm font-medium">{activity.title}</p>
+                      <p className="text-xs text-muted-foreground">{activity.time}</p>
+                    </div>
+                  </div>
                 )
               })}
             </div>
-          </nav>
+          </CardContent>
+        </Card>
 
-          <div className="p-4 border-t border-gray-800">
-            <div className="flex items-center mb-3">
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-white truncate">
-                  {user?.email}
-                </p>
-                <p className="text-xs text-gray-400">Administrator</p>
-              </div>
+        <Card className="transition-all hover:shadow-md">
+          <CardHeader>
+            <CardTitle>System Status</CardTitle>
+            <CardDescription>Current system health</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {systemStatus.map((service) => (
+                <div key={service.name} className="flex items-center justify-between">
+                  <span className="text-sm">{service.name}</span>
+                  <Badge variant={service.status === "operational" ? "default" : "secondary"} className={service.color}>
+                    {service.status}
+                  </Badge>
+                </div>
+              ))}
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full"
-              onClick={handleSignOut}
-            >
-              <LogOut className="mr-2 h-4 w-4" />
-              Sign Out
-            </Button>
-          </div>
-        </div>
-      </aside>
-
-      {/* Main content */}
-      <div className="lg:pl-64">
-        <main className="py-8 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            <div className="mb-8">
-              <h2 className="text-3xl font-bold text-gray-900">Dashboard Overview</h2>
-              <p className="mt-2 text-gray-600">
-                Manage your 3D garment configurator platform
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Total Models</CardTitle>
-                  <Package className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">-</div>
-                  <p className="text-xs text-muted-foreground">
-                    Active 3D models
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">User Saves</CardTitle>
-                  <Users className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">-</div>
-                  <p className="text-xs text-muted-foreground">
-                    Saved configurations
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Design Patterns</CardTitle>
-                  <Palette className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">-</div>
-                  <p className="text-xs text-muted-foreground">
-                    Available textures
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Active Today</CardTitle>
-                  <LayoutDashboard className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">-</div>
-                  <p className="text-xs text-muted-foreground">
-                    User sessions
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Quick Actions</CardTitle>
-                  <CardDescription>
-                    Common administrative tasks
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  <Link href="/admin/dashboard/models">
-                    <Button variant="outline" className="w-full justify-start">
-                      <Package className="mr-2 h-4 w-4" />
-                      Manage Models
-                    </Button>
-                  </Link>
-                  <Link href="/admin/dashboard/patterns">
-                    <Button variant="outline" className="w-full justify-start">
-                      <Palette className="mr-2 h-4 w-4" />
-                      Add Design Pattern
-                    </Button>
-                  </Link>
-                  <Link href="/admin/dashboard/configurations">
-                    <Button variant="outline" className="w-full justify-start">
-                      <Users className="mr-2 h-4 w-4" />
-                      View User Saves
-                    </Button>
-                  </Link>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Recent Activity</CardTitle>
-                  <CardDescription>
-                    Latest system events
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground">
-                    No recent activity to display
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </main>
+          </CardContent>
+        </Card>
       </div>
+
+      {/* Quick Actions */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Quick Actions</CardTitle>
+          <CardDescription>Common administrative tasks</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <Link
+              href="/admin/dashboard/models"
+              className="flex flex-col items-center justify-center rounded-lg border border-dashed p-6 hover:border-primary hover:bg-accent transition-colors"
+            >
+              <Package className="h-10 w-10 mb-2 text-muted-foreground" />
+              <h3 className="font-semibold">Add Model</h3>
+              <p className="text-xs text-muted-foreground text-center mt-1">
+                Upload a new 3D model
+              </p>
+            </Link>
+
+            <Link
+              href="/admin/dashboard/patterns"
+              className="flex flex-col items-center justify-center rounded-lg border border-dashed p-6 hover:border-primary hover:bg-accent transition-colors"
+            >
+              <Palette className="h-10 w-10 mb-2 text-muted-foreground" />
+              <h3 className="font-semibold">Add Pattern</h3>
+              <p className="text-xs text-muted-foreground text-center mt-1">
+                Upload a new design pattern
+              </p>
+            </Link>
+
+            <Link
+              href="/admin/dashboard/configurations"
+              className="flex flex-col items-center justify-center rounded-lg border border-dashed p-6 hover:border-primary hover:bg-accent transition-colors"
+            >
+              <BarChart3 className="h-10 w-10 mb-2 text-muted-foreground" />
+              <h3 className="font-semibold">View Analytics</h3>
+              <p className="text-xs text-muted-foreground text-center mt-1">
+                Check user statistics
+              </p>
+            </Link>
+
+            <Link
+              href="/admin/dashboard/documentation"
+              className="flex flex-col items-center justify-center rounded-lg border border-dashed p-6 hover:border-primary hover:bg-accent transition-colors"
+            >
+              <BookOpen className="h-10 w-10 mb-2 text-muted-foreground" />
+              <h3 className="font-semibold">Documentation</h3>
+              <p className="text-xs text-muted-foreground text-center mt-1">
+                Read the admin guide
+              </p>
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }

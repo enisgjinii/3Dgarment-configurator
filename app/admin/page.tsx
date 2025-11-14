@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
 
-export default function AdminAuthPage() {
+function AdminAuthPageContent() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -306,5 +306,13 @@ export default function AdminAuthPage() {
         </CardFooter>
       </Card>
     </div>
+  )
+}
+
+export default function AdminAuthPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <AdminAuthPageContent />
+    </Suspense>
   )
 }
