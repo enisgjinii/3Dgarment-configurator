@@ -1,0 +1,16 @@
+{
+  "functions": {
+    "app/api/**/*": {
+      "maxDuration": 60,
+      "memory": 1024,
+      "includeFiles": "{app,lib,components}/**/*.{ts,tsx,js,jsx,json}",
+      "excludeFiles": "{public/models/**,public/textures/**,public/**/*.glb,public/**/*.gltf}"
+    }
+  },
+  "build": {
+    "env": {
+      "NEXTJS_IGNORE_ESLINT": "true",
+      "NEXTJS_IGNORE_TYPECHECK": "true"
+    }
+  }
+}

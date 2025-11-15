@@ -6,7 +6,8 @@
     "build": "next build",
     "dev": "next dev",
     "lint": "eslint .",
-    "start": "next start"
+    "start": "next start",
+    "compress-models": "node compress-models.js"
   },
   "dependencies": {
     "@babylonjs/core": "^7.54.3",

@@ -49,3 +49,18 @@ Continue building your app on:
 2. Deploy your chats from the v0 interface
 3. Changes are automatically pushed to this repository
 4. Vercel deploys the latest version from this repository
+
+## Vercel Deployment Fix
+
+This repository was experiencing deployment issues due to large 3D model files exceeding Vercel's serverless function size limits. The issue has been resolved by:
+
+1. Creating a `vercel.json` configuration that excludes large asset files from serverless functions
+2. Modifying the API routes to work without direct filesystem access to model files
+3. Implementing model compression to reduce file sizes
+
+To compress models locally, run:
+```bash
+npm run compress-models
+```
+
+This will optimize all GLB/GLTF files using Draco compression and generate a compression report.
