@@ -35,6 +35,8 @@ function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
   React.useEffect(() => {
     if (!canvasRef.current) return;
 
+    let cancelled = false;
+
     const init3DPreview = async () => {
       try {
         const { Engine, Scene, ArcRotateCamera, Vector3, HemisphericLight, SceneLoader, Color4 } =
@@ -44,6 +46,8 @@ function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
         );
         await import('@babylonjs/loaders/glTF');
 
+        if (cancelled) return;
+
         // Create engine with high quality settings
         const engine = new Engine(canvasRef.current!, true, {
           preserveDrawingBuffer: true,
@@ -52,6 +56,12 @@ function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
           adaptToDeviceRatio: true,
           powerPreference: 'high-performance',
         });
+
+        if (cancelled) {
+          engine.dispose();
+          return;
+        }
+
         engineRef.current = engine;
 
         if (!engine) {
@@ -70,6 +80,13 @@ function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
 
         // Create scene
         const scene = new Scene(engine);
+
+        if (cancelled) {
+          scene.dispose();
+          engine.dispose();
+          return;
+        }
+
         sceneRef.current = scene;
         scene.clearColor = new Color4(0.95, 0.95, 0.95, 1);
 
@@ -98,6 +115,13 @@ function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
 
         try {
           const result = await SceneLoader.AppendAsync(modelUrl, '', scene);
+
+          if (cancelled) {
+            scene.dispose();
+            engine.dispose();
+            return;
+          }
+
           engine.hideLoadingUI(); // Ensure loading UI is hidden after model loads
           setIsLoading(false);
 
@@ -136,6 +160,13 @@ function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
           try {
             modelUrl = `/models/${modelId}.glb`;
             const result = await SceneLoader.AppendAsync(modelUrl, '', scene);
+
+            if (cancelled) {
+              scene.dispose();
+              engine.dispose();
+              return;
+            }
+
             setIsLoading(false);
 
             // Auto-center for GLB as well
@@ -169,6 +200,12 @@ function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
           }
         }
 
+        if (cancelled) {
+          scene.dispose();
+          engine.dispose();
+          return;
+        }
+
         // Setup rendering pipeline for better quality
         const pipeline = new DefaultRenderingPipeline('defaultPipeline', true, scene, [camera]);
         pipeline.samples = 8; // Increased for better quality
@@ -185,7 +222,7 @@ function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
         scene.imageProcessingConfiguration.toneMappingEnabled = true;
 
         // Start render loop with proper error handling
-        if (engine && scene && !engine.isDisposed && !scene.isDisposed) {
+        if (!cancelled && engine && scene && !engine.isDisposed && !scene.isDisposed) {
           const renderCallback = () => {
             try {
               if (scene && !scene.isDisposed) {
@@ -227,6 +264,7 @@ function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
     init3DPreview();
 
     return () => {
+      cancelled = true;
       if (sceneRef.current) {
         sceneRef.current.dispose();
         sceneRef.current = null;

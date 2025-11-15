@@ -14,64 +14,99 @@ import {
   Activity,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+
+interface DashboardStats {
+  totalModels: number;
+  activePatterns: number;
+  configurations: number;
+  activeUsers: number;
+}
+
+interface StatsChanges {
+  models: number;
+  patterns: number;
+  configurations: number;
+  users: number;
+  usersPercent: number;
+}
+
+interface Activity {
+  id: string;
+  type: string;
+  title: string;
+  description?: string;
+  time: string;
+  timeFormatted: string;
+  icon: string;
+}
+
+const iconMap = {
+  Package,
+  Palette,
+  Settings,
+  Users,
+};
 
 export default function DashboardPage() {
-  // Mock dynamic data - in a real app, this would come from an API
-  const [stats, setStats] = React.useState({
-    totalModels: 24,
-    activePatterns: 156,
-    configurations: 2847,
-    activeUsers: 1284,
+  const [stats, setStats] = React.useState<DashboardStats>({
+    totalModels: 0,
+    activePatterns: 0,
+    configurations: 0,
+    activeUsers: 0,
   });
-
-  const [recentActivity] = React.useState([
-    {
-      id: 1,
-      type: 'model',
-      title: 'New model uploaded',
-      time: '2 minutes ago',
-      icon: Package,
-    },
-    {
-      id: 2,
-      type: 'pattern',
-      title: 'Pattern updated',
-      time: '1 hour ago',
-      icon: Palette,
-    },
-    {
-      id: 3,
-      type: 'config',
-      title: 'Configuration saved',
-      time: '3 hours ago',
-      icon: Settings,
-    },
-    {
-      id: 4,
-      type: 'user',
-      title: 'New user registered',
-      time: '5 hours ago',
-      icon: Users,
-    },
-  ]);
+  const [changes, setChanges] = React.useState<StatsChanges>({
+    models: 0,
+    patterns: 0,
+    configurations: 0,
+    users: 0,
+    usersPercent: 0,
+  });
+  const [recentActivity, setRecentActivity] = React.useState<Activity[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
 
   const [systemStatus] = React.useState([
     { name: 'Database', status: 'operational', color: 'text-green-600' },
     { name: 'Storage', status: 'operational', color: 'text-green-600' },
     { name: 'API', status: 'operational', color: 'text-green-600' },
-    { name: 'CDN', status: 'warning', color: 'text-yellow-600' },
+    { name: 'CDN', status: 'operational', color: 'text-green-600' },
   ]);
 
-  // Simulate real-time updates
+  // Fetch dashboard data
   React.useEffect(() => {
-    const interval = setInterval(() => {
-      setStats((prev) => ({
-        ...prev,
-        configurations: prev.configurations + Math.floor(Math.random() * 3),
-        activeUsers: prev.activeUsers + Math.floor(Math.random() * 2),
-      }));
-    }, 30000); // Update every 30 seconds
+    async function fetchDashboardData() {
+      try {
+        setIsLoading(true);
+        setError(null);
 
+        const [statsResponse, activityResponse] = await Promise.all([
+          fetch('/api/admin/dashboard/stats'),
+          fetch('/api/admin/dashboard/activity'),
+        ]);
+
+        if (!statsResponse.ok || !activityResponse.ok) {
+          throw new Error('Failed to fetch dashboard data');
+        }
+
+        const statsData = await statsResponse.json();
+        const activityData = await activityResponse.json();
+
+        setStats(statsData.stats);
+        setChanges(statsData.changes);
+        setRecentActivity(activityData.activities);
+      } catch (err) {
+        console.error('Error fetching dashboard data:', err);
+        setError('Failed to load dashboard data');
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchDashboardData();
+
+    // Refresh data every 30 seconds
+    const interval = setInterval(fetchDashboardData, 30000);
     return () => clearInterval(interval);
   }, []);
 
@@ -89,6 +124,14 @@ export default function DashboardPage() {
       </div>
 
       {/* Stats Cards */}
+      {error && (
+        <Card className="border-destructive">
+          <CardContent className="pt-6">
+            <p className="text-sm text-destructive">{error}</p>
+          </CardContent>
+        </Card>
+      )}
+
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="transition-all hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -96,11 +139,24 @@ export default function DashboardPage() {
             <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.totalModels.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground flex items-center gap-1">
-              <TrendingUp className="h-3 w-3 text-green-600" />
-              +2 from last month
-            </p>
+            {isLoading ? (
+              <>
+                <Skeleton className="h-8 w-16 mb-2" />
+                <Skeleton className="h-4 w-32" />
+              </>
+            ) : (
+              <>
+                <div className="text-2xl font-bold">{stats.totalModels.toLocaleString()}</div>
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                  {changes.models >= 0 ? (
+                    <TrendingUp className="h-3 w-3 text-green-600" />
+                  ) : (
+                    <TrendingUp className="h-3 w-3 text-red-600 rotate-180" />
+                  )}
+                  {changes.models >= 0 ? '+' : ''}{changes.models} from last month
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
 
@@ -110,11 +166,24 @@ export default function DashboardPage() {
             <Palette className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.activePatterns.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground flex items-center gap-1">
-              <TrendingUp className="h-3 w-3 text-green-600" />
-              +12 from last month
-            </p>
+            {isLoading ? (
+              <>
+                <Skeleton className="h-8 w-16 mb-2" />
+                <Skeleton className="h-4 w-32" />
+              </>
+            ) : (
+              <>
+                <div className="text-2xl font-bold">{stats.activePatterns.toLocaleString()}</div>
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                  {changes.patterns >= 0 ? (
+                    <TrendingUp className="h-3 w-3 text-green-600" />
+                  ) : (
+                    <TrendingUp className="h-3 w-3 text-red-600 rotate-180" />
+                  )}
+                  {changes.patterns >= 0 ? '+' : ''}{changes.patterns} from last month
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
 
@@ -124,11 +193,24 @@ export default function DashboardPage() {
             <Settings className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.configurations.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground flex items-center gap-1">
-              <TrendingUp className="h-3 w-3 text-green-600" />
-              +573 from last month
-            </p>
+            {isLoading ? (
+              <>
+                <Skeleton className="h-8 w-16 mb-2" />
+                <Skeleton className="h-4 w-32" />
+              </>
+            ) : (
+              <>
+                <div className="text-2xl font-bold">{stats.configurations.toLocaleString()}</div>
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                  {changes.configurations >= 0 ? (
+                    <TrendingUp className="h-3 w-3 text-green-600" />
+                  ) : (
+                    <TrendingUp className="h-3 w-3 text-red-600 rotate-180" />
+                  )}
+                  {changes.configurations >= 0 ? '+' : ''}{changes.configurations} from last month
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
 
@@ -138,11 +220,24 @@ export default function DashboardPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.activeUsers.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground flex items-center gap-1">
-              <TrendingUp className="h-3 w-3 text-green-600" />
-              +18% from last month
-            </p>
+            {isLoading ? (
+              <>
+                <Skeleton className="h-8 w-16 mb-2" />
+                <Skeleton className="h-4 w-32" />
+              </>
+            ) : (
+              <>
+                <div className="text-2xl font-bold">{stats.activeUsers.toLocaleString()}</div>
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                  {changes.usersPercent >= 0 ? (
+                    <TrendingUp className="h-3 w-3 text-green-600" />
+                  ) : (
+                    <TrendingUp className="h-3 w-3 text-red-600 rotate-180" />
+                  )}
+                  {changes.usersPercent >= 0 ? '+' : ''}{changes.usersPercent}% from last month
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -158,22 +253,41 @@ export default function DashboardPage() {
             <CardDescription>Latest system activity</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              {recentActivity.map((activity) => {
-                const Icon = activity.icon;
-                return (
-                  <div key={activity.id} className="flex items-start gap-4">
-                    <div className="rounded-full bg-primary/10 p-2">
-                      <Icon className="h-4 w-4 text-primary" />
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium">{activity.title}</p>
-                      <p className="text-xs text-muted-foreground">{activity.time}</p>
+            {isLoading ? (
+              <div className="space-y-4">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="flex items-start gap-4">
+                    <Skeleton className="h-10 w-10 rounded-full" />
+                    <div className="space-y-2 flex-1">
+                      <Skeleton className="h-4 w-32" />
+                      <Skeleton className="h-3 w-20" />
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            ) : recentActivity.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No recent activity</p>
+            ) : (
+              <div className="space-y-4">
+                {recentActivity.slice(0, 5).map((activity) => {
+                  const Icon = iconMap[activity.icon as keyof typeof iconMap] || Package;
+                  return (
+                    <div key={activity.id} className="flex items-start gap-4">
+                      <div className="rounded-full bg-primary/10 p-2">
+                        <Icon className="h-4 w-4 text-primary" />
+                      </div>
+                      <div className="space-y-1 flex-1">
+                        <p className="text-sm font-medium">{activity.title}</p>
+                        {activity.description && (
+                          <p className="text-xs text-muted-foreground">{activity.description}</p>
+                        )}
+                        <p className="text-xs text-muted-foreground">{activity.timeFormatted}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </CardContent>
         </Card>
 
