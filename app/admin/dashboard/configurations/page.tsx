@@ -7,22 +7,29 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Users, Search, RefreshCw, Eye, Download, Trash2, Settings } from 'lucide-react';
+import { Users, Search, RefreshCw, Eye, Download, Trash2, Settings, ArrowUpDown, Info } from 'lucide-react';
 import { format } from 'date-fns';
-import { Pagination } from '@/components/ui/pagination';
 import { 
-  Dialog, 
-  DialogContent, 
-  DialogDescription, 
-  DialogHeader, 
-  DialogTitle 
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
 } from '@/components/ui/dialog';
-import { 
-  Tabs, 
-  TabsContent, 
-  TabsList, 
-  TabsTrigger 
-} from '@/components/ui/tabs';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 interface UserConfiguration {
   id: string;
@@ -36,15 +43,24 @@ interface UserConfiguration {
   created_at: string;
 }
 
+type SortField = 'created_at' | 'user_email' | 'model_id';
+type SortDirection = 'asc' | 'desc';
+
 export default function ConfigurationsPage() {
   const [configurations, setConfigurations] = React.useState<UserConfiguration[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [searchTerm, setSearchTerm] = React.useState('');
-  const [selectedConfig, setSelectedConfig] = React.useState<UserConfiguration | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [success, setSuccess] = React.useState<string | null>(null);
   const [currentPage, setCurrentPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(25);
+  const [sortField, setSortField] = React.useState<SortField>('created_at');
+  const [sortDirection, setSortDirection] = React.useState<SortDirection>('desc');
+  const [screenshotModal, setScreenshotModal] = React.useState<{
+    open: boolean;
+    url: string | null;
+    configId: string | null;
+  }>({ open: false, url: null, configId: null });
   const supabase = createClient();
 
   React.useEffect(() => {
@@ -56,13 +72,15 @@ export default function ConfigurationsPage() {
     setError(null);
 
     try {
-      const { data, error } = await supabase
+      const { data: configurations, error } = await supabase
         .from('user_configurations')
         .select('*')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setConfigurations(data || []);
+
+      setConfigurations(configurations as UserConfiguration[] || []);
+      
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch configurations');
     } finally {
@@ -89,21 +107,49 @@ export default function ConfigurationsPage() {
       config.user_email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       config.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       config.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      config.session_id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       config.model_id.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
+  // Sorting logic
+  const sortedConfigurations = React.useMemo(() => {
+    return [...filteredConfigurations].sort((a, b) => {
+      let aValue: string | number;
+      let bValue: string | number;
+
+      switch (sortField) {
+        case 'created_at':
+          aValue = new Date(a.created_at).getTime();
+          bValue = new Date(b.created_at).getTime();
+          break;
+        case 'user_email':
+          aValue = a.user_email || '';
+          bValue = b.user_email || '';
+          break;
+        case 'model_id':
+          aValue = a.model_id;
+          bValue = b.model_id;
+          break;
+        default:
+          return 0;
+      }
+
+      if (aValue < bValue) return sortDirection === 'asc' ? -1 : 1;
+      if (aValue > bValue) return sortDirection === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }, [filteredConfigurations, sortField, sortDirection]);
+
   // Pagination logic
-  const totalItems = filteredConfigurations.length;
+  const totalItems = sortedConfigurations.length;
   const totalPages = Math.ceil(totalItems / pageSize);
   const startIndex = (currentPage - 1) * pageSize;
   const endIndex = startIndex + pageSize;
-  const paginatedConfigurations = filteredConfigurations.slice(startIndex, endIndex);
+  const paginatedConfigurations = sortedConfigurations.slice(startIndex, endIndex);
 
-  // Reset to first page when search changes
+  // Reset to first page when search or sort changes
   React.useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm]);
+  }, [searchTerm, sortField, sortDirection]);
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -111,7 +157,16 @@ export default function ConfigurationsPage() {
 
   const handlePageSizeChange = (newPageSize: number) => {
     setPageSize(newPageSize);
-    setCurrentPage(1); // Reset to first page when page size changes
+    setCurrentPage(1);
+  };
+
+  const handleSort = (field: SortField) => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortField(field);
+      setSortDirection('asc');
+    }
   };
 
   const handleExportAll = async () => {
@@ -134,7 +189,7 @@ export default function ConfigurationsPage() {
       
       const link = document.createElement('a');
       link.href = url;
-      link.download = `configurations-export-${new Date().toISOString().split('T')[0]}.json`;
+      link.download = `all-configurations-${new Date().toISOString().split('T')[0]}.json`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -157,9 +212,20 @@ export default function ConfigurationsPage() {
   }, [configurations]);
 
   return (
-    <div className="space-y-6">
+    <TooltipProvider>
+      <div className="space-y-6">
       <div className="space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight">Configurations</h2>
+        <div className="flex items-center gap-2">
+          <h2 className="text-3xl font-bold tracking-tight">Configurations</h2>
+          <Tooltip>
+            <TooltipTrigger>
+              <Info className="h-5 w-5 text-muted-foreground" />
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>View and manage all user-generated garment configurations, including screenshots and design data.</p>
+            </TooltipContent>
+          </Tooltip>
+        </div>
         <p className="text-muted-foreground">
           View and manage user-generated garment configurations
         </p>
@@ -178,439 +244,550 @@ export default function ConfigurationsPage() {
       )}
 
       {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="transition-all hover:shadow-md">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Configurations</CardTitle>
+            <div className="flex items-center gap-2">
+              <CardTitle className="text-sm font-medium">Total Configurations</CardTitle>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Info className="h-3 w-3 text-muted-foreground" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Total number of all saved garment designs by users.</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
             <Settings className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.total}</div>
-            <p className="text-xs text-muted-foreground">All saved configs</p>
+            <p className="text-xs text-muted-foreground">All saved designs</p>
           </CardContent>
         </Card>
-
-        <Card className="transition-all hover:shadow-md">
+        <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">With Screenshots</CardTitle>
+            <div className="flex items-center gap-2">
+              <CardTitle className="text-sm font-medium">With Screenshots</CardTitle>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Info className="h-3 w-3 text-muted-foreground" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Number of configurations that include screenshot images.</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
             <Eye className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.withScreenshots}</div>
-            <p className="text-xs text-muted-foreground">Visual previews available</p>
+            <p className="text-xs text-muted-foreground">
+              {stats.total > 0 ? Math.round((stats.withScreenshots / stats.total) * 100) : 0}% of total
+            </p>
           </CardContent>
         </Card>
-
-        <Card className="transition-all hover:shadow-md">
+        <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Unique Users</CardTitle>
+            <div className="flex items-center gap-2">
+              <CardTitle className="text-sm font-medium">Unique Users</CardTitle>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Info className="h-3 w-3 text-muted-foreground" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Number of different users who have created configurations.</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.uniqueUsers}</div>
-            <p className="text-xs text-muted-foreground">Active configurators</p>
+            <p className="text-xs text-muted-foreground">Different creators</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <div className="flex items-center gap-2">
+              <CardTitle className="text-sm font-medium">Page Size</CardTitle>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Info className="h-3 w-3 text-muted-foreground" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Number of configurations displayed per page in the table.</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+            <Settings className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{pageSize}</div>
+            <p className="text-xs text-muted-foreground">Items per page</p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Search and Actions */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="relative max-w-md">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+      {/* Search and Controls */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            type="search"
-            placeholder="Search configurations..."
-            className="pl-8"
+            placeholder="Search by email, name, or model..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10 pr-8"
           />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                <Info className="h-3 w-3 text-muted-foreground" />
+              </div>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Search configurations by user email, name, or model ID. Search is case-insensitive.</p>
+            </TooltipContent>
+          </Tooltip>
         </div>
         <div className="flex gap-2">
-          <Button onClick={fetchConfigurations} variant="outline" size="sm">
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Refresh
-          </Button>
-          <Button 
-            onClick={handleExportAll} 
-            variant="outline" 
-            size="sm"
-            disabled={configurations.length === 0}
-          >
-            <Download className="h-4 w-4 mr-2" />
-            Export All
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button onClick={fetchConfigurations} variant="outline" size="sm">
+                <RefreshCw className="h-4 w-4 mr-2" />
+                Refresh
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Reload all configurations from the database</p>
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button 
+                onClick={handleExportAll} 
+                variant="default"
+                className="w-full sm:w-auto"
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Export All Configurations
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Download all configurations as a JSON file for backup or analysis</p>
+            </TooltipContent>
+          </Tooltip>
         </div>
       </div>
 
-      {/* Configurations Grid */}
-      {loading ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {[...Array(6)].map((_, i) => (
-            <Card key={i} className="animate-pulse">
-              <CardHeader>
-                <div className="h-4 bg-muted rounded w-3/4"></div>
-                <div className="h-3 bg-muted rounded w-1/2"></div>
-              </CardHeader>
-              <CardContent>
-                <div className="aspect-video bg-muted rounded mb-2"></div>
-                <div className="h-3 bg-muted rounded w-2/3"></div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {paginatedConfigurations.map((config) => (
-            <Card key={config.id} className="transition-all hover:shadow-md">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div className="flex-1 min-w-0">
-                    <CardTitle className="text-lg truncate">
-                      {config.first_name || config.last_name ? 
-                        `${config.first_name || ''} ${config.last_name || ''}`.trim() || 'Unknown User' :
-                        config.user_email || `Session ${config.session_id?.slice(-8)}`
-                      }
-                    </CardTitle>
-                    {config.user_email && (config.first_name || config.last_name) && (
-                      <CardDescription className="text-xs truncate">
-                        {config.user_email}
-                      </CardDescription>
-                    )}
+      {/* Configurations Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Configurations Table</CardTitle>
+          <CardDescription>
+            Showing {startIndex + 1} to {Math.min(endIndex, totalItems)} of {totalItems} configurations
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <div className="space-y-2">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="flex items-center space-x-4 p-4 border rounded animate-pulse">
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 bg-muted rounded w-1/4"></div>
+                    <div className="h-3 bg-muted rounded w-1/3"></div>
                   </div>
-                  <Badge variant="outline" className="ml-2 flex-shrink-0">{config.model_id}</Badge>
-                </div>
-                <CardDescription>
-                  Created: {format(new Date(config.created_at), 'MMM dd, yyyy')}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {/* Screenshot Preview */}
-                  {config.screenshot_url ? (
-                    <div className="aspect-video bg-muted rounded-lg overflow-hidden">
-                      <img
-                        src={config.screenshot_url}
-                        alt="Configuration preview"
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  ) : (
-                    <div className="aspect-video bg-muted rounded-lg flex items-center justify-center">
-                      <Eye className="h-8 w-8 text-muted-foreground" />
-                    </div>
-                  )}
-
-                  {/* Configuration Data Preview */}
-                  <div className="text-xs text-muted-foreground bg-muted/50 p-2 rounded">
-                    <div className="truncate">
-                      {JSON.stringify(config.configuration).slice(0, 100)}...
-                    </div>
-                  </div>
-
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setSelectedConfig(config)}
-                      className="flex-1"
-                    >
-                      <Eye className="h-4 w-4 mr-2" />
-                      View
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => deleteConfiguration(config.id)}
-                      className="text-destructive hover:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                  <div className="flex space-x-2">
+                    <div className="h-8 w-16 bg-muted rounded"></div>
+                    <div className="h-8 w-16 bg-muted rounded"></div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
+              ))}
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-[200px]">
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleSort('user_email')}
+                          className="h-auto p-0 font-semibold hover:bg-transparent"
+                        >
+                          User
+                          <ArrowUpDown className="ml-2 h-4 w-4" />
+                        </Button>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <Info className="h-3 w-3 text-muted-foreground" />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>User name and email who created this configuration</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
+                    </TableHead>
+                    <TableHead className="w-[150px]">
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleSort('model_id')}
+                          className="h-auto p-0 font-semibold hover:bg-transparent"
+                        >
+                          Model
+                          <ArrowUpDown className="ml-2 h-4 w-4" />
+                        </Button>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <Info className="h-3 w-3 text-muted-foreground" />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>Garmet model ID used for this configuration</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
+                    </TableHead>
+                    <TableHead className="w-[200px]">
+                      <div className="flex items-center gap-2">
+                        Configuration Data
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <Info className="h-3 w-3 text-muted-foreground" />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>JSON configuration data with garment settings and measurements</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
+                    </TableHead>
+                    <TableHead className="w-[120px]">
+                      <div className="flex items-center gap-2">
+                        Screenshot
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <Info className="h-3 w-3 text-muted-foreground" />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>Availability of screenshot image for this configuration</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
+                    </TableHead>
+                    <TableHead className="w-[150px]">
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleSort('created_at')}
+                          className="h-auto p-0 font-semibold hover:bg-transparent"
+                        >
+                          Created
+                          <ArrowUpDown className="ml-2 h-4 w-4" />
+                        </Button>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <Info className="h-3 w-3 text-muted-foreground" />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>Date and time when this configuration was created</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
+                    </TableHead>
+                    <TableHead className="w-[120px]">
+                      <div className="flex items-center gap-2">
+                        Actions
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <Info className="h-3 w-3 text-muted-foreground" />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>View screenshot, download JSON data, or delete configuration</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {paginatedConfigurations.map((config) => (
+                    <TableRow key={config.id}>
+                      <TableCell className="font-medium">
+                        <div className="space-y-1">
+                          <div className="text-sm">
+                            {config.first_name || config.last_name ? 
+                              `${config.first_name || ''} ${config.last_name || ''}`.trim() : 'N/A'
+                            }
+                          </div>
+                          <div className="text-xs text-muted-foreground font-mono truncate">
+                            {config.user_email || 'N/A'}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="secondary" className="text-xs">
+                          {config.model_id}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="max-w-xs">
+                          <div className="text-xs text-muted-foreground mb-1">
+                            {JSON.stringify(config.configuration || {}).length} chars
+                          </div>
+                          <div className="text-xs font-mono truncate">
+                            {JSON.stringify(config.configuration || {}).slice(0, 50)}...
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        {config.screenshot_url ? (
+                          <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                              <Eye className="w-4 h-4 text-green-600" />
+                            </div>
+                            <span className="text-xs text-green-600">Available</span>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
+                              <Eye className="w-4 h-4 text-gray-400" />
+                            </div>
+                            <span className="text-xs text-gray-500">None</span>
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm">
+                          {format(new Date(config.created_at), 'PP')}
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          {format(new Date(config.created_at), 'p')}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          {config.screenshot_url && (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  onClick={() => setScreenshotModal({ 
+                                    open: true, 
+                                    url: config.screenshot_url, 
+                                    configId: config.id 
+                                  })}
+                                  variant="outline"
+                                  size="sm"
+                                >
+                                  <Eye className="h-4 w-4" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>View screenshot in modal</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          )}
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                onClick={() => {
+                                  const dataStr = JSON.stringify(config.configuration, null, 2);
+                                  const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                                  const url = URL.createObjectURL(dataBlob);
+                                  
+                                  const link = document.createElement('a');
+                                  link.href = url;
+                                  link.download = `configuration-${config.id}.json`;
+                                  document.body.appendChild(link);
+                                  link.click();
+                                  document.body.removeChild(link);
+                                  URL.revokeObjectURL(url);
+                                }}
+                                variant="outline"
+                                size="sm"
+                              >
+                                <Download className="h-4 w-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Download configuration as JSON file</p>
+                            </TooltipContent>
+                          </Tooltip>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                onClick={() => deleteConfiguration(config.id)}
+                                variant="destructive"
+                                size="sm"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Delete this configuration permanently</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
 
-      {paginatedConfigurations.length === 0 && !loading && (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12">
-            <Settings className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-semibold mb-2">No configurations found</h3>
-            <p className="text-muted-foreground text-center mb-4">
-              {searchTerm
-                ? 'Try adjusting your search terms'
-                : 'User configurations will appear here'}
-            </p>
-          </CardContent>
-        </Card>
-      )}
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4">
+              <Tooltip>
+                <TooltipTrigger>
+                  <div className="text-sm text-muted-foreground">
+                    Showing {startIndex + 1} to {Math.min(endIndex, totalItems)} of {totalItems} configurations
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Current page view range out of total configurations</p>
+                </TooltipContent>
+              </Tooltip>
+              <div className="flex items-center gap-4">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <select
+                      value={pageSize}
+                      onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+                      className="px-3 py-1 border rounded-md text-sm"
+                    >
+                      <option value={10}>10 per page</option>
+                      <option value={25}>25 per page</option>
+                      <option value={50}>50 per page</option>
+                      <option value={100}>100 per page</option>
+                    </select>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Change number of items displayed per page</p>
+                  </TooltipContent>
+                </Tooltip>
+                <div className="flex items-center gap-1">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        onClick={() => handlePageChange(currentPage - 1)}
+                        disabled={currentPage === 1}
+                        variant="outline"
+                        size="sm"
+                      >
+                        Previous
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Go to previous page</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  <span className="px-3 py-1 text-sm">
+                    Page {currentPage} of {totalPages}
+                  </span>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        onClick={() => handlePageChange(currentPage + 1)}
+                        disabled={currentPage === totalPages}
+                        variant="outline"
+                        size="sm"
+                      >
+                        Next
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Go to next page</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </div>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
-      {/* Pagination */}
-      {!loading && totalItems > 0 && (
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          pageSize={pageSize}
-          totalItems={totalItems}
-          onPageChange={handlePageChange}
-          onPageSizeChange={handlePageSizeChange}
-        />
-      )}
-      {/* Configuration Detail Modal */}
-      <Dialog open={!!selectedConfig} onOpenChange={(open) => !open && setSelectedConfig(null)}>
-        <DialogContent className="max-w-6xl max-h-[95vh] overflow-y-auto">
+      {/* Screenshot Modal */}
+      <Dialog open={screenshotModal.open} onOpenChange={(open) => 
+        setScreenshotModal({ open, url: null, configId: null })
+      }>
+        <DialogContent className="max-w-4xl max-h-[90vh]">
           <DialogHeader>
-            <DialogTitle>Configuration Details</DialogTitle>
+            <div className="flex items-center gap-2">
+              <DialogTitle>Configuration Screenshot</DialogTitle>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Info className="h-4 w-4 text-muted-foreground" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Screenshot of the garment configuration created by the user</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
             <DialogDescription>
-              View complete configuration data and screenshot
+              {screenshotModal.configId && 
+                `Configuration ID: ${screenshotModal.configId.slice(-8)}`
+              }
             </DialogDescription>
           </DialogHeader>
-          
-          {selectedConfig && (
-            <Tabs defaultValue="user-info" className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="user-info">User Information</TabsTrigger>
-                <TabsTrigger value="screenshot">Screenshot</TabsTrigger>
-                <TabsTrigger value="config-data">Configuration Data</TabsTrigger>
-              </TabsList>
-              
-              {/* User Information Tab */}
-              <TabsContent value="user-info" className="space-y-6 mt-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-lg">User Details</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="grid grid-cols-1 gap-3">
-                        <div className="flex justify-between items-center py-2 border-b">
-                          <span className="text-sm font-medium text-muted-foreground">Name</span>
-                          <span className="text-sm font-mono">
-                            {selectedConfig.first_name || selectedConfig.last_name ? 
-                              `${selectedConfig.first_name || ''} ${selectedConfig.last_name || ''}`.trim() || 'N/A' : 'N/A'
-                            }
-                          </span>
-                        </div>
-                        <div className="flex justify-between items-center py-2 border-b">
-                          <span className="text-sm font-medium text-muted-foreground">Email</span>
-                          <span className="text-sm font-mono truncate ml-2">
-                            {selectedConfig.user_email || 'N/A'}
-                          </span>
-                        </div>
-                        <div className="flex justify-between items-center py-2 border-b">
-                          <span className="text-sm font-medium text-muted-foreground">Session ID</span>
-                          <span className="text-sm font-mono text-xs">
-                            {selectedConfig.session_id || 'N/A'}
-                          </span>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                  
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-lg">Configuration Info</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="grid grid-cols-1 gap-3">
-                        <div className="flex justify-between items-center py-2 border-b">
-                          <span className="text-sm font-medium text-muted-foreground">Model ID</span>
-                          <Badge variant="secondary">{selectedConfig.model_id}</Badge>
-                        </div>
-                        <div className="flex justify-between items-center py-2 border-b">
-                          <span className="text-sm font-medium text-muted-foreground">Created</span>
-                          <span className="text-sm font-mono">
-                            {format(new Date(selectedConfig.created_at), 'PPP p')}
-                          </span>
-                        </div>
-                        <div className="flex justify-between items-center py-2 border-b">
-                          <span className="text-sm font-medium text-muted-foreground">Config ID</span>
-                          <span className="text-sm font-mono text-xs">
-                            {selectedConfig.id}
-                          </span>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+          <div className="flex flex-col items-center space-y-4">
+            {screenshotModal.url ? (
+              <>
+                <div className="w-full max-w-3xl">
+                  <img
+                    src={screenshotModal.url}
+                    alt="Configuration screenshot"
+                    className="w-full h-auto rounded-lg border"
+                    onError={(e) => {
+                      e.currentTarget.src = 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=800&h=600&fit=crop&auto=format';
+                    }}
+                  />
                 </div>
-                
-                {/* Quick Actions */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg">Quick Actions</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        onClick={() => {
-                          const dataStr = JSON.stringify(selectedConfig.configuration, null, 2);
-                          const dataBlob = new Blob([dataStr], { type: 'application/json' });
-                          const url = URL.createObjectURL(dataBlob);
-                          
-                          const link = document.createElement('a');
-                          link.href = url;
-                          link.download = `configuration-${selectedConfig.id}.json`;
-                          document.body.appendChild(link);
-                          link.click();
-                          document.body.removeChild(link);
-                          URL.revokeObjectURL(url);
-                        }}
-                        variant="outline"
-                        size="sm"
-                      >
-                        <Download className="h-4 w-4 mr-2" />
-                        Download JSON
-                      </Button>
-                      
-                      {selectedConfig.screenshot_url && (
-                        <Button
-                          onClick={() => {
-                            const link = document.createElement('a');
-                            link.href = selectedConfig.screenshot_url!;
-                            link.download = `screenshot-${selectedConfig.id}.png`;
-                            document.body.appendChild(link);
-                            link.click();
-                            document.body.removeChild(link);
-                          }}
-                          variant="outline"
-                          size="sm"
-                        >
-                          <Download className="h-4 w-4 mr-2" />
-                          Download Screenshot
-                        </Button>
-                      )}
-                      
-                      <Button
-                        onClick={() => {
-                          navigator.clipboard.writeText(selectedConfig.id);
-                          setSuccess('Configuration ID copied to clipboard');
-                          setTimeout(() => setSuccess(null), 2000);
-                        }}
-                        variant="outline"
-                        size="sm"
-                      >
-                        Copy ID
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-              
-              {/* Screenshot Tab */}
-              <TabsContent value="screenshot" className="space-y-6 mt-6">
-                {selectedConfig.screenshot_url ? (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-lg">Configuration Screenshot</CardTitle>
-                      <CardDescription>
-                        Visual representation of the garment configuration
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-4">
-                        <div className="border-2 border-muted rounded-lg overflow-hidden bg-muted/20">
-                          <img
-                            src={selectedConfig.screenshot_url}
-                            alt="Configuration screenshot"
-                            className="w-full max-h-[600px] object-contain"
-                          />
-                        </div>
-                        <div className="flex justify-center">
-                          <Button
-                            onClick={() => {
-                              const link = document.createElement('a');
-                              link.href = selectedConfig.screenshot_url!;
-                              link.download = `screenshot-${selectedConfig.id}.png`;
-                              document.body.appendChild(link);
-                              link.click();
-                              document.body.removeChild(link);
-                            }}
-                            variant="outline"
-                          >
-                            <Download className="h-4 w-4 mr-2" />
-                            Download High Quality
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ) : (
-                  <Card>
-                    <CardContent className="flex flex-col items-center justify-center py-16">
-                      <Eye className="h-16 w-16 text-muted-foreground mb-4" />
-                      <h3 className="text-lg font-semibold mb-2">No Screenshot Available</h3>
-                      <p className="text-muted-foreground text-center">
-                        This configuration doesn't have an associated screenshot.
-                      </p>
-                    </CardContent>
-                  </Card>
-                )}
-              </TabsContent>
-              
-              {/* Configuration Data Tab */}
-              <TabsContent value="config-data" className="space-y-6 mt-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg">Configuration JSON Data</CardTitle>
-                    <CardDescription>
-                      Complete configuration settings and parameters
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div className="bg-slate-900 text-slate-100 rounded-lg p-4 overflow-x-auto">
-                        <pre className="text-xs font-mono whitespace-pre-wrap">
-                          {JSON.stringify(selectedConfig.configuration, null, 2)}
-                        </pre>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <div className="text-sm text-muted-foreground">
-                          {Object.keys(selectedConfig.configuration || {}).length} properties
-                        </div>
-                        <div className="flex gap-2">
-                          <Button
-                            onClick={() => {
-                              navigator.clipboard.writeText(JSON.stringify(selectedConfig.configuration, null, 2));
-                              setSuccess('Configuration data copied to clipboard');
-                              setTimeout(() => setSuccess(null), 2000);
-                            }}
-                            variant="outline"
-                            size="sm"
-                          >
-                            Copy JSON
-                          </Button>
-                          <Button
-                            onClick={() => {
-                              const dataStr = JSON.stringify(selectedConfig.configuration, null, 2);
-                              const dataBlob = new Blob([dataStr], { type: 'application/json' });
-                              const url = URL.createObjectURL(dataBlob);
-                              
-                              const link = document.createElement('a');
-                              link.href = url;
-                              link.download = `configuration-${selectedConfig.id}.json`;
-                              document.body.appendChild(link);
-                              link.click();
-                              document.body.removeChild(link);
-                              URL.revokeObjectURL(url);
-                            }}
-                            variant="outline"
-                            size="sm"
-                          >
-                            <Download className="h-4 w-4 mr-2" />
-                            Download JSON
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-            </Tabs>
-          )}
+                <div className="flex gap-2">
+                  <Button
+                    onClick={() => {
+                      if (screenshotModal.url) {
+                        window.open(screenshotModal.url, '_blank');
+                      }
+                    }}
+                    variant="outline"
+                  >
+                    <Eye className="w-4 h-4 mr-2" />
+                    Open in New Tab
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      if (screenshotModal.url) {
+                        const link = document.createElement('a');
+                        link.href = screenshotModal.url;
+                        link.download = `screenshot-${screenshotModal.configId}.png`;
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                      }
+                    }}
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    Download
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <div className="text-center py-8">
+                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Eye className="w-8 h-8 text-gray-400" />
+                </div>
+                <p className="text-gray-500">No screenshot available</p>
+              </div>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
     </div>
+    </TooltipProvider>
   );
 }
