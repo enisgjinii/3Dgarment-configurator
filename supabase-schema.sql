@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS model_settings (
   model_name TEXT NOT NULL,
   category TEXT NOT NULL,
   is_enabled BOOLEAN DEFAULT true,
+  is_trashed BOOLEAN DEFAULT false,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -46,6 +47,7 @@ CREATE TABLE IF NOT EXISTS design_patterns (
 -- Create indexes for better query performance
 CREATE INDEX IF NOT EXISTS idx_model_settings_category ON model_settings(category);
 CREATE INDEX IF NOT EXISTS idx_model_settings_is_enabled ON model_settings(is_enabled);
+CREATE INDEX IF NOT EXISTS idx_model_settings_is_trashed ON model_settings(is_trashed);
 CREATE INDEX IF NOT EXISTS idx_user_configurations_user_email ON user_configurations(user_email);
 CREATE INDEX IF NOT EXISTS idx_user_configurations_session_id ON user_configurations(session_id);
 CREATE INDEX IF NOT EXISTS idx_user_configurations_created_at ON user_configurations(created_at DESC);
@@ -108,7 +110,7 @@ CREATE POLICY "Allow authenticated users to insert themselves"
 -- Model settings policies
 CREATE POLICY "Anyone can view enabled models"
   ON model_settings FOR SELECT
-  USING (is_enabled = true OR is_admin());
+  USING ((is_enabled = true AND is_trashed = false) OR is_admin());
 
 CREATE POLICY "Admins can manage models"
   ON model_settings FOR ALL

@@ -24,7 +24,8 @@ export async function GET() {
   try {
     const { data: sData, error: sError } = await supabaseServer
       .from('model_settings')
-      .select('model_id,model_name,category,is_enabled');
+      .select('model_id,model_name,category,is_enabled,is_trashed')
+      .eq('is_trashed', false);
     if (sError) {
       // eslint-disable-next-line no-console
       console.warn('Supabase model_settings error', sError.message || sError);
@@ -60,7 +61,7 @@ export async function GET() {
 
   // Build lookup for quick mapping by filename/model_id
   const settingsLookup: Record<string, any> = {};
-  settings.forEach((s) => {
+    settings.forEach((s) => {
     // The schema uses model_id (text). We assume `model_id` maps to filename
     settingsLookup[s.model_id] = s;
   });

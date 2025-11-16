@@ -16,8 +16,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Package, Search, RefreshCw, Shirt, Eye, Plus, TableIcon, Grid3X3 } from 'lucide-react';
+import { Package, Search, RefreshCw, Shirt, Eye, Plus, TableIcon, Grid3X3, Trash2, Edit3 } from 'lucide-react';
 import { Pagination } from '@/components/ui/pagination';
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface ModelPreviewProps {
@@ -312,6 +313,7 @@ interface ModelSetting {
   model_name: string;
   category: string;
   is_enabled: boolean;
+  is_trashed?: boolean;
   updated_at: string;
 }
 
@@ -325,10 +327,17 @@ export default function ModelsPage() {
   const [currentPage, setCurrentPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(25);
   const supabase = createClient();
+  const [showAdd, setShowAdd] = React.useState(false);
+  const [addForm, setAddForm] = React.useState({ model_id: '', model_name: '', category: '', is_enabled: true });
+  const [showTrashed, setShowTrashed] = React.useState(false);
 
   React.useEffect(() => {
     fetchModels();
   }, []);
+
+  React.useEffect(() => {
+    fetchModels();
+  }, [showTrashed]);
 
   const fetchModels = async () => {
     setLoading(true);
@@ -347,11 +356,17 @@ export default function ModelsPage() {
           .order('category', { ascending: true })
           .range(from, from + batchSize - 1);
 
+        // If we are not explicitly showing trashed, filter them out
+        let pageData = data || [];
+        if (!showTrashed) {
+          pageData = pageData.filter((m: any) => !m.is_trashed);
+        }
+
         if (error) throw error;
 
         if (!data || data.length === 0) break;
 
-        allModels.push(...data);
+        allModels.push(...pageData);
         from += batchSize;
 
         // Safety check to prevent infinite loops
@@ -366,19 +381,84 @@ export default function ModelsPage() {
     }
   };
 
+  const createModel = async () => {
+    try {
+      const res = await fetch('/api/admin/models', {
+        method: 'POST',
+        body: JSON.stringify(addForm),
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to add model');
+
+      setSuccess('Model added');
+      setShowAdd(false);
+      setAddForm({ model_id: '', model_name: '', category: '', is_enabled: true });
+      fetchModels();
+    } catch (err: any) {
+      setError(err.message || 'Failed to add model');
+    }
+  };
+
+  const trashModel = async (id: string) => {
+    if (!confirm('Send this model to trash?')) return;
+    try {
+      const res = await fetch(`/api/admin/models?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to trash model');
+      setSuccess('Model moved to trash');
+      fetchModels();
+    } catch (err: any) {
+      setError(err.message || 'Failed to trash model');
+    }
+  };
+
+  const restoreModel = async (id: string) => {
+    try {
+      const res = await fetch('/api/admin/models', {
+        method: 'PATCH',
+        body: JSON.stringify({ id, is_trashed: false, is_enabled: true }),
+        headers: { 'Content-Type': 'application/json' },
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to restore model');
+      setSuccess('Model restored');
+      fetchModels();
+    } catch (err: any) {
+      setError(err.message || 'Failed to restore model');
+    }
+  };
+
+  const permanentlyDeleteModel = async (id: string) => {
+    if (!confirm('Permanently delete this model? This cannot be undone.')) return;
+    try {
+      const res = await fetch(`/api/admin/models?id=${encodeURIComponent(id)}&permanent=true`, {
+        method: 'DELETE',
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to delete model');
+      setSuccess('Model permanently deleted');
+      fetchModels();
+    } catch (err: any) {
+      setError(err.message || 'Failed to delete model');
+    }
+  };
+
   const toggleModelStatus = async (modelId: string, isEnabled: boolean) => {
     try {
-      const { error } = await supabase
-        .from('model_settings')
-        .update({ is_enabled: isEnabled })
-        .eq('id', modelId);
+      const res = await fetch('/api/admin/models', {
+        method: 'PATCH',
+        body: JSON.stringify({ id: modelId, is_enabled: isEnabled }),
+        headers: { 'Content-Type': 'application/json' },
+      });
 
-      if (error) throw error;
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to update model');
 
-      setModels(
-        models.map((model) => (model.id === modelId ? { ...model, is_enabled: isEnabled } : model)),
-      );
-
+      setModels(models.map((model) => (model.id === modelId ? { ...model, is_enabled: isEnabled } : model)));
       setSuccess(`Model ${isEnabled ? 'enabled' : 'disabled'} successfully`);
       setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
@@ -513,9 +593,30 @@ export default function ModelsPage() {
               <RefreshCw className="h-4 w-4 mr-2" />
               Refresh
             </Button>
-            <Button size="sm">
-              <Plus className="h-4 w-4 mr-2" />
-              Add Model
+            <Dialog open={showAdd} onOpenChange={setShowAdd}>
+              <DialogTrigger asChild>
+                <Button size="sm">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Model
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Add Model</DialogTitle>
+                </DialogHeader>
+                <div className="grid gap-2">
+                  <Input placeholder="model id (filename)" value={addForm.model_id} onChange={(e) => setAddForm({ ...addForm, model_id: e.target.value })} />
+                  <Input placeholder="Model name" value={addForm.model_name} onChange={(e) => setAddForm({ ...addForm, model_name: e.target.value })} />
+                  <Input placeholder="Category" value={addForm.category} onChange={(e) => setAddForm({ ...addForm, category: e.target.value })} />
+                </div>
+                <DialogFooter>
+                  <Button onClick={createModel}>Create</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+            <Button size="sm" variant={showTrashed ? 'default' : 'outline'} onClick={() => setShowTrashed(!showTrashed)}>
+              <Trash2 className="h-4 w-4 mr-2" />
+              {showTrashed ? 'Hide Trash' : 'View Trash'}
             </Button>
           </div>
         </div>
@@ -613,10 +714,26 @@ export default function ModelsPage() {
                       {new Date(model.updated_at).toLocaleDateString()}
                     </TableCell>
                     <TableCell>
-                      <Switch
-                        checked={model.is_enabled}
-                        onCheckedChange={(checked) => toggleModelStatus(model.id, checked)}
-                      />
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={model.is_enabled}
+                          onCheckedChange={(checked) => toggleModelStatus(model.id, checked)}
+                        />
+                        {!model.is_trashed ? (
+                          <Button size="icon" variant="ghost" onClick={() => trashModel(model.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        ) : (
+                          <>
+                            <Button size="icon" variant="ghost" onClick={() => restoreModel(model.id)}>
+                              <Edit3 className="h-4 w-4" />
+                            </Button>
+                            <Button size="icon" variant="destructive" onClick={() => permanentlyDeleteModel(model.id)}>
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -645,6 +762,22 @@ export default function ModelsPage() {
                     <Badge variant={model.is_enabled ? 'default' : 'secondary'}>
                       {model.is_enabled ? 'Enabled' : 'Disabled'}
                     </Badge>
+                    <div className="absolute right-2 top-2 z-10 flex gap-2">
+                      {!model.is_trashed ? (
+                        <Button size="icon" variant="ghost" onClick={() => trashModel(model.id)}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      ) : (
+                        <>
+                          <Button size="icon" variant="ghost" onClick={() => restoreModel(model.id)}>
+                            <Edit3 className="h-4 w-4" />
+                          </Button>
+                          <Button size="icon" variant="destructive" onClick={() => permanentlyDeleteModel(model.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </>
+                      )}
+                    </div>
                   </div>
                   <CardDescription>Category: {model.category}</CardDescription>
                 </CardHeader>
@@ -681,6 +814,24 @@ export default function ModelsPage() {
                 <Plus className="h-4 w-4 mr-2" />
                 Add Model
               </Button>
+              <Dialog open={showAdd} onOpenChange={setShowAdd}>
+                <DialogTrigger asChild>
+                  <Button className="hidden" />
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add Model</DialogTitle>
+                  </DialogHeader>
+                  <div className="grid gap-2">
+                    <Input placeholder="model id (filename)" value={addForm.model_id} onChange={(e) => setAddForm({ ...addForm, model_id: e.target.value })} />
+                    <Input placeholder="Model name" value={addForm.model_name} onChange={(e) => setAddForm({ ...addForm, model_name: e.target.value })} />
+                    <Input placeholder="Category" value={addForm.category} onChange={(e) => setAddForm({ ...addForm, category: e.target.value })} />
+                  </div>
+                  <DialogFooter>
+                    <Button onClick={createModel}>Create</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
             </CardContent>
           </Card>
         )}

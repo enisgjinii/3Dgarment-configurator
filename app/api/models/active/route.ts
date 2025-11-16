@@ -9,7 +9,8 @@ export async function GET() {
     const { data, error } = await supabase
       .from('model_settings')
       .select('model_id')
-      .eq('is_enabled', true);
+      .eq('is_enabled', true)
+      .eq('is_trashed', false);
 
     if (error) {
       console.error('Error fetching active models:', error);

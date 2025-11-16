@@ -10,6 +10,7 @@ export interface Database {
           model_name: string;
           category: string;
           is_enabled: boolean;
+          is_trashed: boolean;
           created_at: string;
           updated_at: string;
         };
@@ -19,6 +20,7 @@ export interface Database {
           model_name: string;
           category: string;
           is_enabled?: boolean;
+          is_trashed?: boolean;
           created_at?: string;
           updated_at?: string;
         };
@@ -28,6 +30,7 @@ export interface Database {
           model_name?: string;
           category?: string;
           is_enabled?: boolean;
+          is_trashed?: boolean;
           created_at?: string;
           updated_at?: string;
         };
