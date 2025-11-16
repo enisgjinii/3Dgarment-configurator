@@ -373,22 +373,21 @@ export default function ModelsPage() {
       while (true) {
         let query = supabase.from('model_settings').select('*').order('category', { ascending: true });
         query = query.range(from, from + batchSize - 1);
-        if (!showTrashed) {
+        
+        // Apply trash filter in the query
+        if (showTrashed) {
+          query = query.eq('is_trashed', true);
+        } else {
           query = query.eq('is_trashed', false);
         }
+        
         const { data, error } = await query;
-
-        // If we are not explicitly showing trashed, filter them out
-        let pageData = data || [];
-        if (!showTrashed) {
-          pageData = pageData.filter((m: any) => !m.is_trashed);
-        }
 
         if (error) throw error;
 
         if (!data || data.length === 0) break;
 
-        allModels.push(...pageData);
+        allModels.push(...data);
         from += batchSize;
 
         // Safety check to prevent infinite loops
@@ -724,7 +723,7 @@ export default function ModelsPage() {
                   setError(err.message || 'Failed to restore models');
                 }
               }}>
-                Restore All
+                Restore All Trashed
               </Button>
             )}
           </div>
