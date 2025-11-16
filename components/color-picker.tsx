@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useAdminColors } from '@/lib/hooks/use-admin-colors';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -104,6 +105,7 @@ const PRESET_COLORS = [
 
 export function ColorPicker({ label, color, onColorChange }: ColorPickerProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const adminColors = useAdminColors();
 
   return (
     <div className="space-y-2">
@@ -151,7 +153,7 @@ export function ColorPicker({ label, color, onColorChange }: ColorPickerProps) {
             <div className="space-y-2">
               <Label className="text-sm font-medium">Preset Colors</Label>
               <div className="grid grid-cols-10 gap-1">
-                {Array.from(new Set(PRESET_COLORS)).map((presetColor) => (
+                {(adminColors ?? Array.from(new Set(PRESET_COLORS))).map((presetColor) => (
                   <button
                     key={presetColor}
                     className={cn(
@@ -174,3 +176,7 @@ export function ColorPicker({ label, color, onColorChange }: ColorPickerProps) {
     </div>
   );
 }
+
+  // Fetch admin-managed colors from the server and show them in the color picker.
+  // Run client-side in a small effect so it doesn't block.
+  // admin hook lives in /lib/hooks/use-admin-colors.ts

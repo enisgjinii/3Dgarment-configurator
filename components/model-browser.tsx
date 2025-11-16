@@ -50,7 +50,7 @@ export function ModelBrowser() {
     };
   }, []);
 
-  const models = liveData.models as CategorizedModel[];
+  const models = (liveData.models as any[]).filter((m) => m.is_enabled !== false);
   const { necks, sleeves, skirts } = liveData.metadata.categories || modelsData.metadata.categories;
 
   // Filter models based on criteria
@@ -61,7 +61,7 @@ export function ModelBrowser() {
         const query = searchQuery.toLowerCase();
         const matchesSearch =
           model.filename.toLowerCase().includes(query) ||
-          model.tags.some((tag) => tag.toLowerCase().includes(query));
+          (model.tags || []).some((tag: any) => tag.toLowerCase().includes(query));
         if (!matchesSearch) return false;
       }
 

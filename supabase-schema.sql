@@ -52,6 +52,32 @@ CREATE INDEX IF NOT EXISTS idx_user_configurations_created_at ON user_configurat
 CREATE INDEX IF NOT EXISTS idx_design_patterns_category ON design_patterns(category);
 CREATE INDEX IF NOT EXISTS idx_design_patterns_is_active ON design_patterns(is_active);
 
+-- Create design_colors table - a palette of named colors that can be enabled/disabled by admins
+CREATE TABLE IF NOT EXISTS design_colors (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  hex TEXT NOT NULL,
+  category TEXT DEFAULT 'palette',
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_design_colors_is_active ON design_colors(is_active);
+
+CREATE POLICY "Anyone can view active colors"
+  ON design_colors FOR SELECT
+  USING (is_active = true OR is_admin());
+
+CREATE POLICY "Admins can manage colors"
+  ON design_colors FOR ALL
+  USING (is_admin());
+
+CREATE TRIGGER update_design_colors_updated_at
+  BEFORE UPDATE ON design_colors
+  FOR EACH ROW
+  EXECUTE FUNCTION update_updated_at_column();
+
 -- Helper function to check if user is admin (avoids recursion)
 CREATE OR REPLACE FUNCTION is_admin()
 RETURNS BOOLEAN AS $$

@@ -70,7 +70,10 @@ export function ModelSelector({ value, onChange }: ModelSelectorProps) {
         if (!mounted) return;
         if (data && Array.isArray(data.models)) {
           // map to filenames if model objects are provided
-          const files = data.models.map((m: any) => m.filename).filter(Boolean);
+          const files = data.models
+            .filter((m: any) => m.is_enabled !== false)
+            .map((m: any) => m.filename)
+            .filter(Boolean);
           if (files.length > 0) setModelFiles(files);
         }
       })

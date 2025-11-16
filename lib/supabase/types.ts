@@ -93,6 +93,35 @@ export interface Database {
           updated_at?: string;
         };
       };
+      design_colors: {
+        Row: {
+          id: string;
+          name: string;
+          hex: string;
+          category: string | null;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          hex: string;
+          category?: string | null;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          hex?: string;
+          category?: string | null;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
       admin_users: {
         Row: {
           id: string;

@@ -2,7 +2,7 @@
 
 import type React from 'react';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -20,6 +20,31 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
 
   const fabricTextures = getTexturesByCategory('fabric');
   const patternTextures = getTexturesByCategory('pattern');
+  const [supabasePatterns, setSupabasePatterns] = useState(null as any);
+
+  useEffect(() => {
+    let mounted = true;
+    fetch('/api/models')
+      .then((r) => r.json())
+      .then((data) => {
+        if (!mounted) return;
+        if (data && Array.isArray(data.patterns)) {
+          // Map Supabase pattern objects to the local texture shape
+          const mapped = data.patterns.map((p: any) => ({
+            name: p.name,
+            url: p.texture_url,
+            preview: p.thumbnail_url || p.texture_url,
+            category: 'pattern',
+          }));
+          setSupabasePatterns(mapped);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -76,7 +101,7 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
 
         <TabsContent value="pattern" className="space-y-3 mt-4">
           <div className="grid grid-cols-2 gap-2">
-            {patternTextures.map((texture) => (
+            {[...(supabasePatterns || patternTextures)].map((texture: any) => (
               <Button
                 key={texture.url}
                 variant={currentTexture === texture.url ? 'default' : 'outline'}

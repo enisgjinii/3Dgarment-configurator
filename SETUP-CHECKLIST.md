@@ -118,3 +118,26 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key   # server-only, keep secret
 ```
 
 The API route `GET /api/models` uses the `SUPABASE_SERVICE_ROLE_KEY` to read `model_settings` and `design_patterns` and will merge those values with the local `public/models-data.json`.
+
+### Seed Example Data (Patterns & Colors)
+
+After running the schema, add a few sample entries to test the admin-to-client flow.
+
+Run in Supabase SQL editor:
+
+```sql
+-- Patterns
+INSERT INTO design_patterns (name, category, texture_url, thumbnail_url, is_active)
+VALUES
+('Houndstooth', 'pattern', 'https://cdn.example.com/patterns/houndstooth.png', 'https://cdn.example.com/patterns/houndstooth-thumb.png', true),
+('Floral Pink', 'fabric', 'https://cdn.example.com/patterns/floral-pink.png', 'https://cdn.example.com/patterns/floral-pink-thumb.png', true);
+
+-- Colors
+INSERT INTO design_colors (name, hex, category, is_active)
+VALUES
+('Summer Red', '#FF6B35', 'palette', true),
+('Palm Green', '#28A745', 'palette', true),
+('Deep Indigo', '#1A0040', 'palette', true);
+```
+
+Once seeded, the client-side `TextureSelector` and `ColorPicker` fetch results from `/api/models` and display admin-managed patterns and colors.

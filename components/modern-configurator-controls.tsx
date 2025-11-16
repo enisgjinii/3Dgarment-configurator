@@ -10,6 +10,7 @@ import { ArrowLeft, ArrowRight, Info } from 'lucide-react';
 import type { GarmentConfig } from '@/lib/types/garment';
 import { SizeChart } from '@/components/size-chart';
 import { TextureSelector } from '@/components/texture-selector';
+import { useAdminColors } from '@/lib/hooks/use-admin-colors';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAvailableModels } from '@/lib/hooks/use-available-models';
 import { toFilename, toDisplayName } from '@/lib/utils/model-name-mapping';
@@ -123,6 +124,8 @@ export function ModernConfiguratorControls({
     const sleeveFilename = toFilename(selectedSleeve);
     return getAvailableSkirts(neckFilename, sleeveFilename).map(toDisplayName);
   }, [loading, selectedNeck, selectedSleeve, getAvailableSkirts]);
+
+  const adminColors = useAdminColors();
 
   // Build model filename from selections and update 3D model
   const updateModel = (neck: string | null, sleeve: string | null, skirt: string | null) => {
@@ -332,7 +335,7 @@ export function ModernConfiguratorControls({
           Color
         </h3>
         <div className="grid grid-cols-6 gap-1.5 md:gap-2 mb-3 md:mb-4">
-          {COLORS.map((color, index) => (
+          {(adminColors ?? COLORS).map((color, index) => (
             <button
               key={`${color}-${index}`}
               onClick={() => {

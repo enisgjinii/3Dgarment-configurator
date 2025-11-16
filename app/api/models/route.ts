@@ -19,6 +19,7 @@ export async function GET() {
   // Query Supabase for model settings and active patterns
   let settings = [] as any[];
   let patterns = [] as any[];
+   let colors = [] as any[];
 
   try {
     const { data: sData, error: sError } = await supabaseServer
@@ -41,6 +42,17 @@ export async function GET() {
     } else if (pData) {
       patterns = pData as any[];
     }
+
+     const { data: cData, error: cError } = await supabaseServer
+       .from('design_colors')
+       .select('id,name,hex,category,is_active')
+       .eq('is_active', true);
+     if (cError) {
+       // eslint-disable-next-line no-console
+       console.warn('Supabase design_colors error', cError.message || cError);
+     } else if (cData) {
+       colors = cData as any[];
+     }
   } catch (err) {
     // eslint-disable-next-line no-console
     console.warn('Supabase request failed', err);
@@ -67,6 +79,7 @@ export async function GET() {
     metadata: local.metadata || {},
     models: mergedModels,
     patterns,
+     colors,
     settings,
   };
 
