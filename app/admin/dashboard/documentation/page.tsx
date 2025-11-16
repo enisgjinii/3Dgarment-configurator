@@ -25,9 +25,60 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import toast from 'react-hot-toast';
 
 export default function DocumentationPage() {
   const [searchQuery, setSearchQuery] = React.useState('');
+  const [stats, setStats] = React.useState<{models: number; patterns: number; colors: number; generatedAt?: string}>({models: 0, patterns: 0, colors: 0});
+  const [docs, setDocs] = React.useState<any[]>([]);
+  const [activeDoc, setActiveDoc] = React.useState<string | null>(null);
+  const [docContent, setDocContent] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    // Fetch stats from /api/models
+    let mounted = true;
+    fetch('/api/models')
+      .then((r) => r.json())
+      .then((data) => {
+        if (!mounted) return;
+        setStats({
+          models: (data.models || []).length,
+          patterns: (data.patterns || []).length,
+          colors: (data.colors || []).length,
+          generatedAt: data.metadata?.generatedAt,
+        });
+      })
+      .catch((err) => {
+        // eslint-disable-next-line no-console
+        console.warn('Failed to fetch models', err);
+      });
+
+    fetch('/api/admin/docs')
+      .then((r) => r.json())
+      .then((d) => {
+        if (!mounted) return;
+        setDocs(d.docs || []);
+      })
+      .catch((err) => {
+        // eslint-disable-next-line no-console
+        console.warn('Failed to fetch docs', err);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  React.useEffect(() => {
+    if (!activeDoc) return;
+    fetch(`/api/admin/docs?file=${encodeURIComponent(activeDoc)}`)
+      .then((r) => r.json())
+      .then((d) => setDocContent(d.content || ''))
+      .catch((err) => {
+        // eslint-disable-next-line no-console
+        console.warn('Failed to fetch doc content', err);
+      });
+  }, [activeDoc]);
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -50,6 +101,102 @@ export default function DocumentationPage() {
         />
       </div>
 
+      {/* Quick Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Zap className="h-5 w-5" />
+              Quick Stats
+            </CardTitle>
+            <CardDescription>Live counts pulled from the API</CardDescription>
+            <div className="ml-auto">
+              <Button size="sm" variant="ghost" onClick={() => {
+                fetch('/api/models')
+                  .then((r) => r.json())
+                  .then((data) => {
+                    setStats({
+                      models: (data.models || []).length,
+                      patterns: (data.patterns || []).length,
+                      colors: (data.colors || []).length,
+                      generatedAt: data.metadata?.generatedAt,
+                    });
+                    toast.success('Stats refreshed');
+                  });
+              }}>
+                Refresh
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-sm text-muted-foreground">Models</div>
+                <div className="text-lg font-semibold">{stats.models}</div>
+              </div>
+              <div>
+                <div className="text-sm text-muted-foreground">Patterns</div>
+                <div className="text-lg font-semibold">{stats.patterns}</div>
+              </div>
+              <div>
+                <div className="text-sm text-muted-foreground">Colors</div>
+                <div className="text-lg font-semibold">{stats.colors}</div>
+              </div>
+            </div>
+            <div className="text-xs text-muted-foreground">Updated: {stats.generatedAt || '—'}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Book className="h-5 w-5" />
+              Documentation Files
+            </CardTitle>
+            <CardDescription>Quick links to Markdown docs</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ScrollArea className="h-40">
+              <div className="space-y-2">
+                {(docs || []).map((d) => (
+                  <div key={d.filename} className="flex items-center justify-between">
+                    <div className="text-sm">{d.title}</div>
+                    <div className="flex items-center gap-2">
+                      <Button size="sm" variant="outline" onClick={() => setActiveDoc(d.filename)}>
+                        Open
+                      </Button>
+                      <a
+                        href={`/docs/${d.filename}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-sm text-muted-foreground"
+                      >
+                        Raw
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </ScrollArea>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5" />
+              API Playground
+            </CardTitle>
+            <CardDescription>Try admin endpoints and copy examples</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              <ApiExample endpoint="/api/admin/sync-models" method="POST" />
+              <ApiExample endpoint="/api/models" method="GET" />
+              <ApiExample endpoint="/api/admin/patterns" method="POST" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       <Tabs defaultValue="getting-started" className="space-y-6">
         <TabsList className="grid w-full grid-cols-2 lg:grid-cols-5">
           <TabsTrigger value="getting-started">Getting Started</TabsTrigger>
@@ -58,6 +205,26 @@ export default function DocumentationPage() {
           <TabsTrigger value="configurations">Configurations</TabsTrigger>
           <TabsTrigger value="advanced">Advanced</TabsTrigger>
         </TabsList>
+
+        {/* Doc preview modal */}
+        {activeDoc ? (
+          <div className="fixed inset-0 z-50 flex items-center justify-center">
+            <div className="absolute inset-0 bg-black/40" onClick={() => { setActiveDoc(null); setDocContent(null); }} />
+            <div className="relative w-[min(1100px,95%)] max-h-[90%] overflow-auto bg-background border rounded p-6">
+              <div className="flex items-center justify-between">
+                <div className="text-lg font-semibold">{activeDoc}</div>
+                <div className="flex items-center gap-2">
+                  <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(docContent || ''); toast.success('Copied doc content'); }}>
+                    Copy
+                  </Button>
+                  <Button size="sm" onClick={() => { setActiveDoc(null); setDocContent(null); }}>Close</Button>
+                </div>
+              </div>
+              <Separator className="my-3" />
+              <pre className="whitespace-pre-wrap text-sm text-muted-foreground">{docContent || 'Loading...'}</pre>
+            </div>
+          </div>
+        ) : null}
 
         {/* Getting Started */}
         <TabsContent value="getting-started" className="space-y-6">
@@ -184,6 +351,10 @@ export default function DocumentationPage() {
             </CardContent>
           </Card>
         </TabsContent>
+          {/* fetch stats and docs */}
+          <script dangerouslySetInnerHTML={{ __html: `(${function () {
+            // This script is not actually executed on the server; instead using client-side useEffect.
+          }})()` }} />
 
         {/* Models */}
         <TabsContent value="models" className="space-y-6">
@@ -668,6 +839,47 @@ export default function DocumentationPage() {
           </Card>
         </TabsContent>
       </Tabs>
+    </div>
+  );
+}
+
+function ApiExample({ endpoint, method }: { endpoint: string; method: string }) {
+  const [responseText, setResponseText] = React.useState<string | null>(null);
+
+  const onCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(`${method} ${endpoint}`);
+      toast.success('Copied to clipboard');
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.warn('Clipboard error', err);
+      toast.error('Copy failed');
+    }
+  };
+
+  const onTest = async () => {
+    setResponseText('...');
+    try {
+      const res = await fetch(endpoint, { method: method as any });
+      const json = await res.text();
+      setResponseText(json);
+    } catch (err) {
+      setResponseText(`Error: ${err}`);
+    }
+  };
+
+  return (
+    <div className="rounded-lg border p-3">
+      <div className="flex items-center justify-between">
+        <div className="font-mono text-sm">{method} {endpoint}</div>
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant="outline" onClick={onCopy}>Copy</Button>
+          <Button size="sm" variant="ghost" onClick={onTest}>Test</Button>
+        </div>
+      </div>
+      {responseText ? (
+        <pre className="mt-2 text-xs max-h-40 overflow-auto whitespace-pre-wrap">{responseText}</pre>
+      ) : null}
     </div>
   );
 }
