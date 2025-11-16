@@ -24,6 +24,7 @@ A complete admin portal system for the 3D Garment Configurator with Supabase aut
 - `app/admin/dashboard/models/page.tsx` - Model management interface
 - `app/admin/dashboard/configurations/page.tsx` - User saves viewer
 - `app/admin/dashboard/patterns/page.tsx` - Design patterns manager
+  - Emits `patternsChanged` events on create/edit/delete so the client refreshes
 
 ### UI Components
 
@@ -78,6 +79,7 @@ A complete admin portal system for the 3D Garment Configurator with Supabase aut
 - ✅ Category management
 - ✅ Thumbnail previews
 - ✅ Search and filter
+- ✅ Client UI is authoritative using admin-managed patterns/colors — only admin-enabled patterns/colors will be displayed in the configurator
 
 ### 5. Color Palette Manager
 
@@ -85,6 +87,7 @@ A complete admin portal system for the 3D Garment Configurator with Supabase aut
 - ✅ Enable/disable colors
 - ✅ Categorize colors (palette, brand, special)
 - ✅ Admin UI to CRUD colors
+  - Colors updated via `app/admin/dashboard/colors/page.tsx` — this emits `colorsChanged` after create/edit/delete so client pickers update automatically
 
 ### 5. Dashboard
 

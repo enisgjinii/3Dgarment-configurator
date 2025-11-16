@@ -16,8 +16,24 @@ export function useAdminColors() {
       .catch(() => {})
       .finally(() => {});
 
+    // refresh when admin updates colors
+    const handler = () => {
+      fetch('/api/models')
+        .then((r) => r.json())
+        .then((data) => {
+          if (!mounted) return;
+          if (data && Array.isArray(data.colors)) {
+            setColors(data.colors.map((c: any) => c.hex.toLowerCase()));
+          }
+        })
+        .catch(() => {});
+    };
+
+    window.addEventListener('colorsChanged', handler as any);
+
     return () => {
       mounted = false;
+      window.removeEventListener('colorsChanged', handler as any);
     };
   }, []);
 

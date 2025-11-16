@@ -81,6 +81,15 @@ export default function PatternsPage() {
       setShowAdd(false);
       setAddForm({ name: '', category: PATTERN_CATEGORIES[0], texture_url: '', thumbnail_url: '', is_active: true });
       window.dispatchEvent(new Event('patternsChanged'));
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          const bc = new BroadcastChannel('patterns-updates');
+          bc.postMessage({ event: 'patternsChanged' });
+          bc.close();
+        }
+      } catch (e) {
+        // ignore
+      }
       fetchPatterns();
     } catch (err: any) {
       setError(err.message || 'Failed to create pattern');

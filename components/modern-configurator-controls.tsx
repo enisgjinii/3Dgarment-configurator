@@ -335,7 +335,10 @@ export function ModernConfiguratorControls({
           Color
         </h3>
         <div className="grid grid-cols-6 gap-1.5 md:gap-2 mb-3 md:mb-4">
-          {(adminColors ?? COLORS).map((color, index) => (
+          {(adminColors ?? []).length === 0 ? (
+            <div className="text-sm text-muted-foreground">No admin colors available. Add colors in the admin dashboard.</div>
+          ) : (
+            (adminColors ?? []).map((color, index) => (
             <button
               key={`${color}-${index}`}
               onClick={() => {
@@ -370,7 +373,7 @@ export function ModernConfiguratorControls({
                 </div>
               )}
             </button>
-          ))}
+            )) ) }
         </div>
         <div className="flex items-center gap-2 text-xs md:text-sm text-slate-700 dark:text-slate-300">
           <div

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Shirt, Palette, Settings, BookOpen, Users, Package } from 'lucide-react';
+import { LayoutDashboard, Shirt, Palette, Settings, BookOpen, Users, Package, Droplet } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
@@ -29,6 +29,11 @@ const navigation = [
     title: 'Patterns',
     href: '/admin/dashboard/patterns',
     icon: Palette,
+  },
+  {
+    title: 'Colors',
+    href: '/admin/dashboard/colors',
+    icon: Droplet,
   },
   {
     title: 'Configurations',

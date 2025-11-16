@@ -146,3 +146,4 @@ VALUES
 ```
 
 Once seeded, the client-side `TextureSelector` and `ColorPicker` fetch results from `/api/models` and display admin-managed patterns and colors.
+Note: the client UI will only display patterns and colors that are enabled in Supabase. If none are enabled, the configurator will show a friendly message indicating no items are available.

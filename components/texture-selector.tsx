@@ -6,7 +6,6 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { getTexturesByCategory } from '@/lib/texture-manager';
 import { Upload } from 'lucide-react';
 import Image from 'next/image';
 
@@ -18,36 +17,23 @@ interface TextureSelectorProps {
 export function TextureSelector({ onTextureSelect, currentTexture }: TextureSelectorProps) {
   const [activeCategory, setActiveCategory] = useState<'fabric' | 'pattern' | 'custom'>('fabric');
 
-  const fabricTextures = getTexturesByCategory('fabric');
-  const patternTextures = getTexturesByCategory('pattern');
-  const [supabasePatterns, setSupabasePatterns] = useState(null as any);
+  const [supabasePatterns, setSupabasePatterns] = useState<any[]>([]);
 
   useEffect(() => {
     let mounted = true;
+    let pollId: any = null;
+    let bc: any = null;
     fetch('/api/models')
       .then((r) => r.json())
       .then((data) => {
         if (!mounted) return;
-        if (data && Array.isArray(data.patterns)) {
-          // Map Supabase pattern objects to the local texture shape
-          const mapped = data.patterns.map((p: any) => ({
-            name: p.name,
-            url: p.texture_url,
-            preview: p.thumbnail_url || p.texture_url,
-            category: 'pattern',
-          }));
-          setSupabasePatterns(mapped);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {});
-    // Listen for pattern changes from admin UI to refresh list
-    const handler = () => {
-      fetch('/api/models')
-        .then((r) => r.json())
-        .then((data) => {
-          if (!mounted) return;
+        try {
+          // Log for debugging in dev to see what's returned
+          // eslint-disable-next-line no-console
+          console.debug('TextureSelector: /api/models response', data);
+
           if (data && Array.isArray(data.patterns)) {
+            // Map Supabase pattern objects to the local texture shape
             const mapped = data.patterns.map((p: any) => ({
               name: p.name,
               url: p.texture_url,
@@ -55,14 +41,86 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
               category: 'pattern',
             }));
             setSupabasePatterns(mapped);
+            return;
           }
-        })
-        .catch(() => {});
+
+          // If response doesn't include patterns, clear list so UI shows empty state
+          setSupabasePatterns([]);
+        } catch (err) {
+          // eslint-disable-next-line no-console
+          console.warn('TextureSelector: error parsing /api/models response', err);
+          setSupabasePatterns([]);
+        }
+      })
+      .catch((err) => {
+        // eslint-disable-next-line no-console
+        console.warn('TextureSelector: /api/models fetch failed', err);
+        setSupabasePatterns([]);
+      });
+    // Listen for pattern changes from admin UI to refresh list
+    const handler = () => {
+        fetch('/api/models')
+          .then((r) => r.json())
+          .then((data) => {
+            if (!mounted) return;
+            try {
+              if (data && Array.isArray(data.patterns)) {
+                const mapped = data.patterns.map((p: any) => ({
+                  name: p.name,
+                  url: p.texture_url,
+                  preview: p.thumbnail_url || p.texture_url,
+                  category: 'pattern',
+                }));
+                setSupabasePatterns(mapped);
+                return;
+              }
+              setSupabasePatterns([]);
+            } catch (err) {
+              // eslint-disable-next-line no-console
+              console.warn('TextureSelector: patternsChanged handler error', err);
+              setSupabasePatterns([]);
+            }
+          })
+          .catch((err) => {
+            // eslint-disable-next-line no-console
+            console.warn('TextureSelector: patternsChanged fetch failed', err);
+          });
     };
     window.addEventListener('patternsChanged', handler as any);
+
+    // BroadcastChannel: receive updates from other tabs
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        bc = new BroadcastChannel('patterns-updates');
+        bc.onmessage = (_msg: any) => {
+          handler();
+        };
+      }
+    } catch (e) {
+      // ignore
+    }
+
+    // Poll periodically (every 60s) so remote admin changes show up
+    pollId = setInterval(() => {
+      handler();
+    }, 60000);
+
+    // Refresh when tab becomes visible
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') handler();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     return () => {
       mounted = false;
       window.removeEventListener('patternsChanged', handler as any);
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (pollId) clearInterval(pollId);
+      try {
+        if (bc) bc.close();
+      } catch (e) {
+        // ignore
+      }
     };
   }, []);
 
@@ -95,50 +153,60 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
 
         <TabsContent value="fabric" className="space-y-3 mt-4">
           <div className="grid grid-cols-2 gap-2">
-            {fabricTextures.map((texture) => (
-              <Button
-                key={texture.url}
-                variant={currentTexture === texture.url ? 'default' : 'outline'}
-                className="h-auto flex-col gap-2 p-2"
-                onClick={() => {
-                  console.log('TextureSelector (Fabric): selecting', texture.name, texture.url);
-                  onTextureSelect(texture.url);
-                }}
-              >
-                <div className="w-full h-16 rounded overflow-hidden bg-muted relative">
-                  <Image
-                    src={texture.preview || '/placeholder.svg?height=64&width=64'}
-                    alt={texture.name}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                <span className="text-xs">{texture.name}</span>
-              </Button>
-            ))}
+            {/* Only show fabrics from Supabase (admins). Local fabricTextures are not shown to stay in sync with admin-managed fabrics */}
+            {(supabasePatterns.filter(p => p.category === 'fabric') || []).length === 0 ? (
+              <div className="col-span-2 text-center text-sm text-muted-foreground">No fabrics available — add fabrics in the admin console.</div>
+            ) : (
+              (supabasePatterns.filter(p => p.category === 'fabric') || []).map((texture: any) => (
+                <Button
+                  key={texture.url}
+                  variant={currentTexture === texture.url ? 'default' : 'outline'}
+                  className="h-auto flex-col gap-2 p-2"
+                  onClick={() => {
+                    console.log('TextureSelector (Fabric): selecting', texture.name, texture.url);
+                    onTextureSelect(texture.url);
+                  }}
+                >
+                  <div className="w-full h-16 rounded overflow-hidden bg-muted relative">
+                    <Image
+                      src={texture.preview || '/placeholder.svg?height=64&width=64'}
+                      alt={texture.name}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                  <span className="text-xs">{texture.name}</span>
+                </Button>
+              ))
+            )}
           </div>
         </TabsContent>
 
         <TabsContent value="pattern" className="space-y-3 mt-4">
           <div className="grid grid-cols-2 gap-2">
-            {[...(supabasePatterns || patternTextures)].map((texture: any) => (
-              <Button
-                key={texture.url}
-                variant={currentTexture === texture.url ? 'default' : 'outline'}
-                className="h-auto flex-col gap-2 p-2"
-                onClick={() => onTextureSelect(texture.url)}
-              >
-                <div className="w-full h-16 rounded overflow-hidden bg-muted relative">
-                  <Image
-                    src={texture.preview || '/placeholder.svg?height=64&width=64'}
-                    alt={texture.name}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                <span className="text-xs">{texture.name}</span>
-              </Button>
-            ))}
+            {/* Only show patterns from Supabase (admins). Local patternTextures are not shown to stay in sync with admin-managed patterns */}
+            {(supabasePatterns.filter(p => p.category === 'pattern') || []).length === 0 ? (
+              <div className="col-span-2 text-center text-sm text-muted-foreground">No patterns available — add patterns in the admin console.</div>
+            ) : (
+              (supabasePatterns.filter(p => p.category === 'pattern') || []).map((texture: any) => (
+                <Button
+                  key={texture.url}
+                  variant={currentTexture === texture.url ? 'default' : 'outline'}
+                  className="h-auto flex-col gap-2 p-2"
+                  onClick={() => onTextureSelect(texture.url)}
+                >
+                  <div className="w-full h-16 rounded overflow-hidden bg-muted relative">
+                    <Image
+                      src={texture.preview || '/placeholder.svg?height=64&width=64'}
+                      alt={texture.name}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                  <span className="text-xs">{texture.name}</span>
+                </Button>
+              ))
+            )}
           </div>
         </TabsContent>
 

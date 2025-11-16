@@ -48,17 +48,21 @@ export default function ColorsPage() {
       setName('');
       setHex('#ffffff');
       setColors((prev) => [data[0] as DesignColor, ...prev]);
+      // Notify client pickers that colors changed so they can re-fetch
+      window.dispatchEvent(new Event('colorsChanged'));
     }
   }
 
   async function handleToggleActive(id: string, active: boolean) {
     await supabase.from('design_colors').update({ is_active: !active }).eq('id', id);
     fetchColors();
+    window.dispatchEvent(new Event('colorsChanged'));
   }
 
   async function handleDelete(id: string) {
     await supabase.from('design_colors').delete().eq('id', id);
     setColors((prev) => prev.filter((c) => c.id !== id));
+    window.dispatchEvent(new Event('colorsChanged'));
   }
 
   return (

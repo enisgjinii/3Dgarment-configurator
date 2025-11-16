@@ -198,6 +198,7 @@ app/api/auth/
 
 - **Colors**: Edit CSS variables in `app/globals.css`
 - **Sidebar Items**: Modify navigation array in `app-sidebar.tsx`
+  - ✅ Add colors & patterns to the navigation array (`components/admin/app-sidebar.tsx`) so admins can quickly access them.
 - **Notifications**: Adjust toast options in `toast-provider.tsx`
 - **Footer Links**: Update links in `admin-footer.tsx`
 

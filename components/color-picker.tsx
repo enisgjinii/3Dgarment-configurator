@@ -153,7 +153,10 @@ export function ColorPicker({ label, color, onColorChange }: ColorPickerProps) {
             <div className="space-y-2">
               <Label className="text-sm font-medium">Preset Colors</Label>
               <div className="grid grid-cols-10 gap-1">
-                {(adminColors ?? Array.from(new Set(PRESET_COLORS))).map((presetColor) => (
+                {(adminColors ?? []).length === 0 ? (
+                  <div className="col-span-10 text-sm text-muted-foreground">No admin colors available. Add colors in the admin dashboard.</div>
+                ) : (
+                  (adminColors || []).map((presetColor) => (
                   <button
                     key={presetColor}
                     className={cn(
@@ -167,7 +170,7 @@ export function ColorPicker({ label, color, onColorChange }: ColorPickerProps) {
                     }}
                     title={presetColor.toUpperCase()}
                   />
-                ))}
+                  ))}
               </div>
             </div>
           </div>
