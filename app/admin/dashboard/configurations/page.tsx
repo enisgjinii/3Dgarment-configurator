@@ -360,7 +360,7 @@ export default function ConfigurationsPage() {
       )}
       {/* Configuration Detail Modal */}
       <Dialog open={!!selectedConfig} onOpenChange={(open) => !open && setSelectedConfig(null)}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-6xl max-h-[95vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Configuration Details</DialogTitle>
             <DialogDescription>

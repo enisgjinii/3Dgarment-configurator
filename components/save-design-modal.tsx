@@ -88,11 +88,14 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
         const response = await fetch(pngUrl);
         const blob = await response.blob();
         const arrayBuffer = await blob.arrayBuffer();
-        const base64 = btoa(
-          Array.from(new Uint8Array(arrayBuffer))
-            .map(byte => String.fromCharCode(byte))
-            .join('')
-        );
+        
+        // Use a more efficient method to convert ArrayBuffer to base64
+        const bytes = new Uint8Array(arrayBuffer);
+        let binary = '';
+        for (let i = 0; i < bytes.byteLength; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        const base64 = btoa(binary);
         pngBase64 = `data:image/png;base64,${base64}`;
       }
 
