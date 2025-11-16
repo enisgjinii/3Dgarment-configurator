@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Shirt, Palette, Settings, BookOpen, Users, Package, Droplet } from 'lucide-react';
+import { LayoutDashboard, Shirt, Palette, Settings, BookOpen, Users, Package, Droplet, Mail } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
@@ -14,36 +14,49 @@ const navigation = [
     title: 'Dashboard',
     href: '/admin/dashboard',
     icon: LayoutDashboard,
+    description: 'View overview and quick stats',
   },
   {
     title: 'Models',
     href: '/admin/dashboard/models',
     icon: Shirt,
+    description: 'Manage 3D garment models',
   },
   {
     title: 'Users',
     href: '/admin/dashboard/users',
     icon: Users,
+    description: 'View and manage user accounts',
   },
   {
     title: 'Patterns',
     href: '/admin/dashboard/patterns',
     icon: Palette,
+    description: 'Configure design patterns',
   },
   {
     title: 'Colors',
     href: '/admin/dashboard/colors',
     icon: Droplet,
+    description: 'Manage color palettes',
   },
   {
     title: 'Configurations',
     href: '/admin/dashboard/configurations',
     icon: Settings,
+    description: 'View saved user designs',
+  },
+  {
+    title: 'Email Settings',
+    href: '/admin/dashboard/email-settings',
+    icon: Mail,
+    description: 'Configure SMTP email settings',
   },
   {
     title: 'Documentation',
     href: '/admin/dashboard/documentation',
     icon: BookOpen,
+    description: 'View API and system documentation',
   },
 ];
 
@@ -65,28 +78,48 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
         {/* Header with Logo */}
         <div className="flex h-16 items-center justify-center px-3 border-b bg-muted/30 backdrop-blur">
           {!collapsed && (
-            <Link
-              href="/admin/dashboard"
-              className="flex items-center space-x-2 hover:opacity-80 transition-opacity"
-            >
-              <div className="rounded-lg bg-primary p-1.5 shadow-sm">
-                <Package className="h-5 w-5 text-primary-foreground" />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-bold text-sm">3D Garment</span>
-                <span className="text-xs text-muted-foreground">Admin Panel</span>
-              </div>
-            </Link>
+            <Tooltip delayDuration={1000}>
+              <TooltipTrigger asChild>
+                <Link
+                  href="/admin/dashboard"
+                  className="flex items-center space-x-2 hover:opacity-80 transition-opacity"
+                >
+                  <div className="rounded-lg bg-primary p-1.5 shadow-sm">
+                    <Package className="h-5 w-5 text-primary-foreground" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="font-bold text-sm">3D Garment</span>
+                    <span className="text-xs text-muted-foreground">Admin Panel</span>
+                  </div>
+                </Link>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" align="center">
+                <div className="text-center">
+                  <p className="font-medium">3D Garment Admin</p>
+                  <p className="text-xs text-muted-foreground">Return to dashboard</p>
+                </div>
+              </TooltipContent>
+            </Tooltip>
           )}
           {collapsed && (
-            <Link
-              href="/admin/dashboard"
-              className="flex items-center justify-center w-full hover:opacity-80 transition-opacity"
-            >
-              <div className="rounded-lg bg-primary p-1.5 shadow-sm">
-                <Package className="h-5 w-5 text-primary-foreground" />
-              </div>
-            </Link>
+            <Tooltip delayDuration={0}>
+              <TooltipTrigger asChild>
+                <Link
+                  href="/admin/dashboard"
+                  className="flex items-center justify-center w-full hover:opacity-80 transition-opacity"
+                >
+                  <div className="rounded-lg bg-primary p-1.5 shadow-sm">
+                    <Package className="h-5 w-5 text-primary-foreground" />
+                  </div>
+                </Link>
+              </TooltipTrigger>
+              <TooltipContent side="right" align="center">
+                <div className="text-center">
+                  <p className="font-medium">3D Garment Admin</p>
+                  <p className="text-xs text-muted-foreground">Return to dashboard</p>
+                </div>
+              </TooltipContent>
+            </Tooltip>
           )}
         </div>
 
@@ -124,54 +157,57 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
                 </Link>
               );
 
-              if (collapsed) {
-                return (
-                  <Tooltip key={item.href} delayDuration={0}>
-                    <TooltipTrigger asChild>{linkContent}</TooltipTrigger>
-                    <TooltipContent side="right">
-                      <p>{item.title}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                );
-              }
-
-              return linkContent;
+              // Always wrap in tooltip for both collapsed and expanded states
+              return (
+                <Tooltip key={item.href} delayDuration={collapsed ? 0 : 500}>
+                  <TooltipTrigger asChild>{linkContent}</TooltipTrigger>
+                  <TooltipContent side={collapsed ? "right" : "top"} align={collapsed ? "center" : "start"}>
+                    <div className="text-center">
+                      <p className="font-medium">{item.title}</p>
+                      <p className="text-xs text-muted-foreground">{item.description}</p>
+                    </div>
+                  </TooltipContent>
+                </Tooltip>
+              );
             })}
           </nav>
 
           {!collapsed && (
             <>
-              <Separator className="my-4 mx-3" />
-
-              {/* Additional Info Section */}
-              <div className="px-3 py-2">
-                <div className="rounded-lg bg-muted/50 p-3 space-y-2">
-                  <p className="text-xs font-semibold">Quick Stats</p>
-                  <div className="space-y-1.5 text-xs text-muted-foreground">
-                    <div className="flex justify-between">
-                      <span>Models</span>
-                      <span className="font-medium">24</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Patterns</span>
-                      <span className="font-medium">156</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Configs</span>
-                      <span className="font-medium">2.8k</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </>
           )}
         </ScrollArea>
 
         {/* Footer Info */}
         {!collapsed && (
-          <div className="border-t p-3 bg-muted/20">
-            <p className="text-xs text-center text-muted-foreground">v1.0.0 • Next.js 16</p>
-          </div>
+          <Tooltip delayDuration={1000}>
+            <TooltipTrigger asChild>
+              <div className="border-t p-3 bg-muted/20 cursor-default">
+                <p className="text-xs text-center text-muted-foreground">v1.0.0 • Next.js 16</p>
+              </div>
+            </TooltipTrigger>
+            <TooltipContent side="top" align="center">
+              <div className="text-center">
+                <p className="font-medium">System Information</p>
+                <p className="text-xs text-muted-foreground">Version: 1.0.0 • Next.js 16</p>
+              </div>
+            </TooltipContent>
+          </Tooltip>
+        )}
+        {collapsed && (
+          <Tooltip delayDuration={0}>
+            <TooltipTrigger asChild>
+              <div className="border-t p-2 bg-muted/20 cursor-default">
+                <p className="text-xs text-center text-muted-foreground">v1.0.0</p>
+              </div>
+            </TooltipTrigger>
+            <TooltipContent side="right" align="center">
+              <div className="text-center">
+                <p className="font-medium">System Information</p>
+                <p className="text-xs text-muted-foreground">Version: 1.0.0 • Next.js 16</p>
+              </div>
+            </TooltipContent>
+          </Tooltip>
         )}
       </div>
     </TooltipProvider>

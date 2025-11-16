@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { RulerIcon } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface SizeChartProps {
   trigger?: React.ReactNode;
@@ -24,10 +25,18 @@ export function SizeChart({ trigger }: SizeChartProps) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {trigger || (
-          <Button variant="outline" size="sm" className="gap-2">
-            <RulerIcon className="h-4 w-4" />
-            Size Chart
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="outline" size="sm" className="gap-2">
+                <RulerIcon className="h-4 w-4" />
+                Size Chart
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="max-w-xs">
+              <p className="font-medium">Size Chart</p>
+              <p className="text-xs text-muted-foreground mt-1">View detailed size measurements to find your perfect fit</p>
+            </TooltipContent>
+          </Tooltip>
         )}
       </DialogTrigger>
       <DialogContent className="max-w-[95vw] sm:max-w-[90vw] md:max-w-6xl lg:max-w-7xl max-h-[95vh] w-full">

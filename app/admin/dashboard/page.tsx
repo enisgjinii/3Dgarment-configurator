@@ -12,6 +12,7 @@ import {
   Users,
   BookOpen,
   Activity,
+  Mail,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -123,125 +124,6 @@ export default function DashboardPage() {
         </Badge>
       </div>
 
-      {/* Stats Cards */}
-      {error && (
-        <Card className="border-destructive">
-          <CardContent className="pt-6">
-            <p className="text-sm text-destructive">{error}</p>
-          </CardContent>
-        </Card>
-      )}
-
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="transition-all hover:shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Models</CardTitle>
-            <Package className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <>
-                <Skeleton className="h-8 w-16 mb-2" />
-                <Skeleton className="h-4 w-32" />
-              </>
-            ) : (
-              <>
-                <div className="text-2xl font-bold">{stats.totalModels.toLocaleString()}</div>
-                <p className="text-xs text-muted-foreground flex items-center gap-1">
-                  {changes.models >= 0 ? (
-                    <TrendingUp className="h-3 w-3 text-green-600" />
-                  ) : (
-                    <TrendingUp className="h-3 w-3 text-red-600 rotate-180" />
-                  )}
-                  {changes.models >= 0 ? '+' : ''}{changes.models} from last month
-                </p>
-              </>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="transition-all hover:shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Patterns</CardTitle>
-            <Palette className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <>
-                <Skeleton className="h-8 w-16 mb-2" />
-                <Skeleton className="h-4 w-32" />
-              </>
-            ) : (
-              <>
-                <div className="text-2xl font-bold">{stats.activePatterns.toLocaleString()}</div>
-                <p className="text-xs text-muted-foreground flex items-center gap-1">
-                  {changes.patterns >= 0 ? (
-                    <TrendingUp className="h-3 w-3 text-green-600" />
-                  ) : (
-                    <TrendingUp className="h-3 w-3 text-red-600 rotate-180" />
-                  )}
-                  {changes.patterns >= 0 ? '+' : ''}{changes.patterns} from last month
-                </p>
-              </>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="transition-all hover:shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Configurations</CardTitle>
-            <Settings className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <>
-                <Skeleton className="h-8 w-16 mb-2" />
-                <Skeleton className="h-4 w-32" />
-              </>
-            ) : (
-              <>
-                <div className="text-2xl font-bold">{stats.configurations.toLocaleString()}</div>
-                <p className="text-xs text-muted-foreground flex items-center gap-1">
-                  {changes.configurations >= 0 ? (
-                    <TrendingUp className="h-3 w-3 text-green-600" />
-                  ) : (
-                    <TrendingUp className="h-3 w-3 text-red-600 rotate-180" />
-                  )}
-                  {changes.configurations >= 0 ? '+' : ''}{changes.configurations} from last month
-                </p>
-              </>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="transition-all hover:shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Users</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <>
-                <Skeleton className="h-8 w-16 mb-2" />
-                <Skeleton className="h-4 w-32" />
-              </>
-            ) : (
-              <>
-                <div className="text-2xl font-bold">{stats.activeUsers.toLocaleString()}</div>
-                <p className="text-xs text-muted-foreground flex items-center gap-1">
-                  {changes.usersPercent >= 0 ? (
-                    <TrendingUp className="h-3 w-3 text-green-600" />
-                  ) : (
-                    <TrendingUp className="h-3 w-3 text-red-600 rotate-180" />
-                  )}
-                  {changes.usersPercent >= 0 ? '+' : ''}{changes.usersPercent}% from last month
-                </p>
-              </>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
       {/* Activity */}
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="transition-all hover:shadow-md">
@@ -338,9 +220,20 @@ export default function DashboardPage() {
               className="flex flex-col items-center justify-center rounded-lg border border-dashed p-6 hover:border-primary hover:bg-accent transition-colors"
             >
               <Palette className="h-10 w-10 mb-2 text-muted-foreground" />
-              <h3 className="font-semibold">Add Pattern</h3>
+              <h3 className="font-semibold">Patterns</h3>
               <p className="text-xs text-muted-foreground text-center mt-1">
-                Upload a new design pattern
+                Manage texture patterns
+              </p>
+            </Link>
+
+            <Link
+              href="/admin/dashboard/email-settings"
+              className="flex flex-col items-center justify-center rounded-lg border border-dashed p-6 hover:border-primary hover:bg-accent transition-colors"
+            >
+              <Mail className="h-10 w-10 mb-2 text-muted-foreground" />
+              <h3 className="font-semibold">Email Settings</h3>
+              <p className="text-xs text-muted-foreground text-center mt-1">
+                Configure SMTP settings
               </p>
             </Link>
 

@@ -27,6 +27,10 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import toast from 'react-hot-toast';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { oneDark } from 'react-syntax-highlighter/dist/cjs/styles/prism';
 
 export default function DocumentationPage() {
   const [searchQuery, setSearchQuery] = React.useState('');
@@ -221,7 +225,39 @@ export default function DocumentationPage() {
                 </div>
               </div>
               <Separator className="my-3" />
-              <pre className="whitespace-pre-wrap text-sm text-muted-foreground">{docContent || 'Loading...'}</pre>
+              <div className="prose prose-sm dark:prose-invert max-w-none">
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  components={{
+                    code({node, className, children, ...props}: any) {
+                      const match = /language-(\w+)/.exec(className || '')
+                      const language = match ? match[1] : ''
+                      const inline = !match
+                      
+                      if (!inline) {
+                        return (
+                          <SyntaxHighlighter
+                            style={oneDark}
+                            language={language}
+                            PreTag="div"
+                            {...props}
+                          >
+                            {String(children).replace(/\n$/, '')}
+                          </SyntaxHighlighter>
+                        )
+                      }
+                      
+                      return (
+                        <code className={className} {...props}>
+                          {children}
+                        </code>
+                      )
+                    }
+                  }}
+                >
+                  {docContent || 'Loading...'}
+                </ReactMarkdown>
+              </div>
             </div>
           </div>
         ) : null}
@@ -779,6 +815,107 @@ export default function DocumentationPage() {
               <Separator />
 
               <div className="space-y-4">
+                <h3 className="text-lg font-semibold">Getting Started</h3>
+                <div className="space-y-4 text-sm text-muted-foreground">
+                  <div className="grid gap-4">
+                    <div className="rounded-lg border p-4">
+                      <h4 className="font-medium mb-2 flex items-center gap-2">
+                        <Book className="w-4 h-4" />
+                        1. Initial Setup
+                      </h4>
+                      <ol className="list-decimal list-inside space-y-1 ml-6">
+                        <li>Ensure all environment variables are configured</li>
+                        <li>Run database migrations using the provided scripts</li>
+                        <li>Set up SMTP settings for email notifications</li>
+                        <li>Create admin user account</li>
+                        <li>Verify 3D model files are uploaded</li>
+                      </ol>
+                    </div>
+                    <div className="rounded-lg border p-4">
+                      <h4 className="font-medium mb-2 flex items-center gap-2">
+                        <Shirt className="w-4 h-4" />
+                        2. Adding Models
+                      </h4>
+                      <ol className="list-decimal list-inside space-y-1 ml-6">
+                        <li>Prepare 3D models in .glb or .gltf format</li>
+                        <li>Optimize models for web (target &lt;5MB)</li>
+                        <li>Upload via Models page in admin panel</li>
+                        <li>Configure model metadata and tags</li>
+                        <li>Test model loading in configurator</li>
+                      </ol>
+                    </div>
+                    <div className="rounded-lg border p-4">
+                      <h4 className="font-medium mb-2 flex items-center gap-2">
+                        <Palette className="w-4 h-4" />
+                        3. Configuring Patterns
+                      </h4>
+                      <ol className="list-decimal list-inside space-y-1 ml-6">
+                        <li>Design pattern files in compatible format</li>
+                        <li>Upload pattern textures via Patterns page</li>
+                        <li>Associate patterns with specific models</li>
+                        <li>Set color palettes for each pattern</li>
+                        <li>Test pattern application in preview</li>
+                      </ol>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold">User Management</h3>
+                <div className="space-y-3 text-sm text-muted-foreground">
+                  <p>Manage user access and permissions:</p>
+                  <div className="grid gap-3">
+                    <div className="rounded-lg border p-3">
+                      <h4 className="font-medium mb-2">Admin Users</h4>
+                      <ul className="list-disc list-inside space-y-1 ml-4">
+                        <li>Full access to all admin features</li>
+                        <li>Can manage other users</li>
+                        <li>Access to system settings</li>
+                        <li>Can view and manage all configurations</li>
+                      </ul>
+                    </div>
+                    <div className="rounded-lg border p-3">
+                      <h4 className="font-medium mb-2">Regular Users</h4>
+                      <ul className="list-disc list-inside space-y-1 ml-4">
+                        <li>Can create and edit own configurations</li>
+                        <li>Access to public models and patterns</li>
+                        <li>Cannot access admin panel</li>
+                        <li>Limited to personal data view</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold">Email Configuration</h3>
+                <div className="space-y-3 text-sm text-muted-foreground">
+                  <p>Configure SMTP settings for email notifications:</p>
+                  <div className="rounded-lg border p-4">
+                    <h4 className="font-medium mb-2">Gmail Setup</h4>
+                    <ol className="list-decimal list-inside space-y-2 ml-4">
+                      <li>Enable 2-Factor Authentication on your Gmail account</li>
+                      <li>Go to Google Account settings → Security</li>
+                      <li>Select "App passwords" under "Signing in to Google"</li>
+                      <li>Generate a new app password for this application</li>
+                      <li>Use the app password as the SMTP password</li>
+                      <li>Configure settings in Email Settings page</li>
+                    </ol>
+                    <div className="mt-3 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-md">
+                      <p className="text-xs"><strong>Note:</strong> Never use your regular Gmail password. Always use app passwords for third-party applications.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              <div className="space-y-4">
                 <h3 className="text-lg font-semibold">API Integration</h3>
                 <p className="text-sm text-muted-foreground">
                   The admin panel provides API endpoints for programmatic access:
@@ -795,6 +932,137 @@ export default function DocumentationPage() {
                   <div className="rounded-lg border p-3">
                     <p className="font-mono text-sm">POST /api/admin/patterns</p>
                     <p className="text-xs text-muted-foreground mt-1">Add new pattern</p>
+                  </div>
+                  <div className="rounded-lg border p-3">
+                    <p className="font-mono text-sm">GET /api/admin/users</p>
+                    <p className="text-xs text-muted-foreground mt-1">List all users</p>
+                  </div>
+                  <div className="rounded-lg border p-3">
+                    <p className="font-mono text-sm">POST /api/admin/email-settings</p>
+                    <p className="text-xs text-muted-foreground mt-1">Update SMTP configuration</p>
+                  </div>
+                  <div className="rounded-lg border p-3">
+                    <p className="font-mono text-sm">POST /api/admin/email-settings/test</p>
+                    <p className="text-xs text-muted-foreground mt-1">Send test email</p>
+                  </div>
+                  <div className="rounded-lg border p-3">
+                    <p className="font-mono text-sm">GET /api/admin/configurations</p>
+                    <p className="text-xs text-muted-foreground mt-1">Get user configurations</p>
+                  </div>
+                  <div className="rounded-lg border p-3">
+                    <p className="font-mono text-sm">DELETE /api/admin/configurations/:id</p>
+                    <p className="text-xs text-muted-foreground mt-1">Delete configuration</p>
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold">Best Practices</h3>
+                <div className="space-y-3 text-sm text-muted-foreground">
+                  <div className="grid gap-3">
+                    <div className="rounded-lg border p-3">
+                      <h4 className="font-medium mb-2">Development Workflow</h4>
+                      <ul className="list-disc list-inside space-y-1 ml-4">
+                        <li>Use feature branches for new functionality</li>
+                        <li>Test changes in development environment first</li>
+                        <li>Document API changes in the documentation</li>
+                        <li>Keep dependencies updated regularly</li>
+                        <li>Use semantic versioning for releases</li>
+                      </ul>
+                    </div>
+                    <div className="rounded-lg border p-3">
+                      <h4 className="font-medium mb-2">Code Quality</h4>
+                      <ul className="list-disc list-inside space-y-1 ml-4">
+                        <li>Follow TypeScript best practices</li>
+                        <li>Write meaningful commit messages</li>
+                        <li>Add comments for complex logic</li>
+                        <li>Use ESLint and Prettier for consistency</li>
+                        <li>Write unit tests for critical functions</li>
+                      </ul>
+                    </div>
+                    <div className="rounded-lg border p-3">
+                      <h4 className="font-medium mb-2">Security Practices</h4>
+                      <ul className="list-disc list-inside space-y-1 ml-4">
+                        <li>Validate all user inputs</li>
+                        <li>Use parameterized queries</li>
+                        <li>Implement proper authentication</li>
+                        <li>Regular security audits</li>
+                        <li>Keep dependencies secure</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold">System Requirements</h3>
+                <div className="space-y-3 text-sm text-muted-foreground">
+                  <div className="grid gap-3">
+                    <div className="rounded-lg border p-3">
+                      <h4 className="font-medium mb-2">Server Requirements</h4>
+                      <ul className="list-disc list-inside space-y-1 ml-4">
+                        <li>Node.js 18.x or higher</li>
+                        <li>npm 9.x or yarn 1.22+</li>
+                        <li>Supabase account (PostgreSQL database)</li>
+                        <li>Minimum 2GB RAM</li>
+                        <li>10GB storage minimum</li>
+                      </ul>
+                    </div>
+                    <div className="rounded-lg border p-3">
+                      <h4 className="font-medium mb-2">Browser Requirements</h4>
+                      <ul className="list-disc list-inside space-y-1 ml-4">
+                        <li>Chrome 90+ (recommended)</li>
+                        <li>Firefox 88+</li>
+                        <li>Safari 14+</li>
+                        <li>Edge 90+</li>
+                        <li>WebGL 2.0 support required</li>
+                      </ul>
+                    </div>
+                    <div className="rounded-lg border p-3">
+                      <h4 className="font-medium mb-2">File Specifications</h4>
+                      <ul className="list-disc list-inside space-y-1 ml-4">
+                        <li>3D Models: .glb or .gltf format</li>
+                        <li>Maximum model size: 50MB</li>
+                        <li>Textures: PNG, JPG, WebP formats</li>
+                        <li>Maximum texture size: 4096x4096</li>
+                        <li>Audio: MP3, WAV formats (optional)</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold">Release Notes</h3>
+                <div className="space-y-3 text-sm text-muted-foreground">
+                  <div className="rounded-lg border p-3">
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="font-medium">Version 1.0.0</h4>
+                      <Badge variant="secondary">Current</Badge>
+                    </div>
+                    <ul className="list-disc list-inside space-y-1 ml-4">
+                      <li>Initial release of 3D Garment Configurator</li>
+                      <li>Admin panel with user management</li>
+                      <li>3D model viewer with Babylon.js</li>
+                      <li>Email configuration with SMTP support</li>
+                      <li>Pattern and color management system</li>
+                    </ul>
+                  </div>
+                  <div className="rounded-lg border p-3 bg-muted/30">
+                    <h4 className="font-medium mb-2">Upcoming Features</h4>
+                    <ul className="list-disc list-inside space-y-1 ml-4">
+                      <li>Advanced material editor</li>
+                      <li>Real-time collaboration</li>
+                      <li>VR/AR support</li>
+                      <li>Advanced analytics dashboard</li>
+                      <li>Multi-language support</li>
+                    </ul>
                   </div>
                 </div>
               </div>
@@ -813,14 +1081,18 @@ export default function DocumentationPage() {
                           <li>Check file format (must be .glb or .gltf)</li>
                           <li>Verify file size limits</li>
                           <li>Ensure proper file permissions</li>
+                          <li>Check browser console for WebGL errors</li>
+                          <li>Verify Babylon.js is loading correctly</li>
                         </ul>
                       </div>
                       <div>
                         <p className="font-medium">Authentication errors:</p>
                         <ul className="list-disc list-inside ml-4 mt-1">
                           <li>Run the database schema migration</li>
-                          <li>Check RLS policies</li>
+                          <li>Check RLS policies in Supabase</li>
                           <li>Verify user is in admin_users table</li>
+                          <li>Check environment variables</li>
+                          <li>Clear browser cache and cookies</li>
                         </ul>
                       </div>
                       <div>
@@ -829,6 +1101,127 @@ export default function DocumentationPage() {
                           <li>Optimize model and texture sizes</li>
                           <li>Clear browser cache</li>
                           <li>Check network connection</li>
+                          <li>Monitor resource usage</li>
+                          <li>Consider implementing lazy loading</li>
+                        </ul>
+                      </div>
+                      <div>
+                        <p className="font-medium">Email not sending:</p>
+                        <ul className="list-disc list-inside ml-4 mt-1">
+                          <li>Verify SMTP credentials are correct</li>
+                          <li>Check if app password is used for Gmail</li>
+                          <li>Ensure 2FA is enabled on email account</li>
+                          <li>Test with Email Settings test function</li>
+                          <li>Check firewall and network restrictions</li>
+                        </ul>
+                      </div>
+                      <div>
+                        <p className="font-medium">Database connection issues:</p>
+                        <ul className="list-disc list-inside ml-4 mt-1">
+                          <li>Verify Supabase connection string</li>
+                          <li>Check service role key permissions</li>
+                          <li>Ensure database is online</li>
+                          <li>Review RLS policies</li>
+                          <li>Check API rate limits</li>
+                        </ul>
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                  
+                  <AccordionItem value="models">
+                    <AccordionTrigger>3D Model Issues</AccordionTrigger>
+                    <AccordionContent className="space-y-3 text-sm text-muted-foreground">
+                      <div>
+                        <p className="font-medium">Model appears black or distorted:</p>
+                        <ul className="list-disc list-inside ml-4 mt-1">
+                          <li>Check texture file paths in the model</li>
+                          <li>Ensure materials are properly embedded</li>
+                          <li>Verify UV mapping is correct</li>
+                          <li>Check for missing texture files</li>
+                        </ul>
+                      </div>
+                      <div>
+                        <p className="font-medium">Model loads but doesn't move:</p>
+                        <ul className="list-disc list-inside ml-4 mt-1">
+                          <li>Check if animations are included</li>
+                          <li>Verify skeleton/bone structure</li>
+                          <li>Check animation clip names</li>
+                          <li>Ensure model is properly rigged</li>
+                        </ul>
+                      </div>
+                      <div>
+                        <p className="font-medium">Large file size warnings:</p>
+                        <ul className="list-disc list-inside ml-4 mt-1">
+                          <li>Compress textures using appropriate formats</li>
+                          <li>Reduce polygon count where possible</li>
+                          <li>Use Draco compression for geometry</li>
+                          <li>Optimize material complexity</li>
+                        </ul>
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                  
+                  <AccordionItem value="security">
+                    <AccordionTrigger>Security & Permissions</AccordionTrigger>
+                    <AccordionContent className="space-y-3 text-sm text-muted-foreground">
+                      <div>
+                        <p className="font-medium">RLS Policy Issues:</p>
+                        <ul className="list-disc list-inside ml-4 mt-1">
+                          <li>Review all RLS policies in Supabase</li>
+                          <li>Test policies with different user roles</li>
+                          <li>Check for policy conflicts</li>
+                          <li>Ensure service role bypasses RLS when needed</li>
+                        </ul>
+                      </div>
+                      <div>
+                        <p className="font-medium">CORS Errors:</p>
+                        <ul className="list-disc list-inside ml-4 mt-1">
+                          <li>Configure CORS in Supabase settings</li>
+                          <li>Add allowed origins list</li>
+                          <li>Check preflight requests</li>
+                          <li>Verify API endpoint URLs</li>
+                        </ul>
+                      </div>
+                      <div>
+                        <p className="font-medium">Environment Variables:</p>
+                        <ul className="list-disc list-inside ml-4 mt-1">
+                          <li>Never commit .env files to git</li>
+                          <li>Use different keys for dev/prod</li>
+                          <li>Regularly rotate secret keys</li>
+                          <li>Use Supabase vault for sensitive data</li>
+                        </ul>
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                  
+                  <AccordionItem value="deployment">
+                    <AccordionTrigger>Deployment Issues</AccordionTrigger>
+                    <AccordionContent className="space-y-3 text-sm text-muted-foreground">
+                      <div>
+                        <p className="font-medium">Build Failures:</p>
+                        <ul className="list-disc list-inside ml-4 mt-1">
+                          <li>Check Node.js version compatibility</li>
+                          <li>Verify all dependencies are installed</li>
+                          <li>Check for TypeScript errors</li>
+                          <li>Review build logs for specific errors</li>
+                        </ul>
+                      </div>
+                      <div>
+                        <p className="font-medium">Runtime Errors:</p>
+                        <ul className="list-disc list-inside ml-4 mt-1">
+                          <li>Check environment variables in production</li>
+                          <li>Verify database connection strings</li>
+                          <li>Monitor error logs</li>
+                          <li>Test API endpoints manually</li>
+                        </ul>
+                      </div>
+                      <div>
+                        <p className="font-medium">Performance in Production:</p>
+                        <ul className="list-disc list-inside ml-4 mt-1">
+                          <li>Enable production optimizations</li>
+                          <li>Configure CDN for static assets</li>
+                          <li>Monitor bundle size</li>
+                          <li>Set up proper caching headers</li>
                         </ul>
                       </div>
                     </AccordionContent>

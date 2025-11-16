@@ -14,6 +14,8 @@ import { Pagination } from '@/components/ui/pagination';
 interface UserConfiguration {
   id: string;
   user_email: string | null;
+  first_name: string | null;
+  last_name: string | null;
   session_id: string | null;
   model_id: string;
   configuration: any;
@@ -72,6 +74,8 @@ export default function ConfigurationsPage() {
   const filteredConfigurations = configurations.filter(
     (config) =>
       config.user_email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      config.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      config.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       config.session_id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       config.model_id.toLowerCase().includes(searchTerm.toLowerCase()),
   );
@@ -209,10 +213,20 @@ export default function ConfigurationsPage() {
             <Card key={config.id} className="transition-all hover:shadow-md">
               <CardHeader>
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg truncate">
-                    {config.user_email || `Session ${config.session_id?.slice(-8)}`}
-                  </CardTitle>
-                  <Badge variant="outline">{config.model_id}</Badge>
+                  <div className="flex-1 min-w-0">
+                    <CardTitle className="text-lg truncate">
+                      {config.first_name || config.last_name ? 
+                        `${config.first_name || ''} ${config.last_name || ''}`.trim() || 'Unknown User' :
+                        config.user_email || `Session ${config.session_id?.slice(-8)}`
+                      }
+                    </CardTitle>
+                    {config.user_email && (config.first_name || config.last_name) && (
+                      <CardDescription className="text-xs truncate">
+                        {config.user_email}
+                      </CardDescription>
+                    )}
+                  </div>
+                  <Badge variant="outline" className="ml-2 flex-shrink-0">{config.model_id}</Badge>
                 </div>
                 <CardDescription>
                   Created: {format(new Date(config.created_at), 'MMM dd, yyyy')}

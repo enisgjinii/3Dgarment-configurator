@@ -5,12 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { ArrowLeft, ArrowRight, Info } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { ArrowLeft, ArrowRight, Info, Save } from 'lucide-react';
 import type { GarmentConfig } from '@/lib/types/garment';
 import { SizeChart } from '@/components/size-chart';
 import { TextureSelector } from '@/components/texture-selector';
 import { useAdminColors } from '@/lib/hooks/use-admin-colors';
+import { SaveDesignModal } from '@/components/save-design-modal';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAvailableModels } from '@/lib/hooks/use-available-models';
 import { toFilename, toDisplayName } from '@/lib/utils/model-name-mapping';
@@ -92,6 +93,7 @@ export function ModernConfiguratorControls({
   const [selectedSleeve, setSelectedSleeve] = useState<string | null>(null);
   const [selectedSkirt, setSelectedSkirt] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState('#FFFFFF');
+  const [showSaveModal, setShowSaveModal] = useState(false);
   const [sizeMode, setSizeMode] = useState<'standard' | 'custom'>('standard');
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [customMeasurements, setCustomMeasurements] = useState({
@@ -158,64 +160,96 @@ export function ModernConfiguratorControls({
     }
   };
 
-  const renderStepIndicator = () => (
-    <div className="flex flex-col items-center gap-2">
-      {/* Circles and Lines Row */}
-      <div className="flex items-center justify-center gap-0">
-        {steps.map((step, idx) => (
-          <div key={step.n} className="flex items-center">
-            {/* Step Circle */}
-            <div
-              className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-base md:text-lg font-semibold transition-colors ${
-                step.active
-                  ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
-                  : currentStep > step.n
-                    ? 'bg-purple-500/30 text-purple-300'
-                    : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              {step.n}
+  const renderStepIndicator = () => {
+    const stepDescriptions = {
+      1: 'Choose your garment style - neck, sleeve, and skirt designs',
+      2: 'Customize colors and add special requirements',
+      3: 'Select standard size or enter custom measurements',
+    };
+
+    return (
+      <div className="flex flex-col items-center gap-2">
+        {/* Circles and Lines Row */}
+        <div className="flex items-center justify-center gap-0">
+          {steps.map((step, idx) => (
+            <div key={step.n} className="flex items-center">
+              {/* Step Circle */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div
+                    className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-base md:text-lg font-semibold transition-colors cursor-pointer ${
+                      step.active
+                        ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
+                        : currentStep > step.n
+                        ? 'bg-purple-500/30 text-purple-300'
+                        : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
+                    }`}
+                  >
+                    {step.n}
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="max-w-xs">
+                  <p className="font-medium">{step.label}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{stepDescriptions[step.n as keyof typeof stepDescriptions]}</p>
+                </TooltipContent>
+              </Tooltip>
+
+              {/* Connector Line */}
+              {idx < steps.length - 1 && (
+                <div className="w-8 md:w-12 h-0.5 bg-slate-200 dark:bg-slate-700" />
+              )}
             </div>
+          ))}
+        </div>
 
-            {/* Connector Line */}
-            {idx < steps.length - 1 && (
-              <div className="w-8 md:w-12 h-0.5 bg-slate-200 dark:bg-slate-700" />
-            )}
-          </div>
-        ))}
+        {/* Labels Row */}
+        <div className="flex items-center justify-center gap-0">
+          {steps.map((step, idx) => (
+            <div key={step.n} className="flex items-center">
+              {/* Step Label */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span
+                    className={`w-10 md:w-12 text-center text-xs md:text-sm font-medium whitespace-nowrap cursor-pointer ${
+                      step.active
+                        ? 'text-slate-900 dark:text-white'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {step.label}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="max-w-xs">
+                  <p className="font-medium">{step.label}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{stepDescriptions[step.n as keyof typeof stepDescriptions]}</p>
+                </TooltipContent>
+              </Tooltip>
+
+              {/* Spacer for line */}
+              {idx < steps.length - 1 && <div className="w-8 md:w-12" />}
+            </div>
+          ))}
+        </div>
       </div>
-
-      {/* Labels Row */}
-      <div className="flex items-center justify-center gap-0">
-        {steps.map((step, idx) => (
-          <div key={step.n} className="flex items-center">
-            {/* Step Label */}
-            <span
-              className={`w-10 md:w-12 text-center text-xs md:text-sm font-medium whitespace-nowrap ${
-                step.active
-                  ? 'text-slate-900 dark:text-white'
-                  : 'text-slate-500 dark:text-slate-400'
-              }`}
-            >
-              {step.label}
-            </span>
-
-            {/* Spacer for line */}
-            {idx < steps.length - 1 && <div className="w-8 md:w-12" />}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+    );
+  };
 
   const renderStep1Design = () => (
     <div className="space-y-3 md:space-y-6">
       {/* Neck Design (Top/Avatar) */}
       <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
         <div className="flex items-center justify-between mb-3 md:mb-4">
-          <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white">
-            Neck Design
-          </h3>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white cursor-help">
+                Neck Design
+              </h3>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="max-w-xs">
+              <p className="font-medium">Choose Your Neck Style</p>
+              <p className="text-xs text-muted-foreground mt-1">Select from various neck designs including round neck, V-neck, polo neck, and more</p>
+            </TooltipContent>
+          </Tooltip>
           {selectedNeck && (
             <span className="px-2 md:px-3 py-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs md:text-sm rounded-full">
               {selectedNeck}
@@ -229,22 +263,29 @@ export function ModernConfiguratorControls({
         ) : (
           <div className="grid grid-cols-2 gap-2 md:gap-3">
             {availableNecks.map((neck) => (
-              <button
-                key={neck}
-                onClick={() => {
-                  setSelectedNeck(neck);
-                  // Reset subsequent selections
-                  setSelectedSleeve(null);
-                  setSelectedSkirt(null);
-                }}
-                className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
-                  selectedNeck === neck
-                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                    : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                }`}
-              >
-                {neck}
-              </button>
+              <Tooltip key={neck}>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => {
+                      setSelectedNeck(neck);
+                      // Reset subsequent selections
+                      setSelectedSleeve(null);
+                      setSelectedSkirt(null);
+                    }}
+                    className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
+                      selectedNeck === neck
+                        ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                        : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                    }`}
+                  >
+                    {neck}
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="max-w-xs">
+                  <p className="font-medium">{neck}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Click to select this neck design for your garment</p>
+                </TooltipContent>
+              </Tooltip>
             ))}
           </div>
         )}
@@ -252,9 +293,17 @@ export function ModernConfiguratorControls({
 
       {/* Sleeve Design */}
       <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-        <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">
-          Sleeve Design
-        </h3>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4 cursor-help">
+              Sleeve Design
+            </h3>
+          </TooltipTrigger>
+          <TooltipContent side="top" className="max-w-xs">
+            <p className="font-medium">Choose Your Sleeve Style</p>
+            <p className="text-xs text-muted-foreground mt-1">Select from various sleeve designs including short sleeves, long sleeves, sleeveless, and more</p>
+          </TooltipContent>
+        </Tooltip>
         {!selectedNeck ? (
           <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
             <p className="mb-2 text-sm md:text-base">Please select a neck design first</p>
@@ -266,21 +315,28 @@ export function ModernConfiguratorControls({
         ) : (
           <div className="grid grid-cols-2 gap-2 md:gap-3">
             {availableSleeves.map((sleeve) => (
-              <button
-                key={sleeve}
-                onClick={() => {
-                  setSelectedSleeve(sleeve);
-                  // Reset skirt selection
-                  setSelectedSkirt(null);
-                }}
-                className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
-                  selectedSleeve === sleeve
-                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                    : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                }`}
-              >
-                {sleeve}
-              </button>
+              <Tooltip key={sleeve}>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => {
+                      setSelectedSleeve(sleeve);
+                      // Reset skirt selection
+                      setSelectedSkirt(null);
+                    }}
+                    className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
+                      selectedSleeve === sleeve
+                        ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                        : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                    }`}
+                  >
+                    {sleeve}
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="max-w-xs">
+                  <p className="font-medium">{sleeve}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Click to select this sleeve design for your garment</p>
+                </TooltipContent>
+              </Tooltip>
             ))}
           </div>
         )}
@@ -289,9 +345,17 @@ export function ModernConfiguratorControls({
       {/* Skirt Design (only for dress or co-ord with skirt) */}
       {(garmentType === 'dress' || coordBottom === 'skirt') && (
         <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-          <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">
-            Skirt Design
-          </h3>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4 cursor-help">
+                Skirt Design
+              </h3>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="max-w-xs">
+              <p className="font-medium">Choose Your Skirt Style</p>
+              <p className="text-xs text-muted-foreground mt-1">Select from various skirt designs including A-line, pencil, flared, and more</p>
+            </TooltipContent>
+          </Tooltip>
           {!selectedNeck || !selectedSleeve ? (
             <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
               <p className="mb-2 text-sm md:text-base">
@@ -305,20 +369,27 @@ export function ModernConfiguratorControls({
           ) : (
             <div className="grid grid-cols-2 gap-2 md:gap-3">
               {availableSkirts.map((skirt) => (
-                <button
-                  key={skirt}
-                  onClick={() => {
-                    setSelectedSkirt(skirt);
-                    updateModel(selectedNeck, selectedSleeve, skirt);
-                  }}
-                  className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
-                    selectedSkirt === skirt
-                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                      : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                  }`}
-                >
-                  {skirt}
-                </button>
+                <Tooltip key={skirt}>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={() => {
+                        setSelectedSkirt(skirt);
+                        updateModel(selectedNeck, selectedSleeve, skirt);
+                      }}
+                      className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
+                        selectedSkirt === skirt
+                          ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                          : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                      }`}
+                    >
+                      {skirt}
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="max-w-xs">
+                    <p className="font-medium">{skirt}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Click to select this skirt design for your garment</p>
+                  </TooltipContent>
+                </Tooltip>
               ))}
             </div>
           )}
@@ -331,48 +402,63 @@ export function ModernConfiguratorControls({
     <div className="space-y-3 md:space-y-6">
       {/* Color Selection */}
       <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-        <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">
-          Color
-        </h3>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4 cursor-help">
+              Color
+            </h3>
+          </TooltipTrigger>
+          <TooltipContent side="top" className="max-w-xs">
+            <p className="font-medium">Choose Your Color</p>
+            <p className="text-xs text-muted-foreground mt-1">Select from available colors to customize your garment</p>
+          </TooltipContent>
+        </Tooltip>
         <div className="grid grid-cols-6 gap-1.5 md:gap-2 mb-3 md:mb-4">
           {(adminColors ?? []).length === 0 ? (
             <div className="text-sm text-muted-foreground">No admin colors available. Add colors in the admin dashboard.</div>
           ) : (
             (adminColors ?? []).map((color, index) => (
-            <button
-              key={`${color}-${index}`}
-              onClick={() => {
-                setSelectedColor(color);
-                onChange({
-                  ...config,
-                  body: { ...config.body, color },
-                  sleeves: { ...config.sleeves, color },
-                  neckTrim: { ...config.neckTrim, color },
-                });
-              }}
-              className={`w-full aspect-square rounded-lg border-2 transition-all ${
-                selectedColor === color
-                  ? 'border-white scale-110'
-                  : 'border-slate-600 hover:scale-105'
-              }`}
-              style={{ backgroundColor: color }}
-            >
-              {selectedColor === color && (
-                <div className="w-full h-full flex items-center justify-center">
-                  <svg
-                    className="w-6 h-6 text-white drop-shadow-lg"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
+              <Tooltip key={`${color}-${index}`}>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => {
+                      setSelectedColor(color);
+                      onChange({
+                        ...config,
+                        body: { ...config.body, color },
+                        sleeves: { ...config.sleeves, color },
+                        neckTrim: { ...config.neckTrim, color },
+                      });
+                    }}
+                    className={`w-full aspect-square rounded-lg border-2 transition-all ${
+                      selectedColor === color
+                        ? 'border-white scale-110'
+                        : 'border-slate-600 hover:scale-105'
+                    }`}
+                    style={{ backgroundColor: color }}
                   >
-                    <path
-                      fillRule="evenodd"
-                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                </div>
-              )}
-            </button>
+                    {selectedColor === color && (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <svg
+                          className="w-6 h-6 text-white drop-shadow-lg"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                      </div>
+                    )}
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="max-w-xs">
+                  <p className="font-medium">{color}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Click to apply this color to your garment</p>
+                </TooltipContent>
+              </Tooltip>
             )) ) }
         </div>
         <div className="flex items-center gap-2 text-xs md:text-sm text-slate-700 dark:text-slate-300">
@@ -428,9 +514,17 @@ export function ModernConfiguratorControls({
 
       {/* Additional Requirements */}
       <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-        <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">
-          Additional Requirements
-        </h3>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4 cursor-help">
+              Additional Requirements
+            </h3>
+          </TooltipTrigger>
+          <TooltipContent side="top" className="max-w-xs">
+            <p className="font-medium">Special Instructions</p>
+            <p className="text-xs text-muted-foreground mt-1">Add any special requirements, measurements, or notes for your custom garment</p>
+          </TooltipContent>
+        </Tooltip>
         <Textarea
           value={additionalNotes}
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
@@ -446,31 +540,55 @@ export function ModernConfiguratorControls({
   const renderStep3Size = () => (
     <div className="space-y-3 md:space-y-6">
       <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-        <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">
-          Size Selection
-        </h3>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4 cursor-help">
+              Size Selection
+            </h3>
+          </TooltipTrigger>
+          <TooltipContent side="top" className="max-w-xs">
+            <p className="font-medium">Choose Your Size</p>
+            <p className="text-xs text-muted-foreground mt-1">Select from standard sizes or provide custom measurements for the perfect fit</p>
+          </TooltipContent>
+        </Tooltip>
 
         <div className="flex gap-2 mb-4 md:mb-6">
-          <button
-            onClick={() => setSizeMode('standard')}
-            className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${
-              sizeMode === 'standard'
-                ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
-                : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
-            }`}
-          >
-            Standard Sizes
-          </button>
-          <button
-            onClick={() => setSizeMode('custom')}
-            className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${
-              sizeMode === 'custom'
-                ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
-                : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
-            }`}
-          >
-            Custom Measurements
-          </button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                onClick={() => setSizeMode('standard')}
+                className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${
+                  sizeMode === 'standard'
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
+                    : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
+                }`}
+              >
+                Standard Sizes
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="max-w-xs">
+              <p className="font-medium">Standard Sizes</p>
+              <p className="text-xs text-muted-foreground mt-1">Choose from our standard size chart (XS, S, M, L, XL, XXL)</p>
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                onClick={() => setSizeMode('custom')}
+                className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${
+                  sizeMode === 'custom'
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
+                    : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
+                }`}
+              >
+                Custom Measurements
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="max-w-xs">
+              <p className="font-medium">Custom Measurements</p>
+              <p className="text-xs text-muted-foreground mt-1">Provide your exact measurements for a perfect fit</p>
+            </TooltipContent>
+          </Tooltip>
         </div>
 
         {sizeMode === 'standard' ? (
@@ -479,27 +597,33 @@ export function ModernConfiguratorControls({
               <SizeChart />
             </div>
             {STANDARD_SIZES.map((size) => (
-              <button
-                key={size}
-                onClick={() => setSelectedSize(size)}
-                className={`p-3 md:p-4 rounded-lg border transition-all ${
-                  selectedSize === size
-                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                    : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                }`}
-              >
-                <div className="text-xl md:text-2xl font-bold mb-1 md:mb-2">{size}</div>
-                <div className="text-[10px] md:text-xs space-y-0.5 md:space-y-1">
-                  <div>Bust: {SIZE_CHART[size as keyof typeof SIZE_CHART].bust}</div>
-                  <div>Waist: {SIZE_CHART[size as keyof typeof SIZE_CHART].waist}</div>
-                  <div>Hips: {SIZE_CHART[size as keyof typeof SIZE_CHART].hips}</div>
-                </div>
-              </button>
+              <Tooltip key={size}>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => setSelectedSize(size)}
+                    className={`p-3 md:p-4 rounded-lg border transition-all ${
+                      selectedSize === size
+                        ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                        : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                    }`}
+                  >
+                    <div className="text-xl md:text-2xl font-bold mb-1 md:mb-2">{size}</div>
+                    <div className="text-[10px] md:text-xs space-y-0.5 md:space-y-1">
+                      <div>Bust: {SIZE_CHART[size as keyof typeof SIZE_CHART].bust}</div>
+                      <div>Waist: {SIZE_CHART[size as keyof typeof SIZE_CHART].waist}</div>
+                      <div>Hips: {SIZE_CHART[size as keyof typeof SIZE_CHART].hips}</div>
+                    </div>
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="max-w-xs">
+                  <p className="font-medium">Size {size}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Click to select size {size} for your garment</p>
+                </TooltipContent>
+              </Tooltip>
             ))}
           </div>
         ) : (
-          <TooltipProvider>
-            <div className="space-y-3 md:space-y-4">
+          <div className="space-y-3 md:space-y-4">
               {Object.entries({
                 'Bust/Chest': {
                   key: 'bust',
@@ -552,7 +676,6 @@ export function ModernConfiguratorControls({
                 </div>
               ))}
             </div>
-          </TooltipProvider>
         )}
       </Card>
     </div>
@@ -572,15 +695,23 @@ export function ModernConfiguratorControls({
       {!isMobileSheet && (
         <div className="flex-shrink-0 p-3 md:p-6 border-b border-slate-200 dark:border-slate-800">
           {onBack && (
-            <Button
-              variant="ghost"
-              onClick={onBack}
-              className="mb-2 md:mb-3 -ml-2 h-8 md:h-10"
-              size="sm"
-            >
-              <ArrowLeft className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
-              <span className="text-xs md:text-sm">Back</span>
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  onClick={onBack}
+                  className="mb-2 md:mb-3 -ml-2 h-8 md:h-10"
+                  size="sm"
+                >
+                  <ArrowLeft className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+                  <span className="text-xs md:text-sm">Back</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="right" className="max-w-xs">
+                <p className="font-medium">Go Back</p>
+                <p className="text-xs text-muted-foreground mt-1">Return to the previous page</p>
+              </TooltipContent>
+            </Tooltip>
           )}
           <h1 className="text-lg md:text-2xl font-bold text-slate-900 dark:text-white mb-2 md:mb-4">
             {title}
@@ -602,32 +733,78 @@ export function ModernConfiguratorControls({
       {!isMobileSheet && (
         <div className="flex-shrink-0 p-3 md:p-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-black">
           <div className="flex items-center justify-between gap-2">
-            <Button
-              variant="outline"
-              onClick={handlePrevious}
-              disabled={currentStep === 1}
-              size="sm"
-            >
-              <ArrowLeft className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
-              <span className="text-xs md:text-sm">Back</span>
-            </Button>
+            <div className="flex gap-2">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    onClick={handlePrevious}
+                    disabled={currentStep === 1}
+                    className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white flex-shrink-0 h-9 md:h-10 px-3 md:px-4"
+                    size="sm"
+                  >
+                    <ArrowLeft className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+                    <span className="text-xs md:text-sm">Back</span>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="max-w-xs">
+                  <p className="font-medium">Previous Step</p>
+                  <p className="text-xs text-muted-foreground mt-1">Go back to the previous configuration step</p>
+                </TooltipContent>
+              </Tooltip>
+              
+              {currentStep === 3 && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      onClick={() => setShowSaveModal(true)}
+                      className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white flex-shrink-0 h-9 md:h-10 px-3 md:px-4"
+                      size="sm"
+                    >
+                      <span className="text-xs md:text-sm">Save Design</span>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="max-w-xs">
+                    <p className="font-medium">Save Design</p>
+                    <p className="text-xs text-muted-foreground mt-1">Save your current design configuration</p>
+                  </TooltipContent>
+                </Tooltip>
+              )}
+            </div>
 
             <div className="text-base md:text-2xl font-bold text-purple-400 flex-shrink-0">
               {calculatePrice()} AED
             </div>
 
-            <Button
-              onClick={handleNext}
-              disabled={currentStep === 3}
-              className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white flex-shrink-0 h-9 md:h-10 px-3 md:px-4"
-              size="sm"
-            >
-              <span className="text-xs md:text-sm">Next</span>
-              <ArrowRight className="w-3 h-3 md:w-4 md:h-4 ml-1 md:ml-2" />
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  onClick={handleNext}
+                  disabled={currentStep === 3}
+                  className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white flex-shrink-0 h-9 md:h-10 px-3 md:px-4"
+                  size="sm"
+                >
+                  <span className="text-xs md:text-sm">Next</span>
+                  <ArrowRight className="w-3 h-3 md:w-4 md:h-4 ml-1 md:ml-2" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="max-w-xs">
+                <p className="font-medium">Next Step</p>
+                <p className="text-xs text-muted-foreground mt-1">Continue to the next configuration step</p>
+              </TooltipContent>
+            </Tooltip>
           </div>
         </div>
       )}
+
+      {/* Save Design Modal */}
+      <SaveDesignModal
+        isOpen={showSaveModal}
+        onClose={() => setShowSaveModal(false)}
+        config={config}
+        selectedModel={selectedNeck && selectedSleeve && selectedSkirt ? 
+          `neck-${toFilename(selectedNeck)}_sleeve-${toFilename(selectedSleeve)}_skirt-${toFilename(selectedSkirt)}.gltf` : 
+          null}
+      />
     </div>
   );
 }

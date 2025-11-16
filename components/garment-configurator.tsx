@@ -5,6 +5,7 @@ import { ModernConfiguratorControls } from './modern-configurator-controls';
 import { MobileBottomNav } from './mobile-bottom-nav';
 import BabylonViewer from './babylon-viewer';
 import type { GarmentConfig } from '@/lib/types/garment';
+import { TooltipProvider } from '@/components/ui/tooltip';
 // Babylon viewer does not expose a renderer; we keep the UI simple
 
 interface GarmentConfiguratorProps {
@@ -128,7 +129,8 @@ export function GarmentConfigurator({
   ];
 
   return (
-    <div className="flex w-full h-full bg-slate-100 dark:bg-slate-900 overflow-hidden relative">
+    <TooltipProvider>
+      <div className="flex w-full h-full bg-slate-100 dark:bg-slate-900 overflow-hidden relative">
       {/* Desktop Sidebar - Left Side */}
       <div className="hidden md:block h-full">
         <ModernConfiguratorControls
@@ -287,5 +289,6 @@ export function GarmentConfigurator({
         />
       </div>
     </div>
+    </TooltipProvider>
   );
 }

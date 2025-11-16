@@ -39,6 +39,8 @@ export interface Database {
         Row: {
           id: string;
           user_email: string | null;
+          first_name: string | null;
+          last_name: string | null;
           session_id: string | null;
           model_id: string;
           configuration: Json;
@@ -48,6 +50,8 @@ export interface Database {
         Insert: {
           id?: string;
           user_email?: string | null;
+          first_name?: string | null;
+          last_name?: string | null;
           session_id?: string | null;
           model_id: string;
           configuration: Json;
@@ -57,6 +61,8 @@ export interface Database {
         Update: {
           id?: string;
           user_email?: string | null;
+          first_name?: string | null;
+          last_name?: string | null;
           session_id?: string | null;
           model_id?: string;
           configuration?: Json;
@@ -148,15 +154,78 @@ export interface Database {
           created_at?: string;
         };
       };
+      email_settings: {
+        Row: {
+          id: string;
+          smtp_host: string;
+          smtp_port: number;
+          smtp_user: string;
+          smtp_pass: string;
+          smtp_from: string;
+          app_url: string;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          smtp_host: string;
+          smtp_port: number;
+          smtp_user: string;
+          smtp_pass: string;
+          smtp_from: string;
+          app_url: string;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          smtp_host?: string;
+          smtp_port?: number;
+          smtp_user?: string;
+          smtp_pass?: string;
+          smtp_from?: string;
+          app_url?: string;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      get_active_models: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          model_id: string;
+          model_name: string;
+          category: string;
+        }[];
+      };
     };
     Enums: {
-      [_ in never]: never;
+      public: {
+        garment_type: 'blouse' | 'dress' | 'skirt' | 'pants';
+      };
+    };
+    CompositeTypes: {
+      [key: string]: never;
     };
   };
+}
+
+export interface EmailSettings {
+  id: string;
+  smtp_host: string;
+  smtp_port: number;
+  smtp_user: string;
+  smtp_pass: string;
+  smtp_from: string;
+  app_url: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
 }
