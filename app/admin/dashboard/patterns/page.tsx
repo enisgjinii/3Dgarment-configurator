@@ -33,6 +33,16 @@ export default function PatternsPage() {
   const [currentPage, setCurrentPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(25);
   const supabase = createClient();
+  const [showAdd, setShowAdd] = React.useState(false);
+  const [addForm, setAddForm] = React.useState({
+    name: '',
+    category: PATTERN_CATEGORIES[0],
+    texture_url: '',
+    thumbnail_url: '',
+    is_active: true,
+  });
+  const [editing, setEditing] = React.useState<string | null>(null);
+  const [editingForm, setEditingForm] = React.useState<any>(null);
 
   React.useEffect(() => {
     fetchPatterns();
@@ -54,6 +64,85 @@ export default function PatternsPage() {
       setError(err instanceof Error ? err.message : 'Failed to fetch patterns');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCreate = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/admin/patterns', {
+        method: 'POST',
+        body: JSON.stringify(addForm),
+        headers: { 'Content-Type': 'application/json' },
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to create pattern');
+      setSuccess('Pattern created');
+      setShowAdd(false);
+      setAddForm({ name: '', category: PATTERN_CATEGORIES[0], texture_url: '', thumbnail_url: '', is_active: true });
+      window.dispatchEvent(new Event('patternsChanged'));
+      fetchPatterns();
+    } catch (err: any) {
+      setError(err.message || 'Failed to create pattern');
+    } finally {
+      setLoading(false);
+      setTimeout(() => setSuccess(null), 2500);
+    }
+  };
+
+  const handleEdit = async (id: string) => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/admin/patterns', {
+        method: 'PATCH',
+        body: JSON.stringify({ id, ...editingForm }),
+        headers: { 'Content-Type': 'application/json' },
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to update');
+      setSuccess('Pattern updated');
+      setEditing(null);
+      window.dispatchEvent(new Event('patternsChanged'));
+      fetchPatterns();
+    } catch (err: any) {
+      setError(err.message || 'Failed to update pattern');
+    } finally {
+      setLoading(false);
+      setTimeout(() => setSuccess(null), 2500);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Delete this pattern?')) return;
+    try {
+      const res = await fetch(`/api/admin/patterns?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to delete');
+      setSuccess('Pattern deleted');
+      window.dispatchEvent(new Event('patternsChanged'));
+      fetchPatterns();
+    } catch (err: any) {
+      setError(err.message || 'Failed to delete pattern');
+    }
+  };
+
+  const toggleActive = async (patternId: string, current: boolean) => {
+    try {
+      const res = await fetch('/api/admin/patterns', {
+        method: 'PATCH',
+        body: JSON.stringify({ id: patternId, is_active: !current }),
+        headers: { 'Content-Type': 'application/json' },
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to update status');
+      setSuccess(`Pattern ${!current ? 'enabled' : 'disabled'}`);
+      window.dispatchEvent(new Event('patternsChanged'));
+      fetchPatterns();
+      setTimeout(() => setSuccess(null), 2500);
+    } catch (err: any) {
+      setError(err.message || 'Failed to toggle active');
     }
   };
 
@@ -177,17 +266,35 @@ export default function PatternsPage() {
             ))}
           </select>
         </div>
-        <div className="flex gap-2">
+          <div className="flex gap-2">
           <Button onClick={fetchPatterns} variant="outline" size="sm">
             <RefreshCw className="h-4 w-4 mr-2" />
             Refresh
           </Button>
-          <Button size="sm">
+          <Button size="sm" onClick={() => setShowAdd(!showAdd)}>
             <Plus className="h-4 w-4 mr-2" />
             Add Pattern
           </Button>
         </div>
       </div>
+        {showAdd && (
+          <Card>
+            <CardContent>
+              <div className="grid gap-2">
+                <Input placeholder="Pattern name" value={addForm.name} onChange={(e) => setAddForm({...addForm, name: e.target.value})} />
+                <select value={addForm.category} onChange={(e) => setAddForm({...addForm, category: e.target.value})} className="px-3 py-2 border rounded">
+                  {PATTERN_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+                <Input placeholder="Texture URL" value={addForm.texture_url} onChange={(e) => setAddForm({...addForm, texture_url: e.target.value})} />
+                <Input placeholder="Thumbnail URL (optional)" value={addForm.thumbnail_url} onChange={(e) => setAddForm({...addForm, thumbnail_url: e.target.value})} />
+                <div className="flex gap-2">
+                  <Button onClick={handleCreate}>Create</Button>
+                  <Button variant="outline" onClick={() => setShowAdd(false)}>Cancel</Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
       {/* Patterns Grid */}
       {loading ? (
@@ -218,6 +325,17 @@ export default function PatternsPage() {
                 </div>
                 <CardDescription>Category: {pattern.category}</CardDescription>
               </CardHeader>
+                  <div className="absolute right-2 top-2 z-10 flex gap-2">
+                    <Button size="icon" variant="ghost" onClick={() => { setEditing(pattern.id); setEditingForm(pattern); }}>
+                      <Palette className="h-4 w-4" />
+                    </Button>
+                    <Button size="icon" variant="ghost" onClick={() => toggleActive(pattern.id, pattern.is_active)}>
+                      <Eye className="h-4 w-4" />
+                    </Button>
+                    <Button size="icon" variant="ghost" onClick={() => handleDelete(pattern.id)}>
+                      <ImageIcon className="h-4 w-4" />
+                    </Button>
+                  </div>
               <CardContent>
                 <div className="space-y-4">
                   {/* Pattern Preview */}
@@ -238,6 +356,22 @@ export default function PatternsPage() {
                   </div>
                 </div>
               </CardContent>
+              {editing === pattern.id && editingForm && (
+                <div className="p-4 border-t">
+                  <div className="grid gap-2">
+                    <Input placeholder="Name" value={editingForm.name} onChange={(e) => setEditingForm({...editingForm, name: e.target.value})} />
+                    <select value={editingForm.category} onChange={(e) => setEditingForm({...editingForm, category: e.target.value})} className="px-3 py-2 border rounded">
+                      {PATTERN_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                    <Input placeholder="Texture URL" value={editingForm.texture_url} onChange={(e) => setEditingForm({...editingForm, texture_url: e.target.value})} />
+                    <Input placeholder="Thumbnail URL" value={editingForm.thumbnail_url || ''} onChange={(e) => setEditingForm({...editingForm, thumbnail_url: e.target.value})} />
+                    <div className="flex gap-2">
+                      <Button size="sm" onClick={() => handleEdit(pattern.id)}>Save</Button>
+                      <Button size="sm" variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </Card>
           ))}
         </div>

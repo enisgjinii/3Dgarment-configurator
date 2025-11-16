@@ -28,6 +28,11 @@
 4. Click **Run** (bottom right)
 5. Wait for "Success. No rows returned"
 
+### Optional: seed sample patterns and colors
+
+1. After the schema is applied, run the `supabase-seed.sql` file that contains example patterns and colors to populate the admin UI for testing.
+2. You can find it in the project root: `supabase-seed.sql`
+
 ### Step 3: Sign In with Google
 
 1. Go to: http://localhost:3000/admin

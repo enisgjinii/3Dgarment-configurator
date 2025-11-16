@@ -41,8 +41,28 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
       })
       .catch(() => {})
       .finally(() => {});
+    // Listen for pattern changes from admin UI to refresh list
+    const handler = () => {
+      fetch('/api/models')
+        .then((r) => r.json())
+        .then((data) => {
+          if (!mounted) return;
+          if (data && Array.isArray(data.patterns)) {
+            const mapped = data.patterns.map((p: any) => ({
+              name: p.name,
+              url: p.texture_url,
+              preview: p.thumbnail_url || p.texture_url,
+              category: 'pattern',
+            }));
+            setSupabasePatterns(mapped);
+          }
+        })
+        .catch(() => {});
+    };
+    window.addEventListener('patternsChanged', handler as any);
     return () => {
       mounted = false;
+      window.removeEventListener('patternsChanged', handler as any);
     };
   }, []);
 
