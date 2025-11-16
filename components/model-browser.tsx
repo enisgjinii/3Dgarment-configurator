@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -23,8 +23,35 @@ export function ModelBrowser() {
   const [selectedSkirt, setSelectedSkirt] = useState<string>('all');
   const [selectedType, setSelectedType] = useState<string>('all');
 
-  const models = modelsData.models as CategorizedModel[];
-  const { necks, sleeves, skirts } = modelsData.metadata.categories;
+  // Use local JSON as a fast fallback and try to fetch live merged data from Supabase
+  const [liveData, setLiveData] = useState(() => ({ metadata: modelsData.metadata, models: modelsData.models }));
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    setLoading(true);
+    fetch('/api/models')
+      .then((res) => res.json())
+      .then((data) => {
+        if (!mounted) return;
+        if (data && data.models) {
+          setLiveData({ metadata: data.metadata || modelsData.metadata, models: data.models });
+        }
+      })
+      .catch(() => {
+        // ignore — keep fallback
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const models = liveData.models as CategorizedModel[];
+  const { necks, sleeves, skirts } = liveData.metadata.categories || modelsData.metadata.categories;
 
   // Filter models based on criteria
   const filteredModels = useMemo(() => {

@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Check, ChevronsUpDown, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import modelFiles from '@/lib/model-files.json';
+import modelFilesFallback from '@/lib/model-files.json';
 
 interface ModelSelectorProps {
   value: string;
@@ -60,6 +60,28 @@ function formatName(str: string): string {
 export function ModelSelector({ value, onChange }: ModelSelectorProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [modelFiles, setModelFiles] = useState<string[]>(() => modelFilesFallback as string[]);
+
+  useEffect(() => {
+    let mounted = true;
+    fetch('/api/models')
+      .then((r) => r.json())
+      .then((data) => {
+        if (!mounted) return;
+        if (data && Array.isArray(data.models)) {
+          // map to filenames if model objects are provided
+          const files = data.models.map((m: any) => m.filename).filter(Boolean);
+          if (files.length > 0) setModelFiles(files);
+        }
+      })
+      .catch(() => {
+        // keep fallback
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   // Group models by neck type
   const groupedModels = useMemo(() => {
@@ -76,7 +98,7 @@ export function ModelSelector({ value, onChange }: ModelSelectorProps) {
     });
 
     return groups;
-  }, []);
+  }, [modelFiles]);
 
   const currentModel = parseModelName(value);
 

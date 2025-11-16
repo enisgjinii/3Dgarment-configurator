@@ -106,3 +106,15 @@ Go to Supabase → Authentication → Providers → Look for green toggle next t
 ---
 
 **Start with Step 1!** Enable Google OAuth in Supabase first, then run the schema.
+
+## Supabase Environment Variables
+
+Add the following to your `.env.local` (used by the app and by the server API route):
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key   # server-only, keep secret
+```
+
+The API route `GET /api/models` uses the `SUPABASE_SERVICE_ROLE_KEY` to read `model_settings` and `design_patterns` and will merge those values with the local `public/models-data.json`.
