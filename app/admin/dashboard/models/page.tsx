@@ -161,6 +161,27 @@ function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
           try {
             modelUrl = `/models/${modelId}.glb`;
             const result = await SceneLoader.AppendAsync(modelUrl, '', scene);
+            // If not found on local filesystem, try Supabase storage public URL
+            if (!result || !result.meshes || result.meshes.length === 0) {
+              const supabase = createClient();
+              try {
+                const pubGltf = supabase.storage.from('models').getPublicUrl(`models/${modelId}.gltf`).data?.publicUrl;
+                const pubGlb = supabase.storage.from('models').getPublicUrl(`models/${modelId}.glb`).data?.publicUrl;
+                // Try glTF storage URL
+                try {
+                  const result2 = await SceneLoader.AppendAsync(pubGltf, '', scene);
+                  if (result2 && result2.meshes && result2.meshes.length > 0) {
+                    setIsLoading(false);
+                  }
+                } catch (err) {
+                  // try glb storage url
+                  await SceneLoader.AppendAsync(pubGlb, '', scene);
+                  setIsLoading(false);
+                }
+              } catch (err) {
+                // ignore storage fallback errors
+              }
+            }
 
             if (cancelled) {
               scene.dispose();
@@ -350,11 +371,12 @@ export default function ModelsPage() {
 
       // Fetch models in batches due to Supabase's 1000 row limit
       while (true) {
-        const { data, error } = await supabase
-          .from('model_settings')
-          .select('*')
-          .order('category', { ascending: true })
-          .range(from, from + batchSize - 1);
+        let query = supabase.from('model_settings').select('*').order('category', { ascending: true });
+        query = query.range(from, from + batchSize - 1);
+        if (!showTrashed) {
+          query = query.eq('is_trashed', false);
+        }
+        const { data, error } = await query;
 
         // If we are not explicitly showing trashed, filter them out
         let pageData = data || [];
@@ -398,6 +420,60 @@ export default function ModelsPage() {
       fetchModels();
     } catch (err: any) {
       setError(err.message || 'Failed to add model');
+    }
+  };
+
+  const ensureBucket = async () => {
+    try {
+      const res = await fetch('/api/admin/storage', { method: 'POST' });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to ensure bucket');
+      return true;
+    } catch (e) {
+      setError((e as Error).message);
+      return false;
+    }
+  };
+
+  const handleDropFile = async (file?: File) => {
+    if (!file) return;
+    setLoading(true);
+    try {
+      // Create bucket first
+      const created = await ensureBucket();
+      if (!created) return;
+
+      // Upload file
+      const extMatch = file.name.match(/\.(gltf|glb)$/i);
+      const ext = extMatch ? extMatch[0] : '';
+      const modelIdSanitized = file.name.replace(/\.(glb|gltf)$/i, '').replace(/[^a-z0-9_-]/gi, '_').toLowerCase();
+      const path = `models/${modelIdSanitized}${ext}`;
+      const client = createClient();
+      const { data: uploadData, error: uploadError } = await client.storage.from('models').upload(path, file);
+      if (uploadError) throw uploadError;
+
+      // get public url
+      const { data: publicUrlData } = client.storage.from('models').getPublicUrl(path);
+      const publicUrl = publicUrlData?.publicUrl;
+
+      // Create model record
+      const modelId = modelIdSanitized;
+      const res = await fetch('/api/admin/models', {
+        method: 'POST',
+        body: JSON.stringify({ model_id: modelId, model_name: addForm.model_name || file.name, category: addForm.category || 'garment', is_enabled: addForm.is_enabled ?? true }),
+        headers: { 'Content-Type': 'application/json' },
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to create model');
+
+      // Optionally store public url somewhere (not required, but can be useful)
+      setSuccess('Model uploaded successfully');
+      fetchModels();
+    } catch (err: any) {
+      setError(err.message || 'File upload failed');
+    } finally {
+      setLoading(false);
+      setTimeout(() => setSuccess(null), 3000);
     }
   };
 
@@ -608,6 +684,23 @@ export default function ModelsPage() {
                   <Input placeholder="model id (filename)" value={addForm.model_id} onChange={(e) => setAddForm({ ...addForm, model_id: e.target.value })} />
                   <Input placeholder="Model name" value={addForm.model_name} onChange={(e) => setAddForm({ ...addForm, model_name: e.target.value })} />
                   <Input placeholder="Category" value={addForm.category} onChange={(e) => setAddForm({ ...addForm, category: e.target.value })} />
+                  <div className="py-2">
+                    <input
+                      id="model-upload"
+                      type="file"
+                      accept=".glb,.gltf"
+                      onChange={(e) => handleDropFile(e.target.files?.[0])}
+                      className="hidden"
+                    />
+                    <label
+                      htmlFor="model-upload"
+                      className="cursor-pointer block rounded border border-dashed p-6 text-center"
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => { e.preventDefault(); handleDropFile(e.dataTransfer.files?.[0]); }}
+                    >
+                      Drag & drop your GLB/GLTF file here or click to select
+                    </label>
+                  </div>
                 </div>
                 <DialogFooter>
                   <Button onClick={createModel}>Create</Button>
@@ -618,6 +711,22 @@ export default function ModelsPage() {
               <Trash2 className="h-4 w-4 mr-2" />
               {showTrashed ? 'Hide Trash' : 'View Trash'}
             </Button>
+            {showTrashed && (
+              <Button size="sm" variant="destructive" onClick={async () => {
+                if (!confirm('Are you sure you want to restore all trashed models?')) return;
+                try {
+                  const res = await fetch('/api/admin/models/clear-trash', { method: 'POST' });
+                  const json = await res.json();
+                  if (!res.ok) throw new Error(json.error || 'Failed');
+                  setSuccess('All trashed models restored');
+                  fetchModels();
+                } catch (err: any) {
+                  setError(err.message || 'Failed to restore models');
+                }
+              }}>
+                Restore All
+              </Button>
+            )}
           </div>
         </div>
 
