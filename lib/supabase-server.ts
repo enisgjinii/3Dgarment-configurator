@@ -6,7 +6,7 @@ const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || proce
 if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
   // Do not throw during build — only when used at runtime we want a clear error.
   // Consumers should handle missing envs gracefully.
-  // eslint-disable-next-line no-console
+   
   console.warn('Supabase server client: missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY');
 }
 

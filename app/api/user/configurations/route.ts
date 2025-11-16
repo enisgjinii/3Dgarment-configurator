@@ -120,17 +120,18 @@ async function sendConfirmationEmail(
 
     // Add PNG attachment if available
     if (pngBuffer) {
-      // Convert base64 string to Buffer if needed
-      let pngContent: Buffer;
+      let content: string;
       if (typeof pngBuffer === 'string') {
-        pngContent = Buffer.from(pngBuffer.replace(/^data:image\/png;base64,/, ''), 'base64');
+        // Remove data URL prefix and use as-is (already base64)
+        content = pngBuffer.replace(/^data:image\/png;base64,/, '');
       } else {
-        pngContent = pngBuffer;
+        // Convert Buffer to base64
+        content = pngBuffer.toString('base64');
       }
       
       attachments.push({
         filename: `design-${Date.now()}.png`,
-        content: pngContent.toString('base64'),
+        content: content,
         contentType: 'image/png'
       });
     }

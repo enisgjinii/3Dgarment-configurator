@@ -27,7 +27,7 @@ export async function GET(request: Request) {
     });
     return NextResponse.json({ docs });
   } catch (err) {
-    // eslint-disable-next-line no-console
+     
     console.warn('Docs route error', err);
     return NextResponse.json({ docs: [] });
   }

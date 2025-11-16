@@ -53,7 +53,7 @@ export default function DocumentationPage() {
         });
       })
       .catch((err) => {
-        // eslint-disable-next-line no-console
+         
         console.warn('Failed to fetch models', err);
       });
 
@@ -64,7 +64,7 @@ export default function DocumentationPage() {
         setDocs(d.docs || []);
       })
       .catch((err) => {
-        // eslint-disable-next-line no-console
+         
         console.warn('Failed to fetch docs', err);
       });
 
@@ -79,7 +79,7 @@ export default function DocumentationPage() {
       .then((r) => r.json())
       .then((d) => setDocContent(d.content || ''))
       .catch((err) => {
-        // eslint-disable-next-line no-console
+         
         console.warn('Failed to fetch doc content', err);
       });
   }, [activeDoc]);
@@ -1244,7 +1244,7 @@ function ApiExample({ endpoint, method }: { endpoint: string; method: string }) 
       await navigator.clipboard.writeText(`${method} ${endpoint}`);
       toast.success('Copied to clipboard');
     } catch (err) {
-      // eslint-disable-next-line no-console
+       
       console.warn('Clipboard error', err);
       toast.error('Copy failed');
     }

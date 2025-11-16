@@ -27,7 +27,7 @@ export async function GET() {
       .select('model_id,model_name,category,is_enabled,is_trashed')
       .eq('is_trashed', false);
     if (sError) {
-      // eslint-disable-next-line no-console
+       
       console.warn('Supabase model_settings error', sError.message || sError);
     } else if (sData) {
       settings = sData as any[];
@@ -38,7 +38,7 @@ export async function GET() {
       .select('id,name,category,texture_url,thumbnail_url,is_active')
       .eq('is_active', true);
     if (pError) {
-      // eslint-disable-next-line no-console
+       
       console.warn('Supabase design_patterns error', pError.message || pError);
     } else if (pData) {
       patterns = pData as any[];
@@ -49,13 +49,13 @@ export async function GET() {
        .select('id,name,hex,category,is_active')
        .eq('is_active', true);
      if (cError) {
-       // eslint-disable-next-line no-console
+        
        console.warn('Supabase design_colors error', cError.message || cError);
      } else if (cData) {
        colors = cData as any[];
      }
   } catch (err) {
-    // eslint-disable-next-line no-console
+     
     console.warn('Supabase request failed', err);
   }
 

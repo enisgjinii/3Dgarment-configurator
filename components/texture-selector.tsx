@@ -29,7 +29,7 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
         if (!mounted) return;
         try {
           // Log for debugging in dev to see what's returned
-          // eslint-disable-next-line no-console
+           
           console.debug('TextureSelector: /api/models response', data);
 
           if (data && Array.isArray(data.patterns)) {
@@ -47,13 +47,13 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
           // If response doesn't include patterns, clear list so UI shows empty state
           setSupabasePatterns([]);
         } catch (err) {
-          // eslint-disable-next-line no-console
+           
           console.warn('TextureSelector: error parsing /api/models response', err);
           setSupabasePatterns([]);
         }
       })
       .catch((err) => {
-        // eslint-disable-next-line no-console
+         
         console.warn('TextureSelector: /api/models fetch failed', err);
         setSupabasePatterns([]);
       });
@@ -76,13 +76,13 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
               }
               setSupabasePatterns([]);
             } catch (err) {
-              // eslint-disable-next-line no-console
+               
               console.warn('TextureSelector: patternsChanged handler error', err);
               setSupabasePatterns([]);
             }
           })
           .catch((err) => {
-            // eslint-disable-next-line no-console
+             
             console.warn('TextureSelector: patternsChanged fetch failed', err);
           });
     };

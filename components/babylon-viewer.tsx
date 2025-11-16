@@ -1005,7 +1005,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
       elems.forEach(({ name, el }) => {
         if (!el) return;
         const cs = window.getComputedStyle(el);
-        // eslint-disable-next-line no-console
+         
         console.debug('BG-DEBUG', name, {
           background: cs.backgroundColor,
           opacity: cs.opacity,
@@ -1207,7 +1207,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
           // edge-case naming where exporters include odd tokens like "Joint (89)".
           try {
             if (debugDumpMeshes && process.env.NODE_ENV === 'development') {
-              // eslint-disable-next-line no-console
+               
               console.debug('BABYLON-MESH-DUMP for', selectedModel);
               meshes.forEach((m) => {
                 const chain: string[] = [];
@@ -1216,7 +1216,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
                   chain.unshift((n.name || n.id || '').toString());
                   n = n.parent;
                 }
-                // eslint-disable-next-line no-console
+                 
                 console.debug('mesh:', m.name || m.id || '<unnamed>', 'chain:', chain.join(' > '));
               });
             }
@@ -1299,7 +1299,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
             isLoadingRef.current = false;
           } catch (e) {
             // final log
-            // eslint-disable-next-line no-console
+             
             console.error('Failed to load model with Babylon:', e);
             setIsLoading(false);
             isLoadingRef.current = false;
