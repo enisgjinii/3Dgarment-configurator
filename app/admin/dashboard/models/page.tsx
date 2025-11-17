@@ -459,7 +459,13 @@ export default function ModelsPage() {
       const modelId = modelIdSanitized;
       const res = await fetch('/api/admin/models', {
         method: 'POST',
-        body: JSON.stringify({ model_id: modelId, model_name: addForm.model_name || file.name, category: addForm.category || 'garment', is_enabled: addForm.is_enabled ?? true }),
+        body: JSON.stringify({ 
+          model_id: modelId, 
+          model_name: addForm.model_name || file.name, 
+          category: addForm.category || 'garment', 
+          is_enabled: addForm.is_enabled ?? true,
+          model_url: publicUrl 
+        }),
         headers: { 'Content-Type': 'application/json' },
       });
       const json = await res.json();

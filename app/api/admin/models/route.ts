@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
     if (!admin) return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
 
     const body = await request.json();
-    const { model_id, model_name, category, is_enabled } = body;
+    const { model_id, model_name, category, is_enabled, model_url } = body;
 
     if (!model_id || !model_name || !category) {
       return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
@@ -63,6 +63,7 @@ export async function POST(request: NextRequest) {
       category,
       is_enabled: is_enabled ?? true,
       is_trashed: false,
+      model_url: model_url || null,
     });
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
