@@ -124,3 +124,51 @@ export function getAvailableModels(): string[] {
 export function isValidModel(key: string): boolean {
   return key in GARMENT_MODELS;
 }
+
+// Dynamic model progression for step-by-step building
+export interface ModelProgression {
+  step: number;
+  description: string;
+  modelFilename: string;
+}
+
+// Generate progressive models based on user selections
+export function generateModelProgression(
+  neck: string,
+  sleeve: string,
+  skirt: string
+): ModelProgression[] {
+  const neckPart = toFilename(neck);
+  const sleevePart = toFilename(sleeve);
+  const skirtPart = toFilename(skirt);
+  
+  const progression: ModelProgression[] = [
+    {
+      step: 1,
+      description: 'Avatar/Base',
+      modelFilename: `neck-${neckPart}_only.gltf`
+    },
+    {
+      step: 2,
+      description: 'Top Only',
+      modelFilename: `neck-${neckPart}_sleeve-sleeveless_only.gltf`
+    },
+    {
+      step: 3,
+      description: 'Top with Sleeves',
+      modelFilename: `neck-${neckPart}_sleeve-${sleevePart}_only.gltf`
+    },
+    {
+      step: 4,
+      description: 'Complete Garment',
+      modelFilename: `neck-${neckPart}_sleeve-${sleevePart}_skirt-${skirtPart}.gltf`
+    }
+  ];
+  
+  return progression;
+}
+
+// Helper function to convert display names to filename format
+function toFilename(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]/g, '-');
+}

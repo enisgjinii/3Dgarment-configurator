@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -11,6 +11,7 @@ import type { GarmentConfig } from '@/lib/types/garment';
 import { SizeChart } from '@/components/size-chart';
 import { TextureSelector } from '@/components/texture-selector';
 import { useAdminColors } from '@/lib/hooks/use-admin-colors';
+import { generateModelProgression, type ModelProgression } from '@/lib/garment-models';
 import { SaveDesignModal } from '@/components/save-design-modal';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAvailableModels } from '@/lib/hooks/use-available-models';
@@ -100,10 +101,10 @@ export function ModernConfiguratorControls({
     bust: '',
     waist: '',
     hips: '',
-    shoulder: '',
-    armLength: '',
-    garmentLength: '',
+    length: '',
   });
+  const [currentProgressionStep, setCurrentProgressionStep] = useState(4);
+  const [modelProgression, setModelProgression] = useState<ModelProgression[]>([]);
   const [additionalNotes, setAdditionalNotes] = useState('');
 
   const title = garmentType === 'co-ord' ? `Design Your Co-ord Set` : 'Design Your Dress';
@@ -128,6 +129,19 @@ export function ModernConfiguratorControls({
   }, [loading, selectedNeck, selectedSleeve, getAvailableSkirts]);
 
   const adminColors = useAdminColors();
+
+  // Update model progression when selections change
+  useEffect(() => {
+    if (selectedNeck && selectedSleeve && selectedSkirt) {
+      const progression = generateModelProgression(selectedNeck, selectedSleeve, selectedSkirt);
+      setModelProgression(progression);
+      
+      // Auto-select the most complete model (step 4) by default
+      if (currentProgressionStep === 4 && onModelChange) {
+        onModelChange(progression[3].modelFilename);
+      }
+    }
+  }, [selectedNeck, selectedSleeve, selectedSkirt, onModelChange, currentProgressionStep]);
 
   // Build model filename from selections and update 3D model
   const updateModel = (neck: string | null, sleeve: string | null, skirt: string | null) => {
@@ -393,6 +407,64 @@ export function ModernConfiguratorControls({
               ))}
             </div>
           )}
+        </Card>
+      )}
+
+      {/* Model Progression Viewer */}
+      {modelProgression.length > 0 && (
+        <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+          <div className="mb-3 md:mb-4">
+            <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-2">
+              Model Progression
+            </h3>
+            <p className="text-xs md:text-sm text-slate-600 dark:text-slate-400">
+              View your garment being built step by step
+            </p>
+          </div>
+          
+          <div className="space-y-2">
+            {modelProgression.map((progression, index) => (
+              <div
+                key={progression.step}
+                className={`flex items-center justify-between p-2 md:p-3 rounded-lg border cursor-pointer transition-all ${
+                  currentProgressionStep === progression.step
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white border-purple-500'
+                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-purple-300 dark:hover:border-purple-600'
+                }`}
+                onClick={() => {
+                  setCurrentProgressionStep(progression.step);
+                  if (onModelChange) {
+                    onModelChange(progression.modelFilename);
+                  }
+                }}
+              >
+                <div className="flex items-center gap-2 md:gap-3">
+                  <div className={`w-6 h-6 md:w-8 md:h-8 rounded-full flex items-center justify-center text-xs md:text-sm font-bold ${
+                    currentProgressionStep === progression.step
+                      ? 'bg-white text-purple-600'
+                      : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                  }`}>
+                    {progression.step}
+                  </div>
+                  <div>
+                    <div className={`text-xs md:text-sm font-medium ${
+                      currentProgressionStep === progression.step ? 'text-white' : 'text-slate-900 dark:text-white'
+                    }`}>
+                      {progression.description}
+                    </div>
+                    <div className={`text-xs opacity-75 ${
+                      currentProgressionStep === progression.step ? 'text-white' : 'text-slate-500 dark:text-slate-400'
+                    }`}>
+                      {progression.modelFilename.replace('.gltf', '').replace(/_/g, ' → ')}
+                    </div>
+                  </div>
+                </div>
+                {currentProgressionStep === progression.step && (
+                  <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                )}
+              </div>
+            ))}
+          </div>
         </Card>
       )}
     </div>
