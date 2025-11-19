@@ -1,28 +1,11 @@
-import { createServerClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
+import { checkAdminAuth } from '@/lib/admin-auth';
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const supabase = await createServerClient();
-
-    // Check if user is admin
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const { data: adminUser } = await supabase
-      .from('admin_users')
-      .select('id')
-      .eq('user_id', user.id)
-      .single();
-
-    if (!adminUser) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+    const auth = await checkAdminAuth(request);
+    if (!auth.authorized) return auth.response;
+    const supabase = auth.supabase;
 
     // Fetch recent activities from multiple sources
     const [recentConfigs, recentModels, recentPatterns] = await Promise.all([

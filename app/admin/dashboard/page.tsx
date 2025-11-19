@@ -78,7 +78,6 @@ export default function DashboardPage() {
   React.useEffect(() => {
     async function fetchDashboardData() {
       try {
-        setIsLoading(true);
         setError(null);
 
         const [statsResponse, activityResponse] = await Promise.all([

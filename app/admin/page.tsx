@@ -19,16 +19,27 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
 
 function AdminAuthPageContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const supabase = createClient();
+  
+  // Check localhost immediately and redirect
+  const isLocalhost = typeof window !== 'undefined' && 
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const supabase = createClient();
 
   useEffect(() => {
+    // Skip auth in localhost development - go straight to dashboard
+    if (isLocalhost) {
+      router.replace('/admin/dashboard');
+      return;
+    }
+
     const errorParam = searchParams.get('error');
     const messageParam = searchParams.get('message');
 
@@ -45,7 +56,7 @@ function AdminAuthPageContent() {
     } else if (errorParam === 'callback_failed') {
       setError('An error occurred during authentication. Please check the console logs.');
     }
-  }, [searchParams]);
+  }, [searchParams, router]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,6 +147,18 @@ function AdminAuthPageContent() {
       setLoading(false);
     }
   };
+
+  // Show loading while redirecting in localhost
+  if (isLocalhost) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-black">
+        <div className="text-white text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
+          <p>Redirecting to dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-black p-4">

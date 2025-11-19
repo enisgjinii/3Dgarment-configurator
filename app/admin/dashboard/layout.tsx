@@ -22,6 +22,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   React.useEffect(() => {
     const fetchUser = async () => {
+      // Skip auth check on localhost
+      const isLocalhost = typeof window !== 'undefined' && 
+        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+      if (isLocalhost) {
+        setUser({
+          email: 'dev@localhost',
+          name: 'Local Developer',
+          avatar_url: undefined,
+        });
+        setLoading(false);
+        return;
+      }
+
       try {
         const {
           data: { user },
