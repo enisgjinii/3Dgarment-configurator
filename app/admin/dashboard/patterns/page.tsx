@@ -7,8 +7,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Palette, Search, RefreshCw, Image as ImageIcon, Plus, Eye } from 'lucide-react';
+import { Palette, Search, RefreshCw, Image as ImageIcon, Plus, Eye, Upload, X, Loader2 } from 'lucide-react';
 import { Pagination } from '@/components/ui/pagination';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import toast from 'react-hot-toast';
 
 interface DesignPattern {
   id: string;
@@ -41,12 +44,95 @@ export default function PatternsPage() {
     thumbnail_url: '',
     is_active: true,
   });
+  const [textureFile, setTextureFile] = React.useState<File | null>(null);
+  const [thumbnailFile, setThumbnailFile] = React.useState<File | null>(null);
+  const [uploading, setUploading] = React.useState(false);
   const [editing, setEditing] = React.useState<string | null>(null);
   const [editingForm, setEditingForm] = React.useState<any>(null);
 
   React.useEffect(() => {
     fetchPatterns();
   }, []);
+
+  const uploadFile = async (file: File, path: string) => {
+    const fileExt = file.name.split('.').pop();
+    const fileName = `${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`;
+    const filePath = `${path}/${fileName}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from('patterns')
+      .upload(filePath, file);
+
+    if (uploadError) throw uploadError;
+
+    const { data } = supabase.storage.from('patterns').getPublicUrl(filePath);
+    return data.publicUrl;
+  };
+
+  const handleCreate = async () => {
+    if (!addForm.name) {
+      toast.error('Please enter a pattern name');
+      return;
+    }
+    if (!textureFile && !addForm.texture_url) {
+      toast.error('Please upload a texture or provide a URL');
+      return;
+    }
+
+    setLoading(true);
+    setUploading(true);
+    try {
+      let textureUrl = addForm.texture_url;
+      let thumbnailUrl = addForm.thumbnail_url;
+
+      if (textureFile) {
+        textureUrl = await uploadFile(textureFile, 'textures');
+      }
+
+      if (thumbnailFile) {
+        thumbnailUrl = await uploadFile(thumbnailFile, 'thumbnails');
+      }
+
+      const payload = {
+        ...addForm,
+        texture_url: textureUrl,
+        thumbnail_url: thumbnailUrl,
+      };
+
+      const res = await fetch('/api/admin/patterns', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+        headers: { 'Content-Type': 'application/json' },
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to create pattern');
+      
+      toast.success('Pattern created successfully');
+      setShowAdd(false);
+      setAddForm({ name: '', category: PATTERN_CATEGORIES[0], texture_url: '', thumbnail_url: '', is_active: true });
+      setTextureFile(null);
+      setThumbnailFile(null);
+      
+      window.dispatchEvent(new Event('patternsChanged'));
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          const bc = new BroadcastChannel('patterns-updates');
+          bc.postMessage({ event: 'patternsChanged' });
+          bc.close();
+        }
+      } catch (e) {
+        // ignore
+      }
+      fetchPatterns();
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || 'Failed to create pattern');
+      setError(err.message || 'Failed to create pattern');
+    } finally {
+      setLoading(false);
+      setUploading(false);
+    }
+  };
 
   const fetchPatterns = async () => {
     setLoading(true);
@@ -61,41 +147,10 @@ export default function PatternsPage() {
       if (error) throw error;
       setPatterns(data || []);
     } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to fetch patterns');
       setError(err instanceof Error ? err.message : 'Failed to fetch patterns');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleCreate = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/admin/patterns', {
-        method: 'POST',
-        body: JSON.stringify(addForm),
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to create pattern');
-      setSuccess('Pattern created');
-      setShowAdd(false);
-      setAddForm({ name: '', category: PATTERN_CATEGORIES[0], texture_url: '', thumbnail_url: '', is_active: true });
-      window.dispatchEvent(new Event('patternsChanged'));
-      try {
-        if (typeof BroadcastChannel !== 'undefined') {
-          const bc = new BroadcastChannel('patterns-updates');
-          bc.postMessage({ event: 'patternsChanged' });
-          bc.close();
-        }
-      } catch (e) {
-        // ignore
-      }
-      fetchPatterns();
-    } catch (err: any) {
-      setError(err.message || 'Failed to create pattern');
-    } finally {
-      setLoading(false);
-      setTimeout(() => setSuccess(null), 2500);
     }
   };
 
@@ -109,30 +164,31 @@ export default function PatternsPage() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to update');
-      setSuccess('Pattern updated');
+      toast.success('Pattern updated successfully');
       setEditing(null);
       window.dispatchEvent(new Event('patternsChanged'));
       fetchPatterns();
     } catch (err: any) {
+      toast.error(err.message || 'Failed to update pattern');
       setError(err.message || 'Failed to update pattern');
     } finally {
       setLoading(false);
-      setTimeout(() => setSuccess(null), 2500);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Delete this pattern?')) return;
+    if (!confirm('Delete this pattern? This action cannot be undone.')) return;
     try {
       const res = await fetch(`/api/admin/patterns?id=${encodeURIComponent(id)}`, {
         method: 'DELETE',
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to delete');
-      setSuccess('Pattern deleted');
+      toast.success('Pattern deleted successfully');
       window.dispatchEvent(new Event('patternsChanged'));
       fetchPatterns();
     } catch (err: any) {
+      toast.error(err.message || 'Failed to delete pattern');
       setError(err.message || 'Failed to delete pattern');
     }
   };
@@ -146,11 +202,11 @@ export default function PatternsPage() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to update status');
-      setSuccess(`Pattern ${!current ? 'enabled' : 'disabled'}`);
+      toast.success(`Pattern ${!current ? 'enabled' : 'disabled'}`);
       window.dispatchEvent(new Event('patternsChanged'));
       fetchPatterns();
-      setTimeout(() => setSuccess(null), 2500);
     } catch (err: any) {
+      toast.error(err.message || 'Failed to toggle active');
       setError(err.message || 'Failed to toggle active');
     }
   };
@@ -280,30 +336,136 @@ export default function PatternsPage() {
             <RefreshCw className="h-4 w-4 mr-2" />
             Refresh
           </Button>
-          <Button size="sm" onClick={() => setShowAdd(!showAdd)}>
-            <Plus className="h-4 w-4 mr-2" />
-            Add Pattern
-          </Button>
-        </div>
-      </div>
-        {showAdd && (
-          <Card>
-            <CardContent>
-              <div className="grid gap-2">
-                <Input placeholder="Pattern name" value={addForm.name} onChange={(e) => setAddForm({...addForm, name: e.target.value})} />
-                <select value={addForm.category} onChange={(e) => setAddForm({...addForm, category: e.target.value})} className="px-3 py-2 border rounded">
-                  {PATTERN_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
-                <Input placeholder="Texture URL" value={addForm.texture_url} onChange={(e) => setAddForm({...addForm, texture_url: e.target.value})} />
-                <Input placeholder="Thumbnail URL (optional)" value={addForm.thumbnail_url} onChange={(e) => setAddForm({...addForm, thumbnail_url: e.target.value})} />
-                <div className="flex gap-2">
-                  <Button onClick={handleCreate}>Create</Button>
-                  <Button variant="outline" onClick={() => setShowAdd(false)}>Cancel</Button>
+          <Dialog open={showAdd} onOpenChange={setShowAdd}>
+            <DialogTrigger asChild>
+              <Button size="sm">
+                <Plus className="h-4 w-4 mr-2" />
+                Add Pattern
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Add New Pattern</DialogTitle>
+                <DialogDescription>
+                  Upload a pattern image or provide a URL
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="name">Pattern Name *</Label>
+                  <Input
+                    id="name"
+                    placeholder="e.g., Floral Print"
+                    value={addForm.name}
+                    onChange={(e) => setAddForm({...addForm, name: e.target.value})}
+                  />
+                </div>
+
+                <div className="grid gap-2">
+                  <Label htmlFor="category">Category *</Label>
+                  <select
+                    id="category"
+                    value={addForm.category}
+                    onChange={(e) => setAddForm({...addForm, category: e.target.value})}
+                    className="px-3 py-2 border border-input bg-background rounded-md text-sm"
+                  >
+                    {PATTERN_CATEGORIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c.charAt(0).toUpperCase() + c.slice(1)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid gap-2">
+                  <Label htmlFor="texture-upload">Texture Image *</Label>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <Input
+                        id="texture-upload"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => setTextureFile(e.target.files?.[0] || null)}
+                        className="flex-1"
+                      />
+                      {textureFile && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setTextureFile(null)}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </div>
+                    {textureFile && (
+                      <div className="text-xs text-muted-foreground">
+                        Selected: {textureFile.name}
+                      </div>
+                    )}
+                    <div className="text-xs text-muted-foreground">Or provide URL:</div>
+                    <Input
+                      placeholder="https://example.com/texture.jpg"
+                      value={addForm.texture_url}
+                      onChange={(e) => setAddForm({...addForm, texture_url: e.target.value})}
+                      disabled={!!textureFile}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-2">
+                  <Label htmlFor="thumbnail-upload">Thumbnail (Optional)</Label>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <Input
+                        id="thumbnail-upload"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => setThumbnailFile(e.target.files?.[0] || null)}
+                        className="flex-1"
+                      />
+                      {thumbnailFile && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setThumbnailFile(null)}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </div>
+                    {thumbnailFile && (
+                      <div className="text-xs text-muted-foreground">
+                        Selected: {thumbnailFile.name}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        )}
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setShowAdd(false)} disabled={uploading}>
+                  Cancel
+                </Button>
+                <Button onClick={handleCreate} disabled={uploading}>
+                  {uploading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Uploading...
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="h-4 w-4 mr-2" />
+                      Create Pattern
+                    </>
+                  )}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
 
       {/* Patterns Grid */}
       {loading ? (
@@ -321,66 +483,70 @@ export default function PatternsPage() {
             </Card>
           ))}
         </div>
+      ) : paginatedPatterns.length === 0 ? (
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center py-12">
+            <ImageIcon className="h-12 w-12 text-muted-foreground mb-4" />
+            <p className="text-muted-foreground text-center">
+              No patterns found. Create your first pattern to get started.
+            </p>
+            <Button className="mt-4" onClick={() => setShowAdd(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add Pattern
+            </Button>
+          </CardContent>
+        </Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {paginatedPatterns.map((pattern) => (
-            <Card key={pattern.id} className="transition-all hover:shadow-md">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg truncate">{pattern.name}</CardTitle>
-                  <Badge variant={pattern.is_active ? 'default' : 'secondary'}>
+            <Card key={pattern.id} className="group relative overflow-hidden transition-all hover:shadow-lg">
+              {/* Pattern Preview */}
+              <div className="aspect-square bg-muted relative overflow-hidden">
+                {pattern.thumbnail_url || pattern.texture_url ? (
+                  <img
+                    src={pattern.thumbnail_url || pattern.texture_url}
+                    alt={pattern.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <ImageIcon className="h-12 w-12 text-muted-foreground" />
+                  </div>
+                )}
+                
+                {/* Overlay Badge */}
+                <div className="absolute top-2 left-2">
+                  <Badge variant={pattern.is_active ? 'default' : 'secondary'} className="shadow-sm">
                     {pattern.is_active ? 'Active' : 'Inactive'}
                   </Badge>
                 </div>
-                <CardDescription>Category: {pattern.category}</CardDescription>
-              </CardHeader>
-                  <div className="absolute right-2 top-2 z-10 flex gap-2">
-                    <Button size="icon" variant="ghost" onClick={() => { setEditing(pattern.id); setEditingForm(pattern); }}>
-                      <Palette className="h-4 w-4" />
-                    </Button>
-                    <Button size="icon" variant="ghost" onClick={() => toggleActive(pattern.id, pattern.is_active)}>
-                      <Eye className="h-4 w-4" />
-                    </Button>
-                    <Button size="icon" variant="ghost" onClick={() => handleDelete(pattern.id)}>
-                      <ImageIcon className="h-4 w-4" />
-                    </Button>
-                  </div>
-              <CardContent>
-                <div className="space-y-4">
-                  {/* Pattern Preview */}
-                  <div className="aspect-square bg-muted rounded-lg flex items-center justify-center">
-                    {pattern.thumbnail_url ? (
-                      <img
-                        src={pattern.thumbnail_url}
-                        alt={pattern.name}
-                        className="w-full h-full object-cover rounded-lg"
-                      />
-                    ) : (
-                      <ImageIcon className="h-12 w-12 text-muted-foreground" />
-                    )}
-                  </div>
-
-                  <div className="text-xs text-muted-foreground">
-                    Created: {new Date(pattern.created_at).toLocaleDateString()}
-                  </div>
+                
+                {/* Quick Actions */}
+                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => toggleActive(pattern.id, pattern.is_active)}
+                  >
+                    {pattern.is_active ? 'Disable' : 'Enable'}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => handleDelete(pattern.id)}
+                  >
+                    Delete
+                  </Button>
                 </div>
+              </div>
+              
+              <CardContent className="p-4">
+                <h3 className="font-semibold text-base truncate mb-1">{pattern.name}</h3>
+                <p className="text-xs text-muted-foreground capitalize mb-2">{pattern.category}</p>
+                <p className="text-xs text-muted-foreground">
+                  {new Date(pattern.created_at).toLocaleDateString()}
+                </p>
               </CardContent>
-              {editing === pattern.id && editingForm && (
-                <div className="p-4 border-t">
-                  <div className="grid gap-2">
-                    <Input placeholder="Name" value={editingForm.name} onChange={(e) => setEditingForm({...editingForm, name: e.target.value})} />
-                    <select value={editingForm.category} onChange={(e) => setEditingForm({...editingForm, category: e.target.value})} className="px-3 py-2 border rounded">
-                      {PATTERN_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                    <Input placeholder="Texture URL" value={editingForm.texture_url} onChange={(e) => setEditingForm({...editingForm, texture_url: e.target.value})} />
-                    <Input placeholder="Thumbnail URL" value={editingForm.thumbnail_url || ''} onChange={(e) => setEditingForm({...editingForm, thumbnail_url: e.target.value})} />
-                    <div className="flex gap-2">
-                      <Button size="sm" onClick={() => handleEdit(pattern.id)}>Save</Button>
-                      <Button size="sm" variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
-                    </div>
-                  </div>
-                </div>
-              )}
             </Card>
           ))}
         </div>
