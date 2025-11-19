@@ -223,12 +223,10 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
         <div className="space-y-4">
           {saveStatus === 'success' ? (
             <div className="text-center space-y-4">
-              <CheckCircle className="h-12 w-12 text-green-500 mx-auto" />
+              <CheckCircle className="h-10 w-10 text-green-500 mx-auto" />
               <div>
-                <h3 className="text-lg font-semibold text-green-700">Design Saved Successfully!</h3>
-                <p className="text-sm text-muted-foreground">
-                  Your design has been saved and files downloaded automatically.
-                </p>
+                <h3 className="text-lg font-semibold text-green-700">Saved</h3>
+                <p className="text-sm text-muted-foreground">Your design was saved successfully.</p>
               </div>
               {downloadLinks && (
                 <div className="flex gap-2 justify-center">
@@ -296,12 +294,12 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
               )}
 
               <div className="bg-muted/50 p-3 rounded-lg">
-                <h4 className="font-medium text-sm mb-2">What happens next:</h4>
-                <ul className="text-xs text-muted-foreground space-y-1">
-                  <li>• Your design will be saved to our database</li>
-                  <li>• JSON configuration and PNG files will be attached to your email</li>
-                  <li>• You'll receive a confirmation email with your design files</li>
-                  <li>• You can view your design in the admin dashboard</li>
+                <h4 className="font-medium text-sm mb-2">What happens next</h4>
+                <ul className="text-sm text-muted-foreground space-y-2 list-disc list-inside">
+                  <li>Your design will be saved to our database</li>
+                  <li>JSON configuration and PNG files will be attached to your email</li>
+                  <li>You'll receive a confirmation email with your design files</li>
+                  <li>You can view your design in the admin dashboard</li>
                 </ul>
               </div>
             </>
@@ -322,7 +320,6 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
                   </>
                 ) : (
                   <>
-                    <Mail className="h-4 w-4 mr-2" />
                     Save Design
                   </>
                 )}

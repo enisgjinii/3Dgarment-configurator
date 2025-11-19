@@ -16,6 +16,7 @@ import { SaveDesignModal } from '@/components/save-design-modal';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAvailableModels } from '@/lib/hooks/use-available-models';
 import { toFilename, toDisplayName } from '@/lib/utils/model-name-mapping';
+import toast from 'react-hot-toast';
 
 interface ModernConfiguratorControlsProps {
   config: GarmentConfig;
@@ -162,8 +163,43 @@ export function ModernConfiguratorControls({
     { n: 3, label: 'Size', active: currentStep === 3 },
   ];
 
+  const validateStep = (step: number) => {
+    if (step === 1) {
+      if (!selectedNeck || !selectedSleeve || (garmentType === 'dress' && !selectedSkirt)) {
+        toast.error('Please choose neck, sleeve, and skirt (if applicable) before continuing.');
+        return false;
+      }
+    }
+
+    if (step === 2) {
+      if (!selectedColor) {
+        toast.error('Please choose a color before continuing.');
+        return false;
+      }
+    }
+
+    if (step === 3) {
+      if (sizeMode === 'standard') {
+        if (!selectedSize) {
+          toast.error('Please select a standard size before completing.');
+          return false;
+        }
+      } else {
+        const requiredFields = ['bust', 'waist', 'hips'];
+        const missing = requiredFields.filter((f) => !customMeasurements[f as keyof typeof customMeasurements]);
+        if (missing.length > 0) {
+          toast.error('Please complete bust, waist, and hips measurements before continuing.');
+          return false;
+        }
+      }
+    }
+
+    return true;
+  };
+
   const handleNext = () => {
     if (currentStep < 3) {
+      if (!validateStep(currentStep)) return;
       setCurrentStep(currentStep + 1);
     }
   };

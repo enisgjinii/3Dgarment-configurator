@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { QuickFitMeasurements, FullFitMeasurements } from '@/lib/types/garment';
+import toast from 'react-hot-toast';
 import {
   QUICK_FIT_MEASUREMENTS,
   FULL_FIT_MEASUREMENTS,
@@ -48,6 +49,19 @@ export function CustomSizing({
   };
 
   const handleNext = () => {
+    // Validate required fields in current section
+    const fields = currentSection.fields;
+    const missing = fields.filter((key) => {
+      const value = (measurements as any)?.[key];
+      return value === undefined || value === '' || value === null;
+    });
+
+    if (missing.length > 0) {
+      // manual error handling - show inline Alert
+      toast.error('Please complete all required fields in this section before continuing.');
+      return;
+    }
+
     if (currentSectionIndex < sections.length - 1) {
       setCurrentSectionIndex(currentSectionIndex + 1);
     }

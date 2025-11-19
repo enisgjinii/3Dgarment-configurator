@@ -11,6 +11,7 @@ import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import type { GarmentConfig, QuickFitMeasurements, FullFitMeasurements } from '@/lib/types/garment';
+import toast from 'react-hot-toast';
 
 interface ConfiguratorControlsProps {
   config: GarmentConfig;
@@ -72,7 +73,16 @@ export function ConfiguratorControls({
         }}
       />
 
-      <Button className="w-full" onClick={() => setCurrentStep(2)}>
+      <Button
+        className="w-full"
+        onClick={() => {
+          if (!selectedModel) {
+            toast.error('Please select a model before continuing.');
+            return;
+          }
+          setCurrentStep(2);
+        }}
+      >
         Next: Customize
       </Button>
     </div>
@@ -120,7 +130,13 @@ export function ConfiguratorControls({
         </Button>
         <Button
           className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
-          onClick={() => setCurrentStep(3)}
+          onClick={() => {
+            if (!config.body?.color) {
+              toast.error('Please choose a color before continuing.');
+              return;
+            }
+            setCurrentStep(3);
+          }}
         >
           Next: Size
           <ArrowRight className="h-4 w-4 ml-2" />
@@ -209,6 +225,13 @@ export function ConfiguratorControls({
           className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
           onClick={() => {
             // Handle completion - emit to parent via onChange already done, but we keep the existing log
+            const valid = sizeTab === 'standard'
+              ? !!config.size
+              : (config.measurements && ['bust', 'waist', 'hips'].every((k) => !!(config.measurements as any)[k]));
+            if (!valid) {
+              toast.error('Please complete sizing information before completing the design.');
+              return;
+            }
             console.log('Design completed:', config);
           }}
         >

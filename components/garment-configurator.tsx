@@ -6,6 +6,7 @@ import { MobileBottomNav } from './mobile-bottom-nav';
 import BabylonViewer from './babylon-viewer';
 import type { GarmentConfig } from '@/lib/types/garment';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import toast from 'react-hot-toast';
 // Babylon viewer does not expose a renderer; we keep the UI simple
 
 interface GarmentConfiguratorProps {
@@ -67,6 +68,20 @@ export function GarmentConfigurator({
   };
 
   const handleStepChange = (step: number) => {
+    // Prevent moving forward without required fields completed
+    if (step > currentStep) {
+      const canProceedFrom = (s: number) => {
+        if (s === 1) return Boolean(selectedModel);
+        if (s === 2) return Boolean(config.body?.color);
+        return true;
+      };
+
+      if (!canProceedFrom(currentStep)) {
+        // Provide a minimal feedback; UI components also show inline errors where applicable
+        toast.error('Please complete required fields on this step before continuing.');
+        return;
+      }
+    }
     setCurrentStep(step);
     setHasInteracted(true);
     // Open sheet to half height when changing steps on mobile
@@ -139,7 +154,7 @@ export function GarmentConfigurator({
           garmentType={garmentType}
           coordBottom={coordBottom}
           currentStep={currentStep}
-          onStepChange={setCurrentStep}
+          onStepChange={handleStepChange}
           selectedModel={selectedModel}
           onModelChange={setSelectedModel}
         />
@@ -163,73 +178,63 @@ export function GarmentConfigurator({
 
         {/* Bottom Sheet */}
         <div
-          className={`fixed left-0 right-0 bottom-16 bg-black dark:bg-card border-t border-slate-800 dark:border-border rounded-t-2xl z-50 transition-all duration-300 ease-out shadow-2xl ${
+          className={`fixed left-0 right-0 bottom-16 bg-background/95 backdrop-blur-md border-t border-border rounded-t-3xl z-50 transition-all duration-300 ease-out shadow-[0_-4px_20px_-5px_rgba(0,0,0,0.1)] ${
             isSheetOpen ? 'translate-y-0' : 'translate-y-full'
           }`}
           style={{
-            height: sheetHeight === 'peek' ? '120px' : sheetHeight === 'half' ? '50vh' : '85vh',
+            height: sheetHeight === 'peek' ? '90px' : sheetHeight === 'half' ? '50vh' : '85vh',
           }}
         >
           <div className="flex flex-col h-full">
-            {/* Sheet Handle and Header */}
-            <div className="flex-shrink-0 border-b border-slate-800 dark:border-border">
-              <div className="flex justify-center py-2">
-                <button
-                  onClick={() => {
-                    if (sheetHeight === 'peek') {
-                      setSheetHeight('half');
-                    } else if (sheetHeight === 'half') {
-                      setSheetHeight('full');
-                    } else {
-                      setSheetHeight('peek');
-                    }
-                  }}
-                  className="w-12 h-1 bg-slate-600 dark:bg-muted-foreground rounded-full hover:bg-slate-500 dark:hover:bg-foreground transition-colors cursor-pointer"
-                  aria-label="Adjust sheet height"
-                />
-              </div>
-              {sheetHeight !== 'peek' && (
-                <div className="px-4 pb-3">
-                  <h2 className="text-lg font-bold text-white dark:text-foreground">
-                    {currentStep === 1 && 'Design Your Garment'}
-                    {currentStep === 2 && 'Customize Colors'}
-                    {currentStep === 3 && 'Select Size'}
-                  </h2>
-                  <p className="text-xs text-slate-400 dark:text-muted-foreground mt-1">
-                    {currentStep === 1 && 'Choose neck, sleeve, and skirt styles'}
-                    {currentStep === 2 && 'Pick colors and add special requirements'}
-                    {currentStep === 3 && 'Select standard size or enter custom measurements'}
-                  </p>
-                </div>
-              )}
+            {/* Sheet Handle */}
+            <div 
+              className="flex justify-center pt-3 pb-1 cursor-grab active:cursor-grabbing"
+              onClick={() => {
+                if (sheetHeight === 'peek') setSheetHeight('half');
+                else if (sheetHeight === 'half') setSheetHeight('full');
+                else setSheetHeight('peek');
+              }}
+            >
+              <div className="w-10 h-1.5 bg-muted rounded-full" />
             </div>
 
-            {/* Peek View - Quick Summary */}
+            {/* Peek View - Compact & Friendly */}
             {sheetHeight === 'peek' && (
-              <div className="flex-1 px-4 py-3 flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-semibold text-white dark:text-foreground">
-                    Step {currentStep} of 3
-                  </p>
-                  <p className="text-xs text-slate-400 dark:text-muted-foreground">
+              <div className="flex-1 px-6 pb-4 flex items-center justify-between">
+                <div className="flex flex-col">
+                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                    Step {currentStep}/3
+                  </span>
+                  <span className="text-lg font-bold text-foreground">
                     {currentStep === 1 && 'Design'}
                     {currentStep === 2 && 'Customize'}
                     {currentStep === 3 && 'Size'}
-                  </p>
+                  </span>
                 </div>
                 <button
                   onClick={() => setSheetHeight('half')}
-                  className="px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg text-sm font-medium"
+                  className="px-6 py-2.5 bg-primary text-primary-foreground rounded-full text-sm font-semibold shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all active:scale-95"
                 >
                   Continue
                 </button>
               </div>
             )}
 
-            {/* Full Content - Only show when not in peek mode */}
+            {/* Full Content Header */}
+            {sheetHeight !== 'peek' && (
+              <div className="px-6 pb-4 border-b border-border/50">
+                <h2 className="text-xl font-bold text-foreground">
+                  {currentStep === 1 && 'Design Your Garment'}
+                  {currentStep === 2 && 'Customize Colors'}
+                  {currentStep === 3 && 'Select Size'}
+                </h2>
+              </div>
+            )}
+
+            {/* Content Area */}
             {sheetHeight !== 'peek' && (
               <>
-                <div className="flex-1 overflow-hidden">
+                <div className="flex-1 overflow-y-auto overflow-x-hidden px-2">
                   <ModernConfiguratorControls
                     config={config}
                     onChange={setConfig}
@@ -243,9 +248,9 @@ export function GarmentConfigurator({
                   />
                 </div>
 
-                {/* Mobile Sheet Footer with Actions */}
-                <div className="flex-shrink-0 p-3 border-t border-slate-800 dark:border-border bg-black dark:bg-card">
-                  <div className="flex items-center justify-between gap-2">
+                {/* Footer Actions */}
+                <div className="flex-shrink-0 p-4 border-t border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+                  <div className="flex items-center justify-between gap-4">
                     <button
                       onClick={() => {
                         if (currentStep > 1) {
@@ -254,22 +259,24 @@ export function GarmentConfigurator({
                           handleSheetClose();
                         }
                       }}
-                      className="px-4 py-2 rounded-lg border border-slate-700 dark:border-border text-slate-300 dark:text-muted-foreground hover:bg-slate-800 dark:hover:bg-muted transition-colors text-sm font-medium"
+                      className="px-5 py-2.5 rounded-full border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors text-sm font-medium"
                     >
                       {currentStep === 1 ? 'Close' : 'Back'}
                     </button>
 
-                    <div className="text-lg font-bold text-purple-400">50 AED</div>
+                    <div className="text-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                      50 AED
+                    </div>
 
                     <button
                       onClick={() => {
-                        if (currentStep < 3) {
-                          setCurrentStep(currentStep + 1);
-                        } else {
-                          handleSheetClose();
-                        }
-                      }}
-                      className="px-4 py-2 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white transition-colors text-sm font-medium"
+                          if (currentStep < 3) {
+                            handleStepChange(currentStep + 1);
+                          } else {
+                            handleSheetClose();
+                          }
+                        }}
+                      className="px-8 py-2.5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 text-sm font-semibold active:scale-95"
                     >
                       {currentStep === 3 ? 'Done' : 'Next'}
                     </button>
