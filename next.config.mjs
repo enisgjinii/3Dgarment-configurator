@@ -23,39 +23,15 @@ const nextConfig = {
   async headers() {
     return [
       {
-        source: '/models/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable',
-          },
-        ],
-      },
-      {
-        source: '/textures/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable',
-          },
-        ],
-      },
-      {
-        source: '/:path*',
-        headers: [
-          {
-            key: 'Content-Security-Policy',
-            // allow frames from same origin and from the stitch integration domain
-            value: "frame-ancestors 'self' https://thestitch.ai;",
-          },
-        ],
-      },
-      {
         source: '/(.*)',
         headers: [
           {
             key: 'X-Frame-Options',
             value: 'ALLOWALL'
+          },
+          {
+            key: 'Content-Security-Policy',
+            value: "frame-ancestors *;"
           }
         ]
       }
