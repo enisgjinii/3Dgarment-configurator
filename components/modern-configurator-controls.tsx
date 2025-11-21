@@ -104,8 +104,12 @@ export function ModernConfiguratorControls({
   onColorChange,
   onPriceChange,
 }: ModernConfiguratorControlsProps) {
-  const { loading, getAvailableNecks, getAvailableSleeves, getAvailableSkirts } =
-    useAvailableModels();
+  const {
+    loading,
+    getAllNecks,
+    getAllSleeves,
+    getAllSkirts,
+  } = useAvailableModels();
 
   const [internalStep, setInternalStep] = useState(1);
   const currentStep = externalStep ?? internalStep;
@@ -133,24 +137,19 @@ export function ModernConfiguratorControls({
 
   const title = garmentType === 'co-ord' ? `Design Your Co-ord Set` : 'Design Your Dress';
 
-  // Get dynamically filtered options based on current selections
-  const availableNecks = useMemo(() => {
+  // All part options (enabled + disabled) with stats from Supabase
+  const allNecks = useMemo(() => {
     if (loading) return [];
-    return getAvailableNecks().map(toDisplayName);
-  }, [loading, getAvailableNecks]);
-
-  const availableSleeves = useMemo(() => {
+    return getAllNecks().map((o) => ({ ...o, display: toDisplayName(o.name) }));
+  }, [loading, getAllNecks]);
+  const allSleeves = useMemo(() => {
     if (loading || !selectedNeck) return [];
-    const neckFilename = toFilename(selectedNeck);
-    return getAvailableSleeves(neckFilename).map(toDisplayName);
-  }, [loading, selectedNeck, getAvailableSleeves]);
-
-  const availableSkirts = useMemo(() => {
+    return getAllSleeves(selectedNeck).map((o) => ({ ...o, display: toDisplayName(o.name) }));
+  }, [loading, selectedNeck, getAllSleeves]);
+  const allSkirts = useMemo(() => {
     if (loading || !selectedNeck || !selectedSleeve) return [];
-    const neckFilename = toFilename(selectedNeck);
-    const sleeveFilename = toFilename(selectedSleeve);
-    return getAvailableSkirts(neckFilename, sleeveFilename).map(toDisplayName);
-  }, [loading, selectedNeck, selectedSleeve, getAvailableSkirts]);
+    return getAllSkirts(selectedNeck, selectedSleeve).map((o) => ({ ...o, display: toDisplayName(o.name) }));
+  }, [loading, selectedNeck, selectedSleeve, getAllSkirts]);
 
   const adminColors = useAdminColors();
 
@@ -398,31 +397,34 @@ export function ModernConfiguratorControls({
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-2 md:gap-3">
-            {availableNecks.map((neck) => (
-              <Tooltip key={neck}>
+            {allNecks.map(({ name, isEnabled, display }) => (
+              <Tooltip key={name}>
                 <TooltipTrigger asChild>
                   <button
                     onClick={() => {
-                      setSelectedNeck(neck);
+                      if (!isEnabled) return; // disabled design not selectable
+                      setSelectedNeck(name);
                       // Reset subsequent selections
                       setSelectedSleeve(null);
                       setSelectedSkirt(null);
                       // Update model to show neck-only immediately
-                      updateModel(neck, null, null);
+                      updateModel(name, null, null);
                     }}
                     className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
-                      selectedNeck === neck
+                      selectedNeck === name
                         ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                        : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                        : isEnabled
+                          ? 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                          : 'bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
                     }`}
                   >
-                    {neck}
+                    {display}
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-xs">
-                  <p className="font-medium">{neck}</p>
+                  <p className="font-medium">{display}</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Click to select this neck design for your garment
+                    {isEnabled ? 'Click to select this neck design for your garment' : 'Disabled design (admin turned off)'}
                   </p>
                 </TooltipContent>
               </Tooltip>
@@ -451,36 +453,39 @@ export function ModernConfiguratorControls({
           <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
             <p className="mb-2 text-sm md:text-base">Please select a neck design first</p>
           </div>
-        ) : availableSleeves.length === 0 ? (
+        ) : allSleeves.length === 0 ? (
           <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
             <p className="mb-2 text-sm md:text-base">Loading available sleeves...</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-2 md:gap-3">
-            {availableSleeves.map((sleeve) => (
-              <Tooltip key={sleeve}>
+            {allSleeves.map(({ name, isEnabled, display }) => (
+              <Tooltip key={name}>
                 <TooltipTrigger asChild>
                   <button
                     onClick={() => {
-                      setSelectedSleeve(sleeve);
+                      if (!isEnabled) return;
+                      setSelectedSleeve(name);
                       // Reset skirt selection
                       setSelectedSkirt(null);
                       // Update model with neck + sleeve (no skirt yet)
-                      updateModel(selectedNeck, sleeve, null);
+                      updateModel(selectedNeck, name, null);
                     }}
                     className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
-                      selectedSleeve === sleeve
+                      selectedSleeve === name
                         ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                        : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                        : isEnabled
+                          ? 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                          : 'bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
                     }`}
                   >
-                    {sleeve}
+                    {display}
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-xs">
-                  <p className="font-medium">{sleeve}</p>
+                  <p className="font-medium">{display}</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Click to select this sleeve design for your garment
+                    {isEnabled ? 'Click to select this sleeve design for your garment' : 'Disabled design (admin turned off)'}
                   </p>
                 </TooltipContent>
               </Tooltip>
@@ -511,33 +516,36 @@ export function ModernConfiguratorControls({
                 Please select neck and sleeve designs first
               </p>
             </div>
-          ) : availableSkirts.length === 0 ? (
+          ) : allSkirts.length === 0 ? (
             <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
               <p className="mb-2 text-sm md:text-base">Loading available skirts...</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2 md:gap-3">
-              {availableSkirts.map((skirt) => (
-                <Tooltip key={skirt}>
+              {allSkirts.map(({ name, isEnabled, display }) => (
+                <Tooltip key={name}>
                   <TooltipTrigger asChild>
                     <button
                       onClick={() => {
-                        setSelectedSkirt(skirt);
-                        updateModel(selectedNeck, selectedSleeve, skirt);
+                        if (!isEnabled) return;
+                        setSelectedSkirt(name);
+                        updateModel(selectedNeck, selectedSleeve, name);
                       }}
                       className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
-                        selectedSkirt === skirt
+                        selectedSkirt === name
                           ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                          : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                          : isEnabled
+                            ? 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                            : 'bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
                       }`}
                     >
-                      {skirt}
+                      {display}
                     </button>
                   </TooltipTrigger>
                   <TooltipContent side="top" className="max-w-xs">
-                    <p className="font-medium">{skirt}</p>
+                    <p className="font-medium">{display}</p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Click to select this skirt design for your garment
+                      {isEnabled ? 'Click to select this skirt design for your garment' : 'Disabled design (admin turned off)'}
                     </p>
                   </TooltipContent>
                 </Tooltip>

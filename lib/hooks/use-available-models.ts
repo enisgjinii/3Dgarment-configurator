@@ -1,101 +1,121 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 
-interface ModelCombination {
+interface ModelCombinationRow {
   neck: string;
   sleeve: string;
   skirt: string;
+  isEnabled: boolean;
+}
+
+interface PartOption {
+  name: string;
+  isEnabled: boolean; // at least one enabled full model uses this part
+  totalVariants: number; // total number of model_settings rows using this part
+  enabledVariants: number; // number of enabled model_settings rows using this part
 }
 
 export function useAvailableModels() {
-  const [availableModels, setAvailableModels] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [rows, setRows] = useState<ModelCombinationRow[]>([]);
 
   useEffect(() => {
     let cancelled = false;
-
-    async function loadModels() {
+    async function load() {
       try {
-        const [availRes, activeRes] = await Promise.all([
-          fetch('/available-models.json'),
-          fetch('/api/models/active'),
-        ]);
-
-        const availModels: string[] = await availRes.json();
-        const activeJson = await activeRes.json();
-        const activeModels: string[] = Array.isArray(activeJson?.models) ? activeJson.models : [];
-
-        // Build a set of active model base names (without extension) for quick lookup
-        const activeSet = new Set(activeModels.map((m) => m.replace(/\.gltf|\.glb$/i, '')));
-
-        // Filter available models to only those that are present in activeSet
-        const filtered = availModels.filter((m) => activeSet.has(m));
-
-        if (!cancelled) {
-          setAvailableModels(new Set(filtered));
-        }
-      } catch (err) {
-        console.error('Failed to load available or active models:', err);
+        const res = await fetch('/api/models');
+        const json = await res.json();
+        // json.settings contains model_settings rows
+        const settings: any[] = Array.isArray(json.settings) ? json.settings : [];
+        const parsedRows: ModelCombinationRow[] = [];
+        settings.filter((s) => !s.is_trashed).forEach((s) => {
+          const modelId: string = s.model_id || '';
+          // Accept ids with or without extension (.gltf/.glb optional)
+          let match = modelId.match(/neck-([^_]+)_sleeve-([^_]+)_skirt-([^\.]+)(?:\.(?:gltf|glb))?$/i);
+          if (!match) {
+            // Fallback: attempt to split manually if pattern slightly different
+            const withoutExt = modelId.replace(/\.(gltf|glb)$/i, '');
+            if (withoutExt.includes('neck-') && withoutExt.includes('_sleeve-') && withoutExt.includes('_skirt-')) {
+              const parts = withoutExt.split('_');
+              const neckPart = parts.find(p => p.startsWith('neck-'))?.replace('neck-', '') || '';
+              const sleevePart = parts.find(p => p.startsWith('sleeve-'))?.replace('sleeve-', '') || '';
+              const skirtPart = parts.find(p => p.startsWith('skirt-'))?.replace('skirt-', '') || '';
+              match = [modelId, neckPart, sleevePart, skirtPart];
+            }
+          }
+          if (match) {
+            parsedRows.push({
+              neck: match[1],
+              sleeve: match[2],
+              skirt: match[3],
+              isEnabled: !!s.is_enabled,
+            });
+          }
+        });
+        if (!cancelled) setRows(parsedRows);
+      } catch (e) {
+        console.error('Failed to load models from Supabase', e);
       } finally {
         if (!cancelled) setLoading(false);
       }
     }
-
-    loadModels();
-
+    load();
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const parseModelName = (modelName: string): ModelCombination | null => {
-    const match = modelName.match(/neck-(.+)_sleeve-(.+)_skirt-(.+)/);
-    if (!match) return null;
-    return {
-      neck: match[1],
-      sleeve: match[2],
-      skirt: match[3],
-    };
+  // Build part option stats
+  const buildPartOptions = (
+    items: ModelCombinationRow[],
+    key: keyof Pick<ModelCombinationRow, 'neck' | 'sleeve' | 'skirt'>,
+    filter?: (r: ModelCombinationRow) => boolean,
+  ): PartOption[] => {
+    const map: Record<string, PartOption> = {};
+    items.filter((r) => (filter ? filter(r) : true)).forEach((r) => {
+      const name = r[key];
+      if (!map[name]) {
+        map[name] = { name, isEnabled: false, totalVariants: 0, enabledVariants: 0 };
+      }
+      map[name].totalVariants += 1;
+      if (r.isEnabled) {
+        map[name].enabledVariants += 1;
+        map[name].isEnabled = true;
+      }
+    });
+    return Object.values(map).sort((a, b) => a.name.localeCompare(b.name));
   };
+
+  const getAllNecks = (): PartOption[] => buildPartOptions(rows, 'neck');
+  const getAllSleeves = (selectedNeck: string | null): PartOption[] =>
+    buildPartOptions(rows, 'sleeve', (r) => !selectedNeck || r.neck === selectedNeck);
+  const getAllSkirts = (selectedNeck: string | null, selectedSleeve: string | null): PartOption[] =>
+    buildPartOptions(
+      rows,
+      'skirt',
+      (r) =>
+        (!selectedNeck || r.neck === selectedNeck) &&
+        (!selectedSleeve || r.sleeve === selectedSleeve),
+    );
+
+  // Backward-compatible helpers (enabled-only strings)
+  const getAvailableNecks = (): string[] => getAllNecks().filter((o) => o.isEnabled).map((o) => o.name);
+  const getAvailableSleeves = (selectedNeck: string): string[] =>
+    getAllSleeves(selectedNeck).filter((o) => o.isEnabled).map((o) => o.name);
+  const getAvailableSkirts = (selectedNeck: string, selectedSleeve: string): string[] =>
+    getAllSkirts(selectedNeck, selectedSleeve).filter((o) => o.isEnabled).map((o) => o.name);
 
   const modelExists = (neck: string, sleeve: string, skirt: string): boolean => {
-    const modelName = `neck-${neck}_sleeve-${sleeve}_skirt-${skirt}`;
-    return availableModels.has(modelName);
-  };
-
-  const getAvailableNecks = (): string[] => {
-    const necks = new Set<string>();
-    availableModels.forEach((model) => {
-      const parsed = parseModelName(model);
-      if (parsed) necks.add(parsed.neck);
-    });
-    return Array.from(necks).sort();
-  };
-
-  const getAvailableSleeves = (selectedNeck: string): string[] => {
-    const sleeves = new Set<string>();
-    availableModels.forEach((model) => {
-      const parsed = parseModelName(model);
-      if (parsed && parsed.neck === selectedNeck) {
-        sleeves.add(parsed.sleeve);
-      }
-    });
-    return Array.from(sleeves).sort();
-  };
-
-  const getAvailableSkirts = (selectedNeck: string, selectedSleeve: string): string[] => {
-    const skirts = new Set<string>();
-    availableModels.forEach((model) => {
-      const parsed = parseModelName(model);
-      if (parsed && parsed.neck === selectedNeck && parsed.sleeve === selectedSleeve) {
-        skirts.add(parsed.skirt);
-      }
-    });
-    return Array.from(skirts).sort();
+    return rows.some((r) => r.neck === neck && r.sleeve === sleeve && r.skirt === skirt && r.isEnabled);
   };
 
   return {
     loading,
     modelExists,
+    // new rich accessors
+    getAllNecks,
+    getAllSleeves,
+    getAllSkirts,
+    // legacy enabled-only helpers
     getAvailableNecks,
     getAvailableSleeves,
     getAvailableSkirts,
