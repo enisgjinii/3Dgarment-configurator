@@ -34,7 +34,9 @@ export function SizeChart({ trigger }: SizeChartProps) {
             </TooltipTrigger>
             <TooltipContent side="top" className="max-w-xs">
               <p className="font-medium">Size Chart</p>
-              <p className="text-xs text-muted-foreground mt-1">View detailed size measurements to find your perfect fit</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                View detailed size measurements to find your perfect fit
+              </p>
             </TooltipContent>
           </Tooltip>
         )}

@@ -19,7 +19,7 @@ export async function GET() {
   // Query Supabase for model settings and active patterns
   let settings = [] as any[];
   let patterns = [] as any[];
-   let colors = [] as any[];
+  let colors = [] as any[];
 
   try {
     const { data: sData, error: sError } = await supabaseServer
@@ -27,7 +27,6 @@ export async function GET() {
       .select('model_id,model_name,category,is_enabled,is_trashed')
       .eq('is_trashed', false);
     if (sError) {
-       
       console.warn('Supabase model_settings error', sError.message || sError);
     } else if (sData) {
       settings = sData as any[];
@@ -38,30 +37,27 @@ export async function GET() {
       .select('id,name,category,texture_url,thumbnail_url,is_active')
       .eq('is_active', true);
     if (pError) {
-       
       console.warn('Supabase design_patterns error', pError.message || pError);
     } else if (pData) {
       patterns = pData as any[];
     }
 
-     const { data: cData, error: cError } = await supabaseServer
-       .from('design_colors')
-       .select('id,name,hex,category,is_active')
-       .eq('is_active', true);
-     if (cError) {
-        
-       console.warn('Supabase design_colors error', cError.message || cError);
-     } else if (cData) {
-       colors = cData as any[];
-     }
+    const { data: cData, error: cError } = await supabaseServer
+      .from('design_colors')
+      .select('id,name,hex,category,is_active')
+      .eq('is_active', true);
+    if (cError) {
+      console.warn('Supabase design_colors error', cError.message || cError);
+    } else if (cData) {
+      colors = cData as any[];
+    }
   } catch (err) {
-     
     console.warn('Supabase request failed', err);
   }
 
   // Build lookup for quick mapping by filename/model_id
   const settingsLookup: Record<string, any> = {};
-    settings.forEach((s) => {
+  settings.forEach((s) => {
     // The schema uses model_id (text). We assume `model_id` maps to filename
     settingsLookup[s.model_id] = s;
   });
@@ -80,7 +76,7 @@ export async function GET() {
     metadata: local.metadata || {},
     models: mergedModels,
     patterns,
-     colors,
+    colors,
     settings,
   };
 

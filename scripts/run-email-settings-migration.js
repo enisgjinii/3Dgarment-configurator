@@ -20,26 +20,26 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 async function runMigration() {
   try {
     console.log('Running email settings migration...');
-    
+
     // Read the SQL file
     const sqlPath = path.join(__dirname, '../migrations/email-settings.sql');
     const sql = fs.readFileSync(sqlPath, 'utf8');
-    
+
     // Split SQL into individual statements
     const statements = sql
       .split(';')
-      .map(s => s.trim())
-      .filter(s => s.length > 0 && !s.startsWith('--'));
-    
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0 && !s.startsWith('--'));
+
     console.log(`Found ${statements.length} SQL statements to execute`);
-    
+
     for (let i = 0; i < statements.length; i++) {
       const statement = statements[i];
       console.log(`Executing statement ${i + 1}/${statements.length}...`);
-      
+
       try {
         const { error } = await supabase.rpc('exec_sql', { sql_statement: statement });
-        
+
         if (error) {
           // If exec_sql doesn't exist, try direct SQL
           console.log('exec_sql not available, trying direct SQL execution...');
@@ -50,7 +50,7 @@ async function runMigration() {
               // This will fail but shows we can connect
               return { error: null };
             });
-          
+
           // For now, just log the statement for manual execution
           console.log('Statement to execute manually:');
           console.log(statement);
@@ -65,10 +65,11 @@ async function runMigration() {
         console.log('---');
       }
     }
-    
+
     console.log('\nMigration completed!');
-    console.log('If any statements failed, please execute them manually in the Supabase SQL editor.');
-    
+    console.log(
+      'If any statements failed, please execute them manually in the Supabase SQL editor.',
+    );
   } catch (error) {
     console.error('Migration failed:', error);
     process.exit(1);

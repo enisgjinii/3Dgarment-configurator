@@ -59,6 +59,7 @@ This repository was experiencing deployment issues due to large 3D model files e
 3. Implementing model compression to reduce file sizes
 
 To compress models locally, run:
+
 ```bash
 npm run compress-models
 ```

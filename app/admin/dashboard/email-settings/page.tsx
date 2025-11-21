@@ -10,8 +10,25 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Mail, Settings, TestTube, Save, Eye, EyeOff, CheckCircle, AlertCircle, Info, Edit } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Mail,
+  Settings,
+  TestTube,
+  Save,
+  Eye,
+  EyeOff,
+  CheckCircle,
+  AlertCircle,
+  Info,
+  Edit,
+} from 'lucide-react';
 
 interface EmailSettings {
   smtp_host: string;
@@ -29,9 +46,9 @@ export default function EmailSettingsPage() {
     smtp_user: '',
     smtp_pass: '',
     smtp_from: '',
-    app_url: 'http://localhost:3000'
+    app_url: 'http://localhost:3000',
   });
-  
+
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
@@ -46,7 +63,7 @@ export default function EmailSettingsPage() {
       smtp_user: process.env.NEXT_PUBLIC_SMTP_USER || '',
       smtp_pass: process.env.NEXT_PUBLIC_SMTP_PASS || '',
       smtp_from: process.env.NEXT_PUBLIC_SMTP_FROM || '',
-      app_url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+      app_url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
     };
     setSettings(currentSettings);
   }, []);
@@ -59,7 +76,7 @@ export default function EmailSettingsPage() {
       const response = await fetch('/api/admin/email-settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(settings)
+        body: JSON.stringify(settings),
       });
 
       if (response.ok) {
@@ -83,7 +100,7 @@ export default function EmailSettingsPage() {
       const response = await fetch('/api/admin/email-settings/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(settings)
+        body: JSON.stringify(settings),
       });
 
       const result = await response.json();
@@ -109,7 +126,10 @@ export default function EmailSettingsPage() {
 
     if (presets[provider as keyof typeof presets]) {
       setSettings(presets[provider as keyof typeof presets]);
-      setSaveStatus({ success: true, message: `${provider.charAt(0).toUpperCase() + provider.slice(1)} preset loaded` });
+      setSaveStatus({
+        success: true,
+        message: `${provider.charAt(0).toUpperCase() + provider.slice(1)} preset loaded`,
+      });
     }
   };
 
@@ -152,9 +172,7 @@ export default function EmailSettingsPage() {
                 <Info className="w-5 h-5" />
                 Current Configuration
               </CardTitle>
-              <CardDescription>
-                Read-only view of your current email settings
-              </CardDescription>
+              <CardDescription>Read-only view of your current email settings</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -201,9 +219,7 @@ export default function EmailSettingsPage() {
                 <Edit className="w-5 h-5" />
                 Update Configuration
               </CardTitle>
-              <CardDescription>
-                Modify your SMTP email server settings
-              </CardDescription>
+              <CardDescription>Modify your SMTP email server settings</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -222,7 +238,10 @@ export default function EmailSettingsPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="smtp_port">SMTP Port</Label>
-                  <Select value={settings.smtp_port} onValueChange={(value) => setSettings({ ...settings, smtp_port: value })}>
+                  <Select
+                    value={settings.smtp_port}
+                    onValueChange={(value) => setSettings({ ...settings, smtp_port: value })}
+                  >
                     <SelectTrigger className="font-mono">
                       <SelectValue placeholder="Select port" />
                     </SelectTrigger>
@@ -320,79 +339,81 @@ export default function EmailSettingsPage() {
           </div>
         </TabsContent>
 
-    <TabsContent value="test" className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Test Email Configuration</CardTitle>
-          <CardDescription>
-            Send a test email to verify your SMTP settings are working
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="test_email">Test Email Address</Label>
-            <Input
-              id="test_email"
-              type="email"
-              placeholder="test@example.com"
-              // Add state for test email if needed
-            />
-          </div>
+        <TabsContent value="test" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Test Email Configuration</CardTitle>
+              <CardDescription>
+                Send a test email to verify your SMTP settings are working
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="test_email">Test Email Address</Label>
+                <Input
+                  id="test_email"
+                  type="email"
+                  placeholder="test@example.com"
+                  // Add state for test email if needed
+                />
+              </div>
 
-          <Button onClick={handleTestEmail} disabled={isTesting}>
-            <TestTube className="w-4 h-4 mr-2" />
-            {isTesting ? 'Sending...' : 'Send Test Email'}
-          </Button>
+              <Button onClick={handleTestEmail} disabled={isTesting}>
+                <TestTube className="w-4 h-4 mr-2" />
+                {isTesting ? 'Sending...' : 'Send Test Email'}
+              </Button>
 
-          {testResult && (
-            <Alert className={testResult.success ? 'border-green-500' : 'border-red-500'}>
-              {testResult.success ? (
-                <CheckCircle className="h-4 w-4 text-green-500" />
-              ) : (
-                <AlertCircle className="h-4 w-4 text-red-500" />
+              {testResult && (
+                <Alert className={testResult.success ? 'border-green-500' : 'border-red-500'}>
+                  {testResult.success ? (
+                    <CheckCircle className="h-4 w-4 text-green-500" />
+                  ) : (
+                    <AlertCircle className="h-4 w-4 text-red-500" />
+                  )}
+                  <AlertDescription>{testResult.message}</AlertDescription>
+                </Alert>
               )}
-              <AlertDescription>{testResult.message}</AlertDescription>
-            </Alert>
-          )}
-        </CardContent>
-      </Card>
-    </TabsContent>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-    <TabsContent value="presets" className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Gmail Configuration</CardTitle>
-          <CardDescription>
-            Quick configuration for Gmail SMTP service
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 gap-4">
-            <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => loadPreset('gmail')}>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg">Gmail</CardTitle>
-                <CardDescription>Google's Gmail service</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">
-                  Requires 2FA and App Password
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+        <TabsContent value="presets" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Gmail Configuration</CardTitle>
+              <CardDescription>Quick configuration for Gmail SMTP service</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 gap-4">
+                <Card
+                  className="cursor-pointer hover:shadow-md transition-shadow"
+                  onClick={() => loadPreset('gmail')}
+                >
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-lg">Gmail</CardTitle>
+                    <CardDescription>Google's Gmail service</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground">Requires 2FA and App Password</p>
+                  </CardContent>
+                </Card>
+              </div>
 
-          <Separator />
+              <Separator />
 
-          <div className="space-y-2">
-            <h4 className="font-medium">Setup Instructions</h4>
-            <div className="text-sm text-muted-foreground space-y-2">
-              <p><strong>Gmail:</strong> Enable 2FA → Generate App Password → Use as SMTP password</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </TabsContent>
-  </Tabs>
-</div>
-);
+              <div className="space-y-2">
+                <h4 className="font-medium">Setup Instructions</h4>
+                <div className="text-sm text-muted-foreground space-y-2">
+                  <p>
+                    <strong>Gmail:</strong> Enable 2FA → Generate App Password → Use as SMTP
+                    password
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
 }

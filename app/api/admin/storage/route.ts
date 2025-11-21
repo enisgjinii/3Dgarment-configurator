@@ -6,7 +6,7 @@ export async function POST() {
     // Create admin client directly
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
+      process.env.SUPABASE_SERVICE_ROLE_KEY!,
     );
 
     // Create bucket with minimal config
@@ -19,10 +19,12 @@ export async function POST() {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ 
-      success: true, 
-      message: error?.message.includes('already exists') ? 'Bucket already exists' : 'Bucket created',
-      data: data 
+    return NextResponse.json({
+      success: true,
+      message: error?.message.includes('already exists')
+        ? 'Bucket already exists'
+        : 'Bucket created',
+      data: data,
     });
   } catch (err: any) {
     console.error('Storage route error:', err);

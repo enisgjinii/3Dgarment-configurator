@@ -3,7 +3,17 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Shirt, Palette, Settings, BookOpen, Users, Package, Droplet, Mail } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Shirt,
+  Palette,
+  Settings,
+  BookOpen,
+  Users,
+  Package,
+  Droplet,
+  Mail,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
@@ -39,6 +49,18 @@ const navigation = [
     href: '/admin/dashboard/colors',
     icon: Droplet,
     description: 'Manage color palettes',
+  },
+  {
+    title: 'Pockets',
+    href: '/admin/dashboard/pockets',
+    icon: Package,
+    description: 'Manage pocket options and pricing',
+  },
+  {
+    title: 'Sizes',
+    href: '/admin/dashboard/sizes',
+    icon: Settings,
+    description: 'Manage size options and pricing',
   },
   {
     title: 'Configurations',
@@ -161,7 +183,10 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
               return (
                 <Tooltip key={item.href} delayDuration={collapsed ? 0 : 500}>
                   <TooltipTrigger asChild>{linkContent}</TooltipTrigger>
-                  <TooltipContent side={collapsed ? "right" : "top"} align={collapsed ? "center" : "start"}>
+                  <TooltipContent
+                    side={collapsed ? 'right' : 'top'}
+                    align={collapsed ? 'center' : 'start'}
+                  >
                     <div className="text-center">
                       <p className="font-medium">{item.title}</p>
                       <p className="text-xs text-muted-foreground">{item.description}</p>
@@ -172,10 +197,7 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
             })}
           </nav>
 
-          {!collapsed && (
-            <>
-            </>
-          )}
+          {!collapsed && <></>}
         </ScrollArea>
 
         {/* Footer Info */}

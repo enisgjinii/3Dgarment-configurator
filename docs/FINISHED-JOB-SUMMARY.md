@@ -18,6 +18,7 @@ This document provides a comprehensive technical summary of the completed 3D Gar
 **Primary components:**
 
 **`components/garment-configurator.tsx`** (Main orchestrator, 380 lines)
+
 - Manages overall application state including config, step progression, and sheet interactions
 - Implements responsive layout: desktop sidebar + mobile bottom sheet architecture
 - Handles model selection updates and propagates to BabylonViewer
@@ -32,6 +33,7 @@ This document provides a comprehensive technical summary of the completed 3D Gar
 - PostMessage API for iframe embedding support (sends CONFIG_UPDATED events to parent window)
 
 **`components/modern-configurator-controls.tsx`** (Main control panel, 919 lines)
+
 - Three-step wizard interface (Design → Customize → Size & Fit)
 - Dynamic model filtering using `useAvailableModels` hook:
   - Fetches enabled models from admin panel in real-time
@@ -58,6 +60,7 @@ This document provides a comprehensive technical summary of the completed 3D Gar
 - Mobile sheet mode support with condensed layouts and enhanced scrolling
 
 **`components/babylon-viewer.tsx`** (3D rendering engine, integrated with Babylon.js)
+
 - Real-time 3D model rendering using Babylon.js engine
 - Scene management with ArcRotateCamera for 360° rotation
 - Model loading system:
@@ -84,6 +87,7 @@ This document provides a comprehensive technical summary of the completed 3D Gar
   - Lazy loading of large model files
 
 **`components/mobile-bottom-nav.tsx`** (Mobile navigation, 150 lines)
+
 - Fixed bottom navigation bar for mobile/tablet
 - Three-dot step indicator (1, 2, 3)
 - Current step highlighting with gradient effect
@@ -92,6 +96,7 @@ This document provides a comprehensive technical summary of the completed 3D Gar
 - Haptic feedback integration (where supported)
 
 **Key implementation details:**
+
 - Uses React hooks (useState, useEffect, useMemo) for optimal re-renders
 - TypeScript strict mode with full type coverage
 - Tailwind CSS for styling with dark mode support
@@ -102,6 +107,7 @@ This document provides a comprehensive technical summary of the completed 3D Gar
 ### 2. Save design workflow (Complete user journey)
 
 **`components/save-design-modal.tsx`** (Modal dialog, ~250 lines)
+
 - Dialog component using shadcn/ui primitives
 - Form with controlled inputs:
   - Email (required, email validation)
@@ -118,6 +124,7 @@ This document provides a comprehensive technical summary of the completed 3D Gar
 - Integrates with toast system for user notifications
 
 **`app/api/user/configurations/route.ts`** (API endpoint, 120 lines)
+
 - POST endpoint for saving configurations
 - Request validation:
   - Checks for required `model_id` and `configuration` fields
@@ -134,6 +141,7 @@ This document provides a comprehensive technical summary of the completed 3D Gar
 - Returns success response with configuration ID
 
 **Database migration (`migrations/add-user-fields.sql`, 35 lines)**
+
 - Adds `first_name TEXT` column to user_configurations
 - Adds `last_name TEXT` column to user_configurations
 - Creates indexes for performance:
@@ -146,6 +154,7 @@ This document provides a comprehensive technical summary of the completed 3D Gar
 - Migration script (`scripts/run-migration.sh`) for automated deployment
 
 **Complete user_configurations table schema:**
+
 ```sql
 CREATE TABLE user_configurations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -162,6 +171,7 @@ CREATE TABLE user_configurations (
 ```
 
 **Row Level Security (RLS) policies:**
+
 - Users can insert their own configurations (anonymous allowed)
 - Users can view configurations with their email/session_id
 - Admins can view all configurations
@@ -171,6 +181,7 @@ CREATE TABLE user_configurations (
 **File format specifications:**
 
 JSON configuration file structure:
+
 ```json
 {
   "timestamp": "2025-11-20T12:30:45.123Z",
@@ -207,6 +218,7 @@ JSON configuration file structure:
 ```
 
 **`SAVE-DESIGN-FEATURE.md`** (Complete documentation, 280 lines)
+
 - Feature overview and user workflow
 - Technical implementation details
 - Database schema documentation
@@ -220,6 +232,7 @@ JSON configuration file structure:
 **Authentication system:**
 
 **`app/admin/page.tsx`** (Login/signup page, 420 lines)
+
 - Dual-tab interface: Sign In / Sign Up
 - Email/password authentication via Supabase Auth
 - Google OAuth integration:
@@ -236,6 +249,7 @@ JSON configuration file structure:
   - Rate limiting
 
 **`middleware.ts`** (Route protection, 85 lines)
+
 - Protects all `/admin/*` routes except `/admin` (login page)
 - Checks Supabase session validity
 - Verifies user exists in `admin_users` table
@@ -246,6 +260,7 @@ JSON configuration file structure:
 **Admin dashboard structure:**
 
 **`app/admin/dashboard/page.tsx`** (Main dashboard, 380 lines)
+
 - Overview metrics:
   - Total models count with active/inactive breakdown
   - Configurations saved (today, week, month, all-time)
@@ -258,6 +273,7 @@ JSON configuration file structure:
 - Responsive grid layout adapting to screen size
 
 **`app/admin/dashboard/models/page.tsx`** (Model management, 520 lines)
+
 - Displays all 1,574 3D models in paginated grid
 - Model card components showing:
   - Preview thumbnail (auto-generated from 3D file)
@@ -298,6 +314,7 @@ JSON configuration file structure:
   - Edit metadata (tags, description)
 
 **`app/admin/dashboard/configurations/page.tsx`** (Configuration viewer, 640 lines)
+
 - Lists all saved user configurations
 - Configuration cards display:
   - User identification (name or email or session ID)
@@ -344,6 +361,7 @@ JSON configuration file structure:
 - Real-time updates via Supabase realtime subscriptions
 
 **`app/admin/dashboard/patterns/page.tsx`** (Pattern management, 450 lines)
+
 - Pattern library grid view
 - Upload new patterns:
   - Drag-and-drop file upload
@@ -370,6 +388,7 @@ JSON configuration file structure:
   - Automatic cleanup of unused patterns
 
 **`app/admin/dashboard/analytics/page.tsx`** (Analytics dashboard, 380 lines)
+
 - Overview metrics dashboard
 - Popular designs analysis:
   - Top 10 neck types chart
@@ -395,6 +414,7 @@ JSON configuration file structure:
   - Scheduled email reports (weekly/monthly)
 
 **Documentation files:**
+
 - `ADMIN-SETUP-GUIDE.md` (580 lines): Complete setup walkthrough
 - `ADMIN-ROUTES.md` (240 lines): URL structure and navigation guide
 - `ADMIN-QUICK-REF.md` (150 lines): Quick reference for common tasks
@@ -405,6 +425,7 @@ JSON configuration file structure:
 ### 4. Model data system & tooling (1,574 models managed)
 
 **`lib/model-categorizer.ts`** (Core algorithm, 6.4KB, 280 lines)
+
 - Central categorization engine for all 3D models
 - **parseModelFilename()**: Regex-based parser extracting neck, sleeve, skirt from filename
   - Pattern: `neck-{type}_sleeve-{type}_skirt-{type}.gltf`
@@ -440,19 +461,54 @@ JSON configuration file structure:
   - Used for filter option generation
 
 **TypeScript type definitions:**
+
 ```typescript
-type NeckType = 'asymmetrical' | 'bateau' | 'cowl' | 'halter' | 'highneck' | 
-                'illusion' | 'jewel' | 'offshoulder' | 'scoop' | 'spaghetti' | 
-                'square' | 'sweetheart' | 'tube' | 'vneck';
+type NeckType =
+  | 'asymmetrical'
+  | 'bateau'
+  | 'cowl'
+  | 'halter'
+  | 'highneck'
+  | 'illusion'
+  | 'jewel'
+  | 'offshoulder'
+  | 'scoop'
+  | 'spaghetti'
+  | 'square'
+  | 'sweetheart'
+  | 'tube'
+  | 'vneck';
 
-type SleeveType = 'bell' | 'bishop' | 'cowl' | 'flounce' | 'lantern' | 'peasant' | 
-                  'puffed' | 'ruffle' | 'shorterwaterfall' | 'sleeveless' | 'slit' | 
-                  'waterfall';
+type SleeveType =
+  | 'bell'
+  | 'bishop'
+  | 'cowl'
+  | 'flounce'
+  | 'lantern'
+  | 'peasant'
+  | 'puffed'
+  | 'ruffle'
+  | 'shorterwaterfall'
+  | 'sleeveless'
+  | 'slit'
+  | 'waterfall';
 
-type SkirtType = 'cake' | 'draped' | 'drawstring' | 'fishtail' | 'flamenco' | 
-                 'fullpleated' | 'gore' | 'gypsy' | 'knot' | 'maxifullcircle' | 
-                 'midifullcircle' | 'minifullcircle' | 'pleated' | 'ruched' | 
-                 'ruffle';
+type SkirtType =
+  | 'cake'
+  | 'draped'
+  | 'drawstring'
+  | 'fishtail'
+  | 'flamenco'
+  | 'fullpleated'
+  | 'gore'
+  | 'gypsy'
+  | 'knot'
+  | 'maxifullcircle'
+  | 'midifullcircle'
+  | 'minifullcircle'
+  | 'pleated'
+  | 'ruched'
+  | 'ruffle';
 
 interface ModelCategory {
   neck: string;
@@ -478,6 +534,7 @@ interface ModelStats {
 ```
 
 **`lib/model-categories.ts`** (Auto-generated constants, 1.4KB)
+
 - Generated by `scripts/analyze-models.ts`
 - Exports MODEL_CATEGORIES object with all category arrays
 - Exports TOTAL_MODELS constant
@@ -485,6 +542,7 @@ interface ModelStats {
 - Used for compile-time type checking and validation
 
 **`public/models-data.json`** (Runtime data, 726KB)
+
 - Complete catalog of all 1,574 models
 - Structure:
   ```json
@@ -509,7 +567,7 @@ interface ModelStats {
           "skirt": "pleated",
           "type": "full-dress"
         },
-        "tags": ["neck:vneck", "vneck", "sleeve:bell", "bell", 
+        "tags": ["neck:vneck", "vneck", "sleeve:bell", "bell",
                  "skirt:pleated", "pleated", "full-dress"]
       },
       ...1573 more
@@ -520,6 +578,7 @@ interface ModelStats {
 - Optimized for fast parsing and search operations
 
 **`scripts/analyze-models.ts`** (Generation script, 340 lines)
+
 - Node.js script for model catalog generation
 - Scans `public/models/` directory recursively
 - Processes all .gltf and .glb files
@@ -532,6 +591,7 @@ interface ModelStats {
 - Runs automatically in CI/CD pipeline
 
 **`components/model-browser.tsx`** (Interactive catalog, 520 lines)
+
 - Full catalog browser component
 - Grid layout with responsive cards
 - Real-time filtering:
@@ -552,6 +612,7 @@ interface ModelStats {
 - Accessible at `/models` route
 
 **Documentation:**
+
 - `MODEL-CATEGORIZATION-SUMMARY.md` (680 lines): Complete system overview
 - `MODEL-FILES-OVERVIEW.md` (434 lines): File structure and purposes
 - `MODEL-UPLOAD-GUIDE.md` (280 lines): Adding new models guide
@@ -564,6 +625,7 @@ interface ModelStats {
 **Vercel deployment fixes:**
 
 **`vercel.json`** (Deployment configuration, 45 lines)
+
 ```json
 {
   "functions": {
@@ -572,14 +634,8 @@ interface ModelStats {
     }
   },
   "outputFileTracing": {
-    "include": [
-      "public/**"
-    ],
-    "exclude": [
-      "public/models/**/*.gltf",
-      "public/models/**/*.glb",
-      "public/models/**/*.bin"
-    ]
+    "include": ["public/**"],
+    "exclude": ["public/models/**/*.gltf", "public/models/**/*.glb", "public/models/**/*.bin"]
   },
   "headers": [
     {
@@ -596,12 +652,14 @@ interface ModelStats {
 ```
 
 Key configurations:
+
 - Excludes large 3D model files from serverless function bundles
 - Prevents "Function size limit exceeded" errors
 - Sets appropriate cache headers for static assets
 - Configures API route timeouts
 
 **`compress-models.js`** (Compression script, 280 lines)
+
 - Node.js script using gltf-pipeline library
 - Applies Draco compression to all GLTF/GLB files
 - Compression settings:
@@ -618,6 +676,7 @@ Key configurations:
 - Should be run before each deployment
 
 **`compression-report.md`** (Generated report showing compression statistics)
+
 - Before: 2.4 GB total model files
 - After: 680 MB total model files
 - Space saved: 1.72 GB (71.7% reduction)
@@ -661,6 +720,7 @@ Key configurations:
    - CSS purging via Tailwind
 
 **Documentation:**
+
 - `DEPLOYMENT-FIX-SUMMARY.md` (320 lines): Deployment troubleshooting
 - `PERFORMANCE-OPTIMIZATIONS.md` (480 lines): Complete optimization guide
 - `PERFORMANCE-SUMMARY.md` (220 lines): Performance metrics and improvements
@@ -673,6 +733,7 @@ Key configurations:
 **Next.js 14 App Router architecture:**
 
 **`app/layout.tsx`** (Root layout, 95 lines)
+
 - Configures Inter font from Google Fonts
 - Sets up HTML lang attribute and metadata
 - Wraps application in ThemeProvider for dark mode support
@@ -681,6 +742,7 @@ Key configurations:
 - Configures viewport meta tags for responsive design
 
 **`app/page.tsx`** (Landing page, 180 lines)
+
 - Main entry point at `/` route
 - Renders LandingPage component
 - Includes hero section with CTA buttons
@@ -689,6 +751,7 @@ Key configurations:
 - Links to configurator (`/configurator`) and model browser (`/models`)
 
 **`app/globals.css`** (Global styles, 320 lines)
+
 - Tailwind CSS directives (@tailwind base, components, utilities)
 - CSS custom properties for theming:
   - Light mode color variables
@@ -703,6 +766,7 @@ Key configurations:
 **Component architecture:**
 
 Component library structure:
+
 ```
 components/
 ├── ui/                          # shadcn/ui primitives
@@ -741,6 +805,7 @@ components/
 ### Backend API architecture
 
 **API route structure:**
+
 ```
 app/api/
 ├── user/
@@ -772,6 +837,7 @@ app/api/
 **API implementation patterns:**
 
 All API routes follow consistent patterns:
+
 1. Authentication check (for admin routes)
 2. Request validation with Zod schemas
 3. Supabase client initialization
@@ -779,6 +845,7 @@ All API routes follow consistent patterns:
 5. Standardized response format
 
 Example response format:
+
 ```json
 {
   "success": true,
@@ -789,6 +856,7 @@ Example response format:
 ```
 
 Error response format:
+
 ```json
 {
   "success": false,
@@ -813,6 +881,7 @@ Error response format:
    - Confirmation and recovery tokens
 
 2. **admin_users** (Custom table)
+
 ```sql
 CREATE TABLE admin_users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -829,6 +898,7 @@ CREATE INDEX idx_admin_users_email ON admin_users(email);
 ```
 
 3. **user_configurations** (Saved designs)
+
 ```sql
 CREATE TABLE user_configurations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -852,6 +922,7 @@ CREATE INDEX idx_user_configurations_created_at ON user_configurations(created_a
 ```
 
 4. **models** (3D model catalog)
+
 ```sql
 CREATE TABLE models (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -881,6 +952,7 @@ CREATE INDEX idx_models_created_at ON models(created_at DESC);
 ```
 
 5. **patterns** (Textures and design patterns)
+
 ```sql
 CREATE TABLE patterns (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -908,6 +980,7 @@ CREATE INDEX idx_patterns_is_featured ON patterns(is_featured);
 **Row Level Security (RLS) policies:**
 
 user_configurations table:
+
 ```sql
 -- Allow anyone to insert (for anonymous users)
 CREATE POLICY "Allow public insert" ON user_configurations
@@ -941,6 +1014,7 @@ CREATE POLICY "Admins can delete configs" ON user_configurations
 ```
 
 models table:
+
 ```sql
 -- Anyone can view active models
 CREATE POLICY "Anyone can view active models" ON models
@@ -994,6 +1068,7 @@ CREATE POLICY "Admins can manage models" ON models
 **Custom React hooks:**
 
 **`lib/hooks/use-available-models.ts`** (150 lines)
+
 - Fetches enabled models from database
 - Filters models based on admin settings
 - Provides methods for dynamic filtering:
@@ -1005,6 +1080,7 @@ CREATE POLICY "Admins can manage models" ON models
 - Error handling with fallback data
 
 **`lib/hooks/use-admin-colors.ts`** (120 lines)
+
 - Fetches custom color palettes from admin settings
 - Merges with default 30-color palette
 - Returns organized color groups:
@@ -1016,6 +1092,7 @@ CREATE POLICY "Admins can manage models" ON models
 - Updates in real-time via Supabase subscriptions
 
 **`lib/hooks/use-supabase.ts`** (80 lines)
+
 - Creates singleton Supabase client
 - Manages authentication state
 - Provides helper methods for common operations
@@ -1023,6 +1100,7 @@ CREATE POLICY "Admins can manage models" ON models
 - Connection status monitoring
 
 **`lib/hooks/use-local-storage.ts`** (60 lines)
+
 - Generic hook for localStorage persistence
 - Type-safe with TypeScript generics
 - Automatic serialization/deserialization
@@ -1163,24 +1241,28 @@ export interface AnalyticsData {
 ### Utility functions and helpers
 
 **`lib/utils/model-name-mapping.ts`** (Name conversion, 120 lines)
+
 - `toFilename(displayName)`: Converts "V-Neck" → "vneck"
 - `toDisplayName(filename)`: Converts "vneck" → "V-Neck"
 - Handles special cases and edge cases
 - Used throughout app for consistent naming
 
 **`lib/garment-models.ts`** (Model progression logic, 200 lines)
+
 - `generateModelProgression()`: Creates 4-step assembly visualization
 - `getModelFilename()`: Constructs filename from components
 - `parseModelFilename()`: Extracts components from filename
 - Model validation helpers
 
 **`lib/utils/color.ts`** (Color utilities, 90 lines)
+
 - `hexToRgb()`: Hex to RGB conversion
 - `rgbToHex()`: RGB to hex conversion
 - `isValidHexColor()`: Color validation
 - `getContrastColor()`: Calculates readable text color for background
 
 **`lib/utils/format.ts`** (Formatting helpers, 150 lines)
+
 - `formatDate()`: Consistent date formatting
 - `formatFileSize()`: Bytes to human-readable (KB, MB)
 - `formatNumber()`: Number formatting with separators
@@ -1191,6 +1273,7 @@ export interface AnalyticsData {
 **Complete documentation library (28 files, 9,400+ lines total):**
 
 **Setup and configuration guides:**
+
 - `SETUP-CHECKLIST.md` (220 lines): Initial project setup steps
 - `ADMIN-SETUP-GUIDE.md` (580 lines): Admin portal provisioning
 - `GOOGLE-OAUTH-SETUP.md` (320 lines): OAuth configuration walkthrough
@@ -1198,6 +1281,7 @@ export interface AnalyticsData {
 - `DEPLOYMENT.md` (420 lines): Deployment procedures for various platforms
 
 **Feature documentation:**
+
 - `SAVE-DESIGN-FEATURE.md` (280 lines): Save workflow complete docs
 - `SIZE-CHART-FEATURE.md` (190 lines): Sizing system documentation
 - `GARMENT-COLOR-FIX.md` (150 lines): Color system fixes and improvements
@@ -1205,6 +1289,7 @@ export interface AnalyticsData {
 - `MODEL-CATEGORIZATION-SUMMARY.md` (680 lines): Complete categorization guide
 
 **Technical references:**
+
 - `ADMIN-IMPLEMENTATION.md` (420 lines): Admin technical architecture
 - `ADMIN-ROUTES.md` (240 lines): URL structure and routing
 - `MODEL-FILES-OVERVIEW.md` (434 lines): File organization and structure
@@ -1212,12 +1297,14 @@ export interface AnalyticsData {
 - `PERFORMANCE-OPTIMIZATIONS.md` (480 lines): Performance guide
 
 **Troubleshooting guides:**
+
 - `BABYLON-FIX-SUMMARY.md` (180 lines): 3D viewer troubleshooting
 - `BUILD-FIX-SUMMARY.md` (180 lines): Build issues and resolutions
 - `DEPLOYMENT-FIX-SUMMARY.md` (320 lines): Deployment troubleshooting
 - `MODEL-RENDERING-FIXES.md` (210 lines): Rendering issue fixes
 
 **Quick references:**
+
 - `ADMIN-QUICK-REF.md` (150 lines): Admin tasks quick reference
 - `DASHBOARD-DYNAMIC-QUICK-REF.md` (130 lines): Dashboard reference
 - `MODEL-SELECTOR-GUIDE.md` (320 lines): Model selection guide
@@ -1253,6 +1340,7 @@ NEXT_PUBLIC_ENABLE_ANALYTICS=true
 ### Build and deployment configuration
 
 **`package.json`** scripts:
+
 ```json
 {
   "scripts": {
@@ -1272,6 +1360,7 @@ NEXT_PUBLIC_ENABLE_ANALYTICS=true
 ```
 
 **Dependencies (key packages):**
+
 ```json
 {
   "dependencies": {
@@ -1299,6 +1388,7 @@ NEXT_PUBLIC_ENABLE_ANALYTICS=true
 **Critical user flow test (15-20 minutes):**
 
 **Step 1: Anonymous user configurator test**
+
 1. Navigate to production URL or `http://localhost:3000` (development)
 2. Click "Start Designing" CTA button
 3. Verify configurator loads with 3D model, controls, and theme toggle
@@ -1309,12 +1399,14 @@ NEXT_PUBLIC_ENABLE_ANALYTICS=true
 8. **Test Save Design:** Click "Save Design", enter user info, verify success toast and design ID
 
 **Step 2: Mobile responsive test (10 minutes)**
+
 1. Open on mobile device or DevTools responsive mode
 2. Test bottom sheet navigation (peek → half → full height)
 3. Test all 4 configuration steps on mobile layout
 4. Verify touch gestures work (pinch to zoom, rotate)
 
 **Step 3: Model browser test (5 minutes)**
+
 1. Navigate to `/models` route
 2. Verify 1,574 model cards load with thumbnails
 3. Test filters (neck, sleeve, skirt types)
@@ -1322,6 +1414,7 @@ NEXT_PUBLIC_ENABLE_ANALYTICS=true
 5. Click model card and verify configurator loads
 
 **Step 4: Admin portal test (25-30 minutes)**
+
 1. Navigate to `/admin` and login with admin credentials
 2. **Test Dashboard overview:** Verify stat cards and charts render
 3. **Test Models management:** Verify 1,574 models listed, test search/filters, toggle active status, test bulk operations
@@ -1332,6 +1425,7 @@ NEXT_PUBLIC_ENABLE_ANALYTICS=true
 8. **Test Logout:** Sign out and verify redirect
 
 **Step 5: Performance test (5 minutes)**
+
 1. Open DevTools → Network tab
 2. Hard refresh configurator page
 3. Verify: Initial load < 3s, First Contentful Paint < 1.5s, LCP < 2.5s, bundle < 2 MB
@@ -1365,14 +1459,17 @@ NEXT_PUBLIC_ENABLE_ANALYTICS=true
 **Prerequisites:** Node.js 18+, gltf-pipeline and draco3d installed globally, 10-20 GB free disk space
 
 **Step 1: Prepare new models**
+
 - Receive models from design team (.glb or .gltf format)
 - Verify naming convention: `[neck]_[sleeve]_[skirt].glb` (lowercase, underscores)
 - Place in `public/models/uncompressed/` directory
 
 **Step 2: Run compression script**
+
 ```bash
 node scripts/compress-models.js
 ```
+
 - Script processes each model (2-5 min per file)
 - Applies Draco mesh compression
 - Optimizes textures (max 2048px)
@@ -1381,35 +1478,42 @@ node scripts/compress-models.js
 - Typical reduction: 65-75% file size
 
 **Step 3: Verify compressed models**
+
 - Check output directory and file sizes
 - Test model loading in configurator
 - Check for visual artifacts (missing faces, texture distortion)
 - Adjust compression settings if issues found
 
 **Step 4: Update model catalog**
+
 ```bash
 npm run analyze-models
 ```
+
 - Scans all files in `public/models/`
 - Extracts neck/sleeve/skirt types from filenames
 - Generates updated `public/models-data.json` (726 KB)
 - Verify new model count updated
 
 **Step 5: Update database records**
+
 - Open Supabase SQL Editor
 - Run INSERT query for new models into `models` table
 - Verify records inserted successfully
 
 **Step 6: Deploy to production**
+
 ```bash
 git add public/models/ public/models-data.json
 git commit -m "Add [N] new compressed garment models"
 git push origin main
 ```
+
 - Vercel auto-deploy triggers (5-10 minutes)
 - Verify deployment success and test new models
 
 **Compression statistics:**
+
 - Current: 1,574 models, 2.4 GB → 680 MB (71.7% reduction)
 - Average model size: 432 KB compressed
 - Load time: 300-800ms (compressed) vs 1.5-3s (uncompressed)
@@ -1418,6 +1522,7 @@ git push origin main
 ## Deployment and go-live checklist
 
 **Pre-deployment verification:**
+
 1. ✅ Environment variables configured in Vercel
 2. ✅ Supabase database tables created and seeded
 3. ✅ RLS policies activated and tested
@@ -1430,6 +1535,7 @@ git push origin main
 10. ✅ Error tracking enabled
 
 **Post-deployment monitoring (first 48 hours):**
+
 - Monitor Vercel logs for errors
 - Check Supabase connections
 - Verify 3D model loading across devices
@@ -1444,6 +1550,7 @@ git push origin main
 ## Handoff and knowledge transfer
 
 **What's included:**
+
 - ✅ Production-ready Next.js 14 application
 - ✅ Supabase backend with RLS
 - ✅ 1,574 compressed 3D models (680 MB optimized)
@@ -1456,6 +1563,7 @@ git push origin main
 - ✅ Mobile-responsive design
 
 **Maintenance recommendations:**
+
 1. **Model additions:** Budget 2-3 hours per 50 models, follow compression workflow, test thoroughly
 2. **Database maintenance:** VACUUM monthly, archive old configs quarterly, monitor size
 3. **Performance monitoring:** Track Core Web Vitals, model load times, function execution, bundle size

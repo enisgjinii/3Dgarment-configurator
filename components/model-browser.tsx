@@ -24,7 +24,10 @@ export function ModelBrowser() {
   const [selectedType, setSelectedType] = useState<string>('all');
 
   // Use local JSON as a fast fallback and try to fetch live merged data from Supabase
-  const [liveData, setLiveData] = useState(() => ({ metadata: modelsData.metadata, models: modelsData.models }));
+  const [liveData, setLiveData] = useState(() => ({
+    metadata: modelsData.metadata,
+    models: modelsData.models,
+  }));
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {

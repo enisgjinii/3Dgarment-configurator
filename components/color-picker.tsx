@@ -157,20 +157,21 @@ export function ColorPicker({ label, color, onColorChange }: ColorPickerProps) {
                   <div className="col-span-10 text-sm text-muted-foreground">No admin colors available. Add colors in the admin dashboard.</div>
                 ) : (
                   (adminColors || []).map((presetColor) => (
-                  <button
-                    key={presetColor}
-                    className={cn(
-                      'w-6 h-6 rounded border border-border hover:scale-110 transition-transform',
-                      color === presetColor && 'ring-2 ring-primary ring-offset-1',
-                    )}
-                    style={{ backgroundColor: presetColor }}
-                    onClick={() => {
-                      onColorChange(presetColor);
-                      setIsOpen(false);
-                    }}
-                    title={presetColor.toUpperCase()}
-                  />
-                  ))}
+                    <button
+                      key={presetColor}
+                      className={cn(
+                        'w-6 h-6 rounded border border-border hover:scale-110 transition-transform',
+                        color === presetColor && 'ring-2 ring-primary ring-offset-1',
+                      )}
+                      style={{ backgroundColor: presetColor }}
+                      onClick={() => {
+                        onColorChange(presetColor);
+                        setIsOpen(false);
+                      }}
+                      title={presetColor.toUpperCase()}
+                    />
+                  ))
+                )}
               </div>
             </div>
           </div>

@@ -1,7 +1,7 @@
 // Test script for save design API endpoint
 const testSaveDesign = async () => {
   console.log('🧪 Testing save design API endpoint...');
-  
+
   const testData = {
     user_email: 'test@example.com',
     first_name: 'John',
@@ -17,10 +17,10 @@ const testSaveDesign = async () => {
       measurements: {
         bust: '36',
         waist: '28',
-        hips: '38'
-      }
+        hips: '38',
+      },
     },
-    screenshot_url: null
+    screenshot_url: null,
   };
 
   try {
@@ -29,11 +29,11 @@ const testSaveDesign = async () => {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(testData)
+      body: JSON.stringify(testData),
     });
 
     const result = await response.json();
-    
+
     if (response.ok) {
       console.log('✅ Save design test passed!');
       console.log('📊 Response:', result);
@@ -61,10 +61,10 @@ if (typeof window !== 'undefined') {
   testButton.style.border = 'none';
   testButton.style.borderRadius = '5px';
   testButton.style.cursor = 'pointer';
-  
+
   testButton.onclick = testSaveDesign;
   document.body.appendChild(testButton);
-  
+
   console.log('🧪 Test button added. Click to test save design API.');
 } else {
   // Node.js environment

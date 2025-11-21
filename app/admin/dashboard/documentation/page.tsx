@@ -34,7 +34,12 @@ import { oneDark } from 'react-syntax-highlighter/dist/cjs/styles/prism';
 
 export default function DocumentationPage() {
   const [searchQuery, setSearchQuery] = React.useState('');
-  const [stats, setStats] = React.useState<{models: number; patterns: number; colors: number; generatedAt?: string}>({models: 0, patterns: 0, colors: 0});
+  const [stats, setStats] = React.useState<{
+    models: number;
+    patterns: number;
+    colors: number;
+    generatedAt?: string;
+  }>({ models: 0, patterns: 0, colors: 0 });
   const [docs, setDocs] = React.useState<any[]>([]);
   const [activeDoc, setActiveDoc] = React.useState<string | null>(null);
   const [docContent, setDocContent] = React.useState<string | null>(null);
@@ -53,7 +58,6 @@ export default function DocumentationPage() {
         });
       })
       .catch((err) => {
-         
         console.warn('Failed to fetch models', err);
       });
 
@@ -64,7 +68,6 @@ export default function DocumentationPage() {
         setDocs(d.docs || []);
       })
       .catch((err) => {
-         
         console.warn('Failed to fetch docs', err);
       });
 
@@ -79,7 +82,6 @@ export default function DocumentationPage() {
       .then((r) => r.json())
       .then((d) => setDocContent(d.content || ''))
       .catch((err) => {
-         
         console.warn('Failed to fetch doc content', err);
       });
   }, [activeDoc]);
@@ -115,19 +117,23 @@ export default function DocumentationPage() {
             </CardTitle>
             <CardDescription>Live counts pulled from the API</CardDescription>
             <div className="ml-auto">
-              <Button size="sm" variant="ghost" onClick={() => {
-                fetch('/api/models')
-                  .then((r) => r.json())
-                  .then((data) => {
-                    setStats({
-                      models: (data.models || []).length,
-                      patterns: (data.patterns || []).length,
-                      colors: (data.colors || []).length,
-                      generatedAt: data.metadata?.generatedAt,
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  fetch('/api/models')
+                    .then((r) => r.json())
+                    .then((data) => {
+                      setStats({
+                        models: (data.models || []).length,
+                        patterns: (data.patterns || []).length,
+                        colors: (data.colors || []).length,
+                        generatedAt: data.metadata?.generatedAt,
+                      });
+                      toast.success('Stats refreshed');
                     });
-                    toast.success('Stats refreshed');
-                  });
-              }}>
+                }}
+              >
                 Refresh
               </Button>
             </div>
@@ -213,15 +219,36 @@ export default function DocumentationPage() {
         {/* Doc preview modal */}
         {activeDoc ? (
           <div className="fixed inset-0 z-50 flex items-center justify-center">
-            <div className="absolute inset-0 bg-black/40" onClick={() => { setActiveDoc(null); setDocContent(null); }} />
+            <div
+              className="absolute inset-0 bg-black/40"
+              onClick={() => {
+                setActiveDoc(null);
+                setDocContent(null);
+              }}
+            />
             <div className="relative w-[min(1100px,95%)] max-h-[90%] overflow-auto bg-background border rounded p-6">
               <div className="flex items-center justify-between">
                 <div className="text-lg font-semibold">{activeDoc}</div>
                 <div className="flex items-center gap-2">
-                  <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(docContent || ''); toast.success('Copied doc content'); }}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      navigator.clipboard.writeText(docContent || '');
+                      toast.success('Copied doc content');
+                    }}
+                  >
                     Copy
                   </Button>
-                  <Button size="sm" onClick={() => { setActiveDoc(null); setDocContent(null); }}>Close</Button>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setActiveDoc(null);
+                      setDocContent(null);
+                    }}
+                  >
+                    Close
+                  </Button>
                 </div>
               </div>
               <Separator className="my-3" />
@@ -229,11 +256,11 @@ export default function DocumentationPage() {
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm]}
                   components={{
-                    code({node, className, children, ...props}: any) {
-                      const match = /language-(\w+)/.exec(className || '')
-                      const language = match ? match[1] : ''
-                      const inline = !match
-                      
+                    code({ node, className, children, ...props }: any) {
+                      const match = /language-(\w+)/.exec(className || '');
+                      const language = match ? match[1] : '';
+                      const inline = !match;
+
                       if (!inline) {
                         return (
                           <SyntaxHighlighter
@@ -244,15 +271,15 @@ export default function DocumentationPage() {
                           >
                             {String(children).replace(/\n$/, '')}
                           </SyntaxHighlighter>
-                        )
+                        );
                       }
-                      
+
                       return (
                         <code className={className} {...props}>
                           {children}
                         </code>
-                      )
-                    }
+                      );
+                    },
                   }}
                 >
                   {docContent || 'Loading...'}
@@ -387,10 +414,14 @@ export default function DocumentationPage() {
             </CardContent>
           </Card>
         </TabsContent>
-          {/* fetch stats and docs */}
-          <script dangerouslySetInnerHTML={{ __html: `(${function () {
-            // This script is not actually executed on the server; instead using client-side useEffect.
-          }})()` }} />
+        {/* fetch stats and docs */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(${function () {
+              // This script is not actually executed on the server; instead using client-side useEffect.
+            }})()`,
+          }}
+        />
 
         {/* Models */}
         <TabsContent value="models" className="space-y-6">
@@ -907,7 +938,10 @@ export default function DocumentationPage() {
                       <li>Configure settings in Email Settings page</li>
                     </ol>
                     <div className="mt-3 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-md">
-                      <p className="text-xs"><strong>Note:</strong> Never use your regular Gmail password. Always use app passwords for third-party applications.</p>
+                      <p className="text-xs">
+                        <strong>Note:</strong> Never use your regular Gmail password. Always use app
+                        passwords for third-party applications.
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -1127,7 +1161,7 @@ export default function DocumentationPage() {
                       </div>
                     </AccordionContent>
                   </AccordionItem>
-                  
+
                   <AccordionItem value="models">
                     <AccordionTrigger>3D Model Issues</AccordionTrigger>
                     <AccordionContent className="space-y-3 text-sm text-muted-foreground">
@@ -1160,7 +1194,7 @@ export default function DocumentationPage() {
                       </div>
                     </AccordionContent>
                   </AccordionItem>
-                  
+
                   <AccordionItem value="security">
                     <AccordionTrigger>Security & Permissions</AccordionTrigger>
                     <AccordionContent className="space-y-3 text-sm text-muted-foreground">
@@ -1193,7 +1227,7 @@ export default function DocumentationPage() {
                       </div>
                     </AccordionContent>
                   </AccordionItem>
-                  
+
                   <AccordionItem value="deployment">
                     <AccordionTrigger>Deployment Issues</AccordionTrigger>
                     <AccordionContent className="space-y-3 text-sm text-muted-foreground">
@@ -1244,7 +1278,6 @@ function ApiExample({ endpoint, method }: { endpoint: string; method: string }) 
       await navigator.clipboard.writeText(`${method} ${endpoint}`);
       toast.success('Copied to clipboard');
     } catch (err) {
-       
       console.warn('Clipboard error', err);
       toast.error('Copy failed');
     }
@@ -1264,14 +1297,22 @@ function ApiExample({ endpoint, method }: { endpoint: string; method: string }) 
   return (
     <div className="rounded-lg border p-3">
       <div className="flex items-center justify-between">
-        <div className="font-mono text-sm">{method} {endpoint}</div>
+        <div className="font-mono text-sm">
+          {method} {endpoint}
+        </div>
         <div className="flex items-center gap-2">
-          <Button size="sm" variant="outline" onClick={onCopy}>Copy</Button>
-          <Button size="sm" variant="ghost" onClick={onTest}>Test</Button>
+          <Button size="sm" variant="outline" onClick={onCopy}>
+            Copy
+          </Button>
+          <Button size="sm" variant="ghost" onClick={onTest}>
+            Test
+          </Button>
         </div>
       </div>
       {responseText ? (
-        <pre className="mt-2 text-xs max-h-40 overflow-auto whitespace-pre-wrap">{responseText}</pre>
+        <pre className="mt-2 text-xs max-h-40 overflow-auto whitespace-pre-wrap">
+          {responseText}
+        </pre>
       ) : null}
     </div>
   );

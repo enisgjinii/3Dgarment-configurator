@@ -41,13 +41,11 @@ async function uploadFile(filePath, bucketPath) {
   try {
     const fileContent = fs.readFileSync(filePath);
     const fileName = path.basename(filePath);
-    
-    const { data, error } = await supabase.storage
-      .from('models')
-      .upload(bucketPath, fileContent, {
-        contentType: filePath.endsWith('.glb') ? 'model/gltf-binary' : 'model/gltf+json',
-        upsert: true,
-      });
+
+    const { data, error } = await supabase.storage.from('models').upload(bucketPath, fileContent, {
+      contentType: filePath.endsWith('.glb') ? 'model/gltf-binary' : 'model/gltf+json',
+      upsert: true,
+    });
 
     if (error) {
       console.error(`❌ Error uploading ${fileName}:`, error.message);
@@ -64,7 +62,7 @@ async function uploadFile(filePath, bucketPath) {
 
 async function uploadAllModels() {
   console.log('🚀 Starting model upload to Supabase bucket...');
-  
+
   // Create bucket if it doesn't exist
   const bucketReady = await createBucketIfNotExists();
   if (!bucketReady) {
@@ -72,8 +70,9 @@ async function uploadAllModels() {
   }
 
   // Get all model files
-  const modelFiles = fs.readdirSync(modelsDir)
-    .filter(file => file.endsWith('.glb') || file.endsWith('.gltf'))
+  const modelFiles = fs
+    .readdirSync(modelsDir)
+    .filter((file) => file.endsWith('.glb') || file.endsWith('.gltf'))
     .sort();
 
   console.log(`📁 Found ${modelFiles.length} model files to upload`);
@@ -84,7 +83,9 @@ async function uploadAllModels() {
   // Process files in batches
   for (let i = 0; i < modelFiles.length; i += batchSize) {
     const batch = modelFiles.slice(i, i + batchSize);
-    console.log(`\n📦 Processing batch ${Math.floor(i / batchSize) + 1}/${Math.ceil(modelFiles.length / batchSize)}`);
+    console.log(
+      `\n📦 Processing batch ${Math.floor(i / batchSize) + 1}/${Math.ceil(modelFiles.length / batchSize)}`,
+    );
 
     const uploadPromises = batch.map(async (file) => {
       const filePath = path.join(modelsDir, file);
@@ -93,7 +94,7 @@ async function uploadAllModels() {
     });
 
     const results = await Promise.allSettled(uploadPromises);
-    
+
     results.forEach((result) => {
       if (result.status === 'fulfilled' && result.value) {
         successCount++;
@@ -104,7 +105,7 @@ async function uploadAllModels() {
 
     // Small delay between batches to avoid rate limiting
     if (i + batchSize < modelFiles.length) {
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
     }
   }
 
@@ -116,30 +117,30 @@ async function uploadAllModels() {
 
 async function updateModelSettings() {
   console.log('\n🔄 Updating model_settings table...');
-  
+
   try {
     // Read the models data
     const modelsDataPath = path.join(__dirname, '../public/models-data.json');
     const modelsData = JSON.parse(fs.readFileSync(modelsDataPath, 'utf8'));
-    
+
     console.log(`📋 Found ${modelsData.models.length} models in models-data.json`);
 
     // Prepare records for upsert
-    const records = modelsData.models.map(model => ({
+    const records = modelsData.models.map((model) => ({
       model_id: model.filename.replace(/\.(glb|gltf)$/i, ''),
       model_name: model.displayName || model.filename,
       category: model.category || 'uncategorized',
       is_enabled: true,
       is_trashed: false,
       created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
+      updated_at: new Date().toISOString(),
     }));
 
     // Upsert records in batches
     const batchSize = 100;
     for (let i = 0; i < records.length; i += batchSize) {
       const batch = records.slice(i, i + batchSize);
-      
+
       const { data, error } = await supabase
         .from('model_settings')
         .upsert(batch, { onConflict: 'model_id' });
@@ -147,7 +148,9 @@ async function updateModelSettings() {
       if (error) {
         console.error(`❌ Error upserting batch ${Math.floor(i / batchSize) + 1}:`, error);
       } else {
-        console.log(`✅ Upserted batch ${Math.floor(i / batchSize) + 1}/${Math.ceil(records.length / batchSize)}`);
+        console.log(
+          `✅ Upserted batch ${Math.floor(i / batchSize) + 1}/${Math.ceil(records.length / batchSize)}`,
+        );
       }
     }
 
@@ -161,10 +164,10 @@ async function main() {
   try {
     // Upload all model files
     await uploadAllModels();
-    
+
     // Update database settings
     await updateModelSettings();
-    
+
     console.log('\n🎊 All done! Your models should now be available in the configurator.');
   } catch (error) {
     console.error('❌ Fatal error:', error);

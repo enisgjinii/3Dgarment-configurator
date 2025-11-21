@@ -61,7 +61,9 @@ export async function PATCH(request: NextRequest) {
   try {
     const supabase = await createServerClient();
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { data: admin } = await supabase
@@ -89,7 +91,9 @@ export async function DELETE(request: NextRequest) {
   try {
     const supabase = await createServerClient();
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { data: admin } = await supabase

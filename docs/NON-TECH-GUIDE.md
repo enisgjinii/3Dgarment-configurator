@@ -39,6 +39,7 @@ Welcome to the 3D Garment Configurator - a comprehensive platform that transform
 **For local testing**: If your development team has set up a local environment, visit `http://localhost:3000` after running `npm run dev` in the terminal.
 
 The main screen displays a 3D model on a podium with interactive controls. The interface adapts based on your device:
+
 - **Desktop**: Controls appear in a left sidebar
 - **Tablet**: Controls appear in a collapsible panel
 - **Mobile**: Controls appear in a bottom sheet that you can swipe up/down
@@ -48,6 +49,7 @@ The main screen displays a 3D model on a podium with interactive controls. The i
 This is where you select the fundamental design elements that define your garment's shape and style.
 
 **Selecting the neck design:**
+
 1. Look for the "Neck Design" card (appears at the top on desktop, in the bottom sheet on mobile)
 2. Click any neck style button. Available options include:
    - **V-neck**: Classic V-shaped neckline
@@ -63,6 +65,7 @@ This is where you select the fundamental design elements that define your garmen
 4. The selected neck style is highlighted and shown in a purple/pink badge
 
 **Selecting the sleeve design:**
+
 1. After choosing a neck, the "Sleeve Design" section becomes available
 2. Available sleeve options change based on your neck selection (this ensures only compatible combinations are shown)
 3. Choose from options like:
@@ -76,6 +79,7 @@ This is where you select the fundamental design elements that define your garmen
 4. Watch the 3D model update with your sleeve choice
 
 **Selecting the skirt design:**
+
 1. Available after neck and sleeve are chosen
 2. Choose from 16 different skirt styles:
    - **Pleated**: Structured folds
@@ -89,6 +93,7 @@ This is where you select the fundamental design elements that define your garmen
    - And 8 more options...
 
 **Important tips for Step 1:**
+
 - You must complete all three selections (neck, sleeve, skirt) before proceeding
 - If you try to skip ahead, you'll see a friendly reminder message
 - You can change any selection at any time - the model updates instantly
@@ -99,9 +104,10 @@ This is where you select the fundamental design elements that define your garmen
 Now that your garment structure is set, it's time to add color and personality.
 
 **Choosing colors:**
+
 1. Click the "Customize" step (or "Next" button if on mobile)
 2. You'll see separate color pickers for:
-   
+
    **Body color** (main garment fabric):
    - Click any color swatch from the 30-color palette
    - Colors include: Black, White, Red, Blue, Green, Yellow, Orange, Purple, Pink, Brown, Gray, Gold, Turquoise, Coral, and many more
@@ -124,6 +130,7 @@ Now that your garment structure is set, it's time to add color and personality.
    - Doesn't affect the garment export
 
 **Adding textures and patterns:**
+
 1. Click "Add Texture" or "Pattern Library" button
 2. Browse available fabric patterns and prints
 3. Click any pattern to preview it on the model
@@ -131,6 +138,7 @@ Now that your garment structure is set, it's time to add color and personality.
 5. Mix solid colors with patterns for unique combinations
 
 **Logo placement (optional):**
+
 1. Click "Add Logo" if you want to include branding
 2. Upload your logo file (PNG or SVG recommended)
 3. Drag the logo on the 3D model to position it
@@ -138,6 +146,7 @@ Now that your garment structure is set, it's time to add color and personality.
 5. Preview from multiple angles to ensure placement looks good
 
 **Advanced options:**
+
 - **Auto-rotate**: Toggle to make the model spin automatically (great for presentations)
 - **Show/hide body**: Toggle the mannequin visibility to focus on garment structure
 - **Add pocket**: Check this option to include a pocket detail (if available for your design)
@@ -147,6 +156,7 @@ Now that your garment structure is set, it's time to add color and personality.
 The final step ensures the garment will be manufactured to the correct specifications.
 
 **Standard sizing (recommended for most orders):**
+
 1. Click "Standard Size" tab
 2. Select from: XS, S, M, L, XL, XXL
 3. A size chart appears showing measurements for your selection:
@@ -159,6 +169,7 @@ The final step ensures the garment will be manufactured to the correct specifica
 4. Measurements are in inches; refer to your measurement guide for conversions
 
 **Custom measurements (for precise fitting):**
+
 1. Click "Custom Measurements" tab
 2. Enter measurements in the provided fields:
    - **Bust**: Measure around the fullest part of the chest
@@ -166,10 +177,11 @@ The final step ensures the garment will be manufactured to the correct specifica
    - **Hips**: Measure around the fullest part of the hips
    - **Length** (optional): Desired garment length from shoulder to hem
 3. All measurements should be in inches
-4. Required fields are marked with an asterisk (*)
+4. Required fields are marked with an asterisk (\*)
 5. A visual guide shows where each measurement should be taken
 
 **Additional notes field:**
+
 1. Add any special instructions for production
 2. Examples:
    - "Extra length in sleeves"
@@ -183,6 +195,7 @@ The final step ensures the garment will be manufactured to the correct specifica
 After completing all three steps, you can save your configuration for later reference, sharing, or production.
 
 **Saving process:**
+
 1. Look for the green "Save Design" button (appears in footer on desktop after Step 3)
 2. Click "Save Design" to open the save dialog
 3. Fill in the form:
@@ -192,6 +205,7 @@ After completing all three steps, you can save your configuration for later refe
 4. Click "Save & Download"
 
 **What happens when you save:**
+
 1. **Database storage**: Your configuration is saved to the system database with a unique ID
 2. **Automatic downloads**: Two files download to your device:
    - **JSON file** (configuration-YYYY-MM-DD-HH-MM-SS.json): Contains all technical specifications
@@ -202,6 +216,7 @@ After completing all three steps, you can save your configuration for later refe
 **Using your saved files:**
 
 The **JSON file** contains:
+
 ```
 - Timestamp of creation
 - Model filename (neck/sleeve/skirt combination)
@@ -213,17 +228,20 @@ The **JSON file** contains:
 ```
 
 Share this JSON file with:
+
 - Production teams for manufacturing
 - Quality control for verification
 - Sales team for quote generation
 - Marketing for catalog updates
 
 The **PNG file** is a high-quality screenshot showing:
+
 - Your complete design from the best angle
 - All colors and details visible
 - Professional presentation quality
 
 Use this PNG for:
+
 - Client presentations
 - Marketing materials
 - Social media posts
@@ -233,23 +251,27 @@ Use this PNG for:
 ### Mobile-specific features
 
 **Bottom sheet navigation:**
+
 1. **Peek view**: Swipe up from bottom to see current step indicator
 2. **Half view**: Swipe up again to see full step controls
 3. **Full view**: Swipe up once more to maximize control panel
 4. **Close**: Swipe down or tap outside to minimize
 
 **Step navigation:**
+
 - Tap the floating dots at the bottom to switch between steps
 - Each step is numbered (1, 2, 3) for easy tracking
 - Current step is highlighted in purple/pink gradient
 
 **Viewing the model:**
+
 - Model stays visible even when controls are open
 - Pinch to zoom in/out on the 3D model
 - Rotate by dragging with one finger
 - Double-tap to reset view
 
 **Tips for mobile users:**
+
 - Keep the sheet in peek mode while exploring the 3D model
 - Expand to half or full view when making selections
 - Use landscape mode for larger model view
@@ -292,6 +314,7 @@ If you're setting up the admin portal for the first time, you need to:
    - Sign up at `/admin` using the "Sign Up" tab
    - Verify your email if using email/password method
    - Ask a developer to run this SQL command:
+
    ```sql
    INSERT INTO admin_users (user_id, email)
    SELECT id, email FROM auth.users
@@ -307,18 +330,21 @@ If you're setting up the admin portal for the first time, you need to:
 The main dashboard provides a complete overview of your garment configurator system.
 
 **Key metrics at a glance:**
+
 - **Total Models**: Number of 3D models in your catalog (e.g., 1,574 models)
 - **Active Configurations**: Number of saved customer designs today
 - **Recent Activity**: Last 10 actions in the system
 - **Popular Designs**: Most frequently saved combinations this week
 
 **Quick action cards:**
+
 - **Manage Models**: Jump directly to model management
 - **View Configurations**: See all saved customer designs
 - **Upload Patterns**: Add new textures to the library
 - **View Analytics**: Access usage reports and trends
 
 **Bookmarked items:**
+
 - Star your frequently accessed models or configurations
 - Quick access list appears on the dashboard
 - Click any bookmark to jump to that item
@@ -330,6 +356,7 @@ Navigate to: Dashboard → Models (or `/admin/dashboard/models`)
 **Viewing your model catalog:**
 
 The models page displays all 3D garment models in your system. Each model card shows:
+
 - Model preview thumbnail
 - Neck type (e.g., "V-neck")
 - Sleeve type (e.g., "Bell")
@@ -338,6 +365,7 @@ The models page displays all 3D garment models in your system. Each model card s
 - Last updated date
 
 **Filtering and searching:**
+
 1. Use the search bar to find specific models
    - Search by: neck type, sleeve type, skirt type, or model ID
    - Example: Type "vneck bell" to find all V-neck designs with bell sleeves
@@ -354,6 +382,7 @@ The models page displays all 3D garment models in your system. Each model card s
    - Most popular (based on usage)
 
 **Enabling/disabling models:**
+
 1. Find the model you want to change
 2. Click the toggle switch on the model card
 3. **Active** (green): Model appears in the main configurator
@@ -361,12 +390,14 @@ The models page displays all 3D garment models in your system. Each model card s
 5. Changes take effect immediately
 
 **Why disable models?**
+
 - Temporarily out of stock fabrics
 - Seasonal designs not currently relevant
 - Quality control issues pending resolution
 - Retiring older designs gradually
 
 **Adding new models:**
+
 1. Click "Add New Model" button
 2. Upload the 3D model file (.gltf or .glb format)
 3. Follow naming convention: `neck-[type]_sleeve-[type]_skirt-[type].gltf`
@@ -376,6 +407,7 @@ The models page displays all 3D garment models in your system. Each model card s
 7. Click "Save" to add to catalog
 
 **Bulk operations:**
+
 1. Select multiple models using checkboxes
 2. Actions available:
    - Bulk enable/disable
@@ -384,6 +416,7 @@ The models page displays all 3D garment models in your system. Each model card s
    - Add to favorites
 
 **Model statistics:**
+
 - Click any model card to see detailed stats
 - Views: How many times it was previewed
 - Saves: How many times it was saved in a configuration
@@ -399,6 +432,7 @@ Navigate to: Dashboard → Configurations (or `/admin/dashboard/configurations`)
 This section shows all configurations saved by customers or team members.
 
 **Configuration card displays:**
+
 - Customer name (or "Anonymous User" if no name provided)
 - Email address
 - Configuration thumbnail (PNG screenshot)
@@ -409,6 +443,7 @@ This section shows all configurations saved by customers or team members.
 - Unique configuration ID
 
 **Search and filter capabilities:**
+
 1. **Search by**:
    - Customer email
    - First name or last name
@@ -423,6 +458,7 @@ This section shows all configurations saved by customers or team members.
    - Specific neck/sleeve/skirt combinations
 
 **Exporting configurations:**
+
 1. **Single export**:
    - Click any configuration card
    - Click "Download JSON" for technical specifications
@@ -438,6 +474,7 @@ This section shows all configurations saved by customers or team members.
 **Configuration details view:**
 
 Click any configuration to see complete information:
+
 - Full-size 3D model preview
 - All color selections with hex codes
 - Exact measurements (if custom sizing was used)
@@ -448,6 +485,7 @@ Click any configuration to see complete information:
 - Order history (if integrated with order system)
 
 **Actions you can take:**
+
 - **Email customer**: Click email address to open email client
 - **Duplicate design**: Create a copy for modifications
 - **Convert to order**: Send to production system (if integrated)
@@ -456,6 +494,7 @@ Click any configuration to see complete information:
 - **Share**: Generate shareable link for this design
 
 **Usage scenarios:**
+
 - **Quote generation**: Use saved specs to calculate pricing
 - **Production planning**: Batch similar designs together
 - **Quality control**: Verify customer specifications
@@ -471,6 +510,7 @@ Navigate to: Dashboard → Patterns (or `/admin/dashboard/patterns`)
 This is where you manage all fabric patterns, prints, and textures available in the configurator.
 
 **Viewing patterns:**
+
 - Grid view showing thumbnail of each pattern
 - Pattern name
 - File size
@@ -479,6 +519,7 @@ This is where you manage all fabric patterns, prints, and textures available in 
 - Status (Active/Archived)
 
 **Uploading new patterns:**
+
 1. Click "Upload New Pattern" button
 2. Select image file from your computer
    - **Supported formats**: PNG, JPG, SVG
@@ -493,12 +534,14 @@ This is where you manage all fabric patterns, prints, and textures available in 
 5. Click "Save" to add to library
 
 **Organizing patterns:**
+
 - Create folders/categories (e.g., "Summer 2025", "Formal", "Casual")
 - Drag and drop to reorganize
 - Tag patterns with keywords for easy searching
 - Set display order (featured patterns appear first)
 
 **Pattern details and editing:**
+
 1. Click any pattern to open detail view
 2. Edit pattern properties:
    - Rename pattern
@@ -509,6 +552,7 @@ This is where you manage all fabric patterns, prints, and textures available in 
 4. View usage history (which configurations used this pattern)
 
 **Pattern status management:**
+
 - **Active**: Available in configurator
 - **Featured**: Appears at top of pattern selector
 - **Archived**: Hidden from configurator but not deleted (useful for seasonal patterns)
@@ -519,6 +563,7 @@ This is where you manage all fabric patterns, prints, and textures available in 
 Navigate to: Dashboard → Analytics (or `/admin/dashboard/analytics`)
 
 **Overview dashboard:**
+
 - Total configurations saved (all time)
 - Configurations this month
 - Configurations this week
@@ -528,6 +573,7 @@ Navigate to: Dashboard → Analytics (or `/admin/dashboard/analytics`)
 **Popular designs report:**
 
 See which combinations are trending:
+
 1. **Top neck types**: Bar chart showing most selected necks
 2. **Top sleeve types**: Most popular sleeve designs
 3. **Top skirt types**: Most frequently chosen skirts
@@ -535,12 +581,14 @@ See which combinations are trending:
 5. **Top patterns**: Most selected textures
 
 **Time-based analytics:**
+
 - Hourly activity chart (when do users configure most?)
 - Daily activity (which days are busiest?)
 - Monthly trends (seasonal patterns)
 - Year-over-year comparison
 
 **Customer insights:**
+
 - New vs returning users
 - Average time spent configuring
 - Step completion rates (how many finish all 3 steps?)
@@ -548,6 +596,7 @@ See which combinations are trending:
 - Geographic distribution (if available)
 
 **Exporting reports:**
+
 1. Select date range for report
 2. Choose metrics to include
 3. Select export format:
@@ -558,6 +607,7 @@ See which combinations are trending:
 5. Report downloads automatically
 
 **Scheduled reports:**
+
 - Set up automatic weekly or monthly reports
 - Reports email to specified addresses
 - Customize which metrics to include
@@ -568,6 +618,7 @@ See which combinations are trending:
 Navigate to: Dashboard → Settings → Users (admin access only)
 
 **Managing admin accounts:**
+
 1. View list of all admin users
 2. See each user's:
    - Name and email
@@ -576,6 +627,7 @@ Navigate to: Dashboard → Settings → Users (admin access only)
    - Account status (Active/Suspended)
 
 **Adding new admin users:**
+
 1. Click "Invite Admin" button
 2. Enter email address
 3. Select role:
@@ -588,20 +640,21 @@ Navigate to: Dashboard → Settings → Users (admin access only)
 
 **Role permissions:**
 
-| Feature | Super Admin | Admin | Viewer |
-|---------|------------|-------|--------|
-| View dashboard | ✓ | ✓ | ✓ |
-| View configurations | ✓ | ✓ | ✓ |
-| Enable/disable models | ✓ | ✓ | ✗ |
-| Upload patterns | ✓ | ✓ | ✗ |
-| Delete configurations | ✓ | ✓ | ✗ |
-| Manage admin users | ✓ | ✗ | ✗ |
-| Access analytics | ✓ | ✓ | ✓ |
-| Export data | ✓ | ✓ | ✗ |
+| Feature               | Super Admin | Admin | Viewer |
+| --------------------- | ----------- | ----- | ------ |
+| View dashboard        | ✓           | ✓     | ✓      |
+| View configurations   | ✓           | ✓     | ✓      |
+| Enable/disable models | ✓           | ✓     | ✗      |
+| Upload patterns       | ✓           | ✓     | ✗      |
+| Delete configurations | ✓           | ✓     | ✗      |
+| Manage admin users    | ✓           | ✗     | ✗      |
+| Access analytics      | ✓           | ✓     | ✓      |
+| Export data           | ✓           | ✓     | ✗      |
 
 ### Troubleshooting common admin issues
 
 **Can't log in:**
+
 1. Verify you're using correct URL (`/admin`, not `/admin/login`)
 2. Check your email for spelling errors
 3. Try "Forgot Password" if needed
@@ -609,6 +662,7 @@ Navigate to: Dashboard → Settings → Users (admin access only)
 5. Contact system administrator if problems persist
 
 **Can't see certain models:**
+
 1. Check if models are marked as Active
 2. Verify you have permission to view all models
 3. Clear your browser cache
@@ -616,6 +670,7 @@ Navigate to: Dashboard → Settings → Users (admin access only)
 5. Check if filters are applied that hide the models
 
 **Configuration downloads failing:**
+
 1. Check your browser's download settings
 2. Disable popup blockers temporarily
 3. Try a different browser
@@ -623,6 +678,7 @@ Navigate to: Dashboard → Settings → Users (admin access only)
 5. Contact support if issue continues
 
 **Patterns not uploading:**
+
 1. Verify file size is under 10 MB
 2. Check file format (PNG, JPG, or SVG only)
 3. Ensure file name has no special characters
@@ -630,6 +686,7 @@ Navigate to: Dashboard → Settings → Users (admin access only)
 5. Check your internet connection speed
 
 **Analytics not loading:**
+
 1. Refresh the page
 2. Clear browser cache
 3. Check if you have Viewer access or higher

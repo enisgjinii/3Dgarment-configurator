@@ -1,9 +1,11 @@
 # 3D Model Statistics
 
 ## Overview
+
 - Total Models: 1574
 
 ## Neck Types (14)
+
 - asymmetrical: 183 models
 - highneck: 181 models
 - jewel: 181 models
@@ -20,6 +22,7 @@
 - tube: 16 models
 
 ## Sleeve Types (12)
+
 - sleeveless: 210 models
 - flounce: 136 models
 - bell: 135 models
@@ -34,6 +37,7 @@
 - ruffle: 104 models
 
 ## Skirt Types (16)
+
 - draped: 104 models
 - fishtail: 104 models
 - gore: 104 models
@@ -49,9 +53,10 @@
 - knot: 102 models
 - cake: 99 models
 - gypsy: 5 models
--  cake: 1 models
+- cake: 1 models
 
 ## Model Types
+
 - top-only: 14 models
 - top-with-sleeve: 108 models
 - full-dress: 1452 models

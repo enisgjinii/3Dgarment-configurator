@@ -63,11 +63,7 @@
         "skirt": "",
         "type": "top-only"
       },
-      "tags": [
-        "neck:asymmetrical",
-        "asymmetrical",
-        "top-only"
-      ]
+      "tags": ["neck:asymmetrical", "asymmetrical", "top-only"]
     },
     {
       "filename": "neck-asymmetrical_sleeve-bell_only.gltf",
@@ -78,13 +74,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:asymmetrical",
-        "asymmetrical",
-        "sleeve:bell",
-        "bell",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:asymmetrical", "asymmetrical", "sleeve:bell", "bell", "top-with-sleeve"]
     },
     {
       "filename": "neck-asymmetrical_sleeve-bell_skirt-cake.gltf",
@@ -380,13 +370,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:asymmetrical",
-        "asymmetrical",
-        "sleeve:bishop",
-        "bishop",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:asymmetrical", "asymmetrical", "sleeve:bishop", "bishop", "top-with-sleeve"]
     },
     {
       "filename": "neck-asymmetrical_sleeve-bishop_skirt-cake.gltf",
@@ -682,13 +666,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:asymmetrical",
-        "asymmetrical",
-        "sleeve:cowl",
-        "cowl",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:asymmetrical", "asymmetrical", "sleeve:cowl", "cowl", "top-with-sleeve"]
     },
     {
       "filename": "neck-asymmetrical_sleeve-cowl_skirt-draped.gltf",
@@ -965,13 +943,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:asymmetrical",
-        "asymmetrical",
-        "sleeve:flounce",
-        "flounce",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:asymmetrical", "asymmetrical", "sleeve:flounce", "flounce", "top-with-sleeve"]
     },
     {
       "filename": "neck-asymmetrical_sleeve-flounce_skirt-cake.gltf",
@@ -1267,13 +1239,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:asymmetrical",
-        "asymmetrical",
-        "sleeve:lantern",
-        "lantern",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:asymmetrical", "asymmetrical", "sleeve:lantern", "lantern", "top-with-sleeve"]
     },
     {
       "filename": "neck-asymmetrical_sleeve-lantern_skirt-draped.gltf",
@@ -1550,13 +1516,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:asymmetrical",
-        "asymmetrical",
-        "sleeve:peasant",
-        "peasant",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:asymmetrical", "asymmetrical", "sleeve:peasant", "peasant", "top-with-sleeve"]
     },
     {
       "filename": "neck-asymmetrical_sleeve-peasant_skirt-cake.gltf",
@@ -1833,13 +1793,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:asymmetrical",
-        "asymmetrical",
-        "sleeve:puffed",
-        "puffed",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:asymmetrical", "asymmetrical", "sleeve:puffed", "puffed", "top-with-sleeve"]
     },
     {
       "filename": "neck-asymmetrical_sleeve-puffed_skirt-cake.gltf",
@@ -2116,13 +2070,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:asymmetrical",
-        "asymmetrical",
-        "sleeve:ruffle",
-        "ruffle",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:asymmetrical", "asymmetrical", "sleeve:ruffle", "ruffle", "top-with-sleeve"]
     },
     {
       "filename": "neck-asymmetrical_sleeve-ruffle_skirt-draped.gltf",
@@ -2946,13 +2894,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:asymmetrical",
-        "asymmetrical",
-        "sleeve:slit",
-        "slit",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:asymmetrical", "asymmetrical", "sleeve:slit", "slit", "top-with-sleeve"]
     },
     {
       "filename": "neck-asymmetrical_sleeve-slit_skirt-cake.gltf",
@@ -3512,11 +3454,7 @@
         "skirt": "",
         "type": "top-only"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "top-only"
-      ]
+      "tags": ["neck:bateau", "bateau", "top-only"]
     },
     {
       "filename": "neck-bateau_sleeve-bell_only.gltf",
@@ -3527,13 +3465,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:bell",
-        "bell",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:bell", "bell", "top-with-sleeve"]
     },
     {
       "filename": "neck-bateau_sleeve-bell_skirt-cake.gltf",
@@ -3544,15 +3476,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:bell",
-        "bell",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:bell", "bell", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-bateau_sleeve-bell_skirt-draped.gltf",
@@ -3639,15 +3563,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:bell",
-        "bell",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:bell", "bell", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-bateau_sleeve-bell_skirt-knot.gltf",
@@ -3658,15 +3574,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:bell",
-        "bell",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:bell", "bell", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-bateau_sleeve-bell_skirt-maxifullcircle.gltf",
@@ -3791,13 +3699,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:bishop",
-        "bishop",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:bishop", "bishop", "top-with-sleeve"]
     },
     {
       "filename": "neck-bateau_sleeve-bishop_skirt-cake.gltf",
@@ -4074,13 +3976,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:cowl",
-        "cowl",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:cowl", "cowl", "top-with-sleeve"]
     },
     {
       "filename": "neck-bateau_sleeve-cowl_skirt-cake.gltf",
@@ -4091,15 +3987,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:cowl", "cowl", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-bateau_sleeve-cowl_skirt-draped.gltf",
@@ -4205,15 +4093,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:cowl", "cowl", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-bateau_sleeve-cowl_skirt-knot.gltf",
@@ -4224,15 +4104,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:cowl", "cowl", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-bateau_sleeve-cowl_skirt-maxifullcircle.gltf",
@@ -4357,13 +4229,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:flounce",
-        "flounce",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:flounce", "flounce", "top-with-sleeve"]
     },
     {
       "filename": "neck-bateau_sleeve-flounce_skirt-cake.gltf",
@@ -4640,13 +4506,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:lantern",
-        "lantern",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:lantern", "lantern", "top-with-sleeve"]
     },
     {
       "filename": "neck-bateau_sleeve-lantern_skirt-cake.gltf",
@@ -4923,13 +4783,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:peasant",
-        "peasant",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:peasant", "peasant", "top-with-sleeve"]
     },
     {
       "filename": "neck-bateau_sleeve-peasant_skirt-cake.gltf",
@@ -5206,13 +5060,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:puffed",
-        "puffed",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:puffed", "puffed", "top-with-sleeve"]
     },
     {
       "filename": "neck-bateau_sleeve-puffed_skirt-cake.gltf",
@@ -5489,13 +5337,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:ruffle",
-        "ruffle",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:ruffle", "ruffle", "top-with-sleeve"]
     },
     {
       "filename": "neck-bateau_sleeve-ruffle_skirt-cake.gltf",
@@ -6055,13 +5897,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:sleeveless",
-        "sleeveless",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:sleeveless", "sleeveless", "top-with-sleeve"]
     },
     {
       "filename": "neck-bateau_sleeve-sleeveless_skirt-cake.gltf",
@@ -6338,13 +6174,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:slit",
-        "slit",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:slit", "slit", "top-with-sleeve"]
     },
     {
       "filename": "neck-bateau_sleeve-slit_skirt-cake.gltf",
@@ -6355,15 +6185,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:slit",
-        "slit",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:slit", "slit", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-bateau_sleeve-slit_skirt-draped.gltf",
@@ -6469,15 +6291,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:slit",
-        "slit",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:slit", "slit", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-bateau_sleeve-slit_skirt-knot.gltf",
@@ -6488,15 +6302,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:slit",
-        "slit",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:slit", "slit", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-bateau_sleeve-slit_skirt-maxifullcircle.gltf",
@@ -6621,13 +6427,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:bateau",
-        "bateau",
-        "sleeve:waterfall",
-        "waterfall",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:bateau", "bateau", "sleeve:waterfall", "waterfall", "top-with-sleeve"]
     },
     {
       "filename": "neck-bateau_sleeve-waterfall_skirt-draped.gltf",
@@ -6885,11 +6685,7 @@
         "skirt": "",
         "type": "top-only"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "top-only"
-      ]
+      "tags": ["neck:cowl", "cowl", "top-only"]
     },
     {
       "filename": "neck-cowl_sleeve-bell_only.gltf",
@@ -6900,13 +6696,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:bell",
-        "bell",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:bell", "bell", "top-with-sleeve"]
     },
     {
       "filename": "neck-cowl_sleeve-bell_skirt-cake.gltf",
@@ -6917,15 +6707,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:bell",
-        "bell",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:bell", "bell", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-bell_skirt-draped.gltf",
@@ -6936,15 +6718,7 @@
         "skirt": "draped",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:bell",
-        "bell",
-        "skirt:draped",
-        "draped",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:bell", "bell", "skirt:draped", "draped", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-bell_skirt-drawstring.gltf",
@@ -7031,15 +6805,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:bell",
-        "bell",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:bell", "bell", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-bell_skirt-knot.gltf",
@@ -7050,15 +6816,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:bell",
-        "bell",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:bell", "bell", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-bell_skirt-maxifullcircle.gltf",
@@ -7126,15 +6884,7 @@
         "skirt": "pleated",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:bell",
-        "bell",
-        "skirt:pleated",
-        "pleated",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:bell", "bell", "skirt:pleated", "pleated", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-bell_skirt-ruched.gltf",
@@ -7145,15 +6895,7 @@
         "skirt": "ruched",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:bell",
-        "bell",
-        "skirt:ruched",
-        "ruched",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:bell", "bell", "skirt:ruched", "ruched", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-bell_skirt-ruffle.gltf",
@@ -7164,15 +6906,7 @@
         "skirt": "ruffle",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:bell",
-        "bell",
-        "skirt:ruffle",
-        "ruffle",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:bell", "bell", "skirt:ruffle", "ruffle", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-bishop_only.gltf",
@@ -7183,13 +6917,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:bishop",
-        "bishop",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:bishop", "bishop", "top-with-sleeve"]
     },
     {
       "filename": "neck-cowl_sleeve-cowl_only.gltf",
@@ -7200,13 +6928,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:cowl",
-        "cowl",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:cowl", "cowl", "top-with-sleeve"]
     },
     {
       "filename": "neck-cowl_sleeve-cowl_skirt-cake.gltf",
@@ -7217,15 +6939,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:cowl", "cowl", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-cowl_skirt-draped.gltf",
@@ -7236,15 +6950,7 @@
         "skirt": "draped",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:draped",
-        "draped",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:cowl", "cowl", "skirt:draped", "draped", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-cowl_skirt-fishtail.gltf",
@@ -7293,15 +6999,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:cowl", "cowl", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-cowl_skirt-maxifullcircle.gltf",
@@ -7369,15 +7067,7 @@
         "skirt": "pleated",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:pleated",
-        "pleated",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:cowl", "cowl", "skirt:pleated", "pleated", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-cowl_skirt-ruched.gltf",
@@ -7388,15 +7078,7 @@
         "skirt": "ruched",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:ruched",
-        "ruched",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:cowl", "cowl", "skirt:ruched", "ruched", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-cowl_skirt-ruffle.gltf",
@@ -7407,15 +7089,7 @@
         "skirt": "ruffle",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:ruffle",
-        "ruffle",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:cowl", "cowl", "skirt:ruffle", "ruffle", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-flounce_only.gltf",
@@ -7426,13 +7100,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:flounce",
-        "flounce",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:flounce", "flounce", "top-with-sleeve"]
     },
     {
       "filename": "neck-cowl_sleeve-flounce_skirt-cake.gltf",
@@ -7443,15 +7111,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:flounce",
-        "flounce",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:flounce", "flounce", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-flounce_skirt-draped.gltf",
@@ -7557,15 +7217,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:flounce",
-        "flounce",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:flounce", "flounce", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-flounce_skirt-knot.gltf",
@@ -7576,15 +7228,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:flounce",
-        "flounce",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:flounce", "flounce", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-flounce_skirt-maxifullcircle.gltf",
@@ -7709,13 +7353,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:lantern",
-        "lantern",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:lantern", "lantern", "top-with-sleeve"]
     },
     {
       "filename": "neck-cowl_sleeve-lantern_skirt-cake.gltf",
@@ -7726,15 +7364,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:lantern",
-        "lantern",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:lantern", "lantern", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-lantern_skirt-draped.gltf",
@@ -7840,15 +7470,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:lantern",
-        "lantern",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:lantern", "lantern", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-lantern_skirt-knot.gltf",
@@ -7859,15 +7481,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:lantern",
-        "lantern",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:lantern", "lantern", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-lantern_skirt-maxifullcircle.gltf",
@@ -7992,13 +7606,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:peasant",
-        "peasant",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:peasant", "peasant", "top-with-sleeve"]
     },
     {
       "filename": "neck-cowl_sleeve-peasant_skirt-cake.gltf",
@@ -8009,15 +7617,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:peasant",
-        "peasant",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:peasant", "peasant", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-peasant_skirt-draped.gltf",
@@ -8123,15 +7723,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:peasant",
-        "peasant",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:peasant", "peasant", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-peasant_skirt-maxifullcircle.gltf",
@@ -8273,13 +7865,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:sleeveless",
-        "sleeveless",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:sleeveless", "sleeveless", "top-with-sleeve"]
     },
     {
       "filename": "neck-cowl_sleeve-sleeveless_skirt-cake.gltf",
@@ -8556,13 +8142,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:slit",
-        "slit",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:slit", "slit", "top-with-sleeve"]
     },
     {
       "filename": "neck-cowl_sleeve-slit_skirt-cake.gltf",
@@ -8573,15 +8153,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:slit",
-        "slit",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:slit", "slit", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-slit_skirt-draped.gltf",
@@ -8592,15 +8164,7 @@
         "skirt": "draped",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:slit",
-        "slit",
-        "skirt:draped",
-        "draped",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:slit", "slit", "skirt:draped", "draped", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-slit_skirt-drawstring.gltf",
@@ -8687,15 +8251,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:slit",
-        "slit",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:slit", "slit", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-slit_skirt-knot.gltf",
@@ -8706,15 +8262,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:slit",
-        "slit",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:slit", "slit", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-slit_skirt-maxifullcircle.gltf",
@@ -8782,15 +8330,7 @@
         "skirt": "pleated",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:slit",
-        "slit",
-        "skirt:pleated",
-        "pleated",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:slit", "slit", "skirt:pleated", "pleated", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-slit_skirt-ruched.gltf",
@@ -8801,15 +8341,7 @@
         "skirt": "ruched",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:slit",
-        "slit",
-        "skirt:ruched",
-        "ruched",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:slit", "slit", "skirt:ruched", "ruched", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-slit_skirt-ruffle.gltf",
@@ -8820,15 +8352,7 @@
         "skirt": "ruffle",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:slit",
-        "slit",
-        "skirt:ruffle",
-        "ruffle",
-        "full-dress"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:slit", "slit", "skirt:ruffle", "ruffle", "full-dress"]
     },
     {
       "filename": "neck-cowl_sleeve-waterfall_only.gltf",
@@ -8839,13 +8363,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:cowl",
-        "cowl",
-        "sleeve:waterfall",
-        "waterfall",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:cowl", "cowl", "sleeve:waterfall", "waterfall", "top-with-sleeve"]
     },
     {
       "filename": "neck-halter_only.gltf",
@@ -8856,11 +8374,7 @@
         "skirt": "",
         "type": "top-only"
       },
-      "tags": [
-        "neck:halter",
-        "halter",
-        "top-only"
-      ]
+      "tags": ["neck:halter", "halter", "top-only"]
     },
     {
       "filename": "neck-halter_sleeve-sleeveless_only.gltf",
@@ -8871,13 +8385,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:halter",
-        "halter",
-        "sleeve:sleeveless",
-        "sleeveless",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:halter", "halter", "sleeve:sleeveless", "sleeveless", "top-with-sleeve"]
     },
     {
       "filename": "neck-halter_sleeve-sleeveless_skirt-cake.gltf",
@@ -9154,11 +8662,7 @@
         "skirt": "",
         "type": "top-only"
       },
-      "tags": [
-        "neck:highneck",
-        "highneck",
-        "top-only"
-      ]
+      "tags": ["neck:highneck", "highneck", "top-only"]
     },
     {
       "filename": "neck-highneck_sleeve-bell_only.gltf",
@@ -9169,13 +8673,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:highneck",
-        "highneck",
-        "sleeve:bell",
-        "bell",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:highneck", "highneck", "sleeve:bell", "bell", "top-with-sleeve"]
     },
     {
       "filename": "neck-highneck_sleeve-bell_skirt-cake.gltf",
@@ -9452,13 +8950,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:highneck",
-        "highneck",
-        "sleeve:bishop",
-        "bishop",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:highneck", "highneck", "sleeve:bishop", "bishop", "top-with-sleeve"]
     },
     {
       "filename": "neck-highneck_sleeve-bishop_skirt-cake.gltf",
@@ -9735,13 +9227,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:highneck",
-        "highneck",
-        "sleeve:cowl",
-        "cowl",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:highneck", "highneck", "sleeve:cowl", "cowl", "top-with-sleeve"]
     },
     {
       "filename": "neck-highneck_sleeve-cowl_skirt-cake.gltf",
@@ -10018,13 +9504,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:highneck",
-        "highneck",
-        "sleeve:flounce",
-        "flounce",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:highneck", "highneck", "sleeve:flounce", "flounce", "top-with-sleeve"]
     },
     {
       "filename": "neck-highneck_sleeve-flounce_skirt-cake.gltf",
@@ -10301,13 +9781,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:highneck",
-        "highneck",
-        "sleeve:lantern",
-        "lantern",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:highneck", "highneck", "sleeve:lantern", "lantern", "top-with-sleeve"]
     },
     {
       "filename": "neck-highneck_sleeve-lantern_skirt-cake.gltf",
@@ -10584,13 +10058,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:highneck",
-        "highneck",
-        "sleeve:peasant",
-        "peasant",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:highneck", "highneck", "sleeve:peasant", "peasant", "top-with-sleeve"]
     },
     {
       "filename": "neck-highneck_sleeve-peasant_skirt-cake.gltf",
@@ -10867,13 +10335,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:highneck",
-        "highneck",
-        "sleeve:puffed",
-        "puffed",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:highneck", "highneck", "sleeve:puffed", "puffed", "top-with-sleeve"]
     },
     {
       "filename": "neck-highneck_sleeve-puffed_skirt-cake.gltf",
@@ -11150,13 +10612,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:highneck",
-        "highneck",
-        "sleeve:ruffle",
-        "ruffle",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:highneck", "highneck", "sleeve:ruffle", "ruffle", "top-with-sleeve"]
     },
     {
       "filename": "neck-highneck_sleeve-ruffle_skirt-cake.gltf",
@@ -11716,13 +11172,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:highneck",
-        "highneck",
-        "sleeve:sleeveless",
-        "sleeveless",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:highneck", "highneck", "sleeve:sleeveless", "sleeveless", "top-with-sleeve"]
     },
     {
       "filename": "neck-highneck_sleeve-sleeveless_skirt-cake.gltf",
@@ -11999,13 +11449,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:highneck",
-        "highneck",
-        "sleeve:slit",
-        "slit",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:highneck", "highneck", "sleeve:slit", "slit", "top-with-sleeve"]
     },
     {
       "filename": "neck-highneck_sleeve-slit_skirt-cake.gltf",
@@ -12282,13 +11726,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:highneck",
-        "highneck",
-        "sleeve:waterfall",
-        "waterfall",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:highneck", "highneck", "sleeve:waterfall", "waterfall", "top-with-sleeve"]
     },
     {
       "filename": "neck-highneck_sleeve-waterfall_skirt-cake.gltf",
@@ -12565,11 +12003,7 @@
         "skirt": "",
         "type": "top-only"
       },
-      "tags": [
-        "neck:illusion",
-        "illusion",
-        "top-only"
-      ]
+      "tags": ["neck:illusion", "illusion", "top-only"]
     },
     {
       "filename": "neck-illusion_sleeve-bell_only.gltf",
@@ -12580,13 +12014,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:illusion",
-        "illusion",
-        "sleeve:bell",
-        "bell",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:illusion", "illusion", "sleeve:bell", "bell", "top-with-sleeve"]
     },
     {
       "filename": "neck-illusion_sleeve-bell_skirt-cake.gltf",
@@ -12863,13 +12291,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:illusion",
-        "illusion",
-        "sleeve:bishop",
-        "bishop",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:illusion", "illusion", "sleeve:bishop", "bishop", "top-with-sleeve"]
     },
     {
       "filename": "neck-illusion_sleeve-bishop_skirt-cake.gltf",
@@ -13146,13 +12568,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:illusion",
-        "illusion",
-        "sleeve:cowl",
-        "cowl",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:illusion", "illusion", "sleeve:cowl", "cowl", "top-with-sleeve"]
     },
     {
       "filename": "neck-illusion_sleeve-cowl_skirt-cake.gltf",
@@ -13429,13 +12845,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:illusion",
-        "illusion",
-        "sleeve:flounce",
-        "flounce",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:illusion", "illusion", "sleeve:flounce", "flounce", "top-with-sleeve"]
     },
     {
       "filename": "neck-illusion_sleeve-flounce_skirt-cake.gltf",
@@ -13712,13 +13122,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:illusion",
-        "illusion",
-        "sleeve:lantern",
-        "lantern",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:illusion", "illusion", "sleeve:lantern", "lantern", "top-with-sleeve"]
     },
     {
       "filename": "neck-illusion_sleeve-lantern_skirt-cake.gltf",
@@ -13995,13 +13399,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:illusion",
-        "illusion",
-        "sleeve:peasant",
-        "peasant",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:illusion", "illusion", "sleeve:peasant", "peasant", "top-with-sleeve"]
     },
     {
       "filename": "neck-illusion_sleeve-peasant_skirt- cake.gltf",
@@ -14278,13 +13676,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:illusion",
-        "illusion",
-        "sleeve:puffed",
-        "puffed",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:illusion", "illusion", "sleeve:puffed", "puffed", "top-with-sleeve"]
     },
     {
       "filename": "neck-illusion_sleeve-puffed_skirt-cake.gltf",
@@ -14561,13 +13953,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:illusion",
-        "illusion",
-        "sleeve:sleeveless",
-        "sleeveless",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:illusion", "illusion", "sleeve:sleeveless", "sleeveless", "top-with-sleeve"]
     },
     {
       "filename": "neck-illusion_sleeve-sleeveless_skirt-cake.gltf",
@@ -14844,13 +14230,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:illusion",
-        "illusion",
-        "sleeve:slit",
-        "slit",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:illusion", "illusion", "sleeve:slit", "slit", "top-with-sleeve"]
     },
     {
       "filename": "neck-illusion_sleeve-slit_skirt-cake.gltf",
@@ -15127,11 +14507,7 @@
         "skirt": "",
         "type": "top-only"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "top-only"
-      ]
+      "tags": ["neck:jewel", "jewel", "top-only"]
     },
     {
       "filename": "neck-jewel_sleeve-bell_only.gltf",
@@ -15142,13 +14518,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:bell",
-        "bell",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:bell", "bell", "top-with-sleeve"]
     },
     {
       "filename": "neck-jewel_sleeve-bell_skirt-cake.gltf",
@@ -15159,15 +14529,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:bell",
-        "bell",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:bell", "bell", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-bell_skirt-draped.gltf",
@@ -15178,15 +14540,7 @@
         "skirt": "draped",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:bell",
-        "bell",
-        "skirt:draped",
-        "draped",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:bell", "bell", "skirt:draped", "draped", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-bell_skirt-drawstring.gltf",
@@ -15273,15 +14627,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:bell",
-        "bell",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:bell", "bell", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-bell_skirt-knot.gltf",
@@ -15292,15 +14638,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:bell",
-        "bell",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:bell", "bell", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-bell_skirt-maxifullcircle.gltf",
@@ -15387,15 +14725,7 @@
         "skirt": "ruched",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:bell",
-        "bell",
-        "skirt:ruched",
-        "ruched",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:bell", "bell", "skirt:ruched", "ruched", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-bell_skirt-ruffle.gltf",
@@ -15406,15 +14736,7 @@
         "skirt": "ruffle",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:bell",
-        "bell",
-        "skirt:ruffle",
-        "ruffle",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:bell", "bell", "skirt:ruffle", "ruffle", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-bishop_only.gltf",
@@ -15425,13 +14747,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:bishop",
-        "bishop",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:bishop", "bishop", "top-with-sleeve"]
     },
     {
       "filename": "neck-jewel_sleeve-bishop_skirt-cake.gltf",
@@ -15442,15 +14758,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:bishop",
-        "bishop",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:bishop", "bishop", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-bishop_skirt-draped.gltf",
@@ -15556,15 +14864,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:bishop",
-        "bishop",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:bishop", "bishop", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-bishop_skirt-knot.gltf",
@@ -15575,15 +14875,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:bishop",
-        "bishop",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:bishop", "bishop", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-bishop_skirt-maxifullcircle.gltf",
@@ -15708,13 +15000,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:cowl",
-        "cowl",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:cowl", "cowl", "top-with-sleeve"]
     },
     {
       "filename": "neck-jewel_sleeve-cowl_skirt-cake.gltf",
@@ -15725,15 +15011,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:cowl", "cowl", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-cowl_skirt-draped.gltf",
@@ -15744,15 +15022,7 @@
         "skirt": "draped",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:draped",
-        "draped",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:cowl", "cowl", "skirt:draped", "draped", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-cowl_skirt-drawstring.gltf",
@@ -15839,15 +15109,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:cowl", "cowl", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-cowl_skirt-knot.gltf",
@@ -15858,15 +15120,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:cowl", "cowl", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-cowl_skirt-maxifullcircle.gltf",
@@ -15953,15 +15207,7 @@
         "skirt": "ruched",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:ruched",
-        "ruched",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:cowl", "cowl", "skirt:ruched", "ruched", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-cowl_skirt-ruffle.gltf",
@@ -15972,15 +15218,7 @@
         "skirt": "ruffle",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:ruffle",
-        "ruffle",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:cowl", "cowl", "skirt:ruffle", "ruffle", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-flounce_only.gltf",
@@ -15991,13 +15229,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:flounce",
-        "flounce",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:flounce", "flounce", "top-with-sleeve"]
     },
     {
       "filename": "neck-jewel_sleeve-flounce_skirt-cake.gltf",
@@ -16274,13 +15506,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:lantern",
-        "lantern",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:lantern", "lantern", "top-with-sleeve"]
     },
     {
       "filename": "neck-jewel_sleeve-lantern_skirt-cake.gltf",
@@ -16557,13 +15783,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:peasant",
-        "peasant",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:peasant", "peasant", "top-with-sleeve"]
     },
     {
       "filename": "neck-jewel_sleeve-peasant_skirt-cake.gltf",
@@ -16840,13 +16060,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:puffed",
-        "puffed",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:puffed", "puffed", "top-with-sleeve"]
     },
     {
       "filename": "neck-jewel_sleeve-puffed_skirt-cake.gltf",
@@ -16857,15 +16071,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:puffed",
-        "puffed",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:puffed", "puffed", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-puffed_skirt-draped.gltf",
@@ -16971,15 +16177,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:puffed",
-        "puffed",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:puffed", "puffed", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-puffed_skirt-knot.gltf",
@@ -16990,15 +16188,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:puffed",
-        "puffed",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:puffed", "puffed", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-puffed_skirt-maxifullcircle.gltf",
@@ -17123,13 +16313,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:ruffle",
-        "ruffle",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:ruffle", "ruffle", "top-with-sleeve"]
     },
     {
       "filename": "neck-jewel_sleeve-ruffle_skirt-cake.gltf",
@@ -17140,15 +16324,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:ruffle",
-        "ruffle",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:ruffle", "ruffle", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-ruffle_skirt-draped.gltf",
@@ -17254,15 +16430,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:ruffle",
-        "ruffle",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:ruffle", "ruffle", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-ruffle_skirt-knot.gltf",
@@ -17273,15 +16441,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:ruffle",
-        "ruffle",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:ruffle", "ruffle", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-ruffle_skirt-maxifullcircle.gltf",
@@ -17689,13 +16849,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:sleeveless",
-        "sleeveless",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:sleeveless", "sleeveless", "top-with-sleeve"]
     },
     {
       "filename": "neck-jewel_sleeve-sleeveless_skirt-cake.gltf",
@@ -17972,13 +17126,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:slit",
-        "slit",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:slit", "slit", "top-with-sleeve"]
     },
     {
       "filename": "neck-jewel_sleeve-slit_skirt-cake.gltf",
@@ -17989,15 +17137,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:slit",
-        "slit",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:slit", "slit", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-slit_skirt-draped.gltf",
@@ -18008,15 +17148,7 @@
         "skirt": "draped",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:slit",
-        "slit",
-        "skirt:draped",
-        "draped",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:slit", "slit", "skirt:draped", "draped", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-slit_skirt-drawstring.gltf",
@@ -18103,15 +17235,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:slit",
-        "slit",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:slit", "slit", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-slit_skirt-knot.gltf",
@@ -18122,15 +17246,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:slit",
-        "slit",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:slit", "slit", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-slit_skirt-maxifullcircle.gltf",
@@ -18217,15 +17333,7 @@
         "skirt": "ruched",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:slit",
-        "slit",
-        "skirt:ruched",
-        "ruched",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:slit", "slit", "skirt:ruched", "ruched", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-slit_skirt-ruffle.gltf",
@@ -18236,15 +17344,7 @@
         "skirt": "ruffle",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:slit",
-        "slit",
-        "skirt:ruffle",
-        "ruffle",
-        "full-dress"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:slit", "slit", "skirt:ruffle", "ruffle", "full-dress"]
     },
     {
       "filename": "neck-jewel_sleeve-waterfall_only.gltf",
@@ -18255,13 +17355,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:jewel",
-        "jewel",
-        "sleeve:waterfall",
-        "waterfall",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:jewel", "jewel", "sleeve:waterfall", "waterfall", "top-with-sleeve"]
     },
     {
       "filename": "neck-jewel_sleeve-waterfall_skirt-cake.gltf",
@@ -18538,11 +17632,7 @@
         "skirt": "",
         "type": "top-only"
       },
-      "tags": [
-        "neck:offshoulder",
-        "offshoulder",
-        "top-only"
-      ]
+      "tags": ["neck:offshoulder", "offshoulder", "top-only"]
     },
     {
       "filename": "neck-offshoulder_sleeve-sleeveless_only.gltf",
@@ -18836,11 +17926,7 @@
         "skirt": "",
         "type": "top-only"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "top-only"
-      ]
+      "tags": ["neck:scoop", "scoop", "top-only"]
     },
     {
       "filename": "neck-scoop_sleeve-bell_only.gltf",
@@ -18851,13 +17937,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:bell",
-        "bell",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:bell", "bell", "top-with-sleeve"]
     },
     {
       "filename": "neck-scoop_sleeve-bell_skirt-cake.gltf",
@@ -18868,15 +17948,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:bell",
-        "bell",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:bell", "bell", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-bell_skirt-draped.gltf",
@@ -18887,15 +17959,7 @@
         "skirt": "draped",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:bell",
-        "bell",
-        "skirt:draped",
-        "draped",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:bell", "bell", "skirt:draped", "draped", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-bell_skirt-drawstring.gltf",
@@ -18982,15 +18046,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:bell",
-        "bell",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:bell", "bell", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-bell_skirt-knot.gltf",
@@ -19001,15 +18057,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:bell",
-        "bell",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:bell", "bell", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-bell_skirt-maxifullcircle.gltf",
@@ -19096,15 +18144,7 @@
         "skirt": "ruched",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:bell",
-        "bell",
-        "skirt:ruched",
-        "ruched",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:bell", "bell", "skirt:ruched", "ruched", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-bell_skirt-ruffle.gltf",
@@ -19115,15 +18155,7 @@
         "skirt": "ruffle",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:bell",
-        "bell",
-        "skirt:ruffle",
-        "ruffle",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:bell", "bell", "skirt:ruffle", "ruffle", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-bishop_only.gltf",
@@ -19134,13 +18166,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:bishop",
-        "bishop",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:bishop", "bishop", "top-with-sleeve"]
     },
     {
       "filename": "neck-scoop_sleeve-bishop_skirt-cake.gltf",
@@ -19151,15 +18177,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:bishop",
-        "bishop",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:bishop", "bishop", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-bishop_skirt-draped.gltf",
@@ -19265,15 +18283,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:bishop",
-        "bishop",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:bishop", "bishop", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-bishop_skirt-knot.gltf",
@@ -19284,15 +18294,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:bishop",
-        "bishop",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:bishop", "bishop", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-bishop_skirt-maxifullcircle.gltf",
@@ -19417,13 +18419,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:cowl",
-        "cowl",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:cowl", "cowl", "top-with-sleeve"]
     },
     {
       "filename": "neck-scoop_sleeve-cowl_skirt-cake.gltf",
@@ -19434,15 +18430,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:cowl", "cowl", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-cowl_skirt-draped.gltf",
@@ -19453,15 +18441,7 @@
         "skirt": "draped",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:draped",
-        "draped",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:cowl", "cowl", "skirt:draped", "draped", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-cowl_skirt-drawstring.gltf",
@@ -19548,15 +18528,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:cowl", "cowl", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-cowl_skirt-knot.gltf",
@@ -19567,15 +18539,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:cowl", "cowl", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-cowl_skirt-maxifullcircle.gltf",
@@ -19662,15 +18626,7 @@
         "skirt": "ruched",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:ruched",
-        "ruched",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:cowl", "cowl", "skirt:ruched", "ruched", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-cowl_skirt-ruffle.gltf",
@@ -19681,15 +18637,7 @@
         "skirt": "ruffle",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:ruffle",
-        "ruffle",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:cowl", "cowl", "skirt:ruffle", "ruffle", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-flounce_only.gltf",
@@ -19700,13 +18648,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:flounce",
-        "flounce",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:flounce", "flounce", "top-with-sleeve"]
     },
     {
       "filename": "neck-scoop_sleeve-flounce_skirt-cake.gltf",
@@ -19983,13 +18925,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:lantern",
-        "lantern",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:lantern", "lantern", "top-with-sleeve"]
     },
     {
       "filename": "neck-scoop_sleeve-lantern_skirt-cake.gltf",
@@ -20266,13 +19202,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:peasant",
-        "peasant",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:peasant", "peasant", "top-with-sleeve"]
     },
     {
       "filename": "neck-scoop_sleeve-peasant_skirt-cake.gltf",
@@ -20549,13 +19479,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:puffed",
-        "puffed",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:puffed", "puffed", "top-with-sleeve"]
     },
     {
       "filename": "neck-scoop_sleeve-puffed_skirt-cake.gltf",
@@ -20566,15 +19490,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:puffed",
-        "puffed",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:puffed", "puffed", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-puffed_skirt-draped.gltf",
@@ -20680,15 +19596,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:puffed",
-        "puffed",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:puffed", "puffed", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-puffed_skirt-knot.gltf",
@@ -20699,15 +19607,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:puffed",
-        "puffed",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:puffed", "puffed", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-puffed_skirt-maxifullcircle.gltf",
@@ -20832,13 +19732,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:ruffle",
-        "ruffle",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:ruffle", "ruffle", "top-with-sleeve"]
     },
     {
       "filename": "neck-scoop_sleeve-ruffle_skirt-cake.gltf",
@@ -20849,15 +19743,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:ruffle",
-        "ruffle",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:ruffle", "ruffle", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-ruffle_skirt-draped.gltf",
@@ -20963,15 +19849,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:ruffle",
-        "ruffle",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:ruffle", "ruffle", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-ruffle_skirt-knot.gltf",
@@ -20982,15 +19860,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:ruffle",
-        "ruffle",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:ruffle", "ruffle", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-ruffle_skirt-maxifullcircle.gltf",
@@ -21398,13 +20268,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:sleeveless",
-        "sleeveless",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:sleeveless", "sleeveless", "top-with-sleeve"]
     },
     {
       "filename": "neck-scoop_sleeve-sleeveless_skirt-cake.gltf",
@@ -21681,13 +20545,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:slit",
-        "slit",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:slit", "slit", "top-with-sleeve"]
     },
     {
       "filename": "neck-scoop_sleeve-slit_skirt-cake.gltf",
@@ -21698,15 +20556,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:slit",
-        "slit",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:slit", "slit", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-slit_skirt-draped.gltf",
@@ -21717,15 +20567,7 @@
         "skirt": "draped",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:slit",
-        "slit",
-        "skirt:draped",
-        "draped",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:slit", "slit", "skirt:draped", "draped", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-slit_skirt-drawstring.gltf",
@@ -21812,15 +20654,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:slit",
-        "slit",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:slit", "slit", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-slit_skirt-knot.gltf",
@@ -21831,15 +20665,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:slit",
-        "slit",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:slit", "slit", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-slit_skirt-maxifullcircle.gltf",
@@ -21926,15 +20752,7 @@
         "skirt": "ruched",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:slit",
-        "slit",
-        "skirt:ruched",
-        "ruched",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:slit", "slit", "skirt:ruched", "ruched", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-slit_skirt-ruffle.gltf",
@@ -21945,15 +20763,7 @@
         "skirt": "ruffle",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:slit",
-        "slit",
-        "skirt:ruffle",
-        "ruffle",
-        "full-dress"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:slit", "slit", "skirt:ruffle", "ruffle", "full-dress"]
     },
     {
       "filename": "neck-scoop_sleeve-waterfall_only.gltf",
@@ -21964,13 +20774,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:scoop",
-        "scoop",
-        "sleeve:waterfall",
-        "waterfall",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:scoop", "scoop", "sleeve:waterfall", "waterfall", "top-with-sleeve"]
     },
     {
       "filename": "neck-scoop_sleeve-waterfall_skirt-cake.gltf",
@@ -22247,11 +21051,7 @@
         "skirt": "",
         "type": "top-only"
       },
-      "tags": [
-        "neck:spaghetti",
-        "spaghetti",
-        "top-only"
-      ]
+      "tags": ["neck:spaghetti", "spaghetti", "top-only"]
     },
     {
       "filename": "neck-spaghetti_sleeve-sleeveless_only.gltf",
@@ -22262,13 +21062,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:spaghetti",
-        "spaghetti",
-        "sleeve:sleeveless",
-        "sleeveless",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:spaghetti", "spaghetti", "sleeve:sleeveless", "sleeveless", "top-with-sleeve"]
     },
     {
       "filename": "neck-spaghetti_sleeve-sleeveless_skirt-cake.gltf",
@@ -22545,11 +21339,7 @@
         "skirt": "",
         "type": "top-only"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "top-only"
-      ]
+      "tags": ["neck:square", "square", "top-only"]
     },
     {
       "filename": "neck-square_sleeve-bell_only.gltf",
@@ -22560,13 +21350,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:bell",
-        "bell",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:square", "square", "sleeve:bell", "bell", "top-with-sleeve"]
     },
     {
       "filename": "neck-square_sleeve-bell_skirt-cake.gltf",
@@ -22577,15 +21361,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:bell",
-        "bell",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:square", "square", "sleeve:bell", "bell", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-square_sleeve-bell_skirt-draped.gltf",
@@ -22691,15 +21467,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:bell",
-        "bell",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:square", "square", "sleeve:bell", "bell", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-square_sleeve-bell_skirt-knot.gltf",
@@ -22710,15 +21478,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:bell",
-        "bell",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:square", "square", "sleeve:bell", "bell", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-square_sleeve-bell_skirt-maxifullcircle.gltf",
@@ -22843,13 +21603,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:bishop",
-        "bishop",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:square", "square", "sleeve:bishop", "bishop", "top-with-sleeve"]
     },
     {
       "filename": "neck-square_sleeve-bishop_skirt-cake.gltf",
@@ -23126,13 +21880,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:cowl",
-        "cowl",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:square", "square", "sleeve:cowl", "cowl", "top-with-sleeve"]
     },
     {
       "filename": "neck-square_sleeve-cowl_skirt-cake.gltf",
@@ -23143,15 +21891,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:square", "square", "sleeve:cowl", "cowl", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-square_sleeve-cowl_skirt-draped.gltf",
@@ -23257,15 +21997,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:square", "square", "sleeve:cowl", "cowl", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-square_sleeve-cowl_skirt-knot.gltf",
@@ -23276,15 +22008,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:square", "square", "sleeve:cowl", "cowl", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-square_sleeve-cowl_skirt-maxifullcircle.gltf",
@@ -23409,13 +22133,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:flounce",
-        "flounce",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:square", "square", "sleeve:flounce", "flounce", "top-with-sleeve"]
     },
     {
       "filename": "neck-square_sleeve-flounce_skirt-cake.gltf",
@@ -23692,13 +22410,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:lantern",
-        "lantern",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:square", "square", "sleeve:lantern", "lantern", "top-with-sleeve"]
     },
     {
       "filename": "neck-square_sleeve-lantern_skirt-cake.gltf",
@@ -23975,13 +22687,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:peasant",
-        "peasant",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:square", "square", "sleeve:peasant", "peasant", "top-with-sleeve"]
     },
     {
       "filename": "neck-square_sleeve-puffed_only.gltf",
@@ -23992,13 +22698,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:puffed",
-        "puffed",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:square", "square", "sleeve:puffed", "puffed", "top-with-sleeve"]
     },
     {
       "filename": "neck-square_sleeve-puffed_skirt-cake.gltf",
@@ -24275,13 +22975,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:ruffle",
-        "ruffle",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:square", "square", "sleeve:ruffle", "ruffle", "top-with-sleeve"]
     },
     {
       "filename": "neck-square_sleeve-ruffle_skirt-cake.gltf",
@@ -24841,13 +23535,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:sleeveless",
-        "sleeveless",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:square", "square", "sleeve:sleeveless", "sleeveless", "top-with-sleeve"]
     },
     {
       "filename": "neck-square_sleeve-sleeveless_skirt-cake.gltf",
@@ -25124,13 +23812,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:slit",
-        "slit",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:square", "square", "sleeve:slit", "slit", "top-with-sleeve"]
     },
     {
       "filename": "neck-square_sleeve-slit_skirt-cake.gltf",
@@ -25141,15 +23823,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:slit",
-        "slit",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:square", "square", "sleeve:slit", "slit", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-square_sleeve-slit_skirt-draped.gltf",
@@ -25255,15 +23929,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:slit",
-        "slit",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:square", "square", "sleeve:slit", "slit", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-square_sleeve-slit_skirt-knot.gltf",
@@ -25274,15 +23940,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:slit",
-        "slit",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:square", "square", "sleeve:slit", "slit", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-square_sleeve-slit_skirt-maxifullcircle.gltf",
@@ -25407,13 +24065,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:square",
-        "square",
-        "sleeve:waterfall",
-        "waterfall",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:square", "square", "sleeve:waterfall", "waterfall", "top-with-sleeve"]
     },
     {
       "filename": "neck-square_sleeve-waterfall_skirt-cake.gltf",
@@ -25690,11 +24342,7 @@
         "skirt": "",
         "type": "top-only"
       },
-      "tags": [
-        "neck:sweetheart",
-        "sweetheart",
-        "top-only"
-      ]
+      "tags": ["neck:sweetheart", "sweetheart", "top-only"]
     },
     {
       "filename": "neck-sweetheart_sleeve-sleeveless_only.gltf",
@@ -25988,11 +24636,7 @@
         "skirt": "",
         "type": "top-only"
       },
-      "tags": [
-        "neck:tube",
-        "tube",
-        "top-only"
-      ]
+      "tags": ["neck:tube", "tube", "top-only"]
     },
     {
       "filename": "neck-tube_sleeve-sleeveless_only.gltf",
@@ -26003,13 +24647,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:tube",
-        "tube",
-        "sleeve:sleeveless",
-        "sleeveless",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:tube", "tube", "sleeve:sleeveless", "sleeveless", "top-with-sleeve"]
     },
     {
       "filename": "neck-tube_sleeve-sleeveless_skirt-cake.gltf",
@@ -26286,11 +24924,7 @@
         "skirt": "",
         "type": "top-only"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "top-only"
-      ]
+      "tags": ["neck:vneck", "vneck", "top-only"]
     },
     {
       "filename": "neck-vneck_sleeve-bell_only.gltf",
@@ -26301,13 +24935,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:bell",
-        "bell",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:bell", "bell", "top-with-sleeve"]
     },
     {
       "filename": "neck-vneck_sleeve-bell_skirt-cake.gltf",
@@ -26318,15 +24946,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:bell",
-        "bell",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:bell", "bell", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-bell_skirt-draped.gltf",
@@ -26337,15 +24957,7 @@
         "skirt": "draped",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:bell",
-        "bell",
-        "skirt:draped",
-        "draped",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:bell", "bell", "skirt:draped", "draped", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-bell_skirt-drawstring.gltf",
@@ -26432,15 +25044,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:bell",
-        "bell",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:bell", "bell", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-bell_skirt-knot.gltf",
@@ -26451,15 +25055,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:bell",
-        "bell",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:bell", "bell", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-bell_skirt-maxifullcircle.gltf",
@@ -26546,15 +25142,7 @@
         "skirt": "ruched",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:bell",
-        "bell",
-        "skirt:ruched",
-        "ruched",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:bell", "bell", "skirt:ruched", "ruched", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-bell_skirt-ruffle.gltf",
@@ -26565,15 +25153,7 @@
         "skirt": "ruffle",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:bell",
-        "bell",
-        "skirt:ruffle",
-        "ruffle",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:bell", "bell", "skirt:ruffle", "ruffle", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-bishop_only.gltf",
@@ -26584,13 +25164,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:bishop",
-        "bishop",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:bishop", "bishop", "top-with-sleeve"]
     },
     {
       "filename": "neck-vneck_sleeve-bishop_skirt-cake.gltf",
@@ -26601,15 +25175,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:bishop",
-        "bishop",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:bishop", "bishop", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-bishop_skirt-draped.gltf",
@@ -26715,15 +25281,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:bishop",
-        "bishop",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:bishop", "bishop", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-bishop_skirt-knot.gltf",
@@ -26734,15 +25292,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:bishop",
-        "bishop",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:bishop", "bishop", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-bishop_skirt-maxifullcircle.gltf",
@@ -26867,13 +25417,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:cowl",
-        "cowl",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:cowl", "cowl", "top-with-sleeve"]
     },
     {
       "filename": "neck-vneck_sleeve-cowl_skirt-cake.gltf",
@@ -26884,15 +25428,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:cowl", "cowl", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-cowl_skirt-draped.gltf",
@@ -26903,15 +25439,7 @@
         "skirt": "draped",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:draped",
-        "draped",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:cowl", "cowl", "skirt:draped", "draped", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-cowl_skirt-drawstring.gltf",
@@ -26998,15 +25526,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:cowl", "cowl", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-cowl_skirt-knot.gltf",
@@ -27017,15 +25537,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:cowl", "cowl", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-cowl_skirt-maxifullcircle.gltf",
@@ -27112,15 +25624,7 @@
         "skirt": "ruched",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:ruched",
-        "ruched",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:cowl", "cowl", "skirt:ruched", "ruched", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-cowl_skirt-ruffle.gltf",
@@ -27131,15 +25635,7 @@
         "skirt": "ruffle",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:cowl",
-        "cowl",
-        "skirt:ruffle",
-        "ruffle",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:cowl", "cowl", "skirt:ruffle", "ruffle", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-flounce_only.gltf",
@@ -27150,13 +25646,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:flounce",
-        "flounce",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:flounce", "flounce", "top-with-sleeve"]
     },
     {
       "filename": "neck-vneck_sleeve-flounce_skirt-cake.gltf",
@@ -27433,13 +25923,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:lantern",
-        "lantern",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:lantern", "lantern", "top-with-sleeve"]
     },
     {
       "filename": "neck-vneck_sleeve-lantern_skirt-cake.gltf",
@@ -27716,13 +26200,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:peasant",
-        "peasant",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:peasant", "peasant", "top-with-sleeve"]
     },
     {
       "filename": "neck-vneck_sleeve-peasant_skirt-cake.gltf",
@@ -27999,13 +26477,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:puffed",
-        "puffed",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:puffed", "puffed", "top-with-sleeve"]
     },
     {
       "filename": "neck-vneck_sleeve-puffed_skirt-cake.gltf",
@@ -28016,15 +26488,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:puffed",
-        "puffed",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:puffed", "puffed", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-puffed_skirt-draped.gltf",
@@ -28130,15 +26594,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:puffed",
-        "puffed",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:puffed", "puffed", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-puffed_skirt-knot.gltf",
@@ -28149,15 +26605,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:puffed",
-        "puffed",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:puffed", "puffed", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-puffed_skirt-maxifullcircle.gltf",
@@ -28282,13 +26730,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:ruffle",
-        "ruffle",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:ruffle", "ruffle", "top-with-sleeve"]
     },
     {
       "filename": "neck-vneck_sleeve-ruffle_skirt-cake.gltf",
@@ -28299,15 +26741,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:ruffle",
-        "ruffle",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:ruffle", "ruffle", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-ruffle_skirt-draped.gltf",
@@ -28413,15 +26847,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:ruffle",
-        "ruffle",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:ruffle", "ruffle", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-ruffle_skirt-knot.gltf",
@@ -28432,15 +26858,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:ruffle",
-        "ruffle",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:ruffle", "ruffle", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-ruffle_skirt-maxifullcircle.gltf",
@@ -28848,13 +27266,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:sleeveless",
-        "sleeveless",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:sleeveless", "sleeveless", "top-with-sleeve"]
     },
     {
       "filename": "neck-vneck_sleeve-sleeveless_skirt-cake.gltf",
@@ -29131,13 +27543,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:slit",
-        "slit",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:slit", "slit", "top-with-sleeve"]
     },
     {
       "filename": "neck-vneck_sleeve-slit_skirt-cake.gltf",
@@ -29148,15 +27554,7 @@
         "skirt": "cake",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:slit",
-        "slit",
-        "skirt:cake",
-        "cake",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:slit", "slit", "skirt:cake", "cake", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-slit_skirt-draped.gltf",
@@ -29167,15 +27565,7 @@
         "skirt": "draped",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:slit",
-        "slit",
-        "skirt:draped",
-        "draped",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:slit", "slit", "skirt:draped", "draped", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-slit_skirt-drawstring.gltf",
@@ -29262,15 +27652,7 @@
         "skirt": "gore",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:slit",
-        "slit",
-        "skirt:gore",
-        "gore",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:slit", "slit", "skirt:gore", "gore", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-slit_skirt-knot.gltf",
@@ -29281,15 +27663,7 @@
         "skirt": "knot",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:slit",
-        "slit",
-        "skirt:knot",
-        "knot",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:slit", "slit", "skirt:knot", "knot", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-slit_skirt-maxifullcircle.gltf",
@@ -29376,15 +27750,7 @@
         "skirt": "ruched",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:slit",
-        "slit",
-        "skirt:ruched",
-        "ruched",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:slit", "slit", "skirt:ruched", "ruched", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-slit_skirt-ruffle.gltf",
@@ -29395,15 +27761,7 @@
         "skirt": "ruffle",
         "type": "full-dress"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:slit",
-        "slit",
-        "skirt:ruffle",
-        "ruffle",
-        "full-dress"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:slit", "slit", "skirt:ruffle", "ruffle", "full-dress"]
     },
     {
       "filename": "neck-vneck_sleeve-waterfall_only.gltf",
@@ -29414,13 +27772,7 @@
         "skirt": "",
         "type": "top-with-sleeve"
       },
-      "tags": [
-        "neck:vneck",
-        "vneck",
-        "sleeve:waterfall",
-        "waterfall",
-        "top-with-sleeve"
-      ]
+      "tags": ["neck:vneck", "vneck", "sleeve:waterfall", "waterfall", "top-with-sleeve"]
     },
     {
       "filename": "neck-vneck_sleeve-waterfall_skirt-cake.gltf",

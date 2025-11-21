@@ -17,13 +17,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
     return false;
   });
-  const [user, setUser] = React.useState<{ email?: string; name?: string; avatar_url?: string }>({});
+  const [user, setUser] = React.useState<{ email?: string; name?: string; avatar_url?: string }>(
+    {},
+  );
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
     const fetchUser = async () => {
       // Skip auth check on localhost
-      const isLocalhost = typeof window !== 'undefined' && 
+      const isLocalhost =
+        typeof window !== 'undefined' &&
         (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
       if (isLocalhost) {

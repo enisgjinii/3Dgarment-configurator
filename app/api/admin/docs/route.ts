@@ -27,7 +27,6 @@ export async function GET(request: Request) {
     });
     return NextResponse.json({ docs });
   } catch (err) {
-     
     console.warn('Docs route error', err);
     return NextResponse.json({ docs: [] });
   }

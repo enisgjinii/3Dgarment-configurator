@@ -59,12 +59,12 @@ Display on dashboard with auto-refresh
 
 ## Data Sources
 
-| Stat Card | Data Source | Filter |
-|-----------|-------------|--------|
-| Total Models | `model_settings` table | `is_enabled = true` |
-| Active Patterns | `design_patterns` table | `is_active = true` |
-| Configurations | `user_configurations` table | All records |
-| Active Users | `user_configurations` table | Unique `user_email` values |
+| Stat Card       | Data Source                 | Filter                     |
+| --------------- | --------------------------- | -------------------------- |
+| Total Models    | `model_settings` table      | `is_enabled = true`        |
+| Active Patterns | `design_patterns` table     | `is_active = true`         |
+| Configurations  | `user_configurations` table | All records                |
+| Active Users    | `user_configurations` table | Unique `user_email` values |
 
 ## Auto-Refresh
 
@@ -83,12 +83,12 @@ Display on dashboard with auto-refresh
 
 ## Troubleshooting
 
-| Issue | Solution |
-|-------|----------|
-| Stats show 0 | Add data to Supabase tables |
+| Issue                  | Solution                                   |
+| ---------------------- | ------------------------------------------ |
+| Stats show 0           | Add data to Supabase tables                |
 | "Failed to load" error | Check console, verify admin authentication |
-| No recent activity | Add test records to tables |
-| Loading forever | Check API routes are accessible |
+| No recent activity     | Add test records to tables                 |
+| Loading forever        | Check API routes are accessible            |
 
 ## Next Steps (Optional)
 

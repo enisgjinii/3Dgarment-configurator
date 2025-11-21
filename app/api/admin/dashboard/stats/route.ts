@@ -10,53 +10,60 @@ export async function GET(request: Request) {
     // Fetch statistics in parallel
     const [modelsResult, patternsResult, configurationsResult, usersResult] = await Promise.all([
       // Total models (enabled)
-      supabase.from('model_settings').select('id', { count: 'exact', head: true }).eq('is_enabled', true),
-      
+      supabase
+        .from('model_settings')
+        .select('id', { count: 'exact', head: true })
+        .eq('is_enabled', true),
+
       // Active patterns
-      supabase.from('design_patterns').select('id', { count: 'exact', head: true }).eq('is_active', true),
-      
+      supabase
+        .from('design_patterns')
+        .select('id', { count: 'exact', head: true })
+        .eq('is_active', true),
+
       // Total configurations
       supabase.from('user_configurations').select('id', { count: 'exact', head: true }),
-      
+
       // Count unique users (by email) from configurations
       supabase.from('user_configurations').select('user_email'),
     ]);
 
     // Count unique user emails
     const uniqueUsers = new Set(
-      usersResult.data?.filter(c => c.user_email).map(c => c.user_email)
+      usersResult.data?.filter((c) => c.user_email).map((c) => c.user_email),
     ).size;
 
     // Get previous month stats for comparison
     const lastMonth = new Date();
     lastMonth.setMonth(lastMonth.getMonth() - 1);
 
-    const [prevModelsResult, prevPatternsResult, prevConfigsResult, prevUsersResult] = await Promise.all([
-      supabase
-        .from('model_settings')
-        .select('id', { count: 'exact', head: true })
-        .eq('is_enabled', true)
-        .lte('created_at', lastMonth.toISOString()),
-      
-      supabase
-        .from('design_patterns')
-        .select('id', { count: 'exact', head: true })
-        .eq('is_active', true)
-        .lte('created_at', lastMonth.toISOString()),
-      
-      supabase
-        .from('user_configurations')
-        .select('id', { count: 'exact', head: true })
-        .lte('created_at', lastMonth.toISOString()),
-      
-      supabase
-        .from('user_configurations')
-        .select('user_email')
-        .lte('created_at', lastMonth.toISOString()),
-    ]);
+    const [prevModelsResult, prevPatternsResult, prevConfigsResult, prevUsersResult] =
+      await Promise.all([
+        supabase
+          .from('model_settings')
+          .select('id', { count: 'exact', head: true })
+          .eq('is_enabled', true)
+          .lte('created_at', lastMonth.toISOString()),
+
+        supabase
+          .from('design_patterns')
+          .select('id', { count: 'exact', head: true })
+          .eq('is_active', true)
+          .lte('created_at', lastMonth.toISOString()),
+
+        supabase
+          .from('user_configurations')
+          .select('id', { count: 'exact', head: true })
+          .lte('created_at', lastMonth.toISOString()),
+
+        supabase
+          .from('user_configurations')
+          .select('user_email')
+          .lte('created_at', lastMonth.toISOString()),
+      ]);
 
     const prevUniqueUsers = new Set(
-      prevUsersResult.data?.filter(c => c.user_email).map(c => c.user_email)
+      prevUsersResult.data?.filter((c) => c.user_email).map((c) => c.user_email),
     ).size;
 
     // Calculate differences
@@ -69,9 +76,10 @@ export async function GET(request: Request) {
     const patternsDiff = totalPatterns - (prevPatternsResult.count || 0);
     const configsDiff = totalConfigurations - (prevConfigsResult.count || 0);
     const usersDiff = activeUsers - prevUniqueUsers;
-    const usersPercent = prevUniqueUsers > 0 
-      ? Math.round(((activeUsers - prevUniqueUsers) / prevUniqueUsers) * 100)
-      : 0;
+    const usersPercent =
+      prevUniqueUsers > 0
+        ? Math.round(((activeUsers - prevUniqueUsers) / prevUniqueUsers) * 100)
+        : 0;
 
     return NextResponse.json({
       stats: {
@@ -90,9 +98,6 @@ export async function GET(request: Request) {
     });
   } catch (error) {
     console.error('Error fetching dashboard stats:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch statistics' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch statistics' }, { status: 500 });
   }
 }

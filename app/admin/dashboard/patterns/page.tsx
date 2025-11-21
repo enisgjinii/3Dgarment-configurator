@@ -7,9 +7,27 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Palette, Search, RefreshCw, Image as ImageIcon, Plus, Eye, Upload, X, Loader2 } from 'lucide-react';
+import {
+  Palette,
+  Search,
+  RefreshCw,
+  Image as ImageIcon,
+  Plus,
+  Eye,
+  Upload,
+  X,
+  Loader2,
+} from 'lucide-react';
 import { Pagination } from '@/components/ui/pagination';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import toast from 'react-hot-toast';
 
@@ -42,6 +60,7 @@ export default function PatternsPage() {
     category: PATTERN_CATEGORIES[0],
     texture_url: '',
     thumbnail_url: '',
+    price: 0,
     is_active: true,
   });
   const [textureFile, setTextureFile] = React.useState<File | null>(null);
@@ -59,9 +78,7 @@ export default function PatternsPage() {
     const fileName = `${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`;
     const filePath = `${path}/${fileName}`;
 
-    const { error: uploadError } = await supabase.storage
-      .from('patterns')
-      .upload(filePath, file);
+    const { error: uploadError } = await supabase.storage.from('patterns').upload(filePath, file);
 
     if (uploadError) throw uploadError;
 
@@ -106,13 +123,20 @@ export default function PatternsPage() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to create pattern');
-      
+
       toast.success('Pattern created successfully');
       setShowAdd(false);
-      setAddForm({ name: '', category: PATTERN_CATEGORIES[0], texture_url: '', thumbnail_url: '', is_active: true });
+      setAddForm({
+        name: '',
+        category: PATTERN_CATEGORIES[0],
+        texture_url: '',
+        thumbnail_url: '',
+        price: 0,
+        is_active: true,
+      });
       setTextureFile(null);
       setThumbnailFile(null);
-      
+
       window.dispatchEvent(new Event('patternsChanged'));
       try {
         if (typeof BroadcastChannel !== 'undefined') {
@@ -331,7 +355,7 @@ export default function PatternsPage() {
             ))}
           </select>
         </div>
-          <div className="flex gap-2">
+        <div className="flex gap-2">
           <Button onClick={fetchPatterns} variant="outline" size="sm">
             <RefreshCw className="h-4 w-4 mr-2" />
             Refresh
@@ -346,9 +370,7 @@ export default function PatternsPage() {
             <DialogContent className="max-w-md">
               <DialogHeader>
                 <DialogTitle>Add New Pattern</DialogTitle>
-                <DialogDescription>
-                  Upload a pattern image or provide a URL
-                </DialogDescription>
+                <DialogDescription>Upload a pattern image or provide a URL</DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
@@ -357,7 +379,7 @@ export default function PatternsPage() {
                     id="name"
                     placeholder="e.g., Floral Print"
                     value={addForm.name}
-                    onChange={(e) => setAddForm({...addForm, name: e.target.value})}
+                    onChange={(e) => setAddForm({ ...addForm, name: e.target.value })}
                   />
                 </div>
 
@@ -366,7 +388,7 @@ export default function PatternsPage() {
                   <select
                     id="category"
                     value={addForm.category}
-                    onChange={(e) => setAddForm({...addForm, category: e.target.value})}
+                    onChange={(e) => setAddForm({ ...addForm, category: e.target.value })}
                     className="px-3 py-2 border border-input bg-background rounded-md text-sm"
                   >
                     {PATTERN_CATEGORIES.map((c) => (
@@ -375,6 +397,21 @@ export default function PatternsPage() {
                       </option>
                     ))}
                   </select>
+                </div>
+
+                <div className="grid gap-2">
+                  <Label htmlFor="price">Price ($)</Label>
+                  <Input
+                    id="price"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    placeholder="0.00"
+                    value={addForm.price}
+                    onChange={(e) =>
+                      setAddForm({ ...addForm, price: parseFloat(e.target.value) || 0 })
+                    }
+                  />
                 </div>
 
                 <div className="grid gap-2">
@@ -408,7 +445,7 @@ export default function PatternsPage() {
                     <Input
                       placeholder="https://example.com/texture.jpg"
                       value={addForm.texture_url}
-                      onChange={(e) => setAddForm({...addForm, texture_url: e.target.value})}
+                      onChange={(e) => setAddForm({ ...addForm, texture_url: e.target.value })}
                       disabled={!!textureFile}
                     />
                   </div>
@@ -499,7 +536,10 @@ export default function PatternsPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {paginatedPatterns.map((pattern) => (
-            <Card key={pattern.id} className="group relative overflow-hidden transition-all hover:shadow-lg">
+            <Card
+              key={pattern.id}
+              className="group relative overflow-hidden transition-all hover:shadow-lg"
+            >
               {/* Pattern Preview */}
               <div className="aspect-square bg-muted relative overflow-hidden">
                 {pattern.thumbnail_url || pattern.texture_url ? (
@@ -513,14 +553,17 @@ export default function PatternsPage() {
                     <ImageIcon className="h-12 w-12 text-muted-foreground" />
                   </div>
                 )}
-                
+
                 {/* Overlay Badge */}
                 <div className="absolute top-2 left-2">
-                  <Badge variant={pattern.is_active ? 'default' : 'secondary'} className="shadow-sm">
+                  <Badge
+                    variant={pattern.is_active ? 'default' : 'secondary'}
+                    className="shadow-sm"
+                  >
                     {pattern.is_active ? 'Active' : 'Inactive'}
                   </Badge>
                 </div>
-                
+
                 {/* Quick Actions */}
                 <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                   <Button
@@ -530,16 +573,12 @@ export default function PatternsPage() {
                   >
                     {pattern.is_active ? 'Disable' : 'Enable'}
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => handleDelete(pattern.id)}
-                  >
+                  <Button size="sm" variant="destructive" onClick={() => handleDelete(pattern.id)}>
                     Delete
                   </Button>
                 </div>
               </div>
-              
+
               <CardContent className="p-4">
                 <h3 className="font-semibold text-base truncate mb-1">{pattern.name}</h3>
                 <p className="text-xs text-muted-foreground capitalize mb-2">{pattern.category}</p>

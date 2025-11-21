@@ -7,6 +7,7 @@ This guide will help you upload all your 1,574 models to your Supabase bucket an
 ### Option 1: Automated Upload (Recommended)
 
 1. **Run the upload script:**
+
    ```bash
    ./scripts/upload-models-to-supabase.sh
    ```
@@ -30,17 +31,20 @@ node scripts/upload-models-to-supabase.js
 ## 📋 What the Script Does
 
 ### 1. Bucket Creation
+
 - Creates a Supabase storage bucket named 'models'
 - Sets it as public access
 - Configures for 3D model files (GLB/GLTF)
 
 ### 2. File Upload
+
 - Uploads all files from `public/models/` directory
 - Processes in batches of 10 files to avoid rate limiting
 - Uses appropriate MIME types for each file type
 - Supports upsert (overwrites existing files)
 
 ### 3. Database Configuration
+
 - Reads your `models-data.json` file
 - Updates the `model_settings` table
 - Enables all models by default
@@ -49,24 +53,31 @@ node scripts/upload-models-to-supabase.js
 ## 🔧 Prerequisites
 
 ### Environment Variables
+
 Make sure your `.env.local` contains:
+
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 ```
 
 ### Database Tables
+
 The script expects these tables to exist:
+
 - `model_settings` (for model configuration)
 - `admin_users` (for authentication)
 
 ### Dependencies
+
 The script uses these Node.js packages:
+
 - `@supabase/supabase-js` (should already be installed)
 
 ## 📊 Expected Results
 
 After successful completion:
+
 - ✅ All 1,574 models uploaded to Supabase storage
 - ✅ All models enabled in the database
 - ✅ Models should appear in your configurator
@@ -122,6 +133,7 @@ curl "http://localhost:3000/api/models/active"
 ## 🆘 Support
 
 If you encounter issues:
+
 1. Check the console output for specific error messages
 2. Verify your Supabase project settings
 3. Ensure proper network connectivity

@@ -5,8 +5,8 @@ This is a test markdown file to verify the rendering.
 ## Features
 
 - **Bold text**
-- *Italic text*
-- 
+- _Italic text_
+-
 
 ### Code Example
 
@@ -20,10 +20,10 @@ console.log('Hello, World!');
 
 ### Table
 
-| Feature | Status |
-|---------|--------|
-| Markdown Rendering | ✅ |
-| Syntax Highlighting | ✅ |
+| Feature             | Status |
+| ------------------- | ------ |
+| Markdown Rendering  | ✅     |
+| Syntax Highlighting | ✅     |
 
 ### Lists
 
@@ -33,4 +33,3 @@ console.log('Hello, World!');
    - Another nested item
 
 [Link example](https://example.com)
-

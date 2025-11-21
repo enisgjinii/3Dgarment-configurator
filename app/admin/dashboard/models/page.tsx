@@ -16,9 +16,27 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Package, Search, RefreshCw, Shirt, Eye, Plus, TableIcon, Grid3X3, Trash2, Edit3 } from 'lucide-react';
+import {
+  Package,
+  Search,
+  RefreshCw,
+  Shirt,
+  Eye,
+  Plus,
+  TableIcon,
+  Grid3X3,
+  Trash2,
+  Edit3,
+} from 'lucide-react';
 import { Pagination } from '@/components/ui/pagination';
-import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface ModelPreviewProps {
@@ -165,8 +183,11 @@ function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
             if (!result || !result.meshes || result.meshes.length === 0) {
               const supabase = createClient();
               try {
-                const pubGltf = supabase.storage.from('models').getPublicUrl(`models/${modelId}.gltf`).data?.publicUrl;
-                const pubGlb = supabase.storage.from('models').getPublicUrl(`models/${modelId}.glb`).data?.publicUrl;
+                const pubGltf = supabase.storage
+                  .from('models')
+                  .getPublicUrl(`models/${modelId}.gltf`).data?.publicUrl;
+                const pubGlb = supabase.storage.from('models').getPublicUrl(`models/${modelId}.glb`)
+                  .data?.publicUrl;
                 // Try glTF storage URL
                 try {
                   const result2 = await SceneLoader.AppendAsync(pubGltf, '', scene);
@@ -316,7 +337,7 @@ function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
         className="w-full h-full rounded border"
         style={{
           background: 'linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%)',
-          visibility: isLoading || error ? 'hidden' : 'visible'
+          visibility: isLoading || error ? 'hidden' : 'visible',
         }}
         width={640}
         height={480}
@@ -335,6 +356,8 @@ interface ModelSetting {
   category: string;
   is_enabled: boolean;
   is_trashed?: boolean;
+  base_price?: number;
+  currency?: string;
   updated_at: string;
 }
 
@@ -349,7 +372,14 @@ export default function ModelsPage() {
   const [pageSize, setPageSize] = React.useState(25);
   const supabase = createClient();
   const [showAdd, setShowAdd] = React.useState(false);
-  const [addForm, setAddForm] = React.useState({ model_id: '', model_name: '', category: '', is_enabled: true });
+  const [addForm, setAddForm] = React.useState({
+    model_id: '',
+    model_name: '',
+    category: '',
+    base_price: 29.99,
+    currency: 'USD',
+    is_enabled: true,
+  });
   const [showTrashed, setShowTrashed] = React.useState(false);
 
   React.useEffect(() => {
@@ -371,16 +401,19 @@ export default function ModelsPage() {
 
       // Fetch models in batches due to Supabase's 1000 row limit
       while (true) {
-        let query = supabase.from('model_settings').select('*').order('category', { ascending: true });
+        let query = supabase
+          .from('model_settings')
+          .select('*')
+          .order('category', { ascending: true });
         query = query.range(from, from + batchSize - 1);
-        
+
         // Apply trash filter in the query
         if (showTrashed) {
           query = query.eq('is_trashed', true);
         } else {
           query = query.eq('is_trashed', false);
         }
-        
+
         const { data, error } = await query;
 
         if (error) throw error;
@@ -445,10 +478,15 @@ export default function ModelsPage() {
       // Upload file
       const extMatch = file.name.match(/\.(gltf|glb)$/i);
       const ext = extMatch ? extMatch[0] : '';
-      const modelIdSanitized = file.name.replace(/\.(glb|gltf)$/i, '').replace(/[^a-z0-9_-]/gi, '_').toLowerCase();
+      const modelIdSanitized = file.name
+        .replace(/\.(glb|gltf)$/i, '')
+        .replace(/[^a-z0-9_-]/gi, '_')
+        .toLowerCase();
       const path = `models/${modelIdSanitized}${ext}`;
       const client = createClient();
-      const { data: uploadData, error: uploadError } = await client.storage.from('models').upload(path, file);
+      const { data: uploadData, error: uploadError } = await client.storage
+        .from('models')
+        .upload(path, file);
       if (uploadError) throw uploadError;
 
       // get public url
@@ -459,12 +497,12 @@ export default function ModelsPage() {
       const modelId = modelIdSanitized;
       const res = await fetch('/api/admin/models', {
         method: 'POST',
-        body: JSON.stringify({ 
-          model_id: modelId, 
-          model_name: addForm.model_name || file.name, 
-          category: addForm.category || 'garment', 
+        body: JSON.stringify({
+          model_id: modelId,
+          model_name: addForm.model_name || file.name,
+          category: addForm.category || 'garment',
           is_enabled: addForm.is_enabled ?? true,
-          model_url: publicUrl 
+          model_url: publicUrl,
         }),
         headers: { 'Content-Type': 'application/json' },
       });
@@ -539,7 +577,9 @@ export default function ModelsPage() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to update model');
 
-      setModels(models.map((model) => (model.id === modelId ? { ...model, is_enabled: isEnabled } : model)));
+      setModels(
+        models.map((model) => (model.id === modelId ? { ...model, is_enabled: isEnabled } : model)),
+      );
       setSuccess(`Model ${isEnabled ? 'enabled' : 'disabled'} successfully`);
       setTimeout(() => setSuccess(null), 3000);
     } catch (err) {
@@ -686,9 +726,42 @@ export default function ModelsPage() {
                   <DialogTitle>Add Model</DialogTitle>
                 </DialogHeader>
                 <div className="grid gap-2">
-                  <Input placeholder="model id (filename)" value={addForm.model_id} onChange={(e) => setAddForm({ ...addForm, model_id: e.target.value })} />
-                  <Input placeholder="Model name" value={addForm.model_name} onChange={(e) => setAddForm({ ...addForm, model_name: e.target.value })} />
-                  <Input placeholder="Category" value={addForm.category} onChange={(e) => setAddForm({ ...addForm, category: e.target.value })} />
+                  <Input
+                    placeholder="model id (filename)"
+                    value={addForm.model_id}
+                    onChange={(e) => setAddForm({ ...addForm, model_id: e.target.value })}
+                  />
+                  <Input
+                    placeholder="Model name"
+                    value={addForm.model_name}
+                    onChange={(e) => setAddForm({ ...addForm, model_name: e.target.value })}
+                  />
+                  <Input
+                    placeholder="Category"
+                    value={addForm.category}
+                    onChange={(e) => setAddForm({ ...addForm, category: e.target.value })}
+                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    <Input
+                      placeholder="Base Price"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={addForm.base_price}
+                      onChange={(e) =>
+                        setAddForm({ ...addForm, base_price: parseFloat(e.target.value) || 0 })
+                      }
+                    />
+                    <select
+                      value={addForm.currency}
+                      onChange={(e) => setAddForm({ ...addForm, currency: e.target.value })}
+                      className="px-3 py-2 border border-input bg-background rounded-md text-sm"
+                    >
+                      <option value="USD">USD</option>
+                      <option value="EUR">EUR</option>
+                      <option value="GBP">GBP</option>
+                    </select>
+                  </div>
                   <div className="py-2">
                     <input
                       id="model-upload"
@@ -701,7 +774,10 @@ export default function ModelsPage() {
                       htmlFor="model-upload"
                       className="cursor-pointer block rounded border border-dashed p-6 text-center"
                       onDragOver={(e) => e.preventDefault()}
-                      onDrop={(e) => { e.preventDefault(); handleDropFile(e.dataTransfer.files?.[0]); }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        handleDropFile(e.dataTransfer.files?.[0]);
+                      }}
                     >
                       Drag & drop your GLB/GLTF file here or click to select
                     </label>
@@ -712,23 +788,31 @@ export default function ModelsPage() {
                 </DialogFooter>
               </DialogContent>
             </Dialog>
-            <Button size="sm" variant={showTrashed ? 'default' : 'outline'} onClick={() => setShowTrashed(!showTrashed)}>
+            <Button
+              size="sm"
+              variant={showTrashed ? 'default' : 'outline'}
+              onClick={() => setShowTrashed(!showTrashed)}
+            >
               <Trash2 className="h-4 w-4 mr-2" />
               {showTrashed ? 'Hide Trash' : 'View Trash'}
             </Button>
             {showTrashed && (
-              <Button size="sm" variant="destructive" onClick={async () => {
-                if (!confirm('Are you sure you want to restore all trashed models?')) return;
-                try {
-                  const res = await fetch('/api/admin/models/clear-trash', { method: 'POST' });
-                  const json = await res.json();
-                  if (!res.ok) throw new Error(json.error || 'Failed');
-                  setSuccess('All trashed models restored');
-                  fetchModels();
-                } catch (err: any) {
-                  setError(err.message || 'Failed to restore models');
-                }
-              }}>
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={async () => {
+                  if (!confirm('Are you sure you want to restore all trashed models?')) return;
+                  try {
+                    const res = await fetch('/api/admin/models/clear-trash', { method: 'POST' });
+                    const json = await res.json();
+                    if (!res.ok) throw new Error(json.error || 'Failed');
+                    setSuccess('All trashed models restored');
+                    fetchModels();
+                  } catch (err: any) {
+                    setError(err.message || 'Failed to restore models');
+                  }
+                }}
+              >
                 Restore All Trashed
               </Button>
             )}
@@ -811,9 +895,9 @@ export default function ModelsPage() {
                             <Eye className="h-3 w-3 opacity-50" />
                           </button>
                         </TooltipTrigger>
-                      <TooltipContent className="w-auto p-0" side="bottom" align="center">
-                        <ModelPreview modelId={model.model_id} modelName={model.model_name} />
-                      </TooltipContent>
+                        <TooltipContent className="w-auto p-0" side="bottom" align="center">
+                          <ModelPreview modelId={model.model_id} modelName={model.model_name} />
+                        </TooltipContent>
                       </Tooltip>
                     </TableCell>
                     <TableCell>
@@ -839,10 +923,18 @@ export default function ModelsPage() {
                           </Button>
                         ) : (
                           <>
-                            <Button size="icon" variant="ghost" onClick={() => restoreModel(model.id)}>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => restoreModel(model.id)}
+                            >
                               <Edit3 className="h-4 w-4" />
                             </Button>
-                            <Button size="icon" variant="destructive" onClick={() => permanentlyDeleteModel(model.id)}>
+                            <Button
+                              size="icon"
+                              variant="destructive"
+                              onClick={() => permanentlyDeleteModel(model.id)}
+                            >
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </>
@@ -883,10 +975,18 @@ export default function ModelsPage() {
                         </Button>
                       ) : (
                         <>
-                          <Button size="icon" variant="ghost" onClick={() => restoreModel(model.id)}>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => restoreModel(model.id)}
+                          >
                             <Edit3 className="h-4 w-4" />
                           </Button>
-                          <Button size="icon" variant="destructive" onClick={() => permanentlyDeleteModel(model.id)}>
+                          <Button
+                            size="icon"
+                            variant="destructive"
+                            onClick={() => permanentlyDeleteModel(model.id)}
+                          >
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </>
@@ -937,9 +1037,21 @@ export default function ModelsPage() {
                     <DialogTitle>Add Model</DialogTitle>
                   </DialogHeader>
                   <div className="grid gap-2">
-                    <Input placeholder="model id (filename)" value={addForm.model_id} onChange={(e) => setAddForm({ ...addForm, model_id: e.target.value })} />
-                    <Input placeholder="Model name" value={addForm.model_name} onChange={(e) => setAddForm({ ...addForm, model_name: e.target.value })} />
-                    <Input placeholder="Category" value={addForm.category} onChange={(e) => setAddForm({ ...addForm, category: e.target.value })} />
+                    <Input
+                      placeholder="model id (filename)"
+                      value={addForm.model_id}
+                      onChange={(e) => setAddForm({ ...addForm, model_id: e.target.value })}
+                    />
+                    <Input
+                      placeholder="Model name"
+                      value={addForm.model_name}
+                      onChange={(e) => setAddForm({ ...addForm, model_name: e.target.value })}
+                    />
+                    <Input
+                      placeholder="Category"
+                      value={addForm.category}
+                      onChange={(e) => setAddForm({ ...addForm, category: e.target.value })}
+                    />
                   </div>
                   <DialogFooter>
                     <Button onClick={createModel}>Create</Button>

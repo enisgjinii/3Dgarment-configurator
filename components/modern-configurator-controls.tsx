@@ -136,7 +136,7 @@ export function ModernConfiguratorControls({
     if (selectedNeck && selectedSleeve && selectedSkirt) {
       const progression = generateModelProgression(selectedNeck, selectedSleeve, selectedSkirt);
       setModelProgression(progression);
-      
+
       // Auto-select the most complete model (step 4) by default
       if (currentProgressionStep === 4 && onModelChange) {
         onModelChange(progression[3].modelFilename);
@@ -186,7 +186,9 @@ export function ModernConfiguratorControls({
         }
       } else {
         const requiredFields = ['bust', 'waist', 'hips'];
-        const missing = requiredFields.filter((f) => !customMeasurements[f as keyof typeof customMeasurements]);
+        const missing = requiredFields.filter(
+          (f) => !customMeasurements[f as keyof typeof customMeasurements],
+        );
         if (missing.length > 0) {
           toast.error('Please complete bust, waist, and hips measurements before continuing.');
           return false;
@@ -231,8 +233,8 @@ export function ModernConfiguratorControls({
                       step.active
                         ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
                         : currentStep > step.n
-                        ? 'bg-purple-500/30 text-purple-300'
-                        : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
+                          ? 'bg-purple-500/30 text-purple-300'
+                          : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
                     }`}
                   >
                     {step.n}
@@ -240,7 +242,9 @@ export function ModernConfiguratorControls({
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-xs">
                   <p className="font-medium">{step.label}</p>
-                  <p className="text-xs text-muted-foreground mt-1">{stepDescriptions[step.n as keyof typeof stepDescriptions]}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {stepDescriptions[step.n as keyof typeof stepDescriptions]}
+                  </p>
                 </TooltipContent>
               </Tooltip>
 
@@ -271,7 +275,9 @@ export function ModernConfiguratorControls({
                 </TooltipTrigger>
                 <TooltipContent side="bottom" className="max-w-xs">
                   <p className="font-medium">{step.label}</p>
-                  <p className="text-xs text-muted-foreground mt-1">{stepDescriptions[step.n as keyof typeof stepDescriptions]}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {stepDescriptions[step.n as keyof typeof stepDescriptions]}
+                  </p>
                 </TooltipContent>
               </Tooltip>
 
@@ -297,7 +303,9 @@ export function ModernConfiguratorControls({
             </TooltipTrigger>
             <TooltipContent side="top" className="max-w-xs">
               <p className="font-medium">Choose Your Neck Style</p>
-              <p className="text-xs text-muted-foreground mt-1">Select from various neck designs including round neck, V-neck, polo neck, and more</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Select from various neck designs including round neck, V-neck, polo neck, and more
+              </p>
             </TooltipContent>
           </Tooltip>
           {selectedNeck && (
@@ -333,7 +341,9 @@ export function ModernConfiguratorControls({
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-xs">
                   <p className="font-medium">{neck}</p>
-                  <p className="text-xs text-muted-foreground mt-1">Click to select this neck design for your garment</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Click to select this neck design for your garment
+                  </p>
                 </TooltipContent>
               </Tooltip>
             ))}
@@ -351,7 +361,10 @@ export function ModernConfiguratorControls({
           </TooltipTrigger>
           <TooltipContent side="top" className="max-w-xs">
             <p className="font-medium">Choose Your Sleeve Style</p>
-            <p className="text-xs text-muted-foreground mt-1">Select from various sleeve designs including short sleeves, long sleeves, sleeveless, and more</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Select from various sleeve designs including short sleeves, long sleeves, sleeveless,
+              and more
+            </p>
           </TooltipContent>
         </Tooltip>
         {!selectedNeck ? (
@@ -384,7 +397,9 @@ export function ModernConfiguratorControls({
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-xs">
                   <p className="font-medium">{sleeve}</p>
-                  <p className="text-xs text-muted-foreground mt-1">Click to select this sleeve design for your garment</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Click to select this sleeve design for your garment
+                  </p>
                 </TooltipContent>
               </Tooltip>
             ))}
@@ -403,7 +418,9 @@ export function ModernConfiguratorControls({
             </TooltipTrigger>
             <TooltipContent side="top" className="max-w-xs">
               <p className="font-medium">Choose Your Skirt Style</p>
-              <p className="text-xs text-muted-foreground mt-1">Select from various skirt designs including A-line, pencil, flared, and more</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Select from various skirt designs including A-line, pencil, flared, and more
+              </p>
             </TooltipContent>
           </Tooltip>
           {!selectedNeck || !selectedSleeve ? (
@@ -437,7 +454,9 @@ export function ModernConfiguratorControls({
                   </TooltipTrigger>
                   <TooltipContent side="top" className="max-w-xs">
                     <p className="font-medium">{skirt}</p>
-                    <p className="text-xs text-muted-foreground mt-1">Click to select this skirt design for your garment</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Click to select this skirt design for your garment
+                    </p>
                   </TooltipContent>
                 </Tooltip>
               ))}
@@ -457,7 +476,7 @@ export function ModernConfiguratorControls({
               View your garment being built step by step
             </p>
           </div>
-          
+
           <div className="space-y-2">
             {modelProgression.map((progression, index) => (
               <div
@@ -475,22 +494,32 @@ export function ModernConfiguratorControls({
                 }}
               >
                 <div className="flex items-center gap-2 md:gap-3">
-                  <div className={`w-6 h-6 md:w-8 md:h-8 rounded-full flex items-center justify-center text-xs md:text-sm font-bold ${
-                    currentProgressionStep === progression.step
-                      ? 'bg-white text-purple-600'
-                      : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-                  }`}>
+                  <div
+                    className={`w-6 h-6 md:w-8 md:h-8 rounded-full flex items-center justify-center text-xs md:text-sm font-bold ${
+                      currentProgressionStep === progression.step
+                        ? 'bg-white text-purple-600'
+                        : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
                     {progression.step}
                   </div>
                   <div>
-                    <div className={`text-xs md:text-sm font-medium ${
-                      currentProgressionStep === progression.step ? 'text-white' : 'text-slate-900 dark:text-white'
-                    }`}>
+                    <div
+                      className={`text-xs md:text-sm font-medium ${
+                        currentProgressionStep === progression.step
+                          ? 'text-white'
+                          : 'text-slate-900 dark:text-white'
+                      }`}
+                    >
                       {progression.description}
                     </div>
-                    <div className={`text-xs opacity-75 ${
-                      currentProgressionStep === progression.step ? 'text-white' : 'text-slate-500 dark:text-slate-400'
-                    }`}>
+                    <div
+                      className={`text-xs opacity-75 ${
+                        currentProgressionStep === progression.step
+                          ? 'text-white'
+                          : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
                       {progression.modelFilename.replace('.gltf', '').replace(/_/g, ' → ')}
                     </div>
                   </div>
@@ -518,12 +547,16 @@ export function ModernConfiguratorControls({
           </TooltipTrigger>
           <TooltipContent side="top" className="max-w-xs">
             <p className="font-medium">Choose Your Color</p>
-            <p className="text-xs text-muted-foreground mt-1">Select from available colors to customize your garment</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Select from available colors to customize your garment
+            </p>
           </TooltipContent>
         </Tooltip>
         <div className="grid grid-cols-6 gap-1.5 md:gap-2 mb-3 md:mb-4">
           {(adminColors ?? []).length === 0 ? (
-            <div className="text-sm text-muted-foreground">No admin colors available. Add colors in the admin dashboard.</div>
+            <div className="text-sm text-muted-foreground">
+              No admin colors available. Add colors in the admin dashboard.
+            </div>
           ) : (
             (adminColors ?? []).map((color, index) => (
               <Tooltip key={`${color}-${index}`}>
@@ -564,10 +597,13 @@ export function ModernConfiguratorControls({
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-xs">
                   <p className="font-medium">{color}</p>
-                  <p className="text-xs text-muted-foreground mt-1">Click to apply this color to your garment</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Click to apply this color to your garment
+                  </p>
                 </TooltipContent>
               </Tooltip>
-            )) ) }
+            ))
+          )}
         </div>
         <div className="flex items-center gap-2 text-xs md:text-sm text-slate-700 dark:text-slate-300">
           <div
@@ -630,7 +666,9 @@ export function ModernConfiguratorControls({
           </TooltipTrigger>
           <TooltipContent side="top" className="max-w-xs">
             <p className="font-medium">Special Instructions</p>
-            <p className="text-xs text-muted-foreground mt-1">Add any special requirements, measurements, or notes for your custom garment</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Add any special requirements, measurements, or notes for your custom garment
+            </p>
           </TooltipContent>
         </Tooltip>
         <Textarea
@@ -656,7 +694,9 @@ export function ModernConfiguratorControls({
           </TooltipTrigger>
           <TooltipContent side="top" className="max-w-xs">
             <p className="font-medium">Choose Your Size</p>
-            <p className="text-xs text-muted-foreground mt-1">Select from standard sizes or provide custom measurements for the perfect fit</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Select from standard sizes or provide custom measurements for the perfect fit
+            </p>
           </TooltipContent>
         </Tooltip>
 
@@ -676,7 +716,9 @@ export function ModernConfiguratorControls({
             </TooltipTrigger>
             <TooltipContent side="top" className="max-w-xs">
               <p className="font-medium">Standard Sizes</p>
-              <p className="text-xs text-muted-foreground mt-1">Choose from our standard size chart (XS, S, M, L, XL, XXL)</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Choose from our standard size chart (XS, S, M, L, XL, XXL)
+              </p>
             </TooltipContent>
           </Tooltip>
           <Tooltip>
@@ -694,7 +736,9 @@ export function ModernConfiguratorControls({
             </TooltipTrigger>
             <TooltipContent side="top" className="max-w-xs">
               <p className="font-medium">Custom Measurements</p>
-              <p className="text-xs text-muted-foreground mt-1">Provide your exact measurements for a perfect fit</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Provide your exact measurements for a perfect fit
+              </p>
             </TooltipContent>
           </Tooltip>
         </div>
@@ -725,65 +769,67 @@ export function ModernConfiguratorControls({
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-xs">
                   <p className="font-medium">Size {size}</p>
-                  <p className="text-xs text-muted-foreground mt-1">Click to select size {size} for your garment</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Click to select size {size} for your garment
+                  </p>
                 </TooltipContent>
               </Tooltip>
             ))}
           </div>
         ) : (
           <div className="space-y-3 md:space-y-4">
-              {Object.entries({
-                'Bust/Chest': {
-                  key: 'bust',
-                  tooltip: 'Measure around the fullest part of your chest',
-                },
-                Waist: { key: 'waist', tooltip: 'Measure around your natural waistline' },
-                Hips: { key: 'hips', tooltip: 'Measure around the fullest part of your hips' },
-                'Shoulder Width': {
-                  key: 'shoulder',
-                  tooltip: 'Measure from shoulder point to shoulder point across the back',
-                },
-                'Arm Length': {
-                  key: 'armLength',
-                  tooltip: 'Measure from shoulder to wrist with arm slightly bent',
-                },
-                'Garment Length': {
-                  key: 'garmentLength',
-                  tooltip: 'Measure from shoulder to desired hem length',
-                },
-              }).map(([label, { key, tooltip }]) => (
-                <div key={key}>
-                  <label className="flex items-center gap-1.5 md:gap-2 text-xs md:text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 md:mb-2">
-                    {label}
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Info className="w-3 h-3 md:w-4 md:h-4 text-slate-500 dark:text-slate-400 cursor-help hover:text-purple-400 transition-colors" />
-                      </TooltipTrigger>
-                      <TooltipContent side="top" className="max-w-xs">
-                        <p>{tooltip}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </label>
-                  <div className="flex gap-2">
-                    <Input
-                      type="number"
-                      value={customMeasurements[key as keyof typeof customMeasurements]}
-                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                        setCustomMeasurements({
-                          ...customMeasurements,
-                          [key]: e.target.value,
-                        })
-                      }
-                      placeholder="0"
-                      className="bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm h-9 md:h-10"
-                    />
-                    <span className="flex items-center text-slate-600 dark:text-slate-400 text-xs md:text-sm px-2 md:px-3">
-                      inches
-                    </span>
-                  </div>
+            {Object.entries({
+              'Bust/Chest': {
+                key: 'bust',
+                tooltip: 'Measure around the fullest part of your chest',
+              },
+              Waist: { key: 'waist', tooltip: 'Measure around your natural waistline' },
+              Hips: { key: 'hips', tooltip: 'Measure around the fullest part of your hips' },
+              'Shoulder Width': {
+                key: 'shoulder',
+                tooltip: 'Measure from shoulder point to shoulder point across the back',
+              },
+              'Arm Length': {
+                key: 'armLength',
+                tooltip: 'Measure from shoulder to wrist with arm slightly bent',
+              },
+              'Garment Length': {
+                key: 'garmentLength',
+                tooltip: 'Measure from shoulder to desired hem length',
+              },
+            }).map(([label, { key, tooltip }]) => (
+              <div key={key}>
+                <label className="flex items-center gap-1.5 md:gap-2 text-xs md:text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 md:mb-2">
+                  {label}
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Info className="w-3 h-3 md:w-4 md:h-4 text-slate-500 dark:text-slate-400 cursor-help hover:text-purple-400 transition-colors" />
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="max-w-xs">
+                      <p>{tooltip}</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </label>
+                <div className="flex gap-2">
+                  <Input
+                    type="number"
+                    value={customMeasurements[key as keyof typeof customMeasurements]}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                      setCustomMeasurements({
+                        ...customMeasurements,
+                        [key]: e.target.value,
+                      })
+                    }
+                    placeholder="0"
+                    className="bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm h-9 md:h-10"
+                  />
+                  <span className="flex items-center text-slate-600 dark:text-slate-400 text-xs md:text-sm px-2 md:px-3">
+                    inches
+                  </span>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
+          </div>
         )}
       </Card>
     </div>
@@ -856,10 +902,12 @@ export function ModernConfiguratorControls({
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-xs">
                   <p className="font-medium">Previous Step</p>
-                  <p className="text-xs text-muted-foreground mt-1">Go back to the previous configuration step</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Go back to the previous configuration step
+                  </p>
                 </TooltipContent>
               </Tooltip>
-              
+
               {currentStep === 3 && (
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -873,7 +921,9 @@ export function ModernConfiguratorControls({
                   </TooltipTrigger>
                   <TooltipContent side="top" className="max-w-xs">
                     <p className="font-medium">Save Design</p>
-                    <p className="text-xs text-muted-foreground mt-1">Save your current design configuration</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Save your current design configuration
+                    </p>
                   </TooltipContent>
                 </Tooltip>
               )}
@@ -897,7 +947,9 @@ export function ModernConfiguratorControls({
               </TooltipTrigger>
               <TooltipContent side="top" className="max-w-xs">
                 <p className="font-medium">Next Step</p>
-                <p className="text-xs text-muted-foreground mt-1">Continue to the next configuration step</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Continue to the next configuration step
+                </p>
               </TooltipContent>
             </Tooltip>
           </div>
@@ -909,9 +961,11 @@ export function ModernConfiguratorControls({
         isOpen={showSaveModal}
         onClose={() => setShowSaveModal(false)}
         config={config}
-        selectedModel={selectedNeck && selectedSleeve && selectedSkirt ? 
-          `neck-${toFilename(selectedNeck)}_sleeve-${toFilename(selectedSleeve)}_skirt-${toFilename(selectedSkirt)}.gltf` : 
-          null}
+        selectedModel={
+          selectedNeck && selectedSleeve && selectedSkirt
+            ? `neck-${toFilename(selectedNeck)}_sleeve-${toFilename(selectedSleeve)}_skirt-${toFilename(selectedSkirt)}.gltf`
+            : null
+        }
       />
     </div>
   );

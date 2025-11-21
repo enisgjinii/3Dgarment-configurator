@@ -18,7 +18,7 @@ async function runMigration() {
     // Add first_name column
     console.log('📝 Adding first_name column...');
     const { error: firstNameError } = await supabase.rpc('exec_sql', {
-      sql: 'ALTER TABLE user_configurations ADD COLUMN IF NOT EXISTS first_name TEXT;'
+      sql: 'ALTER TABLE user_configurations ADD COLUMN IF NOT EXISTS first_name TEXT;',
     });
 
     if (firstNameError && !firstNameError.message.includes('already exists')) {
@@ -30,7 +30,7 @@ async function runMigration() {
     // Add last_name column
     console.log('📝 Adding last_name column...');
     const { error: lastNameError } = await supabase.rpc('exec_sql', {
-      sql: 'ALTER TABLE user_configurations ADD COLUMN IF NOT EXISTS last_name TEXT;'
+      sql: 'ALTER TABLE user_configurations ADD COLUMN IF NOT EXISTS last_name TEXT;',
     });
 
     if (lastNameError && !lastNameError.message.includes('already exists')) {
@@ -43,7 +43,7 @@ async function runMigration() {
     console.log('📝 Creating indexes...');
     try {
       await supabase.rpc('exec_sql', {
-        sql: 'CREATE INDEX IF NOT EXISTS idx_user_configurations_first_name ON user_configurations(first_name);'
+        sql: 'CREATE INDEX IF NOT EXISTS idx_user_configurations_first_name ON user_configurations(first_name);',
       });
       console.log('✅ first_name index created');
     } catch (e) {
@@ -52,7 +52,7 @@ async function runMigration() {
 
     try {
       await supabase.rpc('exec_sql', {
-        sql: 'CREATE INDEX IF NOT EXISTS idx_user_configurations_last_name ON user_configurations(last_name);'
+        sql: 'CREATE INDEX IF NOT EXISTS idx_user_configurations_last_name ON user_configurations(last_name);',
       });
       console.log('✅ last_name index created');
     } catch (e) {
@@ -61,10 +61,7 @@ async function runMigration() {
 
     // Verify the changes
     console.log('🔍 Verifying table structure...');
-    const { data, error } = await supabase
-      .from('user_configurations')
-      .select('*')
-      .limit(1);
+    const { data, error } = await supabase.from('user_configurations').select('*').limit(1);
 
     if (error) {
       console.error('❌ Error verifying table:', error);
@@ -73,7 +70,7 @@ async function runMigration() {
       if (data && data.length > 0) {
         const columns = Object.keys(data[0]);
         console.log('📋 Current columns:', columns);
-        
+
         if (columns.includes('first_name') && columns.includes('last_name')) {
           console.log('✅ Migration completed successfully!');
         } else {
@@ -83,7 +80,6 @@ async function runMigration() {
         console.log('ℹ️ No existing records to verify against');
       }
     }
-
   } catch (error) {
     console.error('❌ Migration failed:', error);
     process.exit(1);
@@ -100,21 +96,21 @@ async function runMigrationDirect() {
       'ALTER TABLE user_configurations ADD COLUMN IF NOT EXISTS first_name TEXT;',
       'ALTER TABLE user_configurations ADD COLUMN IF NOT EXISTS last_name TEXT;',
       'CREATE INDEX IF NOT EXISTS idx_user_configurations_first_name ON user_configurations(first_name);',
-      'CREATE INDEX IF NOT EXISTS idx_user_configurations_last_name ON user_configurations(last_name);'
+      'CREATE INDEX IF NOT EXISTS idx_user_configurations_last_name ON user_configurations(last_name);',
     ];
 
     for (const sql of sqlStatements) {
       console.log(`📝 Executing: ${sql.substring(0, 50)}...`);
-      
+
       // Try to execute via REST API
       const response = await fetch(`${supabaseUrl}/rest/v1/rpc/exec_sql`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${supabaseKey}`,
+          Authorization: `Bearer ${supabaseKey}`,
           'Content-Type': 'application/json',
-          'apikey': supabaseKey
+          apikey: supabaseKey,
         },
-        body: JSON.stringify({ sql })
+        body: JSON.stringify({ sql }),
       });
 
       if (!response.ok) {
@@ -126,14 +122,17 @@ async function runMigrationDirect() {
     }
 
     console.log('✅ Migration completed! Please verify in Supabase dashboard.');
-
   } catch (error) {
     console.error('❌ Direct migration failed:', error);
     console.log('\n📝 Manual SQL to run in Supabase SQL Editor:');
     console.log('ALTER TABLE user_configurations ADD COLUMN IF NOT EXISTS first_name TEXT;');
     console.log('ALTER TABLE user_configurations ADD COLUMN IF NOT EXISTS last_name TEXT;');
-    console.log('CREATE INDEX IF NOT EXISTS idx_user_configurations_first_name ON user_configurations(first_name);');
-    console.log('CREATE INDEX IF NOT EXISTS idx_user_configurations_last_name ON user_configurations(last_name);');
+    console.log(
+      'CREATE INDEX IF NOT EXISTS idx_user_configurations_first_name ON user_configurations(first_name);',
+    );
+    console.log(
+      'CREATE INDEX IF NOT EXISTS idx_user_configurations_last_name ON user_configurations(last_name);',
+    );
   }
 }
 

@@ -40,6 +40,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 ### Alternative SMTP Providers
 
 #### SendGrid
+
 ```bash
 SMTP_HOST=smtp.sendgrid.net
 SMTP_PORT=587
@@ -48,6 +49,7 @@ SMTP_PASS=YOUR_SENDGRID_API_KEY
 ```
 
 #### Outlook/Hotmail
+
 ```bash
 SMTP_HOST=smtp-mail.outlook.com
 SMTP_PORT=587
@@ -56,6 +58,7 @@ SMTP_PASS=your-password
 ```
 
 #### Amazon SES
+
 ```bash
 SMTP_HOST=email-smtp.us-east-1.amazonaws.com
 SMTP_PORT=587
@@ -72,6 +75,7 @@ npm install nodemailer @types/nodemailer
 ```
 
 If you encounter npm install issues, try:
+
 ```bash
 rm -rf node_modules package-lock.json
 npm install
@@ -96,7 +100,7 @@ You can customize the email template in the `sendConfirmationEmail` function:
 // In app/api/user/configurations/route.ts
 const mailOptions = {
   subject: 'Your Custom Subject',
-  html: `Your custom HTML template`
+  html: `Your custom HTML template`,
 };
 ```
 
@@ -122,14 +126,15 @@ fetch('/api/user/configurations', {
     first_name: 'Test',
     last_name: 'User',
     model_id: 'test-model.gltf',
-    configuration: { test: true }
-  })
-})
+    configuration: { test: true },
+  }),
+});
 ```
 
 ### Debug Email Issues
 
 Check the server console for:
+
 - `Confirmation email sent to user@example.com` (success)
 - `Failed to send confirmation email: [error]` (failure)
 
@@ -143,6 +148,7 @@ Check the server console for:
 ## 📊 Email Analytics
 
 You can track email metrics by:
+
 - Adding logging to the email function
 - Using email service providers with analytics
 - Monitoring bounce rates and delivery issues
@@ -161,21 +167,25 @@ For production:
 ### Common Issues
 
 #### "Gmail authentication failed"
+
 - Enable 2FA on your Gmail account
 - Use an App Password, not your regular password
 - Check that SMTP_USER is your full email address
 
 #### "Connection refused"
+
 - Verify SMTP_HOST and SMTP_PORT
 - Check firewall settings
 - Ensure port 587 is open
 
 #### "Email not sending"
+
 - Check console logs for errors
 - Verify environment variables are loaded
 - Test SMTP credentials with an email client
 
 #### "Template not rendering"
+
 - Check HTML syntax in the email template
 - Verify template variables are properly escaped
 - Test with different email clients
@@ -189,13 +199,14 @@ Add debug logging to troubleshoot:
 console.log('Email config:', {
   host: process.env.SMTP_HOST,
   port: process.env.SMTP_PORT,
-  user: process.env.SMTP_USER ? 'SET' : 'NOT SET'
+  user: process.env.SMTP_USER ? 'SET' : 'NOT SET',
 });
 ```
 
 ## 📞 Support
 
 If you need help with email setup:
+
 1. Check this documentation first
 2. Verify SMTP credentials are correct
 3. Test with a simple email client

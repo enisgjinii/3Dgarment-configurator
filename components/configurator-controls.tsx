@@ -7,6 +7,7 @@ import { ColorPicker } from './color-picker';
 import { ModelSelector } from './model-selector';
 import { CustomSizing } from './custom-sizing';
 import { SizeChart } from './size-chart';
+import { PricingSelector } from './pricing-selector';
 import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
@@ -44,6 +45,12 @@ export function ConfiguratorControls({
   const [currentStep, setCurrentStep] = useState(1);
   // size tab: 'standard' shows preset sizes, 'custom' shows measurement inputs
   const [sizeTab, setSizeTab] = useState<'standard' | 'custom'>('standard');
+
+  // Store selected IDs for pricing options
+  const [selectedPocketId, setSelectedPocketId] = useState<string | null>(null);
+  const [selectedSizeId, setSelectedSizeId] = useState<string | null>(null);
+  const [selectedPatternId, setSelectedPatternId] = useState<string | null>(null);
+  const [selectedColorId, setSelectedColorId] = useState<string | null>(null);
 
   const updateConfig = (updates: Partial<GarmentConfig>) => {
     onChange({ ...config, ...updates });
@@ -224,15 +231,67 @@ export function ConfiguratorControls({
         <Button
           className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
           onClick={() => {
-            // Handle completion - emit to parent via onChange already done, but we keep the existing log
-            const valid = sizeTab === 'standard'
-              ? !!config.size
-              : (config.measurements && ['bust', 'waist', 'hips'].every((k) => !!(config.measurements as any)[k]));
+            const valid =
+              sizeTab === 'standard'
+                ? !!config.size
+                : config.measurements &&
+                  ['bust', 'waist', 'hips'].every((k) => !!(config.measurements as any)[k]);
             if (!valid) {
-              toast.error('Please complete sizing information before completing the design.');
+              toast.error('Please complete sizing information before continuing.');
               return;
             }
+            setCurrentStep(4);
+          }}
+        >
+          Next: Extras
+          <ArrowRight className="h-4 w-4 ml-2" />
+        </Button>
+      </div>
+    </div>
+  );
+
+  // Step 4: Extras - Pockets, Patterns, Premium Colors with Pricing
+  const renderStep4Extras = () => (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-foreground">Step 4: Extras & Pricing</h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Add pockets, patterns, and premium features
+        </p>
+      </div>
+
+      <PricingSelector
+        modelId={selectedModel}
+        selectedPocketId={selectedPocketId}
+        selectedSizeId={selectedSizeId}
+        selectedPatternId={selectedPatternId}
+        selectedColorId={selectedColorId}
+        onPocketChange={(id) => {
+          setSelectedPocketId(id);
+          updateConfig({ pocketOptionId: id });
+        }}
+        onSizeChange={(id) => {
+          setSelectedSizeId(id);
+        }}
+        onPatternChange={(id) => {
+          setSelectedPatternId(id);
+          updateConfig({ patternId: id });
+        }}
+        onColorChange={(id) => {
+          setSelectedColorId(id);
+        }}
+      />
+
+      <div className="flex gap-2">
+        <Button variant="outline" className="flex-1" onClick={() => setCurrentStep(3)}>
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Back
+        </Button>
+        <Button
+          className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
+          onClick={() => {
             console.log('Design completed:', config);
+            toast.success('Design completed! Total price calculated.');
           }}
         >
           Complete
@@ -250,6 +309,8 @@ export function ConfiguratorControls({
         return renderStep2Customize();
       case 3:
         return renderStep3Size();
+      case 4:
+        return renderStep4Extras();
       default:
         return renderStep1Design();
     }
@@ -350,12 +411,13 @@ export function ConfiguratorControls({
           <div className="p-6">
             {/* Step indicator: grid with each step vertically stacked (circle above label) */}
             <div className="mb-6">
-              <div className="grid grid-cols-3 gap-8 items-center text-center">
+              <div className="grid grid-cols-4 gap-4 items-center text-center">
                 {(
                   steps ?? [
                     { n: 1, label: 'Design' },
                     { n: 2, label: 'Customize' },
                     { n: 3, label: 'Size' },
+                    { n: 4, label: 'Extras' },
                   ]
                 ).map((s) => (
                   <div key={s.n} className="flex flex-col items-center">

@@ -7,29 +7,36 @@ The admin dashboard now fetches real-time data from Supabase instead of displayi
 ## Features
 
 ### 1. Real-Time Statistics
+
 The dashboard displays 4 key metrics:
+
 - **Total Models**: Count of enabled 3D models from `model_settings` table
 - **Active Patterns**: Count of active design patterns from `design_patterns` table
 - **Configurations**: Total user configurations from `user_configurations` table
 - **Active Users**: Unique users who have saved configurations
 
 Each stat card shows:
+
 - Current count
 - Change from last month (with trend indicator)
 - Auto-refresh every 30 seconds
 
 ### 2. Recent Activity Feed
+
 Displays the latest 5 activities across:
+
 - New/updated 3D models
 - New/updated design patterns
 - Saved configurations
 
 Each activity shows:
+
 - Activity type icon
 - Title and description
 - Relative timestamp (e.g., "2 minutes ago")
 
 ### 3. Loading States
+
 - Skeleton loaders while fetching data
 - Error handling with user-friendly messages
 - Graceful fallback when no data exists
@@ -41,6 +48,7 @@ Each activity shows:
 Returns dashboard statistics with month-over-month comparison.
 
 **Response:**
+
 ```json
 {
   "stats": {
@@ -66,6 +74,7 @@ Returns dashboard statistics with month-over-month comparison.
 Returns recent system activities from the last 10 events.
 
 **Response:**
+
 ```json
 {
   "activities": [
@@ -89,16 +98,19 @@ Returns recent system activities from the last 10 events.
 ### Statistics Calculation
 
 1. **Total Models**
+
    ```sql
    SELECT COUNT(*) FROM model_settings WHERE is_enabled = true
    ```
 
 2. **Active Patterns**
+
    ```sql
    SELECT COUNT(*) FROM design_patterns WHERE is_active = true
    ```
 
 3. **Total Configurations**
+
    ```sql
    SELECT COUNT(*) FROM user_configurations
    ```
@@ -110,6 +122,7 @@ Returns recent system activities from the last 10 events.
 ### Activity Sources
 
 Activities are aggregated from:
+
 - `model_settings`: Recently created/updated models
 - `design_patterns`: Recently created/updated patterns
 - `user_configurations`: Recently saved configurations
@@ -119,12 +132,14 @@ Sorted by `created_at` or `updated_at` timestamp (descending)
 ## Month-over-Month Comparison
 
 The API calculates changes by:
+
 1. Querying current counts
 2. Querying counts for records created before last month
 3. Computing difference: `current - previous`
 4. For users, also computing percentage change
 
 Example:
+
 - Current users: 42
 - Previous month: 34
 - Difference: +8
@@ -133,11 +148,14 @@ Example:
 ## Auto-Refresh
 
 The dashboard automatically refreshes data every 30 seconds using `setInterval`:
+
 ```typescript
 React.useEffect(() => {
-  async function fetchDashboardData() { /* ... */ }
+  async function fetchDashboardData() {
+    /* ... */
+  }
   fetchDashboardData();
-  
+
   const interval = setInterval(fetchDashboardData, 30000);
   return () => clearInterval(interval);
 }, []);
@@ -146,6 +164,7 @@ React.useEffect(() => {
 ## Error Handling
 
 The dashboard handles errors gracefully:
+
 - **Network errors**: Shows error banner with message
 - **Authentication errors**: Returns 401/403 status
 - **No data**: Shows "No recent activity" message
@@ -154,8 +173,11 @@ The dashboard handles errors gracefully:
 ## Security
 
 Both API endpoints verify admin access:
+
 ```typescript
-const { data: { user } } = await supabase.auth.getUser();
+const {
+  data: { user },
+} = await supabase.auth.getUser();
 const { data: adminUser } = await supabase
   .from('admin_users')
   .select('id')
@@ -170,6 +192,7 @@ if (!adminUser) {
 ## Database Requirements
 
 Ensure these tables exist in Supabase:
+
 - `admin_users` - Admin user records
 - `model_settings` - 3D model configurations
 - `design_patterns` - Design pattern library
@@ -180,6 +203,7 @@ See `supabase-schema.sql` for full schema.
 ## Future Enhancements
 
 Consider adding:
+
 - Activity log table for more detailed tracking
 - User registration/login activity
 - Export statistics to CSV
@@ -190,17 +214,20 @@ Consider adding:
 ## Troubleshooting
 
 ### Dashboard shows "Failed to load dashboard data"
+
 - Check browser console for API errors
 - Verify admin user is authenticated
 - Ensure Supabase tables exist and RLS policies are configured
 - Check API routes are accessible (not blocked by middleware)
 
 ### Stats show zero
+
 - Verify data exists in tables (`model_settings`, `design_patterns`, `user_configurations`)
 - Check `is_enabled` and `is_active` flags
 - Confirm RLS policies allow admin to read data
 
 ### Activity feed is empty
+
 - Add some test data to tables
 - Check `created_at` timestamps are recent
 - Verify API returns data (check Network tab)

@@ -4,22 +4,19 @@ import nodemailer from 'nodemailer';
 export async function POST(request: Request) {
   try {
     const { test_email, ...settings } = await request.json();
-    
+
     if (!test_email) {
-      return NextResponse.json(
-        { error: 'Test email address is required' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Test email address is required' }, { status: 400 });
     }
 
     // Validate required fields
     const requiredFields = ['smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_from'];
-    const missingFields = requiredFields.filter(field => !settings[field]);
-    
+    const missingFields = requiredFields.filter((field) => !settings[field]);
+
     if (missingFields.length > 0) {
       return NextResponse.json(
         { error: `Missing required fields: ${missingFields.join(', ')}` },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -65,17 +62,16 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: `Test email sent successfully to ${test_email}!`
+      message: `Test email sent successfully to ${test_email}!`,
     });
-
   } catch (error: any) {
     console.error('Test email error:', error);
     return NextResponse.json(
-      { 
+      {
         success: false,
-        error: error.message || 'Failed to send test email'
+        error: error.message || 'Failed to send test email',
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

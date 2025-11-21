@@ -5,15 +5,15 @@ import nodemailer from 'nodemailer';
 export async function POST(request: Request) {
   try {
     const settings = await request.json();
-    
+
     // Validate required fields
     const requiredFields = ['smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_from'];
-    const missingFields = requiredFields.filter(field => !settings[field]);
-    
+    const missingFields = requiredFields.filter((field) => !settings[field]);
+
     if (missingFields.length > 0) {
       return NextResponse.json(
         { error: `Missing required fields: ${missingFields.join(', ')}` },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     let dbError = null;
     try {
       const supabase = await createServerClient();
-      
+
       // Check if table exists by trying to query it
       const { data: existingSettings, error: checkError } = await (supabase as any)
         .from('email_settings')
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
           smtp_pass: settings.smtp_pass,
           smtp_from: settings.smtp_from,
           app_url: settings.app_url,
-          updated_at: new Date().toISOString()
+          updated_at: new Date().toISOString(),
         };
 
         const insertData = {
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
           smtp_pass: settings.smtp_pass,
           smtp_from: settings.smtp_from,
           app_url: settings.app_url,
-          is_active: true
+          is_active: true,
         };
 
         if (existingSettings) {
@@ -70,14 +70,12 @@ export async function POST(request: Request) {
             .from('email_settings')
             .update(updateData)
             .eq('id', existingSettings.id);
-          
+
           if (error) throw error;
         } else {
           // Insert new settings
-          const { error } = await (supabase as any)
-            .from('email_settings')
-            .insert(insertData);
-          
+          const { error } = await (supabase as any).from('email_settings').insert(insertData);
+
           if (error) throw error;
         }
       }
@@ -88,15 +86,17 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: 'Email settings validated successfully! ' + 
-               (dbError ? '(Database not available - please create the email_settings table)' : '(Settings saved to database)')
+      message:
+        'Email settings validated successfully! ' +
+        (dbError
+          ? '(Database not available - please create the email_settings table)'
+          : '(Settings saved to database)'),
     });
-
   } catch (error: any) {
     console.error('Email settings error:', error);
     return NextResponse.json(
       { error: error.message || 'Failed to save email settings' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -106,7 +106,7 @@ export async function GET() {
     // Try to get from database first
     try {
       const supabase = await createServerClient();
-      
+
       const { data, error } = await supabase
         .from('email_settings')
         .select('*')
@@ -117,7 +117,7 @@ export async function GET() {
         const { smtp_pass, ...settingsWithoutPassword } = data as any;
         return NextResponse.json({
           success: true,
-          data: settingsWithoutPassword
+          data: settingsWithoutPassword,
         });
       }
     } catch (dbError) {
@@ -131,20 +131,19 @@ export async function GET() {
       smtp_user: process.env.SMTP_USER || '',
       smtp_from: process.env.SMTP_FROM || '"Garment Configurator" <noreply@yourdomain.com>',
       app_url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
-      is_active: true
+      is_active: true,
     };
 
     return NextResponse.json({
       success: true,
       data: envSettings,
-      note: 'Using environment variables (database table not available)'
+      note: 'Using environment variables (database table not available)',
     });
-
   } catch (error: any) {
     console.error('Get email settings error:', error);
     return NextResponse.json(
       { error: error.message || 'Failed to get email settings' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

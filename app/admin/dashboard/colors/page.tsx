@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import * as React from 'react';
 import { createClient } from '@/lib/supabase/client';
@@ -24,6 +24,7 @@ export default function ColorsPage() {
   const [loading, setLoading] = React.useState(true);
   const [name, setName] = React.useState('');
   const [hex, setHex] = React.useState('#ffffff');
+  const [price, setPrice] = React.useState(0);
   const [category, setCategory] = React.useState('palette');
   const supabase = createClient();
 
@@ -43,10 +44,14 @@ export default function ColorsPage() {
 
   async function handleAddColor() {
     if (!name.trim() || !hex) return;
-    const { data, error } = await supabase.from('design_colors').insert({ name, hex, category }).select();
+    const { data, error } = await supabase
+      .from('design_colors')
+      .insert({ name, hex, price, category })
+      .select();
     if (!error && data) {
       setName('');
       setHex('#ffffff');
+      setPrice(0);
       setColors((prev) => [data[0] as DesignColor, ...prev]);
       // Notify client pickers that colors changed so they can re-fetch
       window.dispatchEvent(new Event('colorsChanged'));
@@ -79,12 +84,33 @@ export default function ColorsPage() {
         <CardContent className="flex gap-2 items-end">
           <div className="flex-1">
             <Label>Name</Label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Color name (e.g. Summer Red)" />
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Color name (e.g. Summer Red)"
+            />
           </div>
 
           <div className="w-36">
             <Label className="text-sm">Hex</Label>
-            <input type="color" value={hex} onChange={(e) => setHex(e.target.value)} className="w-12 h-8 rounded" />
+            <input
+              type="color"
+              value={hex}
+              onChange={(e) => setHex(e.target.value)}
+              className="w-12 h-8 rounded"
+            />
+          </div>
+
+          <div className="w-28">
+            <Label className="text-sm">Price ($)</Label>
+            <Input
+              type="number"
+              step="0.01"
+              min="0"
+              value={price}
+              onChange={(e) => setPrice(parseFloat(e.target.value) || 0)}
+              placeholder="0.00"
+            />
           </div>
 
           <div>
@@ -119,7 +145,11 @@ export default function ColorsPage() {
                 <Badge variant={c.is_active ? 'default' : 'secondary'}>
                   {c.is_active ? 'Active' : 'Inactive'}
                 </Badge>
-                <Button size="sm" variant="ghost" onClick={() => handleToggleActive(c.id, c.is_active)}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => handleToggleActive(c.id, c.is_active)}
+                >
                   {c.is_active ? 'Disable' : 'Enable'}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => handleDelete(c.id)}>

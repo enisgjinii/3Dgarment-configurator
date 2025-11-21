@@ -8,7 +8,9 @@ export async function GET(request: NextRequest) {
     const showTrashed = url.searchParams.get('trashed') === 'true';
 
     // Admin-only endpoint
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { data: admin } = await supabase
@@ -19,7 +21,10 @@ export async function GET(request: NextRequest) {
 
     if (!admin) return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
 
-    let query = supabase.from('model_settings').select('*').order('created_at', { ascending: false });
+    let query = supabase
+      .from('model_settings')
+      .select('*')
+      .order('created_at', { ascending: false });
     if (showTrashed) {
       query = query.eq('is_trashed', true);
     } else {
@@ -39,7 +44,9 @@ export async function POST(request: NextRequest) {
   try {
     const supabase = await createServerClient();
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { data: admin } = await supabase
@@ -78,7 +85,9 @@ export async function PATCH(request: NextRequest) {
   try {
     const supabase = await createServerClient();
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { data: admin } = await supabase
@@ -108,7 +117,9 @@ export async function DELETE(request: NextRequest) {
   try {
     const supabase = await createServerClient();
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { data: admin } = await supabase

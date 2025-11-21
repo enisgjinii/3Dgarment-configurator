@@ -4,7 +4,13 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, Download, Mail, CheckCircle } from 'lucide-react';
 
@@ -19,7 +25,7 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
   const [formData, setFormData] = useState({
     email: '',
     firstName: '',
-    lastName: ''
+    lastName: '',
   });
   const [isSaving, setIsSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
@@ -30,7 +36,7 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
   } | null>(null);
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const generateJSONFile = () => {
@@ -41,10 +47,10 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
       userInfo: {
         email: formData.email,
         firstName: formData.firstName,
-        lastName: formData.lastName
-      }
+        lastName: formData.lastName,
+      },
     };
-    
+
     return JSON.stringify(designData, null, 2);
   };
 
@@ -54,7 +60,7 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
     if (!canvas) {
       throw new Error('Could not find 3D viewer canvas');
     }
-    
+
     return new Promise((resolve) => {
       canvas.toBlob((blob) => {
         if (blob) {
@@ -88,7 +94,7 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
         const response = await fetch(pngUrl);
         const blob = await response.blob();
         const arrayBuffer = await blob.arrayBuffer();
-        
+
         // Use a more efficient method to convert ArrayBuffer to base64
         const bytes = new Uint8Array(arrayBuffer);
         let binary = '';
@@ -117,7 +123,7 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
         configuration: configData,
         screenshot_url: pngUrl,
         json_data: jsonData,
-        png_data: pngBase64
+        png_data: pngBase64,
       });
 
       const response = await fetch('/api/user/configurations', {
@@ -133,7 +139,7 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
           configuration: configData,
           screenshot_url: pngUrl,
           json_data: jsonData,
-          png_data: pngBase64
+          png_data: pngBase64,
         }),
       });
 
@@ -165,25 +171,25 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
       // Generate JSON
       const jsonData = generateJSONFile();
       const jsonFilename = `design-${Date.now()}.json`;
-      
+
       // Generate PNG
       const pngUrl = await generatePNGFile();
-      
+
       // Try to save to Supabase (but don't fail if it doesn't work)
       const dbSaveResult = await saveToSupabase(jsonData, pngUrl);
-      
+
       if (!dbSaveResult) {
         console.log('Database save failed, but continuing with file downloads');
       }
-      
+
       // Set up download links
       setDownloadLinks({
         json: `data:application/json;base64,${btoa(jsonData)}`,
-        png: pngUrl
+        png: pngUrl,
       });
 
       setSaveStatus('success');
-      
+
       // Auto-download files
       setTimeout(() => {
         downloadFile(jsonData, jsonFilename, 'application/json');
@@ -194,7 +200,6 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
           a.click();
         }
       }, 1000);
-      
     } catch (error) {
       setSaveStatus('error');
       setErrorMessage(error instanceof Error ? error.message : 'Failed to save design');
@@ -219,7 +224,7 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
         <DialogHeader>
           <DialogTitle>Save Your Design</DialogTitle>
         </DialogHeader>
-        
+
         <div className="space-y-4">
           {saveStatus === 'success' ? (
             <div className="text-center space-y-4">
@@ -261,7 +266,7 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
                     disabled={isSaving}
                   />
                 </div>
-                
+
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label htmlFor="firstName">First Name</Label>
@@ -273,7 +278,7 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
                       disabled={isSaving}
                     />
                   </div>
-                  
+
                   <div>
                     <Label htmlFor="lastName">Last Name</Label>
                     <Input
@@ -319,19 +324,13 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
                     Saving...
                   </>
                 ) : (
-                  <>
-                    Save Design
-                  </>
+                  <>Save Design</>
                 )}
               </Button>
             </>
           )}
-          
-          {saveStatus === 'success' && (
-            <Button onClick={handleClose}>
-              Done
-            </Button>
-          )}
+
+          {saveStatus === 'success' && <Button onClick={handleClose}>Done</Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>

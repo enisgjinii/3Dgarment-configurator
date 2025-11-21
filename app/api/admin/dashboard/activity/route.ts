@@ -15,14 +15,14 @@ export async function GET(request: Request) {
         .select('id, created_at, model_id, user_email')
         .order('created_at', { ascending: false })
         .limit(5),
-      
+
       // Recently added/updated models
       supabase
         .from('model_settings')
         .select('id, model_name, created_at, updated_at')
         .order('created_at', { ascending: false })
         .limit(5),
-      
+
       // Recently added/updated patterns
       supabase
         .from('design_patterns')
@@ -66,7 +66,8 @@ export async function GET(request: Request) {
     // Add pattern activities
     if (recentPatterns.data) {
       recentPatterns.data.slice(0, 2).forEach((pattern) => {
-        const isNew = new Date(pattern.created_at).getTime() === new Date(pattern.updated_at).getTime();
+        const isNew =
+          new Date(pattern.created_at).getTime() === new Date(pattern.updated_at).getTime();
         activities.push({
           id: pattern.id,
           type: 'pattern',
@@ -102,9 +103,6 @@ export async function GET(request: Request) {
     });
   } catch (error) {
     console.error('Error fetching dashboard activity:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch activity' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch activity' }, { status: 500 });
   }
 }

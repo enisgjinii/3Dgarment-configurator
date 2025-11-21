@@ -22,9 +22,7 @@ export function useAvailableModels() {
 
         const availModels: string[] = await availRes.json();
         const activeJson = await activeRes.json();
-        const activeModels: string[] = Array.isArray(activeJson?.models)
-          ? activeJson.models
-          : [];
+        const activeModels: string[] = Array.isArray(activeJson?.models) ? activeJson.models : [];
 
         // Build a set of active model base names (without extension) for quick lookup
         const activeSet = new Set(activeModels.map((m) => m.replace(/\.gltf|\.glb$/i, '')));

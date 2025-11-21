@@ -146,156 +146,156 @@ export function GarmentConfigurator({
   return (
     <TooltipProvider>
       <div className="flex w-full h-full bg-slate-100 dark:bg-slate-900 overflow-hidden relative">
-      {/* Desktop Sidebar - Left Side */}
-      <div className="hidden md:block h-full">
-        <ModernConfiguratorControls
-          config={config}
-          onChange={setConfig}
-          garmentType={garmentType}
-          coordBottom={coordBottom}
-          currentStep={currentStep}
-          onStepChange={handleStepChange}
-          selectedModel={selectedModel}
-          onModelChange={setSelectedModel}
-        />
-      </div>
+        {/* Desktop Sidebar - Left Side */}
+        <div className="hidden md:block h-full">
+          <ModernConfiguratorControls
+            config={config}
+            onChange={setConfig}
+            garmentType={garmentType}
+            coordBottom={coordBottom}
+            currentStep={currentStep}
+            onStepChange={handleStepChange}
+            selectedModel={selectedModel}
+            onModelChange={setSelectedModel}
+          />
+        </div>
 
-      {/* 3D Viewer - Full screen */}
-      <div className="flex-1 relative min-w-0 pb-20 md:pb-0">
-        <BabylonViewer
-          selectedModel={selectedModel}
-          autoRotate={autoRotate}
-          showBody={showBody}
-          config={config}
-          onAutoRotateChange={handleAutoRotateChange}
-          onShowBodyChange={setShowBody}
-        />
-      </div>
+        {/* 3D Viewer - Full screen */}
+        <div className="flex-1 relative min-w-0 pb-20 md:pb-0">
+          <BabylonViewer
+            selectedModel={selectedModel}
+            autoRotate={autoRotate}
+            showBody={showBody}
+            config={config}
+            onAutoRotateChange={handleAutoRotateChange}
+            onShowBodyChange={setShowBody}
+          />
+        </div>
 
-      {/* Mobile Bottom Sheet */}
-      <div className="md:hidden">
-        {/* No backdrop - users can see 3D model clearly */}
+        {/* Mobile Bottom Sheet */}
+        <div className="md:hidden">
+          {/* No backdrop - users can see 3D model clearly */}
 
-        {/* Bottom Sheet */}
-        <div
-          className={`fixed left-0 right-0 bottom-16 bg-background/95 backdrop-blur-md border-t border-border rounded-t-3xl z-50 transition-all duration-300 ease-out shadow-[0_-4px_20px_-5px_rgba(0,0,0,0.1)] ${
-            isSheetOpen ? 'translate-y-0' : 'translate-y-full'
-          }`}
-          style={{
-            height: sheetHeight === 'peek' ? '90px' : sheetHeight === 'half' ? '50vh' : '85vh',
-          }}
-        >
-          <div className="flex flex-col h-full">
-            {/* Sheet Handle */}
-            <div 
-              className="flex justify-center pt-3 pb-1 cursor-grab active:cursor-grabbing"
-              onClick={() => {
-                if (sheetHeight === 'peek') setSheetHeight('half');
-                else if (sheetHeight === 'half') setSheetHeight('full');
-                else setSheetHeight('peek');
-              }}
-            >
-              <div className="w-10 h-1.5 bg-muted rounded-full" />
-            </div>
-
-            {/* Peek View - Compact & Friendly */}
-            {sheetHeight === 'peek' && (
-              <div className="flex-1 px-6 pb-4 flex items-center justify-between">
-                <div className="flex flex-col">
-                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                    Step {currentStep}/3
-                  </span>
-                  <span className="text-lg font-bold text-foreground">
-                    {currentStep === 1 && 'Design'}
-                    {currentStep === 2 && 'Customize'}
-                    {currentStep === 3 && 'Size'}
-                  </span>
-                </div>
-                <button
-                  onClick={() => setSheetHeight('half')}
-                  className="px-6 py-2.5 bg-primary text-primary-foreground rounded-full text-sm font-semibold shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all active:scale-95"
-                >
-                  Continue
-                </button>
+          {/* Bottom Sheet */}
+          <div
+            className={`fixed left-0 right-0 bottom-16 bg-background/95 backdrop-blur-md border-t border-border rounded-t-3xl z-50 transition-all duration-300 ease-out shadow-[0_-4px_20px_-5px_rgba(0,0,0,0.1)] ${
+              isSheetOpen ? 'translate-y-0' : 'translate-y-full'
+            }`}
+            style={{
+              height: sheetHeight === 'peek' ? '90px' : sheetHeight === 'half' ? '50vh' : '85vh',
+            }}
+          >
+            <div className="flex flex-col h-full">
+              {/* Sheet Handle */}
+              <div
+                className="flex justify-center pt-3 pb-1 cursor-grab active:cursor-grabbing"
+                onClick={() => {
+                  if (sheetHeight === 'peek') setSheetHeight('half');
+                  else if (sheetHeight === 'half') setSheetHeight('full');
+                  else setSheetHeight('peek');
+                }}
+              >
+                <div className="w-10 h-1.5 bg-muted rounded-full" />
               </div>
-            )}
 
-            {/* Full Content Header */}
-            {sheetHeight !== 'peek' && (
-              <div className="px-6 pb-4 border-b border-border/50">
-                <h2 className="text-xl font-bold text-foreground">
-                  {currentStep === 1 && 'Design Your Garment'}
-                  {currentStep === 2 && 'Customize Colors'}
-                  {currentStep === 3 && 'Select Size'}
-                </h2>
-              </div>
-            )}
-
-            {/* Content Area */}
-            {sheetHeight !== 'peek' && (
-              <>
-                <div className="flex-1 overflow-y-auto overflow-x-hidden px-2">
-                  <ModernConfiguratorControls
-                    config={config}
-                    onChange={setConfig}
-                    garmentType={garmentType}
-                    coordBottom={coordBottom}
-                    currentStep={currentStep}
-                    onStepChange={handleStepChange}
-                    isMobileSheet={true}
-                    selectedModel={selectedModel}
-                    onModelChange={setSelectedModel}
-                  />
+              {/* Peek View - Compact & Friendly */}
+              {sheetHeight === 'peek' && (
+                <div className="flex-1 px-6 pb-4 flex items-center justify-between">
+                  <div className="flex flex-col">
+                    <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                      Step {currentStep}/3
+                    </span>
+                    <span className="text-lg font-bold text-foreground">
+                      {currentStep === 1 && 'Design'}
+                      {currentStep === 2 && 'Customize'}
+                      {currentStep === 3 && 'Size'}
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => setSheetHeight('half')}
+                    className="px-6 py-2.5 bg-primary text-primary-foreground rounded-full text-sm font-semibold shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all active:scale-95"
+                  >
+                    Continue
+                  </button>
                 </div>
+              )}
 
-                {/* Footer Actions */}
-                <div className="flex-shrink-0 p-4 border-t border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-                  <div className="flex items-center justify-between gap-4">
-                    <button
-                      onClick={() => {
-                        if (currentStep > 1) {
-                          setCurrentStep(currentStep - 1);
-                        } else {
-                          handleSheetClose();
-                        }
-                      }}
-                      className="px-5 py-2.5 rounded-full border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors text-sm font-medium"
-                    >
-                      {currentStep === 1 ? 'Close' : 'Back'}
-                    </button>
+              {/* Full Content Header */}
+              {sheetHeight !== 'peek' && (
+                <div className="px-6 pb-4 border-b border-border/50">
+                  <h2 className="text-xl font-bold text-foreground">
+                    {currentStep === 1 && 'Design Your Garment'}
+                    {currentStep === 2 && 'Customize Colors'}
+                    {currentStep === 3 && 'Select Size'}
+                  </h2>
+                </div>
+              )}
 
-                    <div className="text-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                      50 AED
-                    </div>
+              {/* Content Area */}
+              {sheetHeight !== 'peek' && (
+                <>
+                  <div className="flex-1 overflow-y-auto overflow-x-hidden px-2">
+                    <ModernConfiguratorControls
+                      config={config}
+                      onChange={setConfig}
+                      garmentType={garmentType}
+                      coordBottom={coordBottom}
+                      currentStep={currentStep}
+                      onStepChange={handleStepChange}
+                      isMobileSheet={true}
+                      selectedModel={selectedModel}
+                      onModelChange={setSelectedModel}
+                    />
+                  </div>
 
-                    <button
-                      onClick={() => {
+                  {/* Footer Actions */}
+                  <div className="flex-shrink-0 p-4 border-t border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+                    <div className="flex items-center justify-between gap-4">
+                      <button
+                        onClick={() => {
+                          if (currentStep > 1) {
+                            setCurrentStep(currentStep - 1);
+                          } else {
+                            handleSheetClose();
+                          }
+                        }}
+                        className="px-5 py-2.5 rounded-full border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors text-sm font-medium"
+                      >
+                        {currentStep === 1 ? 'Close' : 'Back'}
+                      </button>
+
+                      <div className="text-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                        50 AED
+                      </div>
+
+                      <button
+                        onClick={() => {
                           if (currentStep < 3) {
                             handleStepChange(currentStep + 1);
                           } else {
                             handleSheetClose();
                           }
                         }}
-                      className="px-8 py-2.5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 text-sm font-semibold active:scale-95"
-                    >
-                      {currentStep === 3 ? 'Done' : 'Next'}
-                    </button>
+                        className="px-8 py-2.5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 text-sm font-semibold active:scale-95"
+                      >
+                        {currentStep === 3 ? 'Done' : 'Next'}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </>
-            )}
+                </>
+              )}
+            </div>
           </div>
-        </div>
 
-        {/* Bottom Navigation */}
-        <MobileBottomNav
-          currentStep={currentStep}
-          onStepChange={handleStepChange}
-          onToggleSheet={handleSheetToggle}
-          isSheetOpen={isSheetOpen}
-        />
+          {/* Bottom Navigation */}
+          <MobileBottomNav
+            currentStep={currentStep}
+            onStepChange={handleStepChange}
+            onToggleSheet={handleSheetToggle}
+            isSheetOpen={isSheetOpen}
+          />
+        </div>
       </div>
-    </div>
     </TooltipProvider>
   );
 }

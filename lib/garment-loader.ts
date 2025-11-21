@@ -329,7 +329,7 @@ export function applyPanelMaterial(
       }
     } catch (e) {
       // ignore per-mesh errors so one bad mesh won't break the whole model
-       
+
       console.debug('applyPanelMaterial: failed for mesh', child.name, e);
     }
   });

@@ -5,7 +5,9 @@ export async function POST() {
   try {
     const supabase = await createServerClient();
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { data: admin } = await supabase
@@ -16,7 +18,10 @@ export async function POST() {
 
     if (!admin) return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
 
-    const { error } = await supabase.from('model_settings').update({ is_trashed: false }).neq('is_trashed', false);
+    const { error } = await supabase
+      .from('model_settings')
+      .update({ is_trashed: false })
+      .neq('is_trashed', false);
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
