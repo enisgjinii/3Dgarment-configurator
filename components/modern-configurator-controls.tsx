@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -125,6 +126,10 @@ export function ModernConfiguratorControls({
   const [currentProgressionStep, setCurrentProgressionStep] = useState(4);
   const [modelProgression, setModelProgression] = useState<ModelProgression[]>([]);
   const [additionalNotes, setAdditionalNotes] = useState('');
+  const [pocketOptions, setPocketOptions] = useState<any[]>([]);
+  const [loadingPockets, setLoadingPockets] = useState(true);
+  const [sizeOptionsDb, setSizeOptionsDb] = useState<any[]>([]);
+  const [loadingSizes, setLoadingSizes] = useState(true);
 
   const title = garmentType === 'co-ord' ? `Design Your Co-ord Set` : 'Design Your Dress';
 
@@ -148,6 +153,46 @@ export function ModernConfiguratorControls({
   }, [loading, selectedNeck, selectedSleeve, getAvailableSkirts]);
 
   const adminColors = useAdminColors();
+
+  // Fetch pocket options from database
+  useEffect(() => {
+    const fetchPockets = async () => {
+      try {
+        setLoadingPockets(true);
+        const res = await fetch('/api/admin/pockets?active=true');
+        if (res.ok) {
+          const data = await res.json();
+          setPocketOptions(data.data || []);
+        }
+      } catch (error) {
+        console.error('Error fetching pocket options:', error);
+      } finally {
+        setLoadingPockets(false);
+      }
+    };
+
+    fetchPockets();
+  }, []);
+
+  // Fetch size options from database
+  useEffect(() => {
+    const fetchSizes = async () => {
+      try {
+        setLoadingSizes(true);
+        const res = await fetch('/api/admin/sizes?active=true');
+        if (res.ok) {
+          const data = await res.json();
+          setSizeOptionsDb(data.data || []);
+        }
+      } catch (error) {
+        console.error('Error fetching size options:', error);
+      } finally {
+        setLoadingSizes(false);
+      }
+    };
+
+    fetchSizes();
+  }, []);
 
   // Update model progression when selections change
   useEffect(() => {
@@ -651,27 +696,81 @@ export function ModernConfiguratorControls({
 
       {/* Add Pockets Option */}
       <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-        <div className="flex items-center space-x-3">
-          <Checkbox
-            id="add-pockets"
-            checked={config.addPocket}
-            onCheckedChange={(checked) => {
-              onChange({
-                ...config,
-                addPocket: checked as boolean,
-              });
-            }}
-          />
-          <label
-            htmlFor="add-pockets"
-            className="text-sm md:text-base font-medium text-slate-900 dark:text-white cursor-pointer"
-          >
-            Add Pockets
-          </label>
-        </div>
-        <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 ml-7">
-          Include functional pockets in your garment (+5 AED)
-        </p>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4 cursor-help">
+              Pocket Options
+            </h3>
+          </TooltipTrigger>
+          <TooltipContent side="top" className="max-w-xs">
+            <p className="font-medium">Add Pockets</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Choose from various pocket styles to add functionality to your garment
+            </p>
+          </TooltipContent>
+        </Tooltip>
+        
+        {loadingPockets ? (
+          <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
+            <p className="text-sm md:text-base">Loading pocket options...</p>
+          </div>
+        ) : pocketOptions.length === 0 ? (
+          <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
+            <p className="text-sm md:text-base">No pocket options available</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-2 md:gap-3">
+            {pocketOptions.map((pocket) => (
+              <Tooltip key={pocket.id}>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => {
+                      if (onPocketChange) {
+                        onPocketChange(selectedPocketId === pocket.id ? null : pocket.id);
+                      }
+                    }}
+                    className={`w-full p-3 md:p-4 rounded-lg border transition-all text-left ${
+                      selectedPocketId === pocket.id
+                        ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                        : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <p className="text-sm md:text-base font-medium">{pocket.name}</p>
+                        {pocket.description && (
+                          <p className={`text-xs mt-1 ${
+                            selectedPocketId === pocket.id
+                              ? 'text-white/90'
+                              : 'text-slate-500 dark:text-slate-400'
+                          }`}>
+                            {pocket.description}
+                          </p>
+                        )}
+                      </div>
+                      <Badge 
+                        variant={selectedPocketId === pocket.id ? 'secondary' : 'default'}
+                        className={`ml-2 ${
+                          selectedPocketId === pocket.id
+                            ? 'bg-white/20 text-white border-white/30'
+                            : 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'
+                        }`}
+                      >
+                        +{pocket.price} AED
+                      </Badge>
+                    </div>
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="max-w-xs">
+                  <p className="font-medium">{pocket.name}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {pocket.description || 'Click to add this pocket style to your garment'}
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            ))}
+          </div>
+        )}
       </Card>
 
       {/* Additional Requirements */}
@@ -762,37 +861,99 @@ export function ModernConfiguratorControls({
         </div>
 
         {sizeMode === 'standard' ? (
-          <div className="grid grid-cols-2 gap-2 md:gap-3">
-            <div className="col-span-2 flex justify-end mb-2">
-              <SizeChart />
-            </div>
-            {STANDARD_SIZES.map((size) => (
-              <Tooltip key={size}>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={() => setSelectedSize(size)}
-                    className={`p-3 md:p-4 rounded-lg border transition-all ${
-                      selectedSize === size
-                        ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                        : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                    }`}
-                  >
-                    <div className="text-xl md:text-2xl font-bold mb-1 md:mb-2">{size}</div>
-                    <div className="text-[10px] md:text-xs space-y-0.5 md:space-y-1">
-                      <div>Bust: {SIZE_CHART[size as keyof typeof SIZE_CHART].bust}</div>
-                      <div>Waist: {SIZE_CHART[size as keyof typeof SIZE_CHART].waist}</div>
-                      <div>Hips: {SIZE_CHART[size as keyof typeof SIZE_CHART].hips}</div>
-                    </div>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="max-w-xs">
-                  <p className="font-medium">Size {size}</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Click to select size {size} for your garment
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            ))}
+          <div>
+            {loadingSizes ? (
+              <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
+                <p className="text-sm md:text-base">Loading size options...</p>
+              </div>
+            ) : sizeOptionsDb.length === 0 ? (
+              <div className="grid grid-cols-2 gap-2 md:gap-3">
+                <div className="col-span-2 flex justify-end mb-2">
+                  <SizeChart />
+                </div>
+                {STANDARD_SIZES.map((size) => (
+                  <Tooltip key={size}>
+                    <TooltipTrigger asChild>
+                      <button
+                        onClick={() => setSelectedSize(size)}
+                        className={`p-3 md:p-4 rounded-lg border transition-all ${
+                          selectedSize === size
+                            ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                            : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                        }`}
+                      >
+                        <div className="text-xl md:text-2xl font-bold mb-1 md:mb-2">{size}</div>
+                        <div className="text-[10px] md:text-xs space-y-0.5 md:space-y-1">
+                          <div>Bust: {SIZE_CHART[size as keyof typeof SIZE_CHART].bust}</div>
+                          <div>Waist: {SIZE_CHART[size as keyof typeof SIZE_CHART].waist}</div>
+                          <div>Hips: {SIZE_CHART[size as keyof typeof SIZE_CHART].hips}</div>
+                        </div>
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="max-w-xs">
+                      <p className="font-medium">Size {size}</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Click to select size {size} for your garment
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2 md:gap-3">
+                <div className="col-span-2 flex justify-end mb-2">
+                  <SizeChart />
+                </div>
+                {sizeOptionsDb.map((size) => (
+                  <Tooltip key={size.id}>
+                    <TooltipTrigger asChild>
+                      <button
+                        onClick={() => {
+                          setSelectedSize(size.name);
+                          if (onSizeChange) {
+                            onSizeChange(size.id);
+                          }
+                        }}
+                        className={`p-3 md:p-4 rounded-lg border transition-all relative ${
+                          selectedSizeId === size.id
+                            ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                            : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                        }`}
+                      >
+                        {size.price_modifier !== 0 && (
+                          <Badge 
+                            variant="secondary"
+                            className={`absolute -top-2 -right-2 text-[10px] ${
+                              selectedSizeId === size.id
+                                ? 'bg-white/20 text-white border-white/30'
+                                : 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'
+                            }`}
+                          >
+                            {size.price_modifier > 0 ? '+' : ''}{size.price_modifier} AED
+                          </Badge>
+                        )}
+                        <div className="text-xl md:text-2xl font-bold mb-1 md:mb-2">{size.name}</div>
+                        {size.description && (
+                          <div className={`text-[10px] md:text-xs ${
+                            selectedSizeId === size.id
+                              ? 'text-white/90'
+                              : 'text-slate-500 dark:text-slate-400'
+                          }`}>
+                            {size.description}
+                          </div>
+                        )}
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="max-w-xs">
+                      <p className="font-medium">Size {size.name}</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {size.description || `Click to select size ${size.name} for your garment`}
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
+                ))}
+              </div>
+            )}
           </div>
         ) : (
           <div className="space-y-3 md:space-y-4">
