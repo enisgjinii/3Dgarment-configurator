@@ -7,6 +7,25 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Switch } from '@/components/ui/switch';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import {
   Palette,
   Search,
@@ -17,6 +36,8 @@ import {
   Upload,
   X,
   Loader2,
+  Trash,
+  Filter,
 } from 'lucide-react';
 import { Pagination } from '@/components/ui/pagination';
 import {
@@ -49,10 +70,14 @@ export default function PatternsPage() {
   const [loading, setLoading] = React.useState(true);
   const [searchTerm, setSearchTerm] = React.useState('');
   const [selectedCategory, setSelectedCategory] = React.useState<string>('all');
+  const [statusFilter, setStatusFilter] = React.useState<'all' | 'active' | 'inactive'>('all');
   const [error, setError] = React.useState<string | null>(null);
   const [success, setSuccess] = React.useState<string | null>(null);
   const [currentPage, setCurrentPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(25);
+  const [selectedPatterns, setSelectedPatterns] = React.useState<string[]>([]);
+  const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
+  const [deletingPattern, setDeletingPattern] = React.useState<DesignPattern | null>(null);
   const supabase = createClient();
   const [showAdd, setShowAdd] = React.useState(false);
   const [addForm, setAddForm] = React.useState({
@@ -200,20 +225,71 @@ export default function PatternsPage() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Delete this pattern? This action cannot be undone.')) return;
+  const handleDeleteClick = (pattern: DesignPattern) => {
+    setDeletingPattern(pattern);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!deletingPattern) return;
+
     try {
-      const res = await fetch(`/api/admin/patterns?id=${encodeURIComponent(id)}`, {
+      const res = await fetch(`/api/admin/patterns?id=${encodeURIComponent(deletingPattern.id)}`, {
         method: 'DELETE',
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to delete');
       toast.success('Pattern deleted successfully');
       window.dispatchEvent(new Event('patternsChanged'));
+      setDeleteDialogOpen(false);
+      setDeletingPattern(null);
       fetchPatterns();
     } catch (err: any) {
       toast.error(err.message || 'Failed to delete pattern');
       setError(err.message || 'Failed to delete pattern');
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedPatterns.length === 0) return;
+    if (!confirm(`Delete ${selectedPatterns.length} pattern(s)?`)) return;
+
+    try {
+      await Promise.all(
+        selectedPatterns.map((id) =>
+          fetch(`/api/admin/patterns?id=${encodeURIComponent(id)}`, { method: 'DELETE' }),
+        ),
+      );
+      toast.success(`Deleted ${selectedPatterns.length} pattern(s)`);
+      setSelectedPatterns([]);
+      window.dispatchEvent(new Event('patternsChanged'));
+      fetchPatterns();
+    } catch (err: any) {
+      toast.error('An error occurred during bulk delete');
+      setError('An error occurred during bulk delete');
+    }
+  };
+
+  const handleBulkToggleStatus = async (active: boolean) => {
+    if (selectedPatterns.length === 0) return;
+
+    try {
+      await Promise.all(
+        selectedPatterns.map((id) =>
+          fetch('/api/admin/patterns', {
+            method: 'PATCH',
+            body: JSON.stringify({ id, is_active: active }),
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        ),
+      );
+      toast.success(`Updated ${selectedPatterns.length} pattern(s)`);
+      setSelectedPatterns([]);
+      window.dispatchEvent(new Event('patternsChanged'));
+      fetchPatterns();
+    } catch (err: any) {
+      toast.error('An error occurred during bulk update');
+      setError('An error occurred during bulk update');
     }
   };
 
@@ -240,7 +316,11 @@ export default function PatternsPage() {
       pattern.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       pattern.category.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || pattern.category === selectedCategory;
-    return matchesSearch && matchesCategory;
+    const matchesStatus =
+      statusFilter === 'all' ||
+      (statusFilter === 'active' && pattern.is_active) ||
+      (statusFilter === 'inactive' && !pattern.is_active);
+    return matchesSearch && matchesCategory && matchesStatus;
   });
 
   // Pagination logic
@@ -253,7 +333,8 @@ export default function PatternsPage() {
   // Reset to first page when search or category changes
   React.useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, selectedCategory]);
+    setSelectedPatterns([]); // Clear selection on filter change
+  }, [searchTerm, selectedCategory, statusFilter]);
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -330,9 +411,9 @@ export default function PatternsPage() {
       </div>
 
       {/* Filters and Actions */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <Card className="p-4">
         <div className="flex flex-col gap-4 md:flex-row md:items-center">
-          <div className="relative max-w-md">
+          <div className="relative flex-1">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               type="search"
@@ -342,166 +423,200 @@ export default function PatternsPage() {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
-          <select
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="px-3 py-2 border border-input bg-background rounded-md text-sm"
-          >
-            <option value="all">All Categories</option>
-            {PATTERN_CATEGORIES.map((category) => (
-              <option key={category} value={category}>
-                {category.charAt(0).toUpperCase() + category.slice(1)}
-              </option>
-            ))}
-          </select>
+          <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+            <SelectTrigger className="w-[180px]">
+              <Filter className="w-4 h-4 mr-2" />
+              <SelectValue placeholder="Category" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Categories</SelectItem>
+              {PATTERN_CATEGORIES.map((cat) => (
+                <SelectItem key={cat} value={cat}>
+                  {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={statusFilter} onValueChange={(val: any) => setStatusFilter(val)}>
+            <SelectTrigger className="w-[150px]">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="inactive">Inactive</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
-        <div className="flex gap-2">
-          <Button onClick={fetchPatterns} variant="outline" size="sm">
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Refresh
-          </Button>
-          <Dialog open={showAdd} onOpenChange={setShowAdd}>
-            <DialogTrigger asChild>
-              <Button size="sm">
-                <Plus className="h-4 w-4 mr-2" />
-                Add Pattern
+      </Card>
+
+      {/* Bulk Actions */}
+      {selectedPatterns.length > 0 && (
+        <Alert>
+          <AlertDescription className="flex items-center justify-between">
+            <span>{selectedPatterns.length} pattern(s) selected</span>
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" onClick={() => handleBulkToggleStatus(true)}>
+                Activate Selected
               </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle>Add New Pattern</DialogTitle>
-                <DialogDescription>Upload a pattern image or provide a URL</DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="name">Pattern Name *</Label>
-                  <Input
-                    id="name"
-                    placeholder="e.g., Floral Print"
-                    value={addForm.name}
-                    onChange={(e) => setAddForm({ ...addForm, name: e.target.value })}
-                  />
-                </div>
+              <Button size="sm" variant="outline" onClick={() => handleBulkToggleStatus(false)}>
+                Deactivate Selected
+              </Button>
+              <Button size="sm" variant="destructive" onClick={handleBulkDelete}>
+                Delete Selected
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
+      )}
 
-                <div className="grid gap-2">
-                  <Label htmlFor="category">Category *</Label>
-                  <select
-                    id="category"
-                    value={addForm.category}
-                    onChange={(e) => setAddForm({ ...addForm, category: e.target.value })}
-                    className="px-3 py-2 border border-input bg-background rounded-md text-sm"
-                  >
-                    {PATTERN_CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c.charAt(0).toUpperCase() + c.slice(1)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+      {/* Actions */}
+      <div className="flex gap-2">
+        <Button onClick={fetchPatterns} variant="outline" size="sm">
+          <RefreshCw className="h-4 w-4 mr-2" />
+          Refresh
+        </Button>
+        <Dialog open={showAdd} onOpenChange={setShowAdd}>
+          <DialogTrigger asChild>
+            <Button size="sm">
+              <Plus className="h-4 w-4 mr-2" />
+              Add Pattern
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Add New Pattern</DialogTitle>
+              <DialogDescription>Upload a pattern image or provide a URL</DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="name">Pattern Name *</Label>
+                <Input
+                  id="name"
+                  placeholder="e.g., Floral Print"
+                  value={addForm.name}
+                  onChange={(e) => setAddForm({ ...addForm, name: e.target.value })}
+                />
+              </div>
 
-                <div className="grid gap-2">
-                  <Label htmlFor="price">Price ($)</Label>
-                  <Input
-                    id="price"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    placeholder="0.00"
-                    value={addForm.price}
-                    onChange={(e) =>
-                      setAddForm({ ...addForm, price: parseFloat(e.target.value) || 0 })
-                    }
-                  />
-                </div>
+              <div className="grid gap-2">
+                <Label htmlFor="category">Category *</Label>
+                <select
+                  id="category"
+                  value={addForm.category}
+                  onChange={(e) => setAddForm({ ...addForm, category: e.target.value })}
+                  className="px-3 py-2 border border-input bg-background rounded-md text-sm"
+                >
+                  {PATTERN_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c.charAt(0).toUpperCase() + c.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-                <div className="grid gap-2">
-                  <Label htmlFor="texture-upload">Texture Image *</Label>
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center gap-2">
-                      <Input
-                        id="texture-upload"
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => setTextureFile(e.target.files?.[0] || null)}
-                        className="flex-1"
-                      />
-                      {textureFile && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setTextureFile(null)}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </div>
-                    {textureFile && (
-                      <div className="text-xs text-muted-foreground">
-                        Selected: {textureFile.name}
-                      </div>
-                    )}
-                    <div className="text-xs text-muted-foreground">Or provide URL:</div>
+              <div className="grid gap-2">
+                <Label htmlFor="price">Price ($)</Label>
+                <Input
+                  id="price"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="0.00"
+                  value={addForm.price}
+                  onChange={(e) =>
+                    setAddForm({ ...addForm, price: parseFloat(e.target.value) || 0 })
+                  }
+                />
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="texture-upload">Texture Image *</Label>
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2">
                     <Input
-                      placeholder="https://example.com/texture.jpg"
-                      value={addForm.texture_url}
-                      onChange={(e) => setAddForm({ ...addForm, texture_url: e.target.value })}
-                      disabled={!!textureFile}
+                      id="texture-upload"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => setTextureFile(e.target.files?.[0] || null)}
+                      className="flex-1"
                     />
-                  </div>
-                </div>
-
-                <div className="grid gap-2">
-                  <Label htmlFor="thumbnail-upload">Thumbnail (Optional)</Label>
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center gap-2">
-                      <Input
-                        id="thumbnail-upload"
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => setThumbnailFile(e.target.files?.[0] || null)}
-                        className="flex-1"
-                      />
-                      {thumbnailFile && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setThumbnailFile(null)}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </div>
-                    {thumbnailFile && (
-                      <div className="text-xs text-muted-foreground">
-                        Selected: {thumbnailFile.name}
-                      </div>
+                    {textureFile && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setTextureFile(null)}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
                     )}
                   </div>
+                  {textureFile && (
+                    <div className="text-xs text-muted-foreground">
+                      Selected: {textureFile.name}
+                    </div>
+                  )}
+                  <div className="text-xs text-muted-foreground">Or provide URL:</div>
+                  <Input
+                    placeholder="https://example.com/texture.jpg"
+                    value={addForm.texture_url}
+                    onChange={(e) => setAddForm({ ...addForm, texture_url: e.target.value })}
+                    disabled={!!textureFile}
+                  />
                 </div>
               </div>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setShowAdd(false)} disabled={uploading}>
-                  Cancel
-                </Button>
-                <Button onClick={handleCreate} disabled={uploading}>
-                  {uploading ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Uploading...
-                    </>
-                  ) : (
-                    <>
-                      <Upload className="h-4 w-4 mr-2" />
-                      Create Pattern
-                    </>
+
+              <div className="grid gap-2">
+                <Label htmlFor="thumbnail-upload">Thumbnail (Optional)</Label>
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id="thumbnail-upload"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => setThumbnailFile(e.target.files?.[0] || null)}
+                      className="flex-1"
+                    />
+                    {thumbnailFile && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setThumbnailFile(null)}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                  {thumbnailFile && (
+                    <div className="text-xs text-muted-foreground">
+                      Selected: {thumbnailFile.name}
+                    </div>
                   )}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
+                </div>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setShowAdd(false)} disabled={uploading}>
+                Cancel
+              </Button>
+              <Button onClick={handleCreate} disabled={uploading}>
+                {uploading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Uploading...
+                  </>
+                ) : (
+                  <>
+                    <Upload className="h-4 w-4 mr-2" />
+                    Create Pattern
+                  </>
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
 
       {/* Patterns Grid */}
@@ -540,6 +655,21 @@ export default function PatternsPage() {
               key={pattern.id}
               className="group relative overflow-hidden transition-all hover:shadow-lg"
             >
+              {/* Selection Checkbox */}
+              <div className="absolute top-2 right-2 z-10">
+                <Checkbox
+                  checked={selectedPatterns.includes(pattern.id)}
+                  onCheckedChange={(checked) => {
+                    if (checked) {
+                      setSelectedPatterns([...selectedPatterns, pattern.id]);
+                    } else {
+                      setSelectedPatterns(selectedPatterns.filter((id) => id !== pattern.id));
+                    }
+                  }}
+                  className="bg-white"
+                />
+              </div>
+
               {/* Pattern Preview */}
               <div className="aspect-square bg-muted relative overflow-hidden">
                 {pattern.thumbnail_url || pattern.texture_url ? (
@@ -573,8 +703,12 @@ export default function PatternsPage() {
                   >
                     {pattern.is_active ? 'Disable' : 'Enable'}
                   </Button>
-                  <Button size="sm" variant="destructive" onClick={() => handleDelete(pattern.id)}>
-                    Delete
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => handleDeleteClick(pattern)}
+                  >
+                    <Trash className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
@@ -620,6 +754,23 @@ export default function PatternsPage() {
           onPageSizeChange={handlePageSizeChange}
         />
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete &quot;{deletingPattern?.name}&quot;. This action cannot
+              be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

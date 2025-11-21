@@ -3,34 +3,124 @@
 import * as React from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Trash2, Plus, RefreshCw } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Switch } from '@/components/ui/switch';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Trash, Plus, RefreshCw, Edit, Search, Filter, DollarSign } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 interface DesignColor {
   id: string;
   name: string;
   hex: string;
   category: string | null;
+  price: number;
   is_active: boolean;
   created_at: string;
   updated_at: string;
 }
 
+const CATEGORIES = ['palette', 'premium', 'seasonal', 'custom'];
+
 export default function ColorsPage() {
   const [colors, setColors] = React.useState<DesignColor[]>([]);
+  const [filteredColors, setFilteredColors] = React.useState<DesignColor[]>([]);
   const [loading, setLoading] = React.useState(true);
-  const [name, setName] = React.useState('');
-  const [hex, setHex] = React.useState('#ffffff');
-  const [price, setPrice] = React.useState(0);
-  const [category, setCategory] = React.useState('palette');
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
+  const [editingColor, setEditingColor] = React.useState<DesignColor | null>(null);
+  const [deletingColor, setDeletingColor] = React.useState<DesignColor | null>(null);
+  const [searchTerm, setSearchTerm] = React.useState('');
+  const [categoryFilter, setCategoryFilter] = React.useState<string>('all');
+  const [statusFilter, setStatusFilter] = React.useState<'all' | 'active' | 'inactive'>('all');
+  const [selectedColors, setSelectedColors] = React.useState<string[]>([]);
+
+  const [formData, setFormData] = React.useState({
+    name: '',
+    hex: '#ffffff',
+    category: 'palette',
+    price: 0,
+    is_active: true,
+  });
+
   const supabase = createClient();
 
   React.useEffect(() => {
     fetchColors();
   }, []);
+
+  // Filter and search
+  React.useEffect(() => {
+    let result = [...colors];
+
+    if (searchTerm) {
+      result = result.filter(
+        (c) =>
+          c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          c.hex.toLowerCase().includes(searchTerm.toLowerCase()),
+      );
+    }
+
+    if (categoryFilter !== 'all') {
+      result = result.filter((c) => c.category === categoryFilter);
+    }
+
+    if (statusFilter === 'active') {
+      result = result.filter((c) => c.is_active);
+    } else if (statusFilter === 'inactive') {
+      result = result.filter((c) => !c.is_active);
+    }
+
+    setFilteredColors(result);
+  }, [colors, searchTerm, categoryFilter, statusFilter]);
+
+  const resetForm = () => {
+    setFormData({
+      name: '',
+      hex: '#ffffff',
+      category: 'palette',
+      price: 0,
+      is_active: true,
+    });
+    setEditingColor(null);
+  };
 
   async function fetchColors() {
     setLoading(true);
@@ -42,124 +132,409 @@ export default function ColorsPage() {
     setLoading(false);
   }
 
-  async function handleAddColor() {
-    if (!name.trim() || !hex) return;
-    const { data, error } = await supabase
-      .from('design_colors')
-      .insert({ name, hex, price, category })
-      .select();
-    if (!error && data) {
-      setName('');
-      setHex('#ffffff');
-      setPrice(0);
-      setColors((prev) => [data[0] as DesignColor, ...prev]);
-      // Notify client pickers that colors changed so they can re-fetch
+  const handleOpenDialog = (color?: DesignColor) => {
+    if (color) {
+      setEditingColor(color);
+      setFormData({
+        name: color.name,
+        hex: color.hex,
+        category: color.category || 'palette',
+        price: color.price || 0,
+        is_active: color.is_active,
+      });
+    } else {
+      resetForm();
+    }
+    setDialogOpen(true);
+  };
+
+  async function handleSubmit() {
+    if (!formData.name.trim()) {
+      toast.error('Name is required');
+      return;
+    }
+
+    try {
+      if (editingColor) {
+        const { error } = await supabase
+          .from('design_colors')
+          .update(formData)
+          .eq('id', editingColor.id);
+
+        if (error) throw error;
+        toast.success('Color updated successfully');
+      } else {
+        const { error } = await supabase.from('design_colors').insert(formData);
+
+        if (error) throw error;
+        toast.success('Color created successfully');
+      }
+
+      setDialogOpen(false);
+      resetForm();
+      fetchColors();
       window.dispatchEvent(new Event('colorsChanged'));
+    } catch (error) {
+      console.error('Error saving color:', error);
+      toast.error('Failed to save color');
     }
   }
 
-  async function handleToggleActive(id: string, active: boolean) {
-    await supabase.from('design_colors').update({ is_active: !active }).eq('id', id);
-    fetchColors();
-    window.dispatchEvent(new Event('colorsChanged'));
+  const handleDeleteClick = (color: DesignColor) => {
+    setDeletingColor(color);
+    setDeleteDialogOpen(true);
+  };
+
+  async function handleDelete() {
+    if (!deletingColor) return;
+
+    try {
+      const { error } = await supabase.from('design_colors').delete().eq('id', deletingColor.id);
+
+      if (error) throw error;
+
+      toast.success('Color deleted successfully');
+      fetchColors();
+      setDeleteDialogOpen(false);
+      setDeletingColor(null);
+      window.dispatchEvent(new Event('colorsChanged'));
+    } catch (error) {
+      console.error('Error deleting color:', error);
+      toast.error('Failed to delete color');
+    }
   }
 
-  async function handleDelete(id: string) {
-    await supabase.from('design_colors').delete().eq('id', id);
-    setColors((prev) => prev.filter((c) => c.id !== id));
-    window.dispatchEvent(new Event('colorsChanged'));
+  const handleBulkDelete = async () => {
+    if (selectedColors.length === 0) return;
+    if (!confirm(`Delete ${selectedColors.length} color(s)?`)) return;
+
+    try {
+      await Promise.all(
+        selectedColors.map((id) => supabase.from('design_colors').delete().eq('id', id)),
+      );
+      toast.success(`Deleted ${selectedColors.length} color(s)`);
+      setSelectedColors([]);
+      fetchColors();
+      window.dispatchEvent(new Event('colorsChanged'));
+    } catch (error) {
+      console.error('Error bulk deleting:', error);
+      toast.error('An error occurred during bulk delete');
+    }
+  };
+
+  const handleBulkToggleStatus = async (active: boolean) => {
+    if (selectedColors.length === 0) return;
+
+    try {
+      await Promise.all(
+        selectedColors.map((id) =>
+          supabase.from('design_colors').update({ is_active: active }).eq('id', id),
+        ),
+      );
+      toast.success(`Updated ${selectedColors.length} color(s)`);
+      setSelectedColors([]);
+      fetchColors();
+      window.dispatchEvent(new Event('colorsChanged'));
+    } catch (error) {
+      console.error('Error bulk updating:', error);
+      toast.error('An error occurred during bulk update');
+    }
+  };
+
+  async function toggleActive(color: DesignColor) {
+    try {
+      const { error } = await supabase
+        .from('design_colors')
+        .update({ is_active: !color.is_active })
+        .eq('id', color.id);
+
+      if (error) throw error;
+
+      toast.success('Status updated');
+      fetchColors();
+      window.dispatchEvent(new Event('colorsChanged'));
+    } catch (error) {
+      console.error('Error toggling active:', error);
+      toast.error('Failed to update status');
+    }
   }
+
+  const allSelected = filteredColors.length > 0 && selectedColors.length === filteredColors.length;
+
+  const toggleSelectAll = () => {
+    if (allSelected) {
+      setSelectedColors([]);
+    } else {
+      setSelectedColors(filteredColors.map((c) => c.id));
+    }
+  };
+
+  const toggleSelectColor = (id: string) => {
+    setSelectedColors((prev) =>
+      prev.includes(id) ? prev.filter((cId) => cId !== id) : [...prev, id],
+    );
+  };
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <h2 className="text-3xl font-bold">Colors</h2>
-        <p className="text-muted-foreground">Manage palette colors for clients</p>
+    <div className="p-6 space-y-4">
+      {/* Header */}
+      <div className="flex justify-between items-center">
+        <h1 className="text-2xl font-bold">Design Colors</h1>
+        <div className="flex gap-2">
+          <Button onClick={fetchColors} size="sm" variant="outline">
+            <RefreshCw className="w-4 h-4 mr-1" />
+            Refresh
+          </Button>
+          <Button onClick={() => handleOpenDialog()} size="sm">
+            <Plus className="w-4 h-4 mr-1" />
+            Add Color
+          </Button>
+        </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Add Color</CardTitle>
-        </CardHeader>
-        <CardContent className="flex gap-2 items-end">
-          <div className="flex-1">
-            <Label>Name</Label>
+      {/* Search and Filters */}
+      <Card className="p-4">
+        <div className="flex flex-col md:flex-row gap-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Color name (e.g. Summer Red)"
+              placeholder="Search by name or hex..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-8"
             />
           </div>
-
-          <div className="w-36">
-            <Label className="text-sm">Hex</Label>
-            <input
-              type="color"
-              value={hex}
-              onChange={(e) => setHex(e.target.value)}
-              className="w-12 h-8 rounded"
-            />
-          </div>
-
-          <div className="w-28">
-            <Label className="text-sm">Price ($)</Label>
-            <Input
-              type="number"
-              step="0.01"
-              min="0"
-              value={price}
-              onChange={(e) => setPrice(parseFloat(e.target.value) || 0)}
-              placeholder="0.00"
-            />
-          </div>
-
-          <div>
-            <Button onClick={handleAddColor} size="sm">
-              <Plus className="mr-2 h-4 w-4" /> Add
-            </Button>
-          </div>
-        </CardContent>
+          <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+            <SelectTrigger className="w-[180px]">
+              <Filter className="w-4 h-4 mr-2" />
+              <SelectValue placeholder="Category" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Categories</SelectItem>
+              {CATEGORIES.map((cat) => (
+                <SelectItem key={cat} value={cat}>
+                  {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={statusFilter} onValueChange={(val: any) => setStatusFilter(val)}>
+            <SelectTrigger className="w-[150px]">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="inactive">Inactive</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </Card>
 
-      <div className="space-y-4">
-        <div className="flex justify-between items-center">
-          <h3 className="text-lg font-semibold">Colors ({colors.length})</h3>
-          <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" onClick={fetchColors}>
-              <RefreshCw className="mr-2 h-4 w-4" /> Refresh
-            </Button>
-          </div>
-        </div>
+      {/* Bulk Actions */}
+      {selectedColors.length > 0 && (
+        <Alert>
+          <AlertDescription className="flex items-center justify-between">
+            <span>{selectedColors.length} color(s) selected</span>
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" onClick={() => handleBulkToggleStatus(true)}>
+                Activate Selected
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => handleBulkToggleStatus(false)}>
+                Deactivate Selected
+              </Button>
+              <Button size="sm" variant="destructive" onClick={handleBulkDelete}>
+                Delete Selected
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
+      )}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {loading && <div>Loading...</div>}
-          {!loading && colors.length === 0 && <div>No colors added yet</div>}
-          {colors.map((c) => (
-            <Card key={c.id} className="flex items-center gap-4 p-4">
-              <div className="w-12 h-12 rounded border" style={{ backgroundColor: c.hex }} />
-              <div className="flex-1">
-                <div className="font-medium">{c.name}</div>
-                <div className="text-sm text-muted-foreground">{c.hex.toUpperCase()}</div>
+      {/* Colors Table */}
+      {loading ? (
+        <div className="text-center py-8">Loading...</div>
+      ) : (
+        <Card>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-12">
+                  <Checkbox checked={allSelected} onCheckedChange={toggleSelectAll} />
+                </TableHead>
+                <TableHead className="w-20">Color</TableHead>
+                <TableHead>Name</TableHead>
+                <TableHead>Hex</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Price</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="w-24">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredColors.map((color) => (
+                <TableRow key={color.id}>
+                  <TableCell>
+                    <Checkbox
+                      checked={selectedColors.includes(color.id)}
+                      onCheckedChange={() => toggleSelectColor(color.id)}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <div
+                      className="w-12 h-12 rounded border"
+                      style={{ backgroundColor: color.hex }}
+                      title={color.hex}
+                    />
+                  </TableCell>
+                  <TableCell className="font-medium">{color.name}</TableCell>
+                  <TableCell className="font-mono text-sm">{color.hex}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline">
+                      {color.category?.charAt(0).toUpperCase() + color.category?.slice(1)}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    {color.price > 0 ? (
+                      <Badge variant="default">+{color.price} AED</Badge>
+                    ) : (
+                      <span className="text-muted-foreground">No charge</span>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <Switch checked={color.is_active} onCheckedChange={() => toggleActive(color)} />
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-1">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleOpenDialog(color)}
+                        title="Edit"
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleDeleteClick(color)}
+                        title="Delete"
+                      >
+                        <Trash className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+
+      {/* Add/Edit Dialog */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{editingColor ? 'Edit Color' : 'Add New Color'}</DialogTitle>
+            <DialogDescription>
+              {editingColor ? 'Update color information' : 'Add a new color to the design palette'}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Color Name</Label>
+              <Input
+                placeholder="e.g., Royal Blue"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Hex Code</Label>
+                <Input
+                  type="text"
+                  placeholder="#ffffff"
+                  value={formData.hex}
+                  onChange={(e) => setFormData({ ...formData, hex: e.target.value })}
+                />
               </div>
-              <div className="flex gap-2">
-                <Badge variant={c.is_active ? 'default' : 'secondary'}>
-                  {c.is_active ? 'Active' : 'Inactive'}
-                </Badge>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => handleToggleActive(c.id, c.is_active)}
+              <div>
+                <Label>Color Picker</Label>
+                <Input
+                  type="color"
+                  value={formData.hex}
+                  onChange={(e) => setFormData({ ...formData, hex: e.target.value })}
+                  className="h-10 cursor-pointer"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Category</Label>
+                <Select
+                  value={formData.category}
+                  onValueChange={(val) => setFormData({ ...formData, category: val })}
                 >
-                  {c.is_active ? 'Disable' : 'Enable'}
-                </Button>
-                <Button size="sm" variant="ghost" onClick={() => handleDelete(c.id)}>
-                  <Trash2 />
-                </Button>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CATEGORIES.map((cat) => (
+                      <SelectItem key={cat} value={cat}>
+                        {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
-            </Card>
-          ))}
-        </div>
-      </div>
+              <div>
+                <Label>Price</Label>
+                <div className="relative">
+                  <DollarSign className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    type="number"
+                    placeholder="0"
+                    value={formData.price}
+                    onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
+                    className="pl-8"
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch
+                checked={formData.is_active}
+                onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
+              />
+              <Label>Active (Visible to customers)</Label>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleSubmit}>{editingColor ? 'Update' : 'Create'}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete &quot;{deletingColor?.name}&quot;. This action cannot be
+              undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

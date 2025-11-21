@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
         description: description || null,
         price: price || 0,
         is_active: is_active !== undefined ? is_active : true,
-      })
+      } as any)
       .select()
       .single();
 
