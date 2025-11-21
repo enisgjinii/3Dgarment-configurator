@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     const supabase = await createServerClient();
     const body = await request.json();
 
-    const { name, display_order, price_modifier, is_active } = body;
+    const { name, description, display_order, price_modifier, is_active } = body;
 
     if (!name) {
       return NextResponse.json({ error: 'Name is required' }, { status: 400 });
@@ -45,10 +45,11 @@ export async function POST(request: NextRequest) {
       .from('size_options')
       .insert({
         name,
+        description: description || null,
         display_order: display_order || 0,
         price_modifier: price_modifier || 0,
         is_active: is_active !== undefined ? is_active : true,
-      })
+      } as any)
       .select()
       .single();
 
@@ -76,7 +77,7 @@ export async function PATCH(request: NextRequest) {
 
     const { data, error } = await supabase
       .from('size_options')
-      .update(updates)
+      .update(updates as any)
       .eq('id', id)
       .select()
       .single();
