@@ -380,6 +380,15 @@ export default function ModelsPage() {
     currency: 'USD',
     is_enabled: true,
   });
+  const [showEdit, setShowEdit] = React.useState(false);
+  const [editForm, setEditForm] = React.useState<{
+    id: string;
+    model_name: string;
+    category: string;
+    base_price: number;
+    currency: string;
+    is_enabled: boolean;
+  } | null>(null);
   const [showTrashed, setShowTrashed] = React.useState(false);
 
   React.useEffect(() => {
@@ -532,6 +541,32 @@ export default function ModelsPage() {
       fetchModels();
     } catch (err: any) {
       setError(err.message || 'Failed to trash model');
+    }
+  };
+
+  const updateModel = async () => {
+    if (!editForm) return;
+    try {
+      const res = await fetch('/api/admin/models', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          id: editForm.id,
+          model_name: editForm.model_name,
+          category: editForm.category,
+          base_price: editForm.base_price,
+          currency: editForm.currency,
+          is_enabled: editForm.is_enabled,
+        }),
+        headers: { 'Content-Type': 'application/json' },
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to update model');
+      setSuccess('Model updated successfully');
+      setShowEdit(false);
+      setEditForm(null);
+      fetchModels();
+    } catch (err: any) {
+      setError(err.message || 'Failed to update model');
     }
   };
 
@@ -788,6 +823,77 @@ export default function ModelsPage() {
                 </DialogFooter>
               </DialogContent>
             </Dialog>
+            <Dialog open={showEdit} onOpenChange={setShowEdit}>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Edit Model</DialogTitle>
+                </DialogHeader>
+                {editForm && (
+                  <div className="grid gap-4">
+                    <div className="grid gap-2">
+                      <label className="text-sm font-medium">Model Name</label>
+                      <Input
+                        placeholder="Model name"
+                        value={editForm.model_name}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, model_name: e.target.value })
+                        }
+                      />
+                    </div>
+                    <div className="grid gap-2">
+                      <label className="text-sm font-medium">Category</label>
+                      <Input
+                        placeholder="Category"
+                        value={editForm.category}
+                        onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
+                      />
+                    </div>
+                    <div className="grid gap-2">
+                      <label className="text-sm font-medium">Pricing</label>
+                      <div className="grid grid-cols-2 gap-2">
+                        <Input
+                          placeholder="Base Price"
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          value={editForm.base_price}
+                          onChange={(e) =>
+                            setEditForm({
+                              ...editForm,
+                              base_price: parseFloat(e.target.value) || 0,
+                            })
+                          }
+                        />
+                        <select
+                          value={editForm.currency}
+                          onChange={(e) => setEditForm({ ...editForm, currency: e.target.value })}
+                          className="px-3 py-2 border border-input bg-background rounded-md text-sm"
+                        >
+                          <option value="USD">USD</option>
+                          <option value="EUR">EUR</option>
+                          <option value="GBP">GBP</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        checked={editForm.is_enabled}
+                        onCheckedChange={(checked) =>
+                          setEditForm({ ...editForm, is_enabled: checked })
+                        }
+                      />
+                      <label className="text-sm font-medium">Enabled</label>
+                    </div>
+                  </div>
+                )}
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setShowEdit(false)}>
+                    Cancel
+                  </Button>
+                  <Button onClick={updateModel}>Save Changes</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
             <Button
               size="sm"
               variant={showTrashed ? 'default' : 'outline'}
@@ -918,9 +1024,33 @@ export default function ModelsPage() {
                           onCheckedChange={(checked) => toggleModelStatus(model.id, checked)}
                         />
                         {!model.is_trashed ? (
-                          <Button size="icon" variant="ghost" onClick={() => trashModel(model.id)}>
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
+                          <>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  onClick={() => {
+                                    setEditForm({
+                                      id: model.id,
+                                      model_name: model.model_name,
+                                      category: model.category,
+                                      base_price: model.base_price || 29.99,
+                                      currency: model.currency || 'USD',
+                                      is_enabled: model.is_enabled,
+                                    });
+                                    setShowEdit(true);
+                                  }}
+                                >
+                                  <Edit3 className="h-4 w-4" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>Edit Model</TooltipContent>
+                            </Tooltip>
+                            <Button size="icon" variant="ghost" onClick={() => trashModel(model.id)}>
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </>
                         ) : (
                           <>
                             <Button
@@ -970,9 +1100,33 @@ export default function ModelsPage() {
                     </Badge>
                     <div className="absolute right-2 top-2 z-10 flex gap-2">
                       {!model.is_trashed ? (
-                        <Button size="icon" variant="ghost" onClick={() => trashModel(model.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        <>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => {
+                                  setEditForm({
+                                    id: model.id,
+                                    model_name: model.model_name,
+                                    category: model.category,
+                                    base_price: model.base_price || 29.99,
+                                    currency: model.currency || 'USD',
+                                    is_enabled: model.is_enabled,
+                                  });
+                                  setShowEdit(true);
+                                }}
+                              >
+                                <Edit3 className="h-4 w-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>Edit Model</TooltipContent>
+                          </Tooltip>
+                          <Button size="icon" variant="ghost" onClick={() => trashModel(model.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </>
                       ) : (
                         <>
                           <Button
