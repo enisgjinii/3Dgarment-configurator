@@ -207,16 +207,31 @@ export function ModernConfiguratorControls({
     }
   }, [selectedNeck, selectedSleeve, selectedSkirt, onModelChange, currentProgressionStep]);
 
-  // Build model filename from selections and update 3D model
+  // Build model filename from selections and update 3D model progressively
+  // Supports partial selections so the user sees immediate feedback (neck -> sleeve -> skirt)
   const updateModel = (neck: string | null, sleeve: string | null, skirt: string | null) => {
-    if (!onModelChange || !neck || !sleeve || !skirt) return;
+    if (!onModelChange || !neck) return;
 
     const neckPart = toFilename(neck);
-    const sleevePart = toFilename(sleeve);
-    const skirtPart = toFilename(skirt);
 
+    // Neck only selected
+    if (!sleeve) {
+      const modelFilename = `neck-${neckPart}_only.gltf`;
+      onModelChange(modelFilename);
+      return;
+    }
+
+    const sleevePart = toFilename(sleeve);
+
+    // Neck + sleeve selected (no skirt yet)
+    if (!skirt) {
+      const modelFilename = `neck-${neckPart}_sleeve-${sleevePart}_only.gltf`;
+      onModelChange(modelFilename);
+      return;
+    }
+
+    const skirtPart = toFilename(skirt);
     const modelFilename = `neck-${neckPart}_sleeve-${sleevePart}_skirt-${skirtPart}.gltf`;
-    console.log('Loading model:', modelFilename);
     onModelChange(modelFilename);
   };
 
@@ -392,6 +407,8 @@ export function ModernConfiguratorControls({
                       // Reset subsequent selections
                       setSelectedSleeve(null);
                       setSelectedSkirt(null);
+                      // Update model to show neck-only immediately
+                      updateModel(neck, null, null);
                     }}
                     className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
                       selectedNeck === neck
@@ -448,6 +465,8 @@ export function ModernConfiguratorControls({
                       setSelectedSleeve(sleeve);
                       // Reset skirt selection
                       setSelectedSkirt(null);
+                      // Update model with neck + sleeve (no skirt yet)
+                      updateModel(selectedNeck, sleeve, null);
                     }}
                     className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
                       selectedSleeve === sleeve
