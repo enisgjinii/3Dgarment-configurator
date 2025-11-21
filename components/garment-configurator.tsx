@@ -41,6 +41,11 @@ export function GarmentConfigurator({
     podiumColor: '#f5f5f5',
     addPocket: false,
   });
+  const [dynamicPrice, setDynamicPrice] = useState<number | null>(null);
+  const [selectedPocketId, setSelectedPocketId] = useState<string | null>(null);
+  const [selectedSizeId, setSelectedSizeId] = useState<string | null>(null);
+  const [selectedPatternId, setSelectedPatternId] = useState<string | null>(null);
+  const [selectedColorId, setSelectedColorId] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialConfig) {
@@ -157,6 +162,15 @@ export function GarmentConfigurator({
             onStepChange={handleStepChange}
             selectedModel={selectedModel}
             onModelChange={setSelectedModel}
+            selectedPocketId={selectedPocketId}
+            selectedSizeId={selectedSizeId}
+            selectedPatternId={selectedPatternId}
+            selectedColorId={selectedColorId}
+            onPocketChange={setSelectedPocketId}
+            onSizeChange={setSelectedSizeId}
+            onPatternChange={setSelectedPatternId}
+            onColorChange={setSelectedColorId}
+            onPriceChange={setDynamicPrice}
           />
         </div>
 
@@ -245,6 +259,15 @@ export function GarmentConfigurator({
                       isMobileSheet={true}
                       selectedModel={selectedModel}
                       onModelChange={setSelectedModel}
+                      selectedPocketId={selectedPocketId}
+                      selectedSizeId={selectedSizeId}
+                      selectedPatternId={selectedPatternId}
+                      selectedColorId={selectedColorId}
+                      onPocketChange={setSelectedPocketId}
+                      onSizeChange={setSelectedSizeId}
+                      onPatternChange={setSelectedPatternId}
+                      onColorChange={setSelectedColorId}
+                      onPriceChange={setDynamicPrice}
                     />
                   </div>
 
@@ -265,7 +288,7 @@ export function GarmentConfigurator({
                       </button>
 
                       <div className="text-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                        50 AED
+                        {dynamicPrice !== null ? `${dynamicPrice.toFixed(2)} AED` : '...'}
                       </div>
 
                       <button

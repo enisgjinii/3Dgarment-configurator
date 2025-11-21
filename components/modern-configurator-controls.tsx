@@ -28,6 +28,15 @@ interface ModernConfiguratorControlsProps {
   onStepChange?: (step: number) => void;
   isMobileSheet?: boolean;
   onModelChange?: (model: string) => void;
+  selectedPocketId?: string | null;
+  selectedSizeId?: string | null;
+  selectedPatternId?: string | null;
+  selectedColorId?: string | null;
+  onPocketChange?: (id: string | null) => void;
+  onSizeChange?: (id: string | null) => void;
+  onPatternChange?: (id: string | null) => void;
+  onColorChange?: (id: string | null) => void;
+  onPriceChange?: (price: number | null) => void;
 }
 
 const STANDARD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
@@ -84,6 +93,15 @@ export function ModernConfiguratorControls({
   onStepChange: externalStepChange,
   isMobileSheet = false,
   onModelChange,
+  selectedPocketId,
+  selectedSizeId,
+  selectedPatternId,
+  selectedColorId,
+  onPocketChange,
+  onSizeChange,
+  onPatternChange,
+  onColorChange,
+  onPriceChange,
 }: ModernConfiguratorControlsProps) {
   const { loading, getAvailableNecks, getAvailableSleeves, getAvailableSkirts } =
     useAvailableModels();
@@ -835,13 +853,44 @@ export function ModernConfiguratorControls({
     </div>
   );
 
-  const calculatePrice = () => {
-    let price = 50; // Base price
-    if (selectedSleeve) price += 15;
-    if (selectedSkirt) price += 10;
-    if (config.addPocket) price += 5;
-    return price;
-  };
+  const [dynamicPrice, setDynamicPrice] = useState<number | null>(null);
+
+  // Calculate dynamic price from API
+  useEffect(() => {
+    const calculatePrice = async () => {
+      if (!selectedNeck || !selectedSleeve || !selectedSkirt) {
+        setDynamicPrice(null);
+        if (onPriceChange) onPriceChange(null);
+        return;
+      }
+
+      const modelFilename = `neck-${toFilename(selectedNeck)}_sleeve-${toFilename(selectedSleeve)}_skirt-${toFilename(selectedSkirt)}.gltf`;
+
+      try {
+        const res = await fetch('/api/pricing/calculate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            modelId: modelFilename,
+            sizeId: selectedSizeId,
+            pocketId: selectedPocketId,
+            patternId: selectedPatternId,
+            colorId: selectedColorId,
+          }),
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          setDynamicPrice(data.total);
+          if (onPriceChange) onPriceChange(data.total);
+        }
+      } catch (error) {
+        console.error('Error calculating price:', error);
+      }
+    };
+
+    calculatePrice();
+  }, [selectedNeck, selectedSleeve, selectedSkirt, selectedPocketId, selectedSizeId, selectedPatternId, selectedColorId, onPriceChange]);
 
   return (
     <div className="w-full md:w-[420px] lg:w-[450px] h-full bg-white dark:bg-black flex flex-col flex-shrink-0 md:border-r border-slate-200 dark:border-slate-800">
@@ -930,7 +979,7 @@ export function ModernConfiguratorControls({
             </div>
 
             <div className="text-base md:text-2xl font-bold text-purple-400 flex-shrink-0">
-              {calculatePrice()} AED
+              {dynamicPrice !== null ? `${dynamicPrice.toFixed(2)} AED` : 'Select options'}
             </div>
 
             <Tooltip>
