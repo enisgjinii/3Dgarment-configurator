@@ -26,7 +26,7 @@ echo "Will move markdown files into $TARGET_MD_DIR"
 while IFS= read -r file; do
   # Skip files under node_modules, .next, pdfs, .git, and target dir
   case "$file" in
-    node_modules/*|.next/*|pdfs/*|.git/*) continue ;;
+    node_modules/*|.next/*|pdfs/*|.git/*|docs/markdown/*) continue ;;
   esac
 
   # Don't move the root README.md; instead copy it into docs/markdown

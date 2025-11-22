@@ -54,7 +54,9 @@ else
 fi
 
 while IFS= read -r file; do
-    out="${file%.md}.pdf"
+    # Output all PDFs into pdfs/ preserving relative directory structure
+    rel="${file#docs/markdown/}"
+    out="${TARGET_PDF_DIR}/${rel%.md}.pdf"
     echo "Converting: $file -> $out"
     mkdir -p "$(dirname "$out")"
     # Use xelatex which handles unicode and emoji better than pdflatex
