@@ -4,7 +4,7 @@ import modelFiles from './model-files.json';
 export const GARMENT_MODELS: Record<string, GarmentModel> = {
   default: {
     // Use an existing model file in public/models as the default
-    url: '/models/neck-highneck_only.gltf',
+    url: '/models/underwear-base.glb',
     panels: {
       body: ['Body_Mesh', 'Body_Front', 'Body_Back'],
       sleeves: ['Sleeve_Left', 'Sleeve_Right', 'Sleeves_Mesh'],

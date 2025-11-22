@@ -21,7 +21,7 @@ export function GarmentConfigurator({
   coordBottom,
 }: GarmentConfiguratorProps) {
   const [selectedModel, setSelectedModel] = useState(
-    'neck-scoop_sleeve-ruffle_skirt-drawstring.gltf',
+    'underwear-base.glb',
   );
   const [autoRotate, setAutoRotate] = useState(false);
   const [showBody, setShowBody] = useState(true);
