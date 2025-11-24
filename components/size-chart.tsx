@@ -30,14 +30,14 @@ export function SizeChart({ trigger }: SizeChartProps) {
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-[95vw] sm:max-w-[90vw] md:max-w-6xl lg:max-w-7xl max-h-[95vh] w-full">
+      <DialogContent className="max-w-[90vw] sm:max-w-[80vw] md:max-w-4xl lg:max-w-5xl max-h-[90vh] w-full flex flex-col">
         <DialogHeader>
-          <DialogTitle className="text-xl sm:text-2xl">Women&apos;s Size Chart</DialogTitle>
-          <DialogDescription className="text-base">
+          <DialogTitle className="text-lg sm:text-xl">Women&apos;s Size Chart</DialogTitle>
+          <DialogDescription className="text-sm">
             Reference this chart to find your perfect fit
           </DialogDescription>
         </DialogHeader>
-        <ScrollArea className="h-full max-h-[80vh] w-full rounded-md">
+        <ScrollArea className="flex-1 w-full rounded-md border">
           <div className="relative w-full p-2 bg-white">
             {/* The size chart image will be displayed here */}
             <img
@@ -64,6 +64,11 @@ export function SizeChart({ trigger }: SizeChartProps) {
             </div>
           </div>
         </ScrollArea>
+        <div className="flex justify-end pt-2">
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Close
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );
