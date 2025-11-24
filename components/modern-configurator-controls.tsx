@@ -819,7 +819,7 @@ export function ModernConfiguratorControls({
       <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
         <Tooltip>
           <TooltipTrigger asChild>
-            <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4 cursor-help">
+            <h3 className="text-sm md:text-base font-semibold text-slate-900 dark:text-white mb-3 md:mb-4 cursor-help">
               Size Selection
             </h3>
           </TooltipTrigger>
@@ -836,7 +836,7 @@ export function ModernConfiguratorControls({
             <TooltipTrigger asChild>
               <button
                 onClick={() => setSizeMode('standard')}
-                className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${sizeMode === 'standard'
+                className={`flex-1 py-1.5 px-2 md:px-3 rounded-lg text-[11px] md:text-xs font-medium transition-all ${sizeMode === 'standard'
                   ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
                   : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
                   }`}
@@ -855,7 +855,7 @@ export function ModernConfiguratorControls({
             <TooltipTrigger asChild>
               <button
                 onClick={() => setSizeMode('custom')}
-                className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${sizeMode === 'custom'
+                className={`flex-1 py-1.5 px-2 md:px-3 rounded-lg text-[11px] md:text-xs font-medium transition-all ${sizeMode === 'custom'
                   ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
                   : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
                   }`}
@@ -893,8 +893,8 @@ export function ModernConfiguratorControls({
                           : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
                           }`}
                       >
-                        <div className="text-xl md:text-2xl font-bold mb-1 md:mb-2">{size}</div>
-                        <div className="text-[10px] md:text-xs space-y-0.5 md:space-y-1">
+                        <div className="text-lg md:text-xl font-bold mb-1">{size}</div>
+                        <div className="text-[9px] md:text-[10px] space-y-0.5">
                           <div>Bust: {SIZE_CHART[size as keyof typeof SIZE_CHART].bust}</div>
                           <div>Waist: {SIZE_CHART[size as keyof typeof SIZE_CHART].waist}</div>
                           <div>Hips: {SIZE_CHART[size as keyof typeof SIZE_CHART].hips}</div>
@@ -941,9 +941,9 @@ export function ModernConfiguratorControls({
                             {size.price_modifier > 0 ? '+' : ''}{size.price_modifier} AED
                           </Badge>
                         )}
-                        <div className="text-xl md:text-2xl font-bold mb-1 md:mb-2">{size.name}</div>
+                        <div className="text-lg md:text-xl font-bold mb-1">{size.name}</div>
                         {size.description && (
-                          <div className={`text-[10px] md:text-xs ${selectedSizeId === size.id
+                          <div className={`text-[9px] md:text-[10px] ${selectedSizeId === size.id
                             ? 'text-white/90'
                             : 'text-slate-500 dark:text-slate-400'
                             }`}>
