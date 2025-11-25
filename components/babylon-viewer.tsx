@@ -27,7 +27,7 @@ import { DefaultRenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPi
 import '@babylonjs/loaders/glTF';
 import { GARMENT_MODELS } from '@/lib/garment-models';
 import type { GarmentConfig } from '@/lib/types/garment';
-import { Loader2, Camera, Video } from 'lucide-react';
+import { Loader2, Camera, Video, Maximize, Minimize } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import {
   RecordingSettingsDialog,
@@ -156,7 +156,36 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
   const recordingStartTimeRef = useRef<number>(0);
+
   const cameraAnimationRef = useRef<any>(null);
+
+  // Fullscreen state
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    };
+  }, []);
+
+  const toggleFullscreen = async () => {
+    if (!wrapperRef.current) return;
+
+    try {
+      if (!document.fullscreenElement) {
+        await wrapperRef.current.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (err) {
+      console.error('Error toggling fullscreen:', err);
+    }
+  };
 
   // Start advanced recording with settings
   const startRecording = async (settings: RecordingSettings) => {
@@ -1409,15 +1438,13 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
           <span className="text-sm font-medium text-slate-900 dark:text-white">Auto-rotate</span>
           <button
             type="button"
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${
-              autoRotate ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
-            }`}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${autoRotate ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
+              }`}
             onClick={() => onAutoRotateChange && onAutoRotateChange(!autoRotate)}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform ${
-                autoRotate ? 'translate-x-6' : 'translate-x-1'
-              }`}
+              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform ${autoRotate ? 'translate-x-6' : 'translate-x-1'
+                }`}
             />
           </button>
         </div>
@@ -1426,15 +1453,13 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
           <span className="text-sm font-medium text-slate-900 dark:text-white">Show body</span>
           <button
             type="button"
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${
-              showBody ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
-            }`}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${showBody ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
+              }`}
             onClick={() => onShowBodyChange && onShowBodyChange(!showBody)}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform ${
-                showBody ? 'translate-x-6' : 'translate-x-1'
-              }`}
+              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform ${showBody ? 'translate-x-6' : 'translate-x-1'
+                }`}
             />
           </button>
         </div>
@@ -1487,11 +1512,19 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
 
           <button
             type="button"
-            className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-colors text-sm font-medium ${
-              isRecording
-                ? 'bg-red-500 hover:bg-red-600 text-white'
-                : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white'
-            }`}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white rounded-lg transition-colors text-sm font-medium"
+            onClick={toggleFullscreen}
+          >
+            {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
+            {isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
+          </button>
+
+          <button
+            type="button"
+            className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-colors text-sm font-medium ${isRecording
+              ? 'bg-red-500 hover:bg-red-600 text-white'
+              : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white'
+              }`}
             onClick={() => {
               if (isRecording) {
                 // Stop recording manually
