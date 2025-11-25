@@ -174,13 +174,39 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
   }, []);
 
   const toggleFullscreen = async () => {
-    if (!wrapperRef.current) return;
+    const wrapper = wrapperRef.current;
+    
+    if (!wrapper) {
+      console.error('Canvas wrapper ref is not available');
+      return;
+    }
 
     try {
       if (!document.fullscreenElement) {
-        await wrapperRef.current.requestFullscreen();
+        // Request fullscreen with cross-browser support
+        if (wrapper.requestFullscreen) {
+          await wrapper.requestFullscreen();
+        } else if ((wrapper as any).webkitRequestFullscreen) {
+          // Safari support
+          await (wrapper as any).webkitRequestFullscreen();
+        } else if ((wrapper as any).mozRequestFullScreen) {
+          // Firefox support
+          await (wrapper as any).mozRequestFullScreen();
+        } else if ((wrapper as any).msRequestFullscreen) {
+          // IE/Edge support
+          await (wrapper as any).msRequestFullscreen();
+        }
       } else {
-        await document.exitFullscreen();
+        // Exit fullscreen with cross-browser support
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if ((document as any).webkitExitFullscreen) {
+          await (document as any).webkitExitFullscreen();
+        } else if ((document as any).mozCancelFullScreen) {
+          await (document as any).mozCancelFullScreen();
+        } else if ((document as any).msExitFullscreen) {
+          await (document as any).msExitFullscreen();
+        }
       }
     } catch (err) {
       console.error('Error toggling fullscreen:', err);

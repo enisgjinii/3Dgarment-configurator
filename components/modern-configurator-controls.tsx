@@ -819,7 +819,7 @@ export function ModernConfiguratorControls({
       <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
         <Tooltip>
           <TooltipTrigger asChild>
-            <h3 className="text-sm md:text-base font-semibold text-slate-900 dark:text-white mb-3 md:mb-4 cursor-help">
+            <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4 cursor-help">
               Size Selection
             </h3>
           </TooltipTrigger>
@@ -836,7 +836,7 @@ export function ModernConfiguratorControls({
             <TooltipTrigger asChild>
               <button
                 onClick={() => setSizeMode('standard')}
-                className={`flex-1 py-1.5 px-2 md:px-3 rounded-lg text-[11px] md:text-xs font-medium transition-all ${sizeMode === 'standard'
+                className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${sizeMode === 'standard'
                   ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
                   : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
                   }`}
@@ -855,7 +855,7 @@ export function ModernConfiguratorControls({
             <TooltipTrigger asChild>
               <button
                 onClick={() => setSizeMode('custom')}
-                className={`flex-1 py-1.5 px-2 md:px-3 rounded-lg text-[11px] md:text-xs font-medium transition-all ${sizeMode === 'custom'
+                className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${sizeMode === 'custom'
                   ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
                   : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
                   }`}
@@ -888,7 +888,7 @@ export function ModernConfiguratorControls({
                     <TooltipTrigger asChild>
                       <button
                         onClick={() => setSelectedSize(size)}
-                        className={`p-3 md:p-4 rounded-lg border transition-all ${selectedSize === size
+                        className={`p-2 md:p-3 rounded-lg border transition-all ${selectedSize === size
                           ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
                           : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
                           }`}
@@ -925,7 +925,7 @@ export function ModernConfiguratorControls({
                             onSizeChange(size.id);
                           }
                         }}
-                        className={`p-3 md:p-4 rounded-lg border transition-all relative ${selectedSizeId === size.id
+                        className={`p-2 md:p-3 rounded-lg border transition-all relative ${selectedSizeId === size.id
                           ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
                           : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
                           }`}
@@ -933,7 +933,7 @@ export function ModernConfiguratorControls({
                         {size.price_modifier !== 0 && (
                           <Badge
                             variant="secondary"
-                            className={`absolute -top-2 -right-2 text-[10px] ${selectedSizeId === size.id
+                            className={`absolute -top-1 -right-1 text-[9px] ${selectedSizeId === size.id
                               ? 'bg-white/20 text-white border-white/30'
                               : 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'
                               }`}

@@ -291,18 +291,27 @@ export function GarmentConfigurator({
                         {dynamicPrice !== null ? `${dynamicPrice.toFixed(2)} AED` : '...'}
                       </div>
 
-                      <button
-                        onClick={() => {
-                          if (currentStep < 3) {
+                      {currentStep === 3 ? (
+                        <button
+                          onClick={() => {
+                            console.log('Add to Cart clicked', { config, selectedModel, dynamicPrice });
+                            toast.success('Added to cart!');
+                            // TODO: Implement actual cart functionality
+                          }}
+                          className="px-8 py-2.5 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white hover:from-green-600 hover:to-emerald-700 transition-all shadow-lg shadow-green-500/25 text-sm font-semibold active:scale-95 flex items-center gap-2"
+                        >
+                          🛒 Add to Cart
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => {
                             handleStepChange(currentStep + 1);
-                          } else {
-                            handleSheetClose();
-                          }
-                        }}
-                        className="px-8 py-2.5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 text-sm font-semibold active:scale-95"
-                      >
-                        {currentStep === 3 ? 'Done' : 'Next'}
-                      </button>
+                          }}
+                          className="px-8 py-2.5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 text-sm font-semibold active:scale-95"
+                        >
+                          Next
+                        </button>
+                      )}
                     </div>
                   </div>
                 </>
