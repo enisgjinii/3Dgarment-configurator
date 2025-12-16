@@ -23,18 +23,18 @@ const nextConfig = {
   async headers() {
     return [
       {
-        source: '/(.*)',
+        source: '/:path*',
         headers: [
           {
             key: 'X-Frame-Options',
-            value: 'ALLOWALL'
+            value: 'ALLOWALL',
           },
           {
             key: 'Content-Security-Policy',
-            value: "frame-ancestors *;"
-          }
-        ]
-      }
+            value: "frame-ancestors *;",
+          },
+        ],
+      },
     ];
   },
 

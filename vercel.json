@@ -7,6 +7,21 @@
       "excludeFiles": "{public/models/**,public/textures/**,public/**/*.glb,public/**/*.gltf}"
     }
   },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "ALLOWALL"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors *;"
+        }
+      ]
+    }
+  ],
   "build": {
     "env": {
       "NEXTJS_IGNORE_ESLINT": "true",
