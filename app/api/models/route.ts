@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { NextResponse } from 'next/server';
-import supabaseServer from '@/lib/supabase-server';
+import { getSupabaseServerClient } from '@/lib/supabase-server';
 
 async function readLocalModelsData() {
   const jsonPath = path.join(process.cwd(), 'public', 'models-data.json');
@@ -15,6 +15,7 @@ async function readLocalModelsData() {
 
 export async function GET() {
   const local = await readLocalModelsData();
+  const supabaseServer = getSupabaseServerClient();
 
   // Query Supabase for model settings and active patterns
   let settings = [] as any[];

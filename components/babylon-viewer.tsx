@@ -26,6 +26,7 @@ import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator'
 import { DefaultRenderingPipeline } from '@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline';
 import '@babylonjs/loaders/glTF';
 import { GARMENT_MODELS } from '@/lib/garment-models';
+import { flattenPatternImage } from '@/lib/image-utils';
 import type { GarmentConfig } from '@/lib/types/garment';
 import { Loader2, Camera, Video, Maximize, Minimize } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -175,7 +176,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
 
   const toggleFullscreen = async () => {
     const wrapper = wrapperRef.current;
-    
+
     if (!wrapper) {
       console.error('Canvas wrapper ref is not available');
       return;
@@ -483,7 +484,12 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
                 try {
                   // Update tiling if needed
                   const isWoodTexture = texture.toLowerCase().includes('wood');
-                  const isPattern = texture.startsWith('data:image/svg+xml');
+                  // Check for pattern in URL (Supabase storage) or data URI
+                  const isPattern =
+                    texture.startsWith('data:image/svg+xml') ||
+                    texture.includes('/patterns/') ||
+                    texture.includes('pattern');
+
                   if (isWoodTexture) {
                     cached.uScale = 2;
                     cached.vScale = 2;
@@ -507,72 +513,88 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
                 applyTexToMaterial(cached);
                 applied++;
               } else {
-                // Create a new texture but don't dispose the old one until the new texture is loaded and assigned.
-                const tex = new Texture(
-                  texture,
-                  scene,
-                  false, // noMipmap (false to keep mipmaps; change to true for even faster swaps)
-                  true, // invertY
-                  Texture.TRILINEAR_SAMPLINGMODE,
-                  () => {
-                    // onLoad: assign to material and render
-                    try {
-                      // Configure tiling on loaded texture
-                      const isWoodTexture = texture.toLowerCase().includes('wood');
-                      const isPattern = texture.startsWith('data:image/svg+xml');
-                      if (isWoodTexture) {
-                        tex.uScale = 2;
-                        tex.vScale = 2;
-                      } else if (isPattern) {
-                        tex.uScale = 6;
-                        tex.vScale = 6;
-                      } else {
-                        tex.uScale = 3;
-                        tex.vScale = 3;
-                      }
-                      tex.wrapU = Texture.WRAP_ADDRESSMODE;
-                      tex.wrapV = Texture.WRAP_ADDRESSMODE;
-                      tex.coordinatesIndex = 0;
-                      tex.gammaSpace = true;
-                      const maxAniso = scene.getEngine().getCaps().maxAnisotropy || 16;
-                      tex.anisotropicFilteringLevel = maxAniso;
-
-                      // Cache the ready texture for next time
-                      textureCache.set(cacheKey, tex);
-
-                      // Apply texture to the material now that it is ready
-                      applyTexToMaterial(tex);
-
-                      // Dispose previous texture if it is not cached anywhere
+                const loadTexture = (srcUrl: string) => {
+                  const tex = new Texture(
+                    srcUrl,
+                    scene,
+                    false, // noMipmap
+                    true, // invertY
+                    Texture.TRILINEAR_SAMPLINGMODE,
+                    () => {
+                      // onLoad: assign to material and render
                       try {
-                        const oldUrl = (oldTex as any)?.url;
-                        if (oldTex && (!oldUrl || !textureCache.has(oldUrl))) {
-                          try {
-                            oldTex.dispose();
-                          } catch (e) {
-                            /* ignore */
-                          }
+                        const isWoodTexture = texture.toLowerCase().includes('wood');
+                        const isPattern =
+                          texture.startsWith('data:image/svg+xml') ||
+                          texture.includes('/patterns/') ||
+                          texture.includes('pattern');
+
+                        if (isWoodTexture) {
+                          tex.uScale = 2;
+                          tex.vScale = 2;
+                        } else if (isPattern) {
+                          tex.uScale = 6;
+                          tex.vScale = 6;
+                        } else {
+                          tex.uScale = 3;
+                          tex.vScale = 3;
                         }
+                        tex.wrapU = Texture.WRAP_ADDRESSMODE;
+                        tex.wrapV = Texture.WRAP_ADDRESSMODE;
+                        tex.coordinatesIndex = 0;
+                        tex.gammaSpace = true;
+                        const maxAniso = scene.getEngine().getCaps().maxAnisotropy || 16;
+                        tex.anisotropicFilteringLevel = maxAniso;
+
+                        // Cache the ready texture for next time
+                        textureCache.set(cacheKey, tex);
+
+                        // Apply texture to the material now that it is ready
+                        applyTexToMaterial(tex);
+
+                        // Dispose previous texture if it is not cached anywhere
+                        try {
+                          const oldUrl = (oldTex as any)?.url;
+                          if (oldTex && (!oldUrl || !textureCache.has(oldUrl))) {
+                            try {
+                              oldTex.dispose();
+                            } catch (e) {
+                              /* ignore */
+                            }
+                          }
+                        } catch (e) {
+                          // ignore
+                        }
+
+                        // Force a render after texture loads
+                        scene.render();
                       } catch (e) {
-                        // ignore
+                        console.error('BabylonViewer: error in texture onLoad handler', e);
                       }
+                    },
+                    (message, exception) => {
+                      // onError callback
+                      console.error('BabylonViewer: texture load error:', message, exception);
+                    },
+                  );
 
-                      // Force a render after texture loads
-                      scene.render();
-                    } catch (e) {
-                      console.error('BabylonViewer: error in texture onLoad handler', e);
-                    }
-                  },
-                  (message, exception) => {
-                    // onError callback
-                    console.error('BabylonViewer: texture load error:', message, exception);
-                  },
-                );
+                  // Ensure some default runtime config while texture loads
+                  tex.hasAlpha = false;
+                  applied++;
+                };
 
-                // Ensure some default runtime config while texture loads
-                tex.hasAlpha = false;
+                const isPatternToCheck =
+                  texture.startsWith('data:image/svg+xml') ||
+                  texture.includes('/patterns/') ||
+                  texture.includes('pattern');
 
-                applied++;
+                if (isPatternToCheck && !texture.startsWith('data:')) {
+                  flattenPatternImage(texture)
+                    .then(loadTexture)
+                    .catch(() => loadTexture(texture));
+                } else {
+                  loadTexture(texture);
+                }
               }
 
               if (process.env.NODE_ENV === 'development') {
@@ -716,7 +738,13 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
         return;
       }
       const isFilename = selectedModel.includes('.glb') || selectedModel.includes('.gltf');
-      const modelCfg = isFilename ? null : (GARMENT_MODELS as any)[selectedModel];
+      let modelCfg = isFilename ? null : (GARMENT_MODELS as any)[selectedModel];
+
+      // If receiving a filename, try to find a matching config in GARMENT_MODELS
+      // This handles cases like 'underwear-base.glb' which is defined in GARMENT_MODELS.default
+      if (isFilename && !modelCfg) {
+        modelCfg = Object.values(GARMENT_MODELS).find((m) => m.url && m.url.endsWith(selectedModel));
+      }
 
       // For filename-based models, skip panel-based application but still apply to cloth meshes
       if (modelCfg && modelCfg.panels) {
@@ -1311,6 +1339,57 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
         console.log('BabylonViewer: Model loaded successfully');
         setIsLoading(false);
         isLoadingRef.current = false;
+
+        // Force re-application of materials now that the model is loaded.
+        // We can reuse the logic from the config useEffect by checking the current configRef/config.
+        // But for safety, let's just manually trigger a material update if we have a config.
+        try {
+          // Re-resolve model config using the fix we added earlier
+          const isFilename = selectedModel.includes('.glb') || selectedModel.includes('.gltf');
+          let mCfg = isFilename ? null : (GARMENT_MODELS as any)[selectedModel];
+          if (isFilename && !mCfg) {
+            mCfg = Object.values(GARMENT_MODELS).find((m) => m.url && m.url.endsWith(selectedModel));
+          }
+
+          if (config) {
+            if (mCfg && mCfg.panels) {
+              if (mCfg.panels.body && mCfg.panels.body.length > 0) {
+                applyBabylonPanelMaterial(
+                  mCfg.panels.body,
+                  config.body ? (config.body.color ?? null) : null,
+                  config.body ? (config.body.texture ?? null) : null,
+                );
+              }
+              if (mCfg.panels.sleeves && mCfg.panels.sleeves.length > 0) {
+                applyBabylonPanelMaterial(
+                  mCfg.panels.sleeves,
+                  config.sleeves ? (config.sleeves.color ?? null) : null,
+                  config.sleeves ? (config.sleeves.texture ?? null) : null,
+                );
+              }
+              if (mCfg.panels.neckTrim && mCfg.panels.neckTrim.length > 0) {
+                applyBabylonPanelMaterial(
+                  mCfg.panels.neckTrim,
+                  config.neckTrim ? (config.neckTrim.color ?? null) : null,
+                  config.neckTrim ? (config.neckTrim.texture ?? null) : null,
+                );
+              }
+            }
+            // Also apply to 'cloth' meshes as fallback
+            const clothNames = modelRootRef.current.getChildMeshes()
+              .filter((m) => ((m.name || '') + '').toLowerCase().includes('cloth'))
+              .map((m) => m.name);
+            if (clothNames.length > 0) {
+              applyBabylonPanelMaterial(
+                clothNames,
+                config.body ? (config.body.color ?? null) : null,
+                config.body ? (config.body.texture ?? null) : null,
+              );
+            }
+          }
+        } catch (e) {
+          console.warn('BabylonViewer: failed to re-apply materials after load', e);
+        }
       } catch (err) {
         console.error('BabylonViewer: Error loading model:', err);
         isLoadingRef.current = false;

@@ -38,7 +38,7 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
               name: p.name,
               url: p.texture_url,
               preview: p.thumbnail_url || p.texture_url,
-              category: 'pattern',
+              category: p.category === 'print' ? 'pattern' : (p.category || 'pattern'),
             }));
             setSupabasePatterns(mapped);
             return;
@@ -67,7 +67,7 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
                 name: p.name,
                 url: p.texture_url,
                 preview: p.thumbnail_url || p.texture_url,
-                category: 'pattern',
+                category: p.category === 'print' ? 'pattern' : (p.category || 'pattern'),
               }));
               setSupabasePatterns(mapped);
               return;
