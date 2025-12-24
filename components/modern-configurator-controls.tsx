@@ -701,11 +701,22 @@ export function ModernConfiguratorControls({
         </h3>
         <TextureSelector
           currentTexture={config.body.texture}
-          onTextureSelect={(texture) => {
-            console.log('Texture selected:', texture);
+          textureScale={config.body.textureScale}
+          onScaleChange={(scale) => {
             onChange({
               ...config,
-              body: { ...config.body, texture },
+              body: { ...config.body, textureScale: scale },
+            });
+          }}
+          onTextureSelect={(texture, scale) => {
+            console.log('Texture selected:', texture, 'Scale:', scale);
+            onChange({
+              ...config,
+              body: {
+                ...config.body,
+                texture,
+                textureScale: scale ?? config.body.textureScale,
+              },
             });
           }}
         />

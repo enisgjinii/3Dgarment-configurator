@@ -6,15 +6,23 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Slider } from '@/components/ui/slider';
 import { Upload } from 'lucide-react';
 import Image from 'next/image';
 
 interface TextureSelectorProps {
-  onTextureSelect: (textureUrl: string | null) => void;
+  onTextureSelect: (textureUrl: string | null, suggestedScale?: number) => void;
   currentTexture: string | null;
+  textureScale?: number;
+  onScaleChange?: (scale: number) => void;
 }
 
-export function TextureSelector({ onTextureSelect, currentTexture }: TextureSelectorProps) {
+export function TextureSelector({
+  onTextureSelect,
+  currentTexture,
+  textureScale,
+  onScaleChange,
+}: TextureSelectorProps) {
   const [activeCategory, setActiveCategory] = useState<'fabric' | 'pattern' | 'custom'>('fabric');
 
   const [supabasePatterns, setSupabasePatterns] = useState<any[]>([]);
@@ -124,7 +132,7 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
     const file = event.target.files?.[0];
     if (file) {
       const url = URL.createObjectURL(file);
-      onTextureSelect(url);
+      onTextureSelect(url, 3); // Default scale for custom uploads
     }
   };
 
@@ -132,7 +140,7 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <Label className="text-base font-semibold">Texture</Label>
-        <Button variant="ghost" size="sm" onClick={() => onTextureSelect(null)}>
+        <Button variant="ghost" size="sm" onClick={() => onTextureSelect(null, 1)}>
           Clear
         </Button>
       </div>
@@ -163,7 +171,8 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
                     className="h-auto flex-col gap-2 p-2"
                     onClick={() => {
                       console.log('TextureSelector (Fabric): selecting', texture.name, texture.url);
-                      onTextureSelect(texture.url);
+                      // Default scale for fabrics is 2 (preserves wood grain etc)
+                      onTextureSelect(texture.url, 2);
                     }}
                   >
                     <div className="w-full h-16 rounded overflow-hidden bg-muted relative">
@@ -196,7 +205,8 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
                     key={texture.url}
                     variant={currentTexture === texture.url ? 'default' : 'outline'}
                     className="h-auto flex-col gap-2 p-2"
-                    onClick={() => onTextureSelect(texture.url)}
+                    // Default scale for patterns is 6 (smaller repeat)
+                    onClick={() => onTextureSelect(texture.url, 6)}
                   >
                     <div className="w-full h-16 rounded overflow-hidden bg-muted relative">
                       <Image
@@ -231,6 +241,22 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
           </div>
         </TabsContent>
       </Tabs>
+
+      {currentTexture && onScaleChange && (
+        <div className="pt-4 border-t space-y-3">
+          <div className="flex items-center justify-between">
+            <Label>Texture Scale (Tiling)</Label>
+            <span className="text-xs text-muted-foreground">{Number(textureScale ?? 1).toFixed(1)}x</span>
+          </div>
+          <Slider
+            value={[textureScale ?? 1]}
+            min={0.5}
+            max={10}
+            step={0.1}
+            onValueChange={(vals) => onScaleChange(vals[0])}
+          />
+        </div>
+      )}
     </div>
   );
 }

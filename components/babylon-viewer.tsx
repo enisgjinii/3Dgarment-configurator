@@ -363,6 +363,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
     panelNames: string[],
     color?: string | null,
     texture?: string | null,
+    textureScale?: number,
   ) => {
     try {
       const scene = sceneRef.current;
@@ -490,16 +491,9 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
                     texture.includes('/patterns/') ||
                     texture.includes('pattern');
 
-                  if (isWoodTexture) {
-                    cached.uScale = 2;
-                    cached.vScale = 2;
-                  } else if (isPattern) {
-                    cached.uScale = 6;
-                    cached.vScale = 6;
-                  } else {
-                    cached.uScale = 3;
-                    cached.vScale = 3;
-                  }
+                  const scaleVal = textureScale ?? (isWoodTexture ? 2 : (isPattern ? 6 : 3));
+                  cached.uScale = scaleVal;
+                  cached.vScale = scaleVal;
                   cached.wrapU = Texture.WRAP_ADDRESSMODE;
                   cached.wrapV = Texture.WRAP_ADDRESSMODE;
                   cached.coordinatesIndex = 0;
@@ -529,16 +523,9 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
                           texture.includes('/patterns/') ||
                           texture.includes('pattern');
 
-                        if (isWoodTexture) {
-                          tex.uScale = 2;
-                          tex.vScale = 2;
-                        } else if (isPattern) {
-                          tex.uScale = 6;
-                          tex.vScale = 6;
-                        } else {
-                          tex.uScale = 3;
-                          tex.vScale = 3;
-                        }
+                        const scaleVal = textureScale ?? (isWoodTexture ? 2 : (isPattern ? 6 : 3));
+                        tex.uScale = scaleVal;
+                        tex.vScale = scaleVal;
                         tex.wrapU = Texture.WRAP_ADDRESSMODE;
                         tex.wrapV = Texture.WRAP_ADDRESSMODE;
                         tex.coordinatesIndex = 0;
@@ -1365,6 +1352,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
                   mCfg.panels.sleeves,
                   config.sleeves ? (config.sleeves.color ?? null) : null,
                   config.sleeves ? (config.sleeves.texture ?? null) : null,
+                  config.sleeves ? (config.sleeves.textureScale ?? undefined) : undefined,
                 );
               }
               if (mCfg.panels.neckTrim && mCfg.panels.neckTrim.length > 0) {
@@ -1372,6 +1360,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
                   mCfg.panels.neckTrim,
                   config.neckTrim ? (config.neckTrim.color ?? null) : null,
                   config.neckTrim ? (config.neckTrim.texture ?? null) : null,
+                  config.neckTrim ? (config.neckTrim.textureScale ?? undefined) : undefined,
                 );
               }
             }
@@ -1384,6 +1373,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
                 clothNames,
                 config.body ? (config.body.color ?? null) : null,
                 config.body ? (config.body.texture ?? null) : null,
+                config.body ? (config.body.textureScale ?? undefined) : undefined,
               );
             }
           }
