@@ -23,9 +23,26 @@ const nextConfig = {
   async headers() {
     return [
       {
+        source: '/models/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
+        source: '/patterns/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
         source: '/:path*',
         headers: [
-
           {
             key: 'Content-Security-Policy',
             value: "frame-ancestors *;",

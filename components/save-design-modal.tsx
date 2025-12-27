@@ -220,104 +220,125 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-md w-full max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden">
+        <DialogHeader className="p-4 border-b">
           <DialogTitle>Save Your Design</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4">
-          {saveStatus === 'success' ? (
-            <div className="text-center space-y-4">
-              <CheckCircle className="h-10 w-10 text-green-500 mx-auto" />
-              <div>
-                <h3 className="text-lg font-semibold text-green-700">Saved</h3>
-                <p className="text-sm text-muted-foreground">Your design was saved successfully.</p>
-              </div>
-              {downloadLinks && (
-                <div className="flex gap-2 justify-center">
-                  <Button variant="outline" size="sm" asChild>
-                    <a href={downloadLinks.json} download={`design-${Date.now()}.json`}>
-                      <Download className="h-4 w-4 mr-2" />
-                      JSON
-                    </a>
-                  </Button>
-                  {downloadLinks.png && (
-                    <Button variant="outline" size="sm" asChild>
-                      <a href={downloadLinks.png} download={`design-${Date.now()}.png`}>
-                        <Download className="h-4 w-4 mr-2" />
-                        PNG
+        <div className="flex-1 overflow-y-auto p-4">
+          <div className="space-y-4">
+            {saveStatus === 'success' ? (
+              <div className="text-center space-y-4 py-4">
+                <CheckCircle className="h-12 w-12 text-green-500 mx-auto" />
+                <div>
+                  <h3 className="text-lg font-semibold text-green-700">Saved Successfully</h3>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Your design has been saved and downloaded.
+                  </p>
+                </div>
+                {downloadLinks && (
+                  <div className="flex gap-2 justify-center pt-2">
+                    <Button variant="outline" size="sm" className="h-9 px-3" asChild>
+                      <a href={downloadLinks.json} download={`design-${Date.now()}.json`}>
+                        <Download className="h-3.5 w-3.5 mr-2" />
+                        JSON
                       </a>
                     </Button>
-                  )}
-                </div>
-              )}
-            </div>
-          ) : (
-            <>
-              <div className="space-y-3">
-                <div>
-                  <Label htmlFor="email">Email Address *</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="your@email.com"
-                    value={formData.email}
-                    onChange={(e) => handleInputChange('email', e.target.value)}
-                    disabled={isSaving}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
+                    {downloadLinks.png && (
+                      <Button variant="outline" size="sm" className="h-9 px-3" asChild>
+                        <a href={downloadLinks.png} download={`design-${Date.now()}.png`}>
+                          <Download className="h-3.5 w-3.5 mr-2" />
+                          PNG
+                        </a>
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <div className="space-y-3">
                   <div>
-                    <Label htmlFor="firstName">First Name</Label>
+                    <Label htmlFor="email" className="text-xs uppercase text-muted-foreground font-semibold tracking-wider">
+                      Email Address *
+                    </Label>
                     <Input
-                      id="firstName"
-                      placeholder="John"
-                      value={formData.firstName}
-                      onChange={(e) => handleInputChange('firstName', e.target.value)}
+                      id="email"
+                      type="email"
+                      className="mt-1.5 h-9 bg-muted/50"
+                      placeholder="your@email.com"
+                      value={formData.email}
+                      onChange={(e) => handleInputChange('email', e.target.value)}
                       disabled={isSaving}
                     />
                   </div>
 
-                  <div>
-                    <Label htmlFor="lastName">Last Name</Label>
-                    <Input
-                      id="lastName"
-                      placeholder="Doe"
-                      value={formData.lastName}
-                      onChange={(e) => handleInputChange('lastName', e.target.value)}
-                      disabled={isSaving}
-                    />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label htmlFor="firstName" className="text-xs uppercase text-muted-foreground font-semibold tracking-wider">
+                        First Name
+                      </Label>
+                      <Input
+                        id="firstName"
+                        className="mt-1.5 h-9 bg-muted/50"
+                        placeholder="John"
+                        value={formData.firstName}
+                        onChange={(e) => handleInputChange('firstName', e.target.value)}
+                        disabled={isSaving}
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="lastName" className="text-xs uppercase text-muted-foreground font-semibold tracking-wider">
+                        Last Name
+                      </Label>
+                      <Input
+                        id="lastName"
+                        className="mt-1.5 h-9 bg-muted/50"
+                        placeholder="Doe"
+                        value={formData.lastName}
+                        onChange={(e) => handleInputChange('lastName', e.target.value)}
+                        disabled={isSaving}
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {errorMessage && (
-                <Alert variant="destructive">
-                  <AlertDescription>{errorMessage}</AlertDescription>
-                </Alert>
-              )}
+                {errorMessage && (
+                  <Alert variant="destructive" className="py-2">
+                    <AlertDescription className="text-xs">{errorMessage}</AlertDescription>
+                  </Alert>
+                )}
 
-              <div className="bg-muted/50 p-3 rounded-lg">
-                <h4 className="font-medium text-sm mb-2">What happens next</h4>
-                <ul className="text-sm text-muted-foreground space-y-2 list-disc list-inside">
-                  <li>Your design will be saved to our database</li>
-                  <li>JSON configuration and PNG files will be attached to your email</li>
-                  <li>You'll receive a confirmation email with your design files</li>
-                  <li>You can view your design in the admin dashboard</li>
-                </ul>
-              </div>
-            </>
-          )}
+                <div className="bg-muted/50 p-3 rounded-lg border border-border/50">
+                  <h4 className="font-medium text-xs mb-2">What happens next</h4>
+                  <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside">
+                    <li>Your design will be saved to our database</li>
+                    <li>Files will be downloaded to your device</li>
+                    <li>You'll receive a confirmation email</li>
+                  </ul>
+                </div>
+              </>
+            )}
+          </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="p-4 border-t bg-background mt-auto">
           {saveStatus !== 'success' && (
-            <>
-              <Button variant="outline" onClick={handleClose} disabled={isSaving}>
+            <div className="flex w-full gap-3">
+              <Button
+                variant="outline"
+                onClick={handleClose}
+                disabled={isSaving}
+                className="flex-1 h-10"
+              >
                 Cancel
               </Button>
-              <Button onClick={handleSave} disabled={isSaving}>
+              <Button
+                onClick={handleSave}
+                disabled={isSaving}
+                className="flex-1 h-10 bg-primary text-primary-foreground shadow-md"
+              >
                 {isSaving ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -327,10 +348,14 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
                   <>Save Design</>
                 )}
               </Button>
-            </>
+            </div>
           )}
 
-          {saveStatus === 'success' && <Button onClick={handleClose}>Done</Button>}
+          {saveStatus === 'success' && (
+            <Button onClick={handleClose} className="w-full h-10">
+              Done
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

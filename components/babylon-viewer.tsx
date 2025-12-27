@@ -21,6 +21,8 @@ import {
   Texture,
   PBRMaterial,
   DracoCompression,
+  SceneOptimizer,
+  SceneOptimizerOptions,
 } from '@babylonjs/core';
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
 import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
@@ -1022,6 +1024,12 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
     }
     shadowGen.transparencyShadow = true;
     shadowGenRef.current = shadowGen;
+
+    // Initialize SceneOptimizer for automatic performance tuning
+    if (perfTier !== 'high') {
+      const options = SceneOptimizerOptions.ModerateDegradationAllowed(30);
+      SceneOptimizer.OptimizeAsync(scene, options);
+    }
 
     // Simple podium (optional)
     const podium = MeshBuilder.CreateCylinder(
