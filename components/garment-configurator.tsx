@@ -206,38 +206,63 @@ export function GarmentConfigurator({
                 <div className="w-10 h-1.5 bg-muted rounded-full" />
               </div>
 
-              {/* Peek View - Compact & Friendly */}
+              {/* Peek View - Ultra Modern */}
               {sheetHeight === 'peek' && (
-                <div className="flex-1 px-4 pb-3 flex items-center justify-between">
-                  <div className="flex flex-col">
-                    <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                      Step {currentStep}/3
-                    </span>
-                    <span className="text-lg font-bold text-foreground">
-                      {currentStep === 1 && 'Design'}
-                      {currentStep === 2 && 'Customize'}
-                      {currentStep === 3 && 'Size'}
-                    </span>
+                <div className="flex-col h-full w-full">
+                  {/* Progress Bars */}
+                  <div className="flex gap-1 px-6 pt-3">
+                    {[1, 2, 3].map((step) => (
+                      <div
+                        key={step}
+                        className={`h-1 flex-1 rounded-full transition-all duration-500 ${step <= currentStep ? 'bg-primary' : 'bg-slate-200 dark:bg-slate-700'
+                          }`}
+                      />
+                    ))}
                   </div>
-                  <button
-                    onClick={() => setSheetHeight('half')}
-                    className="px-6 py-2.5 bg-primary text-primary-foreground rounded-full text-sm font-semibold shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all active:scale-95"
-                  >
-                    Continue
-                  </button>
+
+                  <div className="flex-1 px-6 flex items-center justify-between pb-2">
+                    <div className="flex flex-col justify-center">
+                      <span className="text-secondary-foreground/60 text-[10px] font-medium uppercase tracking-widest mb-0.5">
+                        Current Step
+                      </span>
+                      <h2 className="text-xl font-bold tracking-tight">
+                        {currentStep === 1 && 'Design'}
+                        {currentStep === 2 && 'Colors'}
+                        {currentStep === 3 && 'Size'}
+                      </h2>
+                    </div>
+
+                    <button
+                      onClick={() => setSheetHeight('half')}
+                      className="group flex items-center justify-center w-10 h-10 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-primary/30 active:scale-95 transition-all"
+                    >
+                      <Settings2 className="w-5 h-5 transition-transform group-hover:rotate-45" />
+                    </button>
+                  </div>
                 </div>
               )}
 
               {/* Full Content Header - Simplified for Mobile */}
               {sheetHeight !== 'peek' && (
-                <div className="px-4 py-2 border-b border-border/50 flex items-center justify-between">
-                  <h2 className="text-base font-semibold text-foreground">
-                    {currentStep === 1 && 'Design'}
-                    {currentStep === 2 && 'Colors'}
-                    {currentStep === 3 && 'Size'}
-                  </h2>
-                  <button onClick={handleSheetClose} className="p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
-                    <X className="h-4 w-4 text-slate-500" />
+                <div className="px-6 py-4 border-b border-border/40 flex items-center justify-between">
+                  <div>
+                    <div className="flex gap-1 mb-2 w-24">
+                      {[1, 2, 3].map((step) => (
+                        <div
+                          key={step}
+                          className={`h-1 flex-1 rounded-full transition-all ${step <= currentStep ? 'bg-primary' : 'bg-slate-200 dark:bg-slate-700'
+                            }`}
+                        />
+                      ))}
+                    </div>
+                    <h2 className="text-lg font-bold">
+                      {currentStep === 1 && 'Design'}
+                      {currentStep === 2 && 'Colors'}
+                      {currentStep === 3 && 'Size'}
+                    </h2>
+                  </div>
+                  <button onClick={handleSheetClose} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <X className="h-5 w-5 text-muted-foreground" />
                   </button>
                 </div>
               )}
