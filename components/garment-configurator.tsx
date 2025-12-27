@@ -5,7 +5,7 @@ import { ModernConfiguratorControls } from './modern-configurator-controls';
 import { MobileBottomNav } from './mobile-bottom-nav';
 import BabylonViewer from './babylon-viewer';
 import type { GarmentConfig } from '@/lib/types/garment';
-import { Camera, Settings2, X } from 'lucide-react';
+import { Camera, Settings2, X, ChevronUp } from 'lucide-react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import toast from 'react-hot-toast';
 // Babylon viewer does not expose a renderer; we keep the UI simple
@@ -236,7 +236,7 @@ export function GarmentConfigurator({
                       onClick={() => setSheetHeight('half')}
                       className="group flex items-center justify-center w-10 h-10 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-primary/30 active:scale-95 transition-all"
                     >
-                      <Settings2 className="w-5 h-5 transition-transform group-hover:rotate-45" />
+                      <ChevronUp className="w-6 h-6 transition-transform group-hover:-translate-y-0.5" />
                     </button>
                   </div>
                 </div>
