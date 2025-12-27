@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, memo } from 'react';
 import type { FC } from 'react';
 import {
   Engine,
@@ -1524,7 +1524,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
         </div>
       )}
 
-      {/* View Controls Overlay */}
+      {/* View Controls Overlay - Compact on mobile, expanded on desktop */}
       <div className="absolute top-4 right-4 z-10 flex flex-col items-end gap-2">
         {/* Toggle Button for Mobile/Desktop */}
         <button
@@ -1673,4 +1673,5 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
   );
 };
 
-export default BabylonViewer;
+// Memoize to prevent re-renders when parent state changes don't affect the viewer
+export default memo(BabylonViewer);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { ModernConfiguratorControls } from './modern-configurator-controls';
 import { MobileBottomNav } from './mobile-bottom-nav';
 import BabylonViewer from './babylon-viewer';
@@ -68,9 +68,9 @@ export function GarmentConfigurator({
     }
   }, [config]);
 
-  const handleAutoRotateChange = (newAutoRotate: boolean) => {
+  const handleAutoRotateChange = useCallback((newAutoRotate: boolean) => {
     setAutoRotate(newAutoRotate);
-  };
+  }, []);
 
   const handleStepChange = (step: number) => {
     // Prevent moving forward without required fields completed
@@ -114,10 +114,10 @@ export function GarmentConfigurator({
     setHasInteracted(true);
   };
 
-  const handleSheetClose = () => {
+  const handleSheetClose = useCallback(() => {
     setIsSheetOpen(false);
     setSheetHeight('peek');
-  };
+  }, []);
 
   // Show peek view on first load
   useEffect(() => {
@@ -192,11 +192,10 @@ export function GarmentConfigurator({
 
           {/* Bottom Sheet */}
           <div
-            className={`fixed left-0 right-0 bottom-16 bg-background/95 backdrop-blur-md border-t border-border rounded-t-3xl z-50 transition-all duration-300 ease-out shadow-[0_-4px_20px_-5px_rgba(0,0,0,0.1)] ${
-              isSheetOpen ? 'translate-y-0' : 'translate-y-full'
-            }`}
+            className={`fixed left-0 right-0 bottom-16 bg-background/95 backdrop-blur-md border-t border-border rounded-t-3xl z-50 transition-all duration-300 ease-out shadow-[0_-4px_20px_-5px_rgba(0,0,0,0.1)] ${isSheetOpen ? 'translate-y-0' : 'translate-y-full'
+              }`}
             style={{
-              height: sheetHeight === 'peek' ? '90px' : sheetHeight === 'half' ? '50vh' : '85vh',
+              height: sheetHeight === 'peek' ? '70px' : sheetHeight === 'half' ? '40vh' : '70vh',
             }}
           >
             <div className="flex flex-col h-full">
@@ -214,7 +213,7 @@ export function GarmentConfigurator({
 
               {/* Peek View - Compact & Friendly */}
               {sheetHeight === 'peek' && (
-                <div className="flex-1 px-6 pb-4 flex items-center justify-between">
+                <div className="flex-1 px-4 pb-3 flex items-center justify-between">
                   <div className="flex flex-col">
                     <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                       Step {currentStep}/3
@@ -236,7 +235,7 @@ export function GarmentConfigurator({
 
               {/* Full Content Header */}
               {sheetHeight !== 'peek' && (
-                <div className="px-6 pb-4 border-b border-border/50">
+                <div className="px-4 pb-3 border-b border-border/50">
                   <h2 className="text-xl font-bold text-foreground">
                     {currentStep === 1 && 'Design Your Garment'}
                     {currentStep === 2 && 'Customize Colors'}
@@ -272,8 +271,8 @@ export function GarmentConfigurator({
                   </div>
 
                   {/* Footer Actions */}
-                  <div className="flex-shrink-0 p-4 border-t border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-                    <div className="flex items-center justify-between gap-4">
+                  <div className="flex-shrink-0 p-3 border-t border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+                    <div className="flex items-center justify-between gap-2">
                       <button
                         onClick={() => {
                           if (currentStep > 1) {
@@ -282,12 +281,12 @@ export function GarmentConfigurator({
                             handleSheetClose();
                           }
                         }}
-                        className="px-5 py-2.5 rounded-full border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors text-sm font-medium"
+                        className="px-4 py-2 rounded-full border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors text-sm font-medium"
                       >
                         {currentStep === 1 ? 'Close' : 'Back'}
                       </button>
 
-                      <div className="text-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                      <div className="text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
                         {dynamicPrice !== null ? `${dynamicPrice.toFixed(2)} AED` : '...'}
                       </div>
 
@@ -298,7 +297,7 @@ export function GarmentConfigurator({
                             toast.success('Added to cart!');
                             // TODO: Implement actual cart functionality
                           }}
-                          className="px-8 py-2.5 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white hover:from-green-600 hover:to-emerald-700 transition-all shadow-lg shadow-green-500/25 text-sm font-semibold active:scale-95 flex items-center gap-2"
+                          className="px-5 py-2 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white hover:from-green-600 hover:to-emerald-700 transition-all shadow-lg shadow-green-500/25 text-sm font-semibold active:scale-95 flex items-center gap-1"
                         >
                           🛒 Add to Cart
                         </button>
@@ -307,7 +306,7 @@ export function GarmentConfigurator({
                           onClick={() => {
                             handleStepChange(currentStep + 1);
                           }}
-                          className="px-8 py-2.5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 text-sm font-semibold active:scale-95"
+                          className="px-5 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 text-sm font-semibold active:scale-95"
                         >
                           Next
                         </button>

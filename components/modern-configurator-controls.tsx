@@ -28,6 +28,7 @@ interface ModernConfiguratorControlsProps {
   currentStep?: number;
   onStepChange?: (step: number) => void;
   isMobileSheet?: boolean;
+  selectedModel?: string;
   onModelChange?: (model: string) => void;
   selectedPocketId?: string | null;
   selectedSizeId?: string | null;
