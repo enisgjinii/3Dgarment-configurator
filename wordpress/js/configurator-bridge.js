@@ -11,7 +11,7 @@
   // Listen for messages from configurator
   window.addEventListener('message', (event) => {
     // Validate origin in production
-    // if (event.origin !== 'https://your-configurator.vercel.app') return;
+    // if (event.origin !== 'https://3d-wearing-configurator.vercel.app') return;
 
     switch (event.data.type) {
       case 'CONFIGURATOR_READY':

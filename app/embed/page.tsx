@@ -70,8 +70,24 @@ function EmbedContent() {
   }, [searchParams]);
 
   return (
-    <div className="w-full h-screen">
-      <GarmentConfigurator initialConfig={initialConfig} />
+    <div className="w-full min-h-screen bg-white">
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">
+            Design Your Perfect Garment
+          </h1>
+          <p className="text-xl text-gray-700 max-w-2xl mx-auto mb-2">
+            Create custom clothing with our advanced 3D configurator.
+          </p>
+          <p className="text-base text-gray-500 max-w-2xl mx-auto">
+            Choose from hundreds of design combinations and see your creation come to life.
+          </p>
+        </div>
+
+        <div className="w-full h-[800px] relative rounded-2xl overflow-hidden shadow-xl bg-gray-50">
+          <GarmentConfigurator initialConfig={initialConfig} />
+        </div>
+      </div>
     </div>
   );
 }

@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
 
 class GarmentConfiguratorPlugin
 {
-    private $configurator_url = 'https://your-configurator.vercel.app';
+    private $configurator_url = 'https://3d-wearing-configurator.vercel.app';
 
     public function __construct()
     {
