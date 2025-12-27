@@ -17,6 +17,7 @@ import { SaveDesignModal } from '@/components/save-design-modal';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAvailableModels } from '@/lib/hooks/use-available-models';
 import { toFilename, toDisplayName } from '@/lib/utils/model-name-mapping';
+import { Skeleton } from '@/components/ui/skeleton';
 import toast from 'react-hot-toast';
 
 interface ModernConfiguratorControlsProps {
@@ -381,8 +382,10 @@ export function ModernConfiguratorControls({
           )}
         </div>
         {loading ? (
-          <div className="text-center py-4 text-slate-500 dark:text-slate-400 text-sm">
-            Loading...
+          <div className="flex md:grid md:grid-cols-2 gap-2">
+            {[1, 2, 3, 4].map((i) => (
+              <Skeleton key={i} className="h-10 md:h-12 rounded-full md:rounded-lg" />
+            ))}
           </div>
         ) : (
           <div className="flex md:grid md:grid-cols-2 gap-2 overflow-x-auto pb-2 md:pb-0 snap-x hide-scrollbar">
@@ -420,8 +423,10 @@ export function ModernConfiguratorControls({
             Select a neck first
           </div>
         ) : allSleeves.length === 0 ? (
-          <div className="text-center py-2 text-slate-400 text-sm">
-            Loading...
+          <div className="flex md:grid md:grid-cols-2 gap-2">
+            {[1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-10 md:h-12 rounded-full md:rounded-lg" />
+            ))}
           </div>
         ) : (
           <div className="flex md:grid md:grid-cols-2 gap-2 overflow-x-auto pb-2 md:pb-0 snap-x hide-scrollbar">
@@ -459,8 +464,10 @@ export function ModernConfiguratorControls({
               Select neck and sleeve first
             </div>
           ) : allSkirts.length === 0 ? (
-            <div className="text-center py-2 text-slate-400 text-sm">
-              Loading...
+            <div className="flex md:grid md:grid-cols-2 gap-2">
+              {[1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-10 md:h-12 rounded-full md:rounded-lg" />
+              ))}
             </div>
           ) : (
             <div className="flex md:grid md:grid-cols-2 gap-2 overflow-x-auto pb-2 md:pb-0 snap-x hide-scrollbar">
@@ -676,8 +683,10 @@ export function ModernConfiguratorControls({
         </Tooltip>
 
         {loadingPockets ? (
-          <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
-            <p className="text-sm md:text-base">Loading pocket options...</p>
+          <div className="grid grid-cols-1 gap-2 md:gap-3">
+            {[1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-16 md:h-20 rounded-lg" />
+            ))}
           </div>
         ) : pocketOptions.length === 0 ? (
           <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
@@ -823,8 +832,10 @@ export function ModernConfiguratorControls({
         {sizeMode === 'standard' ? (
           <div>
             {loadingSizes ? (
-              <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
-                <p className="text-sm md:text-base">Loading size options...</p>
+              <div className="grid grid-cols-2 gap-2 md:gap-3">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <Skeleton key={i} className="h-12 md:h-14 rounded-lg" />
+                ))}
               </div>
             ) : sizeOptionsDb.length === 0 ? (
               <div className="grid grid-cols-2 gap-2 md:gap-3">

@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Slider } from '@/components/ui/slider';
 import { Upload } from 'lucide-react';
 import Image from 'next/image';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface TextureSelectorProps {
   onTextureSelect: (textureUrl: string | null, suggestedScale?: number) => void;
@@ -26,6 +27,7 @@ export function TextureSelector({
   const [activeCategory, setActiveCategory] = useState<'fabric' | 'pattern' | 'custom'>('fabric');
 
   const [supabasePatterns, setSupabasePatterns] = useState<any[]>([]);
+  const [loadingPatterns, setLoadingPatterns] = useState(true);
 
   useEffect(() => {
     let mounted = true;
@@ -49,11 +51,13 @@ export function TextureSelector({
               category: p.category === 'print' ? 'pattern' : (p.category || 'pattern'),
             }));
             setSupabasePatterns(mapped);
+            setLoadingPatterns(false);
             return;
           }
 
           // If response doesn't include patterns, clear list so UI shows empty state
           setSupabasePatterns([]);
+          setLoadingPatterns(false);
         } catch (err) {
           console.warn('TextureSelector: error parsing /api/models response', err);
           setSupabasePatterns([]);
@@ -157,8 +161,13 @@ export function TextureSelector({
 
         <TabsContent value="fabric" className="space-y-3 mt-4">
           <div className="grid grid-cols-2 gap-2">
-            {/* Only show fabrics from Supabase (admins). Local fabricTextures are not shown to stay in sync with admin-managed fabrics */}
-            {(supabasePatterns.filter((p) => p.category === 'fabric') || []).length === 0 ? (
+            {loadingPatterns ? (
+              <>
+                {[1, 2, 3, 4].map((i) => (
+                  <Skeleton key={i} className="h-24 rounded-lg" />
+                ))}
+              </>
+            ) : (supabasePatterns.filter((p) => p.category === 'fabric') || []).length === 0 ? (
               <div className="col-span-2 text-center text-sm text-muted-foreground">
                 No fabrics available — add fabrics in the admin console.
               </div>
@@ -193,8 +202,13 @@ export function TextureSelector({
 
         <TabsContent value="pattern" className="space-y-3 mt-4">
           <div className="grid grid-cols-2 gap-2">
-            {/* Only show patterns from Supabase (admins). Local patternTextures are not shown to stay in sync with admin-managed patterns */}
-            {(supabasePatterns.filter((p) => p.category === 'pattern') || []).length === 0 ? (
+            {loadingPatterns ? (
+              <>
+                {[1, 2, 3, 4].map((i) => (
+                  <Skeleton key={i} className="h-24 rounded-lg" />
+                ))}
+              </>
+            ) : (supabasePatterns.filter((p) => p.category === 'pattern') || []).length === 0 ? (
               <div className="col-span-2 text-center text-sm text-muted-foreground">
                 No patterns available — add patterns in the admin console.
               </div>
