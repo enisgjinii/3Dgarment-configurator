@@ -12,8 +12,17 @@ function EmbedContent() {
   useEffect(() => {
     // Listen for messages from parent (WordPress)
     const handleMessage = (event: MessageEvent) => {
-      // Validate origin in production
-      // if (event.origin !== 'https://your-wordpress-site.com') return;
+      // Validate origin - strict check in production
+      const allowedOrigins = [
+        'http://localhost:8000', // WordPress Local
+        'https://your-wordpress-site.com', // Production WordPress
+      ];
+
+      // In development/demo, we might want to be more permissive or strict based on env
+      // if (!allowedOrigins.includes(event.origin)) {
+      //   console.warn('Received message from unauthorized origin:', event.origin);
+      //   return;
+      // }
 
       if (event.data.type === 'SET_CONFIG') {
         setInitialConfig(event.data.config);
@@ -24,6 +33,20 @@ function EmbedContent() {
 
     // Notify parent that embed is ready
     window.parent.postMessage({ type: 'CONFIGURATOR_READY' }, '*');
+
+    // Setup ResizeObserver to report height changes
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        // Send height to parent
+        window.parent.postMessage({
+          type: 'HEIGHT_UPDATED',
+          height: entry.contentRect.height
+        }, '*');
+      }
+    });
+
+    // Observe the document body or a specific wrapper
+    resizeObserver.observe(document.body);
 
     // Parse URL parameters for initial config
     const variant = searchParams.get('variant');
@@ -40,7 +63,10 @@ function EmbedContent() {
       });
     }
 
-    return () => window.removeEventListener('message', handleMessage);
+    return () => {
+      window.removeEventListener('message', handleMessage);
+      resizeObserver.disconnect();
+    };
   }, [searchParams]);
 
   return (

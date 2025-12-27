@@ -16,7 +16,19 @@
     switch (event.data.type) {
       case 'CONFIGURATOR_READY':
         console.log('Configurator is ready');
+        // Hide spinner
+        const spinner = document.getElementById('garment-configurator-spinner');
+        if (spinner) {
+          spinner.style.display = 'none';
+        }
         // You can send initial config here if needed
+        break;
+
+      case 'HEIGHT_UPDATED':
+        const autoHeight = iframe.getAttribute('data-auto-height') === 'true';
+        if (autoHeight && event.data.height) {
+          iframe.style.height = event.data.height + 'px';
+        }
         break;
 
       case 'CONFIG_UPDATED':

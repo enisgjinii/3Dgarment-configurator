@@ -13,35 +13,39 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class GarmentConfiguratorPlugin {
+class GarmentConfiguratorPlugin
+{
     private $configurator_url = 'https://your-configurator.vercel.app';
-    
-    public function __construct() {
+
+    public function __construct()
+    {
         add_shortcode('garment_configurator', array($this, 'render_shortcode'));
         add_action('wp_enqueue_scripts', array($this, 'enqueue_scripts'));
         add_action('admin_menu', array($this, 'add_settings_page'));
         add_action('admin_init', array($this, 'register_settings'));
     }
-    
+
     /**
      * Render the configurator shortcode
      */
-    public function render_shortcode($atts) {
+    public function render_shortcode($atts)
+    {
         $atts = shortcode_atts(array(
             'height' => '800px',
             'variant' => 'default',
             'body_color' => '',
             'sleeves_color' => '',
-            'lazy' => 'true'
+            'lazy' => 'true',
+            'auto_height' => 'true'
         ), $atts);
-        
+
         // Get saved configurator URL from settings
         $saved_url = get_option('garment_configurator_url', $this->configurator_url);
-        
+
         // Build URL with parameters
         $url = $saved_url . '/embed';
         $params = array();
-        
+
         if (!empty($atts['variant'])) {
             $params[] = 'variant=' . urlencode($atts['variant']);
         }
@@ -51,36 +55,49 @@ class GarmentConfiguratorPlugin {
         if (!empty($atts['sleeves_color'])) {
             $params[] = 'sleevesColor=' . urlencode($atts['sleeves_color']);
         }
-        
+
         if (!empty($params)) {
             $url .= '?' . implode('&', $params);
         }
-        
+
         $lazy_attr = ($atts['lazy'] === 'true') ? 'loading="lazy"' : '';
-        
+        $auto_height = !empty($atts['auto_height']) && $atts['auto_height'] === 'true';
+
         ob_start();
         ?>
-        <div class="garment-configurator-wrapper" style="width: 100%; height: <?php echo esc_attr($atts['height']); ?>; position: relative;">
-            <iframe 
-                id="garment-configurator-iframe"
-                class="garment-configurator-iframe"
-                src="<?php echo esc_url($url); ?>"
-                width="100%"
-                height="100%"
-                frameborder="0"
-                <?php echo $lazy_attr; ?>
-                style="border: none; display: block;"
+        <div class="garment-configurator-wrapper" style="width: 100%; position: relative;">
+            <div id="garment-configurator-spinner"
+                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #f0f0f0; display: flex; align-items: center; justify-content: center; z-index: 10;">
+                <div class="spinner"
+                    style="border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite;">
+                </div>
+            </div>
+            <style>
+                @keyframes spin {
+                    0% {
+                        transform: rotate(0deg);
+                    }
+
+                    100% {
+                        transform: rotate(360deg);
+                    }
+                }
+            </style>
+            <iframe id="garment-configurator-iframe" class="garment-configurator-iframe" src="<?php echo esc_url($url); ?>"
+                width="100%" height="<?php echo esc_attr($atts['height']); ?>" frameborder="0" <?php echo $lazy_attr; ?>
+                style="border: none; display: block; transition: height 0.3s ease;"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            ></iframe>
+                data-auto-height="<?php echo $auto_height ? 'true' : 'false'; ?>"></iframe>
         </div>
         <?php
         return ob_get_clean();
     }
-    
+
     /**
      * Enqueue scripts for iframe communication
      */
-    public function enqueue_scripts() {
+    public function enqueue_scripts()
+    {
         if (has_shortcode(get_post()->post_content ?? '', 'garment_configurator')) {
             wp_enqueue_script(
                 'garment-configurator-bridge',
@@ -91,11 +108,12 @@ class GarmentConfiguratorPlugin {
             );
         }
     }
-    
+
     /**
      * Add settings page to admin menu
      */
-    public function add_settings_page() {
+    public function add_settings_page()
+    {
         add_options_page(
             '3D Garment Configurator Settings',
             'Garment Configurator',
@@ -104,49 +122,49 @@ class GarmentConfiguratorPlugin {
             array($this, 'render_settings_page')
         );
     }
-    
+
     /**
      * Register plugin settings
      */
-    public function register_settings() {
+    public function register_settings()
+    {
         register_setting('garment_configurator_settings', 'garment_configurator_url');
     }
-    
+
     /**
      * Render settings page
      */
-    public function render_settings_page() {
+    public function render_settings_page()
+    {
         ?>
         <div class="wrap">
             <h1>3D Garment Configurator Settings</h1>
             <form method="post" action="options.php">
                 <?php settings_fields('garment_configurator_settings'); ?>
                 <?php do_settings_sections('garment_configurator_settings'); ?>
-                
+
                 <table class="form-table">
                     <tr valign="top">
                         <th scope="row">Configurator URL</th>
                         <td>
-                            <input 
-                                type="url" 
-                                name="garment_configurator_url" 
-                                value="<?php echo esc_attr(get_option('garment_configurator_url', $this->configurator_url)); ?>" 
-                                class="regular-text"
-                            />
-                            <p class="description">The URL where your configurator is deployed (e.g., https://your-app.vercel.app)</p>
+                            <input type="url" name="garment_configurator_url"
+                                value="<?php echo esc_attr(get_option('garment_configurator_url', $this->configurator_url)); ?>"
+                                class="regular-text" />
+                            <p class="description">The URL where your configurator is deployed (e.g.,
+                                https://your-app.vercel.app)</p>
                         </td>
                     </tr>
                 </table>
-                
+
                 <?php submit_button(); ?>
             </form>
-            
+
             <hr>
-            
+
             <h2>Usage</h2>
             <p>Use the following shortcode in your posts or pages:</p>
             <code>[garment_configurator height="800px" variant="hoodie"]</code>
-            
+
             <h3>Shortcode Parameters:</h3>
             <ul>
                 <li><strong>height</strong> - Height of the configurator (default: 800px)</li>
@@ -155,7 +173,7 @@ class GarmentConfiguratorPlugin {
                 <li><strong>sleeves_color</strong> - Initial sleeves color (hex code)</li>
                 <li><strong>lazy</strong> - Enable lazy loading: true or false (default: true)</li>
             </ul>
-            
+
             <h3>Examples:</h3>
             <pre>[garment_configurator]</pre>
             <pre>[garment_configurator height="600px" variant="tshirt"]</pre>
