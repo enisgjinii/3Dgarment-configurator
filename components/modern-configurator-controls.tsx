@@ -395,21 +395,19 @@ export function ModernConfiguratorControls({
             <p>Loading available designs...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-2 md:gap-3">
+          <div className="flex md:grid md:grid-cols-2 gap-3 overflow-x-auto pb-4 md:pb-0 snap-x hide-scrollbar">
             {allNecks.map(({ name, isEnabled, display }) => (
               <Tooltip key={name}>
                 <TooltipTrigger asChild>
                   <button
                     onClick={() => {
-                      if (!isEnabled) return; // disabled design not selectable
+                      if (!isEnabled) return;
                       setSelectedNeck(name);
-                      // Reset subsequent selections
                       setSelectedSleeve(null);
                       setSelectedSkirt(null);
-                      // Update model to show neck-only immediately
                       updateModel(name, null, null);
                     }}
-                    className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${selectedNeck === name
+                    className={`flex-shrink-0 w-[120px] md:w-auto p-3 rounded-lg border transition-all text-sm snap-start ${selectedNeck === name
                       ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
                       : isEnabled
                         ? 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
@@ -421,9 +419,6 @@ export function ModernConfiguratorControls({
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-xs">
                   <p className="font-medium">{display}</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {isEnabled ? 'Click to select this neck design for your garment' : 'Disabled design (admin turned off)'}
-                  </p>
                 </TooltipContent>
               </Tooltip>
             ))}
@@ -456,7 +451,7 @@ export function ModernConfiguratorControls({
             <p className="mb-2 text-sm md:text-base">Loading available sleeves...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-2 md:gap-3">
+          <div className="flex md:grid md:grid-cols-2 gap-3 overflow-x-auto pb-4 md:pb-0 snap-x hide-scrollbar">
             {allSleeves.map(({ name, isEnabled, display }) => (
               <Tooltip key={name}>
                 <TooltipTrigger asChild>
@@ -464,12 +459,10 @@ export function ModernConfiguratorControls({
                     onClick={() => {
                       if (!isEnabled) return;
                       setSelectedSleeve(name);
-                      // Reset skirt selection
                       setSelectedSkirt(null);
-                      // Update model with neck + sleeve (no skirt yet)
                       updateModel(selectedNeck, name, null);
                     }}
-                    className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${selectedSleeve === name
+                    className={`flex-shrink-0 w-[120px] md:w-auto p-3 rounded-lg border transition-all text-sm snap-center ${selectedSleeve === name
                       ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
                       : isEnabled
                         ? 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
@@ -481,9 +474,6 @@ export function ModernConfiguratorControls({
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-xs">
                   <p className="font-medium">{display}</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {isEnabled ? 'Click to select this sleeve design for your garment' : 'Disabled design (admin turned off)'}
-                  </p>
                 </TooltipContent>
               </Tooltip>
             ))}
@@ -518,7 +508,7 @@ export function ModernConfiguratorControls({
               <p className="mb-2 text-sm md:text-base">Loading available skirts...</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2 md:gap-3">
+            <div className="flex md:grid md:grid-cols-2 gap-3 overflow-x-auto pb-4 md:pb-0 snap-x hide-scrollbar">
               {allSkirts.map(({ name, isEnabled, display }) => (
                 <Tooltip key={name}>
                   <TooltipTrigger asChild>
@@ -528,7 +518,7 @@ export function ModernConfiguratorControls({
                         setSelectedSkirt(name);
                         updateModel(selectedNeck, selectedSleeve, name);
                       }}
-                      className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${selectedSkirt === name
+                      className={`flex-shrink-0 w-[120px] md:w-auto p-3 rounded-lg border transition-all text-sm snap-start ${selectedSkirt === name
                         ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
                         : isEnabled
                           ? 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
@@ -540,9 +530,6 @@ export function ModernConfiguratorControls({
                   </TooltipTrigger>
                   <TooltipContent side="top" className="max-w-xs">
                     <p className="font-medium">{display}</p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {isEnabled ? 'Click to select this skirt design for your garment' : 'Disabled design (admin turned off)'}
-                    </p>
                   </TooltipContent>
                 </Tooltip>
               ))}
@@ -634,7 +621,7 @@ export function ModernConfiguratorControls({
             </p>
           </TooltipContent>
         </Tooltip>
-        <div className="grid grid-cols-6 gap-1.5 md:gap-2 mb-3 md:mb-4">
+        <div className="flex md:grid md:grid-cols-6 gap-3 md:gap-2 mb-3 md:mb-4 overflow-x-auto pb-4 md:pb-0 snap-x hide-scrollbar">
           {(adminColors ?? []).length === 0 ? (
             <div className="text-sm text-muted-foreground">
               No admin colors available. Add colors in the admin dashboard.
@@ -653,9 +640,9 @@ export function ModernConfiguratorControls({
                         neckTrim: { ...config.neckTrim, color },
                       });
                     }}
-                    className={`w-full aspect-square rounded-lg border-2 transition-all ${selectedColor === color
-                      ? 'border-white scale-110'
-                      : 'border-slate-600 hover:scale-105'
+                    className={`flex-shrink-0 w-12 h-12 md:w-full md:aspect-square rounded-full md:rounded-lg border-2 transition-all snap-start ${selectedColor === color
+                      ? 'border-white scale-110 shadow-lg ring-2 ring-purple-500'
+                      : 'border-slate-300 dark:border-slate-600'
                       }`}
                     style={{ backgroundColor: color }}
                   >

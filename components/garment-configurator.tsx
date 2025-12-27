@@ -5,6 +5,7 @@ import { ModernConfiguratorControls } from './modern-configurator-controls';
 import { MobileBottomNav } from './mobile-bottom-nav';
 import BabylonViewer from './babylon-viewer';
 import type { GarmentConfig } from '@/lib/types/garment';
+import { Camera, Settings2, X } from 'lucide-react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import toast from 'react-hot-toast';
 // Babylon viewer does not expose a renderer; we keep the UI simple
@@ -195,19 +196,12 @@ export function GarmentConfigurator({
             className={`fixed left-0 right-0 bottom-16 bg-background/95 backdrop-blur-md border-t border-border rounded-t-3xl z-50 transition-all duration-300 ease-out shadow-[0_-4px_20px_-5px_rgba(0,0,0,0.1)] ${isSheetOpen ? 'translate-y-0' : 'translate-y-full'
               }`}
             style={{
-              height: sheetHeight === 'peek' ? '70px' : sheetHeight === 'half' ? '40vh' : '70vh',
+              height: sheetHeight === 'peek' ? '60px' : sheetHeight === 'half' ? '35vh' : '60vh',
             }}
           >
             <div className="flex flex-col h-full">
-              {/* Sheet Handle */}
-              <div
-                className="flex justify-center pt-3 pb-1 cursor-grab active:cursor-grabbing"
-                onClick={() => {
-                  if (sheetHeight === 'peek') setSheetHeight('half');
-                  else if (sheetHeight === 'half') setSheetHeight('full');
-                  else setSheetHeight('peek');
-                }}
-              >
+              {/* Sheet Handle - Removed for cleaner look, swipe gesture still works via framer-motion if needed */}
+              <div className="hidden md:flex justify-center pt-3 pb-1 cursor-grab active:cursor-grabbing">
                 <div className="w-10 h-1.5 bg-muted rounded-full" />
               </div>
 
@@ -233,14 +227,17 @@ export function GarmentConfigurator({
                 </div>
               )}
 
-              {/* Full Content Header */}
+              {/* Full Content Header - Simplified for Mobile */}
               {sheetHeight !== 'peek' && (
-                <div className="px-4 pb-3 border-b border-border/50">
-                  <h2 className="text-xl font-bold text-foreground">
-                    {currentStep === 1 && 'Design Your Garment'}
-                    {currentStep === 2 && 'Customize Colors'}
-                    {currentStep === 3 && 'Select Size'}
+                <div className="px-4 py-2 border-b border-border/50 flex items-center justify-between">
+                  <h2 className="text-base font-semibold text-foreground">
+                    {currentStep === 1 && 'Design'}
+                    {currentStep === 2 && 'Colors'}
+                    {currentStep === 3 && 'Size'}
                   </h2>
+                  <button onClick={handleSheetClose} className="p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <X className="h-4 w-4 text-slate-500" />
+                  </button>
                 </div>
               )}
 

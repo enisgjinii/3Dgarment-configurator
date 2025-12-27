@@ -1537,7 +1537,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
 
         {/* Panel */}
         {showViewControls && (
-          <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg p-3 space-y-3 w-[200px] animate-in fade-in slide-in-from-top-2 duration-200 origin-top-right">
+          <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg p-2 space-y-2 w-[160px] md:w-[200px] md:p-3 md:space-y-3 animate-in fade-in slide-in-from-top-2 duration-200 origin-top-right">
             <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide flex justify-between items-center">
               <span>View Options</span>
             </h3>
