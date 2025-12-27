@@ -28,7 +28,7 @@ import '@babylonjs/loaders/glTF';
 import { GARMENT_MODELS } from '@/lib/garment-models';
 import { flattenPatternImage } from '@/lib/image-utils';
 import type { GarmentConfig } from '@/lib/types/garment';
-import { Loader2, Camera, Video, Maximize, Minimize } from 'lucide-react';
+import { Loader2, Camera, Video, Maximize, Minimize, Settings2, X } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import {
   RecordingSettingsDialog,
@@ -162,6 +162,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
 
   // Fullscreen state
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showViewControls, setShowViewControls] = useState(false);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -1524,126 +1525,135 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
       )}
 
       {/* View Controls Overlay */}
-      <div className="absolute top-4 right-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg p-3 space-y-3 z-10">
-        <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide">
-          View Options
-        </h3>
+      <div className="absolute top-4 right-4 z-10 flex flex-col items-end gap-2">
+        {/* Toggle Button for Mobile/Desktop */}
+        <button
+          onClick={() => setShowViewControls(!showViewControls)}
+          className="h-10 w-10 flex items-center justify-center rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border border-slate-200 dark:border-slate-700 shadow-lg text-slate-600 dark:text-slate-400 hover:text-primary transition-colors hover:scale-105 active:scale-95"
+          title={showViewControls ? 'Close Options' : 'View Options'}
+        >
+          {showViewControls ? <X className="h-5 w-5" /> : <Settings2 className="h-5 w-5" />}
+        </button>
 
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-sm font-medium text-slate-900 dark:text-white">Auto-rotate</span>
-          <button
-            type="button"
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${autoRotate ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
-              }`}
-            onClick={() => onAutoRotateChange && onAutoRotateChange(!autoRotate)}
-          >
-            <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform ${autoRotate ? 'translate-x-6' : 'translate-x-1'
-                }`}
-            />
-          </button>
-        </div>
+        {/* Panel */}
+        {showViewControls && (
+          <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg p-3 space-y-3 w-[200px] animate-in fade-in slide-in-from-top-2 duration-200 origin-top-right">
+            <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide flex justify-between items-center">
+              <span>View Options</span>
+            </h3>
 
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-sm font-medium text-slate-900 dark:text-white">Show body</span>
-          <button
-            type="button"
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${showBody ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
-              }`}
-            onClick={() => onShowBodyChange && onShowBodyChange(!showBody)}
-          >
-            <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform ${showBody ? 'translate-x-6' : 'translate-x-1'
-                }`}
-            />
-          </button>
-        </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm font-medium text-slate-900 dark:text-white">Auto-rotate</span>
+              <button
+                type="button"
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${autoRotate ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
+                  }`}
+                onClick={() => onAutoRotateChange && onAutoRotateChange(!autoRotate)}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform ${autoRotate ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                />
+              </button>
+            </div>
 
-        <div className="border-t border-slate-200 dark:border-slate-700 pt-3 space-y-2">
-          <button
-            type="button"
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white rounded-lg transition-colors text-sm font-medium"
-            onClick={() => {
-              const canvas = canvasRef.current;
-              const engine = engineRef.current;
-              if (canvas && engine) {
-                // Temporarily increase resolution for high-quality screenshot
-                const originalWidth = engine.getRenderWidth();
-                const originalHeight = engine.getRenderHeight();
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm font-medium text-slate-900 dark:text-white">Show body</span>
+              <button
+                type="button"
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${showBody ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
+                  }`}
+                onClick={() => onShowBodyChange && onShowBodyChange(!showBody)}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform ${showBody ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                />
+              </button>
+            </div>
 
-                // Render at 4K resolution for high quality
-                const targetWidth = 3840;
-                const targetHeight = 2160;
+            <div className="border-t border-slate-200 dark:border-slate-700 pt-3 space-y-2">
+              <button
+                type="button"
+                className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white rounded-lg transition-colors text-sm font-medium"
+                onClick={() => {
+                  const canvas = canvasRef.current;
+                  const engine = engineRef.current;
+                  if (canvas && engine) {
+                    const originalWidth = engine.getRenderWidth();
+                    const originalHeight = engine.getRenderHeight();
+                    const targetWidth = 3840;
+                    const targetHeight = 2160;
 
-                engine.setSize(targetWidth, targetHeight);
+                    engine.setSize(targetWidth, targetHeight);
+                    sceneRef.current?.render();
 
-                // Force a render at high resolution
-                sceneRef.current?.render();
+                    canvas.toBlob(
+                      (blob) => {
+                        if (blob) {
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement('a');
+                          a.href = url;
+                          a.download = `garment-${Date.now()}.png`;
+                          a.click();
+                          URL.revokeObjectURL(url);
+                        }
+                        engine.setSize(originalWidth, originalHeight);
+                      },
+                      'image/png',
+                      1.0,
+                    );
+                  }
+                }}
+              >
+                <Camera className="h-4 w-4" />
+                <span>Screenshot</span>
+              </button>
 
-                // Capture the high-res image
-                canvas.toBlob(
-                  (blob) => {
-                    if (blob) {
-                      const url = URL.createObjectURL(blob);
-                      const a = document.createElement('a');
-                      a.href = url;
-                      a.download = `garment-${Date.now()}.png`;
-                      a.click();
-                      URL.revokeObjectURL(url);
+              <button
+                type="button"
+                className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white rounded-lg transition-colors text-sm font-medium"
+                onClick={toggleFullscreen}
+              >
+                {isFullscreen ? (
+                  <>
+                    <Minimize className="h-4 w-4" />
+                    <span>Exit Full</span>
+                  </>
+                ) : (
+                  <>
+                    <Maximize className="h-4 w-4" />
+                    <span>Full Screen</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-colors text-sm font-medium ${isRecording
+                  ? 'bg-red-500 hover:bg-red-600 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white'
+                  }`}
+                onClick={() => {
+                  if (isRecording) {
+                    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+                      mediaRecorderRef.current.stop();
                     }
+                  } else {
+                    setShowRecordingDialog(true);
+                  }
+                }}
+              >
+                <Video className="h-4 w-4" />
+                <span>{isRecording ? 'Stop' : 'Record'}</span>
+              </button>
 
-                    // Restore original resolution
-                    engine.setSize(originalWidth, originalHeight);
-                  },
-                  'image/png',
-                  1.0,
-                );
-              }
-            }}
-          >
-            <Camera className="w-4 h-4" />
-            Screenshot
-          </button>
-
-          <button
-            type="button"
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white rounded-lg transition-colors text-sm font-medium"
-            onClick={toggleFullscreen}
-          >
-            {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
-            {isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
-          </button>
-
-          <button
-            type="button"
-            className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg transition-colors text-sm font-medium ${isRecording
-              ? 'bg-red-500 hover:bg-red-600 text-white'
-              : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white'
-              }`}
-            onClick={() => {
-              if (isRecording) {
-                // Stop recording manually
-                if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-                  mediaRecorderRef.current.stop();
-                }
-                if (cameraAnimationRef.current) {
-                  cameraAnimationRef.current.stop();
-                  cameraAnimationRef.current = null;
-                }
-              } else {
-                // Show settings dialog
-                setShowRecordingDialog(true);
-              }
-            }}
-          >
-            <Video className="w-4 h-4" />
-            {isRecording ? 'Stop Recording' : 'Record Video'}
-          </button>
-
-          <div className="flex justify-center pt-1">
-            <ThemeToggle />
+              <div className="flex justify-center pt-1">
+                <ThemeToggle />
+              </div>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Recording Settings Dialog */}
