@@ -20,6 +20,7 @@ import {
   ImageProcessingConfiguration,
   Texture,
   PBRMaterial,
+  DracoCompression,
 } from '@babylonjs/core';
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
 import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
@@ -144,6 +145,51 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
   const showBodyRef = useRef<boolean | undefined>(undefined);
   const isMountedRef = useRef<boolean>(true);
   const isLoadingRef = useRef<boolean>(false);
+  const modelCache = useRef<Map<string, AssetContainer>>(new Map());
+
+  // Enable Draco Compression
+  try {
+    if (!DracoCompression.Configuration.decoder) {
+      DracoCompression.Configuration.decoder = {
+        wasmUrl: 'https://preview.babylonjs.com/draco_wasm_wrapper_gltf.js',
+        wasmBinaryUrl: 'https://preview.babylonjs.com/draco_decoder.wasm',
+        fallbackUrl: 'https://preview.babylonjs.com/draco_wasm_wrapper_gltf.js',
+      };
+    }
+  } catch (e) {
+    console.warn('BabylonViewer: Failed to configure Draco', e);
+  }
+
+  // Preload function
+  const preloadModel = async (modelKey: string, scene: Scene) => {
+    if (modelCache.current.has(modelKey)) return;
+
+    const isFilename = modelKey.includes('.glb') || modelKey.includes('.gltf');
+    let file = modelKey;
+    let root = '/models/';
+
+    if (!isFilename) {
+      const mCfg = (GARMENT_MODELS as any)[modelKey];
+      if (mCfg && mCfg.url) {
+        const parts = mCfg.url.split('/');
+        file = parts.pop() || '';
+        root = parts.join('/') + '/';
+      }
+    }
+
+    if (!file) return;
+
+    try {
+      console.log(`BabylonViewer: Preloading ${modelKey}...`);
+      const container = await SceneLoader.LoadAssetContainerAsync(root, file, scene);
+      if (container) {
+        modelCache.current.set(modelKey, container);
+        console.log(`BabylonViewer: Preloaded ${modelKey}`);
+      }
+    } catch (e) {
+      console.warn(`BabylonViewer: Failed to preload ${modelKey}`, e);
+    }
+  };
 
   // Loading state
   const [isLoading, setIsLoading] = useState(true);
@@ -163,6 +209,22 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
   // Fullscreen state
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showViewControls, setShowViewControls] = useState(false);
+
+  // Trigger preloading of other models after initial load
+  useEffect(() => {
+    if (!sceneRef.current) return;
+
+    const timer = setTimeout(() => {
+      const allKeys = Object.keys(GARMENT_MODELS);
+      allKeys.forEach((key) => {
+        if (key !== selectedModel) {
+          preloadModel(key, sceneRef.current!);
+        }
+      });
+    }, 2000); // Start preloading 2s after mount/change
+
+    return () => clearTimeout(timer);
+  }, [selectedModel]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
