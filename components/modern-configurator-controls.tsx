@@ -367,180 +367,129 @@ export function ModernConfiguratorControls({
   };
 
   const renderStep1Design = () => (
-    <div className="space-y-3 md:space-y-6">
-      {/* Neck Design (Top/Avatar) */}
-      <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-        <div className="flex items-center justify-between mb-3 md:mb-4">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white cursor-help">
-                Neck Design
-              </h3>
-            </TooltipTrigger>
-            <TooltipContent side="top" className="max-w-xs">
-              <p className="font-medium">Choose Your Neck Style</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Select from various neck designs including round neck, V-neck, polo neck, and more
-              </p>
-            </TooltipContent>
-          </Tooltip>
+    <div className="space-y-4 md:space-y-6">
+      {/* Neck Design */}
+      <div className="md:bg-slate-50 md:dark:bg-slate-800/50 md:border md:border-slate-200 md:dark:border-slate-700 md:p-6 md:rounded-lg">
+        <div className="flex items-center justify-between mb-2 md:mb-4">
+          <h3 className="text-sm md:text-lg font-medium text-slate-700 dark:text-slate-300">
+            Neck Design
+          </h3>
           {selectedNeck && (
-            <span className="px-2 md:px-3 py-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs md:text-sm rounded-full">
+            <span className="px-2 py-0.5 bg-primary text-primary-foreground text-xs rounded-full">
               {selectedNeck}
             </span>
           )}
         </div>
         {loading ? (
-          <div className="text-center py-8 text-slate-500 dark:text-slate-400">
-            <p>Loading available designs...</p>
+          <div className="text-center py-4 text-slate-500 dark:text-slate-400 text-sm">
+            Loading...
           </div>
         ) : (
-          <div className="flex md:grid md:grid-cols-2 gap-3 overflow-x-auto pb-4 md:pb-0 snap-x hide-scrollbar">
+          <div className="flex md:grid md:grid-cols-2 gap-2 overflow-x-auto pb-2 md:pb-0 snap-x hide-scrollbar">
             {allNecks.map(({ name, isEnabled, display }) => (
-              <Tooltip key={name}>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={() => {
-                      if (!isEnabled) return;
-                      setSelectedNeck(name);
-                      setSelectedSleeve(null);
-                      setSelectedSkirt(null);
-                      updateModel(name, null, null);
-                    }}
-                    className={`flex-shrink-0 w-[120px] md:w-auto p-3 rounded-lg border transition-all text-sm snap-start ${selectedNeck === name
-                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                      : isEnabled
-                        ? 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                        : 'bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
-                      }`}
-                  >
-                    {display}
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="max-w-xs">
-                  <p className="font-medium">{display}</p>
-                </TooltipContent>
-              </Tooltip>
+              <button
+                key={name}
+                onClick={() => {
+                  if (!isEnabled) return;
+                  setSelectedNeck(name);
+                  setSelectedSleeve(null);
+                  setSelectedSkirt(null);
+                  updateModel(name, null, null);
+                }}
+                className={`flex-shrink-0 px-4 py-2 md:py-3 rounded-full md:rounded-lg border text-sm snap-start whitespace-nowrap ${selectedNeck === name
+                  ? 'bg-primary border-primary text-primary-foreground'
+                  : isEnabled
+                    ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300'
+                    : 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                  }`}
+              >
+                {display}
+              </button>
             ))}
           </div>
         )}
-      </Card>
+      </div>
 
       {/* Sleeve Design */}
-      <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4 cursor-help">
-              Sleeve Design
-            </h3>
-          </TooltipTrigger>
-          <TooltipContent side="top" className="max-w-xs">
-            <p className="font-medium">Choose Your Sleeve Style</p>
-            <p className="text-xs text-muted-foreground mt-1">
-              Select from various sleeve designs including short sleeves, long sleeves, sleeveless,
-              and more
-            </p>
-          </TooltipContent>
-        </Tooltip>
+      <div className="md:bg-slate-50 md:dark:bg-slate-800/50 md:border md:border-slate-200 md:dark:border-slate-700 md:p-6 md:rounded-lg">
+        <h3 className="text-sm md:text-lg font-medium text-slate-700 dark:text-slate-300 mb-2 md:mb-4">
+          Sleeve Design
+        </h3>
         {!selectedNeck ? (
-          <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
-            <p className="mb-2 text-sm md:text-base">Please select a neck design first</p>
+          <div className="text-center py-2 text-slate-400 text-sm">
+            Select a neck first
           </div>
         ) : allSleeves.length === 0 ? (
-          <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
-            <p className="mb-2 text-sm md:text-base">Loading available sleeves...</p>
+          <div className="text-center py-2 text-slate-400 text-sm">
+            Loading...
           </div>
         ) : (
-          <div className="flex md:grid md:grid-cols-2 gap-3 overflow-x-auto pb-4 md:pb-0 snap-x hide-scrollbar">
+          <div className="flex md:grid md:grid-cols-2 gap-2 overflow-x-auto pb-2 md:pb-0 snap-x hide-scrollbar">
             {allSleeves.map(({ name, isEnabled, display }) => (
-              <Tooltip key={name}>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={() => {
-                      if (!isEnabled) return;
-                      setSelectedSleeve(name);
-                      setSelectedSkirt(null);
-                      updateModel(selectedNeck, name, null);
-                    }}
-                    className={`flex-shrink-0 w-[120px] md:w-auto p-3 rounded-lg border transition-all text-sm snap-center ${selectedSleeve === name
-                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                      : isEnabled
-                        ? 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                        : 'bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
-                      }`}
-                  >
-                    {display}
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="max-w-xs">
-                  <p className="font-medium">{display}</p>
-                </TooltipContent>
-              </Tooltip>
+              <button
+                key={name}
+                onClick={() => {
+                  if (!isEnabled) return;
+                  setSelectedSleeve(name);
+                  setSelectedSkirt(null);
+                  updateModel(selectedNeck, name, null);
+                }}
+                className={`flex-shrink-0 px-4 py-2 md:py-3 rounded-full md:rounded-lg border text-sm snap-start whitespace-nowrap ${selectedSleeve === name
+                  ? 'bg-primary border-primary text-primary-foreground'
+                  : isEnabled
+                    ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300'
+                    : 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                  }`}
+              >
+                {display}
+              </button>
             ))}
           </div>
         )}
-      </Card>
+      </div>
 
       {/* Skirt Design (only for dress or co-ord with skirt) */}
       {(garmentType === 'dress' || coordBottom === 'skirt') && (
-        <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4 cursor-help">
-                Skirt Design
-              </h3>
-            </TooltipTrigger>
-            <TooltipContent side="top" className="max-w-xs">
-              <p className="font-medium">Choose Your Skirt Style</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Select from various skirt designs including A-line, pencil, flared, and more
-              </p>
-            </TooltipContent>
-          </Tooltip>
+        <div className="md:bg-slate-50 md:dark:bg-slate-800/50 md:border md:border-slate-200 md:dark:border-slate-700 md:p-6 md:rounded-lg">
+          <h3 className="text-sm md:text-lg font-medium text-slate-700 dark:text-slate-300 mb-2 md:mb-4">
+            Skirt Design
+          </h3>
           {!selectedNeck || !selectedSleeve ? (
-            <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
-              <p className="mb-2 text-sm md:text-base">
-                Please select neck and sleeve designs first
-              </p>
+            <div className="text-center py-2 text-slate-400 text-sm">
+              Select neck and sleeve first
             </div>
           ) : allSkirts.length === 0 ? (
-            <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
-              <p className="mb-2 text-sm md:text-base">Loading available skirts...</p>
+            <div className="text-center py-2 text-slate-400 text-sm">
+              Loading...
             </div>
           ) : (
-            <div className="flex md:grid md:grid-cols-2 gap-3 overflow-x-auto pb-4 md:pb-0 snap-x hide-scrollbar">
+            <div className="flex md:grid md:grid-cols-2 gap-2 overflow-x-auto pb-2 md:pb-0 snap-x hide-scrollbar">
               {allSkirts.map(({ name, isEnabled, display }) => (
-                <Tooltip key={name}>
-                  <TooltipTrigger asChild>
-                    <button
-                      onClick={() => {
-                        if (!isEnabled) return;
-                        setSelectedSkirt(name);
-                        updateModel(selectedNeck, selectedSleeve, name);
-                      }}
-                      className={`flex-shrink-0 w-[120px] md:w-auto p-3 rounded-lg border transition-all text-sm snap-start ${selectedSkirt === name
-                        ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                        : isEnabled
-                          ? 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                          : 'bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
-                        }`}
-                    >
-                      {display}
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" className="max-w-xs">
-                    <p className="font-medium">{display}</p>
-                  </TooltipContent>
-                </Tooltip>
+                <button
+                  key={name}
+                  onClick={() => {
+                    if (!isEnabled) return;
+                    setSelectedSkirt(name);
+                    updateModel(selectedNeck, selectedSleeve, name);
+                  }}
+                  className={`flex-shrink-0 px-4 py-2 md:py-3 rounded-full md:rounded-lg border text-sm snap-start whitespace-nowrap ${selectedSkirt === name
+                    ? 'bg-primary border-primary text-primary-foreground'
+                    : isEnabled
+                      ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300'
+                      : 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                    }`}
+                >
+                  {display}
+                </button>
               ))}
             </div>
           )}
-        </Card>
+        </div>
       )}
 
-      {/* Model Progression Viewer */}
+      {/* Model Progression Viewer - Hidden on mobile */}
       {modelProgression.length > 0 && (
-        <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+        <Card className="hidden md:block bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
           <div className="mb-3 md:mb-4">
             <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-2">
               Model Progression

@@ -191,12 +191,13 @@ export function GarmentConfigurator({
         <div className="md:hidden">
           {/* No backdrop - users can see 3D model clearly */}
 
-          {/* Bottom Sheet */}
+          {/* Bottom Sheet - Floating Card Style */}
           <div
-            className={`fixed left-0 right-0 bottom-16 bg-background/95 backdrop-blur-md border-t border-border rounded-t-3xl z-50 transition-all duration-300 ease-out shadow-[0_-4px_20px_-5px_rgba(0,0,0,0.1)] ${isSheetOpen ? 'translate-y-0' : 'translate-y-full'
+            className={`fixed left-4 right-4 bottom-24 bg-background/95 backdrop-blur-md border border-border rounded-3xl z-50 transition-all duration-300 ease-out shadow-2xl ${isSheetOpen ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0 pointer-events-none'
               }`}
             style={{
-              height: sheetHeight === 'peek' ? '60px' : sheetHeight === 'half' ? '35vh' : '60vh',
+              height: sheetHeight === 'peek' ? 'auto' : sheetHeight === 'half' ? '35vh' : '55vh',
+              minHeight: '60px'
             }}
           >
             <div className="flex flex-col h-full">

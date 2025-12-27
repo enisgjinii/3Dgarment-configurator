@@ -26,44 +26,37 @@ export function MobileBottomNav({
   isSheetOpen,
 }: MobileBottomNavProps) {
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-background border-t border-border md:hidden z-50">
-      <div className="flex items-center justify-around py-2 px-4">
+    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 md:hidden">
+      <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-full shadow-xl px-2 py-2 flex items-center gap-1">
         {steps.map(({ n, label, icon: Icon, description }) => (
           <Tooltip key={n}>
             <TooltipTrigger asChild>
               <Button
                 variant={currentStep === n ? 'default' : 'ghost'}
-                size="sm"
+                size="icon"
                 className={cn(
-                  'flex flex-col items-center gap-1 h-auto py-2 px-3',
-                  currentStep === n && 'bg-primary text-primary-foreground',
+                  'rounded-full h-10 w-10 transition-all',
+                  currentStep === n
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-md scale-105'
+                    : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800',
                 )}
                 onClick={() => onStepChange(n)}
               >
                 <Icon className="h-5 w-5" />
-                <span className="text-xs">{label}</span>
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top" className="max-w-xs">
               <p className="font-medium">{label}</p>
-              <p className="text-xs text-muted-foreground mt-1">{description}</p>
             </TooltipContent>
           </Tooltip>
         ))}
 
+        <div className="w-px h-6 bg-slate-200 dark:bg-slate-800 mx-1" />
+
         {/* Theme Toggle Button */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="flex flex-col items-center gap-1 h-auto py-2 px-3">
-              <ThemeToggle />
-              <span className="text-xs">Theme</span>
-            </div>
-          </TooltipTrigger>
-          <TooltipContent side="top" className="max-w-xs">
-            <p className="font-medium">Theme Toggle</p>
-            <p className="text-xs text-muted-foreground mt-1">Switch between light and dark mode</p>
-          </TooltipContent>
-        </Tooltip>
+        <div className="rounded-full h-10 w-10 flex items-center justify-center">
+          <ThemeToggle />
+        </div>
       </div>
     </div>
   );
