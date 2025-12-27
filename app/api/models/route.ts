@@ -17,41 +17,36 @@ export async function GET() {
   const local = await readLocalModelsData();
   const supabaseServer = getSupabaseServerClient();
 
-  // Query Supabase for model settings and active patterns
+  // Query Supabase for model settings and active patterns in parallel
   let settings = [] as any[];
   let patterns = [] as any[];
   let colors = [] as any[];
 
   try {
-    const { data: sData, error: sError } = await supabaseServer
-      .from('model_settings')
-      .select('model_id,model_name,category,is_enabled,is_trashed')
-      .eq('is_trashed', false);
-    if (sError) {
-      console.warn('Supabase model_settings error', sError.message || sError);
-    } else if (sData) {
-      settings = sData as any[];
-    }
+    const [settingsRes, patternsRes, colorsRes] = await Promise.all([
+      supabaseServer
+        .from('model_settings')
+        .select('model_id,model_name,category,is_enabled,is_trashed')
+        .eq('is_trashed', false),
+      supabaseServer
+        .from('design_patterns')
+        .select('id,name,category,texture_url,thumbnail_url,is_active')
+        .eq('is_active', true),
+      supabaseServer
+        .from('design_colors')
+        .select('id,name,hex,category,is_active')
+        .eq('is_active', true)
+    ]);
 
-    const { data: pData, error: pError } = await supabaseServer
-      .from('design_patterns')
-      .select('id,name,category,texture_url,thumbnail_url,is_active')
-      .eq('is_active', true);
-    if (pError) {
-      console.warn('Supabase design_patterns error', pError.message || pError);
-    } else if (pData) {
-      patterns = pData as any[];
-    }
+    if (settingsRes.error) console.warn('Supabase model_settings error', settingsRes.error.message);
+    else if (settingsRes.data) settings = settingsRes.data;
 
-    const { data: cData, error: cError } = await supabaseServer
-      .from('design_colors')
-      .select('id,name,hex,category,is_active')
-      .eq('is_active', true);
-    if (cError) {
-      console.warn('Supabase design_colors error', cError.message || cError);
-    } else if (cData) {
-      colors = cData as any[];
-    }
+    if (patternsRes.error) console.warn('Supabase design_patterns error', patternsRes.error.message);
+    else if (patternsRes.data) patterns = patternsRes.data;
+
+    if (colorsRes.error) console.warn('Supabase design_colors error', colorsRes.error.message);
+    else if (colorsRes.data) colors = colorsRes.data;
+
   } catch (err) {
     console.warn('Supabase request failed', err);
   }
@@ -81,5 +76,10 @@ export async function GET() {
     settings,
   };
 
-  return NextResponse.json(payload, { status: 200 });
+  return NextResponse.json(payload, {
+    status: 200,
+    headers: {
+      'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300'
+    }
+  });
 }
