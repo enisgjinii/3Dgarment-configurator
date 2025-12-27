@@ -84,7 +84,7 @@ function EmbedContent() {
           </p>
         </div>
 
-        <div className="w-full h-[800px] relative rounded-2xl overflow-hidden shadow-xl bg-gray-50">
+        <div className="w-full h-[600px] relative rounded-2xl overflow-hidden shadow-xl bg-gray-50">
           <GarmentConfigurator initialConfig={initialConfig} />
         </div>
       </div>
