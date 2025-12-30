@@ -185,11 +185,16 @@ export function TextureSelector({
                     }}
                   >
                     <div className="w-full h-16 rounded overflow-hidden bg-muted relative">
-                      <Image
+                      <img
                         src={texture.preview || '/placeholder.svg?height=64&width=64'}
                         alt={texture.name}
-                        fill
-                        className="object-cover"
+                        className="absolute inset-0 w-full h-full object-cover"
+                        onError={(e) => {
+                          const target = e.currentTarget;
+                          if (texture.url && target.src !== texture.url) {
+                            target.src = texture.url;
+                          }
+                        }}
                       />
                     </div>
                     <span className="text-xs">{texture.name}</span>
@@ -223,11 +228,16 @@ export function TextureSelector({
                     onClick={() => onTextureSelect(texture.url, 6)}
                   >
                     <div className="w-full h-16 rounded overflow-hidden bg-muted relative">
-                      <Image
+                      <img
                         src={texture.preview || '/placeholder.svg?height=64&width=64'}
                         alt={texture.name}
-                        fill
-                        className="object-cover"
+                        className="absolute inset-0 w-full h-full object-cover"
+                        onError={(e) => {
+                          const target = e.currentTarget;
+                          if (texture.url && target.src !== texture.url) {
+                            target.src = texture.url;
+                          }
+                        }}
                       />
                     </div>
                     <span className="text-xs">{texture.name}</span>

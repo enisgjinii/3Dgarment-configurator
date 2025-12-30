@@ -687,6 +687,12 @@ export default function PatternsPage() {
                     src={pattern.thumbnail_url || pattern.texture_url}
                     alt={pattern.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      if (pattern.texture_url && target.src !== pattern.texture_url) {
+                        target.src = pattern.texture_url;
+                      }
+                    }}
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
