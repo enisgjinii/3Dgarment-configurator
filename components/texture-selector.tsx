@@ -188,6 +188,8 @@ export function TextureSelector({
                       <img
                         src={texture.preview || '/placeholder.svg?height=64&width=64'}
                         alt={texture.name}
+                        crossOrigin="anonymous"
+                        referrerPolicy="no-referrer"
                         className="absolute inset-0 w-full h-full object-cover"
                         onError={(e) => {
                           const target = e.currentTarget;

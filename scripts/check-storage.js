@@ -47,7 +47,6 @@ if (!supabaseUrl || !supabaseServiceKey) {
 }
 
 const supabase = createClient(supabaseUrl, supabaseServiceKey);
-const publicSupabase = createClient(supabaseUrl, supabaseKey); // For anon testing
 
 async function checkStorage() {
     console.log('Checking Supabase Storage...');
@@ -117,18 +116,24 @@ async function checkStorage() {
         // Test access
         if (patterns && patterns.length > 0) {
             const p = patterns.find(x => x.texture_url.startsWith('http'));
+
             if (p) {
                 console.log(`\nTesting access to: ${p.texture_url}`);
                 try {
-                    const res = await fetch(p.texture_url);
+                    const res = await fetch(p.texture_url, { method: 'HEAD' });
                     console.log(`Status: ${res.status} ${res.statusText}`);
-                    if (!res.ok) {
-                        try {
-                            console.log('Body:', await res.text());
-                        } catch (e) { }
+                    console.log(`Type: ${res.headers.get('content-type')}`);
+                    console.log(`Size: ${res.headers.get('content-length')} bytes`);
+
+                    if (p.thumbnail_url) {
+                        console.log(`\nTesting thumbnail: ${p.thumbnail_url}`);
+                        const tRes = await fetch(p.thumbnail_url, { method: 'HEAD' });
+                        console.log(`Status: ${tRes.status} ${tRes.statusText}`);
+                        console.log(`Type: ${tRes.headers.get('content-type')}`);
+                        console.log(`Size: ${tRes.headers.get('content-length')} bytes`);
                     }
                 } catch (e) {
-                    console.error('Fetch error:', e);
+                    console.error('Network error testing URLs:', e);
                 }
             }
         }

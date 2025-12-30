@@ -686,11 +686,16 @@ export default function PatternsPage() {
                   <img
                     src={pattern.thumbnail_url || pattern.texture_url}
                     alt={pattern.name}
+                    crossOrigin="anonymous"
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                     onError={(e) => {
                       const target = e.currentTarget;
                       if (pattern.texture_url && target.src !== pattern.texture_url) {
                         target.src = pattern.texture_url;
+                      } else {
+                        // Final fallback if texture also fails
+                        target.src = '/placeholder.svg?height=64&width=64';
                       }
                     }}
                   />
