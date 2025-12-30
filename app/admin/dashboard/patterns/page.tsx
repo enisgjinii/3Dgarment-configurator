@@ -39,6 +39,7 @@ import {
   Trash,
   Filter,
 } from 'lucide-react';
+import { generateThumbnail } from '@/lib/image-utils';
 import { Pagination } from '@/components/ui/pagination';
 import {
   Dialog,
@@ -133,6 +134,15 @@ export default function PatternsPage() {
 
       if (thumbnailFile) {
         thumbnailUrl = await uploadFile(thumbnailFile, 'thumbnails');
+      } else if (textureFile) {
+        // Auto-generate thumbnail if not provided
+        try {
+          const generatedThumb = await generateThumbnail(textureFile);
+          thumbnailUrl = await uploadFile(generatedThumb, 'thumbnails');
+        } catch (e) {
+          console.error('Thumbnail generation failed', e);
+          // Fallback will use texture_url in UI
+        }
       }
 
       const payload = {

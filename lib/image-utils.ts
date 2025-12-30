@@ -32,3 +32,67 @@ export const flattenPatternImage = (url: string): Promise<string> => {
         };
     });
 };
+
+export const generateThumbnail = (file: File, size: number = 256): Promise<File> => {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.src = URL.createObjectURL(file);
+        img.onload = () => {
+            try {
+                const canvas = document.createElement('canvas');
+                // Calculate aspect ratio
+                let width = img.width;
+                let height = img.height;
+                let x = 0;
+                let y = 0;
+
+                // Center crop to square
+                if (width > height) {
+                    x = (width - height) / 2;
+                    width = height;
+                } else {
+                    y = (height - width) / 2;
+                    height = width;
+                }
+
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) {
+                    reject(new Error('Failed to get canvas context'));
+                    return;
+                }
+
+                // Fill white background (useful for transparent pngs converted to jpeg)
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, size, size);
+
+                // Draw cropped and resized image
+                ctx.drawImage(img, x, y, width, height, 0, 0, size, size);
+
+                // Convert to blob
+                canvas.toBlob(
+                    (blob) => {
+                        if (blob) {
+                            const fileName = file.name.split('.')[0] + '_thumb.jpg';
+                            const thumbFile = new File([blob], fileName, { type: 'image/jpeg' });
+                            resolve(thumbFile);
+                        } else {
+                            reject(new Error('Failed to create blob'));
+                        }
+                    },
+                    'image/jpeg',
+                    0.85
+                );
+            } catch (e) {
+                reject(e);
+            } finally {
+                URL.revokeObjectURL(img.src);
+            }
+        };
+        img.onerror = (e) => {
+            URL.revokeObjectURL(img.src);
+            reject(e);
+        };
+    });
+};

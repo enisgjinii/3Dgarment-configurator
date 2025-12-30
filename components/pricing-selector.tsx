@@ -177,9 +177,9 @@ export function PricingSelector({
                   onPatternChange(pattern.id === selectedPatternId ? null : pattern.id)
                 }
               >
-                {pattern.thumbnail_url && (
+                {(pattern.thumbnail_url || pattern.texture_url) && (
                   <img
-                    src={pattern.thumbnail_url}
+                    src={pattern.thumbnail_url || pattern.texture_url}
                     alt={pattern.name}
                     className="w-full h-20 object-cover rounded"
                   />
@@ -187,7 +187,7 @@ export function PricingSelector({
                 <span className="text-xs">{pattern.name}</span>
                 <span className="text-xs flex items-center">
                   <DollarSign className="h-3 w-3" />
-                  {pattern.price.toFixed(2)}
+                  {(pattern.price || 0).toFixed(2)}
                 </span>
               </Button>
             ))}
