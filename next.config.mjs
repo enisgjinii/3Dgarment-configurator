@@ -47,6 +47,14 @@ const nextConfig = {
             key: 'Content-Security-Policy',
             value: "frame-ancestors *;",
           },
+          {
+            key: 'Cross-Origin-Opener-Policy',
+            value: 'same-origin-allow-popups',
+          },
+          {
+            key: 'Cross-Origin-Embedder-Policy',
+            value: 'unsafe-none',
+          },
         ],
       },
     ];
