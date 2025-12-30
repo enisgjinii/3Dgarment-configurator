@@ -59,6 +59,8 @@ interface DesignPattern {
   category: string;
   texture_url: string;
   thumbnail_url: string | null;
+  price: number;
+  scale: number;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -87,6 +89,7 @@ export default function PatternsPage() {
     texture_url: '',
     thumbnail_url: '',
     price: 0,
+    scale: 1,
     is_active: true,
   });
   const [textureFile, setTextureFile] = React.useState<File | null>(null);
@@ -167,6 +170,7 @@ export default function PatternsPage() {
         texture_url: '',
         thumbnail_url: '',
         price: 0,
+        scale: 1,
         is_active: true,
       });
       setTextureFile(null);
@@ -536,6 +540,21 @@ export default function PatternsPage() {
                   value={addForm.price}
                   onChange={(e) =>
                     setAddForm({ ...addForm, price: parseFloat(e.target.value) || 0 })
+                  }
+                />
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="scale">Texture Scale (1 = Normal, 6 = Standard Pattern)</Label>
+                <Input
+                  id="scale"
+                  type="number"
+                  step="0.1"
+                  min="0.1"
+                  placeholder="1.0"
+                  value={addForm.scale}
+                  onChange={(e) =>
+                    setAddForm({ ...addForm, scale: parseFloat(e.target.value) || 1 })
                   }
                 />
               </div>

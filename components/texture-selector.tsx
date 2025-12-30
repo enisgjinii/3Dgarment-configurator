@@ -49,6 +49,7 @@ export function TextureSelector({
               url: p.texture_url,
               preview: p.thumbnail_url || p.texture_url,
               category: p.category === 'print' ? 'pattern' : (p.category || 'pattern'),
+              scale: p.scale || (p.category === 'fabric' ? 2 : 6),
             }));
             setSupabasePatterns(mapped);
             setLoadingPatterns(false);
@@ -80,6 +81,7 @@ export function TextureSelector({
                 url: p.texture_url,
                 preview: p.thumbnail_url || p.texture_url,
                 category: p.category === 'print' ? 'pattern' : (p.category || 'pattern'),
+                scale: p.scale || (p.category === 'fabric' ? 2 : 6),
               }));
               setSupabasePatterns(mapped);
               return;
@@ -180,8 +182,8 @@ export function TextureSelector({
                     className="h-auto flex-col gap-2 p-2"
                     onClick={() => {
                       console.log('TextureSelector (Fabric): selecting', texture.name, texture.url);
-                      // Default scale for fabrics is 2 (preserves wood grain etc)
-                      onTextureSelect(texture.url, 2);
+                      // Use stored scale or fallback
+                      onTextureSelect(texture.url, texture.scale);
                     }}
                   >
                     <div className="w-full h-16 rounded overflow-hidden bg-muted relative">
@@ -226,8 +228,8 @@ export function TextureSelector({
                     key={texture.url}
                     variant={currentTexture === texture.url ? 'default' : 'outline'}
                     className="h-auto flex-col gap-2 p-2"
-                    // Default scale for patterns is 6 (smaller repeat)
-                    onClick={() => onTextureSelect(texture.url, 6)}
+                    // Use stored scale
+                    onClick={() => onTextureSelect(texture.url, texture.scale)}
                   >
                     <div className="w-full h-16 rounded overflow-hidden bg-muted relative">
                       <img

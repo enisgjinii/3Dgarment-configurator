@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
     if (!admin) return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
 
     const body = await request.json();
-    const { name, category, texture_url, thumbnail_url, is_active } = body;
+    const { name, category, texture_url, thumbnail_url, is_active, price, scale } = body;
 
     const { data, error } = await supabase.from('design_patterns').insert({
       name,
@@ -47,6 +47,8 @@ export async function POST(request: NextRequest) {
       texture_url,
       thumbnail_url: thumbnail_url || null,
       is_active: is_active ?? true,
+      price: price || 0,
+      scale: scale || 1,
     });
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });

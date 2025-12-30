@@ -97,45 +97,19 @@ async function checkStorage() {
     }
 
     // Check Database Records
-    console.log('\nChecking design_patterns table...');
+    console.log('\nChecking design_patterns table structure...');
     const { data: patterns, error: dbError } = await supabase
         .from('design_patterns')
-        .select('name, texture_url, thumbnail_url')
-        .order('created_at', { ascending: false })
-        .limit(5);
+        .select('*') // Select all to see available columns
+        .limit(1);
 
     if (dbError) {
         console.error('Error fetching patterns:', dbError.message);
     } else {
-        patterns.forEach(p => {
-            console.log(`Pattern: ${p.name}`);
-            console.log(`  Texture URL: ${p.texture_url}`);
-            console.log(`  Thumbnail URL: ${p.thumbnail_url}`);
-        });
-
-        // Test access
         if (patterns && patterns.length > 0) {
-            const p = patterns.find(x => x.texture_url.startsWith('http'));
-
-            if (p) {
-                console.log(`\nTesting access to: ${p.texture_url}`);
-                try {
-                    const res = await fetch(p.texture_url, { method: 'HEAD' });
-                    console.log(`Status: ${res.status} ${res.statusText}`);
-                    console.log(`Type: ${res.headers.get('content-type')}`);
-                    console.log(`Size: ${res.headers.get('content-length')} bytes`);
-
-                    if (p.thumbnail_url) {
-                        console.log(`\nTesting thumbnail: ${p.thumbnail_url}`);
-                        const tRes = await fetch(p.thumbnail_url, { method: 'HEAD' });
-                        console.log(`Status: ${tRes.status} ${tRes.statusText}`);
-                        console.log(`Type: ${tRes.headers.get('content-type')}`);
-                        console.log(`Size: ${tRes.headers.get('content-length')} bytes`);
-                    }
-                } catch (e) {
-                    console.error('Network error testing URLs:', e);
-                }
-            }
+            console.log('Columns found:', Object.keys(patterns[0]));
+        } else {
+            console.log('No patterns found to inspect columns');
         }
     }
 }

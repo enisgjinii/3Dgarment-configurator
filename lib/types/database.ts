@@ -6,6 +6,7 @@ export interface DesignPattern {
     thumbnail_url: string | null;
     is_active: boolean;
     price: number;
+    scale: number;
     created_at: string;
     updated_at: string;
 }
