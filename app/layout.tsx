@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   generator: 'garment-design-2000+',
 };
 
+import { ClarityAnalytics } from '@/components/analytics/clarity-analytics';
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -33,6 +35,7 @@ export default function RootLayout({
         >
           {children}
           <Toaster position="top-center" />
+          <ClarityAnalytics />
         </ThemeProvider>
         <Analytics />
       </body>
