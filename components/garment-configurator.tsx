@@ -174,6 +174,7 @@ export function GarmentConfigurator({
             onPatternChange={setSelectedPatternId}
             onColorChange={setSelectedColorId}
             onPriceChange={setDynamicPrice}
+            onAddToCart={() => setShowCheckout(true)}
           />
         </div>
 
