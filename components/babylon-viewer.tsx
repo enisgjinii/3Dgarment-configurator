@@ -956,15 +956,15 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
     const setDPR = () => {
       // Choose DPR based on performance tier to trade quality vs. speed
       const rawDPR = window.devicePixelRatio || 1;
-      let targetDpr = Math.min(rawDPR, 2);
+      let targetDpr = 1;
 
-      // More aggressive DPR scaling for better performance
+      // Stricter DPR scaling for better performance
       if (perfTier === 'high') {
-        targetDpr = Math.min(rawDPR, 2); // Cap at 2x even on high-end
+        targetDpr = Math.min(rawDPR, 1.5); // Cap at 1.5x for high-end (2x is often overkill)
       } else if (perfTier === 'medium') {
-        targetDpr = Math.min(rawDPR, 1.5);
+        targetDpr = Math.min(rawDPR, 1.0); // Cap at 1.0x for medium (native CSS pixel match)
       } else {
-        targetDpr = Math.min(rawDPR, 1); // 1x for low-end devices
+        targetDpr = Math.min(rawDPR, 0.8); // Sub-native for low-end to ensuring fluidity
       }
 
       engine.setHardwareScalingLevel(1 / targetDpr);
@@ -985,20 +985,21 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
     }
 
     // Post-processing and MSAA tuned per performance tier
-    const pipeline = new DefaultRenderingPipeline('defaultPipeline', true, scene, [camera]);
-    pipeline.fxaaEnabled = true;
-    try {
-      const caps: any = engine.getCaps ? engine.getCaps() : {};
-      const maxMSAA = (caps && (caps.maxMSAASamples || caps.maxSamples || 8)) || 8;
-      if (perfTier === 'high') {
-        pipeline.samples = Math.min(8, maxMSAA);
-      } else if (perfTier === 'medium') {
-        pipeline.samples = Math.min(4, maxMSAA);
-      } else {
-        pipeline.samples = 1; // disable MSAA on low-end devices to save GPU
+    let pipeline: DefaultRenderingPipeline | null = null;
+    if (perfTier !== 'low') {
+      pipeline = new DefaultRenderingPipeline('defaultPipeline', true, scene, [camera]);
+      pipeline.fxaaEnabled = true;
+      try {
+        const caps: any = engine.getCaps ? engine.getCaps() : {};
+        const maxMSAA = (caps && (caps.maxMSAASamples || caps.maxSamples || 8)) || 8;
+        if (perfTier === 'high') {
+          pipeline.samples = Math.min(4, maxMSAA); // 4x MSAA is sufficient
+        } else {
+          pipeline.samples = 1; // MSAA off for medium
+        }
+      } catch (e) {
+        pipeline.samples = 1;
       }
-    } catch (e) {
-      pipeline.samples = 1;
     }
 
     // Soft studio lighting
@@ -1006,38 +1007,45 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
     // Directional light to produce soft shadows
     const dirLight = new DirectionalLight('dir', new Vector3(-0.5, -1.0, -0.4), scene);
     dirLight.position = new Vector3(5, 8, 5);
-    // Choose a shadow map size based on device capabilities but prefer higher quality
-    const maxTex = engine.getCaps()?.maxTextureSize || 4096;
-    // Prefer higher-resolution shadow maps when possible for sharper contact shadows
-    // but scale down on low-end devices.
-    let shadowMapSize = Math.min(4096, maxTex);
-    if (perfTier === 'low') shadowMapSize = Math.min(1024, maxTex);
-    else if (perfTier === 'medium') shadowMapSize = Math.min(2048, maxTex);
-    const shadowGen = new ShadowGenerator(shadowMapSize, dirLight);
-    shadowGen.useBlurExponentialShadowMap = true;
-    // Higher blur kernel yields softer, more natural shadows (costlier)
-    shadowGen.blurKernel = 128;
-    // Use kernel blur if available for smoother results
-    try {
-      // newer Babylon versions offer useKernelBlur/kernel
-      (shadowGen as any).useKernelBlur = true;
-      (shadowGen as any).kernel = 64;
-    } catch (e) {
-      // ignore if not present
+    // Initialize ShadowGenerator only if not low tier
+    if (perfTier !== 'low') {
+      const maxTex = engine.getCaps()?.maxTextureSize || 4096;
+      // Moderate shadow map sizes
+      let shadowMapSize = Math.min(2048, maxTex);
+      if (perfTier === 'medium') shadowMapSize = Math.min(1024, maxTex);
+
+      const shadowGen = new ShadowGenerator(shadowMapSize, dirLight);
+      shadowGen.useBlurExponentialShadowMap = true;
+      // Higher blur kernel yields softer, more natural shadows (costlier)
+      shadowGen.blurKernel = perfTier === 'high' ? 64 : 32;
+      // Use kernel blur if available for smoother results
+      try {
+        // newer Babylon versions offer useKernelBlur/kernel
+        (shadowGen as any).useKernelBlur = true;
+        (shadowGen as any).kernel = perfTier === 'high' ? 64 : 32;
+      } catch (e) {
+        // ignore if not present
+      }
+      shadowGen.transparencyShadow = true;
+      shadowGenRef.current = shadowGen;
     }
-    shadowGen.transparencyShadow = true;
-    shadowGenRef.current = shadowGen;
 
     // Initialize SceneOptimizer for automatic performance tuning
-    if (perfTier !== 'high') {
-      // Use less aggressive optimization to prevent meshes from disappearing on mobile
-      const options = SceneOptimizerOptions.LowDegradationAllowed(30);
-      // Disable merging and other destructive optimizations that might affect visibility toggles
-      options.optimizations = options.optimizations.filter(
-        (o) => o.constructor.name !== 'MergeMeshesOptimization' && o.constructor.name !== 'RemoveMeshOptimization'
-      );
-      SceneOptimizer.OptimizeAsync(scene, options);
-    }
+    // Initialize SceneOptimizer for automatic performance tuning
+    // Use aggressive config for low tier, moderate for others
+    const optimizerOptions = perfTier === 'low'
+      ? SceneOptimizerOptions.HighDegradationAllowed(30)
+      : SceneOptimizerOptions.ModerateDegradationAllowed(45);
+
+    // Add hardware scaling optimization
+    // (Note: we need to import HardwareScalingOptimization if strict TS, but often it's on SceneOptimizer)
+    // For now we rely on standard presets which include texture resizing, shadow disabling etc.
+
+    // Disable merging and other destructive optimizations that might affect visibility toggles
+    optimizerOptions.optimizations = optimizerOptions.optimizations.filter(
+      (o) => o.constructor.name !== 'MergeMeshesOptimization' && o.constructor.name !== 'RemoveMeshOptimization'
+    );
+    SceneOptimizer.OptimizeAsync(scene, optimizerOptions);
 
     // Simple podium (optional)
     const podium = MeshBuilder.CreateCylinder(
