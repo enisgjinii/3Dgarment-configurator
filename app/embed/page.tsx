@@ -1,13 +1,26 @@
 'use client';
 
-import { useEffect, useState, Suspense } from 'react';
+import { useEffect, useState, Suspense, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { GarmentConfigurator } from '@/components/garment-configurator';
 import type { GarmentConfig } from '@/lib/types/garment';
+import toast from 'react-hot-toast';
 
 function EmbedContent() {
   const searchParams = useSearchParams();
   const [initialConfig, setInitialConfig] = useState<GarmentConfig | null>(null);
+  const [wooCommerceAvailable, setWooCommerceAvailable] = useState(false);
+
+  // Handler for cart success
+  const handleCartSuccess = useCallback((data: { message: string; cartUrl: string; checkoutUrl: string }) => {
+    toast.success(data.message || 'Added to cart!');
+    // Optionally redirect or show options
+  }, []);
+
+  // Handler for cart error
+  const handleCartError = useCallback((data: { error: string; code: string }) => {
+    toast.error(data.error || 'Failed to add to cart');
+  }, []);
 
   useEffect(() => {
     // Listen for messages from parent (WordPress)
@@ -24,8 +37,19 @@ function EmbedContent() {
       //   return;
       // }
 
-      if (event.data.type === 'SET_CONFIG') {
-        setInitialConfig(event.data.config);
+      switch (event.data.type) {
+        case 'SET_CONFIG':
+          setInitialConfig(event.data.config);
+          break;
+        case 'WOOCOMMERCE_STATUS':
+          setWooCommerceAvailable(event.data.available);
+          break;
+        case 'CART_SUCCESS':
+          handleCartSuccess(event.data);
+          break;
+        case 'CART_ERROR':
+          handleCartError(event.data);
+          break;
       }
     };
 

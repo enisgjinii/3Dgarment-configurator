@@ -23,6 +23,11 @@ class GarmentConfiguratorPlugin
         add_action('wp_enqueue_scripts', array($this, 'enqueue_scripts'));
         add_action('admin_menu', array($this, 'add_settings_page'));
         add_action('admin_init', array($this, 'register_settings'));
+
+        // Load WooCommerce integration if WooCommerce is active
+        if (class_exists('WooCommerce')) {
+            require_once plugin_dir_path(__FILE__) . 'woocommerce-integration.php';
+        }
     }
 
     /**
@@ -129,6 +134,7 @@ class GarmentConfiguratorPlugin
     public function register_settings()
     {
         register_setting('garment_configurator_settings', 'garment_configurator_url');
+        register_setting('garment_configurator_settings', 'garment_configurator_product_id');
     }
 
     /**
@@ -154,6 +160,18 @@ class GarmentConfiguratorPlugin
                                 https://your-app.vercel.app)</p>
                         </td>
                     </tr>
+                    <?php if (class_exists('WooCommerce')): ?>
+                        <tr valign="top">
+                            <th scope="row">WooCommerce Product ID</th>
+                            <td>
+                                <input type="number" name="garment_configurator_product_id"
+                                    value="<?php echo esc_attr(get_option('garment_configurator_product_id', '')); ?>"
+                                    class="small-text" min="1" />
+                                <p class="description">The WooCommerce product ID to use for configured garments.
+                                    Create a simple product in WooCommerce and enter its ID here.</p>
+                            </td>
+                        </tr>
+                    <?php endif; ?>
                 </table>
 
                 <?php submit_button(); ?>
