@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { ModernConfiguratorControls } from './modern-configurator-controls';
 import { MobileBottomNav } from './mobile-bottom-nav';
+import { CheckoutModal } from './checkout-modal';
 import BabylonViewer from './babylon-viewer';
 import type { GarmentConfig } from '@/lib/types/garment';
 import { Camera, Settings2, X, ChevronUp } from 'lucide-react';
@@ -47,6 +48,7 @@ export function GarmentConfigurator({
   const [selectedSizeId, setSelectedSizeId] = useState<string | null>(null);
   const [selectedPatternId, setSelectedPatternId] = useState<string | null>(null);
   const [selectedColorId, setSelectedColorId] = useState<string | null>(null);
+  const [showCheckout, setShowCheckout] = useState(false);
 
   useEffect(() => {
     if (initialConfig) {
@@ -316,9 +318,7 @@ export function GarmentConfigurator({
                       {currentStep === 3 ? (
                         <button
                           onClick={() => {
-                            console.log('Add to Cart clicked', { config, selectedModel, dynamicPrice });
-                            toast.success('Added to cart!');
-                            // TODO: Implement actual cart functionality
+                            setShowCheckout(true);
                           }}
                           className="px-5 py-2 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white hover:from-green-600 hover:to-emerald-700 transition-all shadow-lg shadow-green-500/25 text-sm font-semibold active:scale-95 flex items-center gap-1"
                         >
@@ -350,6 +350,13 @@ export function GarmentConfigurator({
           />
         </div>
       </div>
+      <CheckoutModal
+        isOpen={showCheckout}
+        onClose={() => setShowCheckout(false)}
+        config={config}
+        totalPrice={dynamicPrice}
+        selectedModel={selectedModel}
+      />
     </TooltipProvider>
   );
 }

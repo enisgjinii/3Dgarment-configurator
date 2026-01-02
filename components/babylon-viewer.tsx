@@ -255,6 +255,9 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
         } else if ((wrapper as any).webkitRequestFullscreen) {
           // Safari support
           await (wrapper as any).webkitRequestFullscreen();
+        } else if ((wrapper as any).webkitEnterFullscreen) {
+          // iOS Video/Canvas fallback
+          await (wrapper as any).webkitEnterFullscreen();
         } else if ((wrapper as any).mozRequestFullScreen) {
           // Firefox support
           await (wrapper as any).mozRequestFullScreen();
@@ -1027,7 +1030,12 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
 
     // Initialize SceneOptimizer for automatic performance tuning
     if (perfTier !== 'high') {
-      const options = SceneOptimizerOptions.ModerateDegradationAllowed(30);
+      // Use less aggressive optimization to prevent meshes from disappearing on mobile
+      const options = SceneOptimizerOptions.LowDegradationAllowed(30);
+      // Disable merging and other destructive optimizations that might affect visibility toggles
+      options.optimizations = options.optimizations.filter(
+        (o) => o.constructor.name !== 'MergeMeshesOptimization' && o.constructor.name !== 'RemoveMeshOptimization'
+      );
       SceneOptimizer.OptimizeAsync(scene, options);
     }
 
@@ -1335,6 +1343,11 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
                 if (savedVisibilityRef.current.has(key)) {
                   m.isVisible = !!savedVisibilityRef.current.get(key);
                 } else {
+                  // Default to visible if no saved state
+                  m.isVisible = true;
+                }
+                // Double check: if it's the body mesh and we want to show it, force it
+                if (savedVisibilityRef.current.size === 0 && !isCloth(m)) {
                   m.isVisible = true;
                 }
               } catch (e) {
