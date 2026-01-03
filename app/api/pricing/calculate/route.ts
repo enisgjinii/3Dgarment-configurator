@@ -19,12 +19,12 @@ export async function POST(request: NextRequest) {
       .eq('model_id', modelId)
       .single();
 
-    if (modelError || !model) {
-      return NextResponse.json({ error: 'Model not found' }, { status: 404 });
-    }
+    // Use default values if model not found (for dynamically generated model combinations)
+    const DEFAULT_BASE_PRICE = 29.99;
+    const DEFAULT_CURRENCY = 'AED';
 
-    let basePrice = model.base_price || 0;
-    let currency = model.currency || 'USD';
+    let basePrice = model?.base_price || DEFAULT_BASE_PRICE;
+    let currency = model?.currency || DEFAULT_CURRENCY;
     let breakdown: { label: string; amount: number }[] = [
       { label: 'Base Price', amount: basePrice },
     ];
