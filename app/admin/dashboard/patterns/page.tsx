@@ -39,7 +39,6 @@ import {
   Trash,
   Filter,
 } from 'lucide-react';
-import { generateThumbnail } from '@/lib/image-utils';
 import { Pagination } from '@/components/ui/pagination';
 import {
   Dialog,
@@ -59,8 +58,6 @@ interface DesignPattern {
   category: string;
   texture_url: string;
   thumbnail_url: string | null;
-  price: number;
-  scale: number;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -89,7 +86,6 @@ export default function PatternsPage() {
     texture_url: '',
     thumbnail_url: '',
     price: 0,
-    scale: 1,
     is_active: true,
   });
   const [textureFile, setTextureFile] = React.useState<File | null>(null);
@@ -137,15 +133,6 @@ export default function PatternsPage() {
 
       if (thumbnailFile) {
         thumbnailUrl = await uploadFile(thumbnailFile, 'thumbnails');
-      } else if (textureFile) {
-        // Auto-generate thumbnail if not provided
-        try {
-          const generatedThumb = await generateThumbnail(textureFile);
-          thumbnailUrl = await uploadFile(generatedThumb, 'thumbnails');
-        } catch (e) {
-          console.error('Thumbnail generation failed', e);
-          // Fallback will use texture_url in UI
-        }
       }
 
       const payload = {
@@ -170,7 +157,6 @@ export default function PatternsPage() {
         texture_url: '',
         thumbnail_url: '',
         price: 0,
-        scale: 1,
         is_active: true,
       });
       setTextureFile(null);
@@ -545,21 +531,6 @@ export default function PatternsPage() {
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="scale">Texture Scale (1 = Normal, 6 = Standard Pattern)</Label>
-                <Input
-                  id="scale"
-                  type="number"
-                  step="0.1"
-                  min="0.1"
-                  placeholder="1.0"
-                  value={addForm.scale}
-                  onChange={(e) =>
-                    setAddForm({ ...addForm, scale: parseFloat(e.target.value) || 1 })
-                  }
-                />
-              </div>
-
-              <div className="grid gap-2">
                 <Label htmlFor="texture-upload">Texture Image *</Label>
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center gap-2">
@@ -705,18 +676,7 @@ export default function PatternsPage() {
                   <img
                     src={pattern.thumbnail_url || pattern.texture_url}
                     alt={pattern.name}
-                    crossOrigin="anonymous"
-                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      if (pattern.texture_url && target.src !== pattern.texture_url) {
-                        target.src = pattern.texture_url;
-                      } else {
-                        // Final fallback if texture also fails
-                        target.src = '/placeholder.svg?height=64&width=64';
-                      }
-                    }}
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">

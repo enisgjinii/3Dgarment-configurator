@@ -6,28 +6,18 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Slider } from '@/components/ui/slider';
 import { Upload } from 'lucide-react';
 import Image from 'next/image';
-import { Skeleton } from '@/components/ui/skeleton';
 
 interface TextureSelectorProps {
-  onTextureSelect: (textureUrl: string | null, suggestedScale?: number) => void;
+  onTextureSelect: (textureUrl: string | null) => void;
   currentTexture: string | null;
-  textureScale?: number;
-  onScaleChange?: (scale: number) => void;
 }
 
-export function TextureSelector({
-  onTextureSelect,
-  currentTexture,
-  textureScale,
-  onScaleChange,
-}: TextureSelectorProps) {
+export function TextureSelector({ onTextureSelect, currentTexture }: TextureSelectorProps) {
   const [activeCategory, setActiveCategory] = useState<'fabric' | 'pattern' | 'custom'>('fabric');
 
   const [supabasePatterns, setSupabasePatterns] = useState<any[]>([]);
-  const [loadingPatterns, setLoadingPatterns] = useState(true);
 
   useEffect(() => {
     let mounted = true;
@@ -48,17 +38,14 @@ export function TextureSelector({
               name: p.name,
               url: p.texture_url,
               preview: p.thumbnail_url || p.texture_url,
-              category: p.category === 'print' ? 'pattern' : (p.category || 'pattern'),
-              scale: p.scale || (p.category === 'fabric' ? 2 : 6),
+              category: 'pattern',
             }));
             setSupabasePatterns(mapped);
-            setLoadingPatterns(false);
             return;
           }
 
           // If response doesn't include patterns, clear list so UI shows empty state
           setSupabasePatterns([]);
-          setLoadingPatterns(false);
         } catch (err) {
           console.warn('TextureSelector: error parsing /api/models response', err);
           setSupabasePatterns([]);
@@ -80,8 +67,7 @@ export function TextureSelector({
                 name: p.name,
                 url: p.texture_url,
                 preview: p.thumbnail_url || p.texture_url,
-                category: p.category === 'print' ? 'pattern' : (p.category || 'pattern'),
-                scale: p.scale || (p.category === 'fabric' ? 2 : 6),
+                category: 'pattern',
               }));
               setSupabasePatterns(mapped);
               return;
@@ -134,11 +120,50 @@ export function TextureSelector({
     };
   }, []);
 
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      const url = URL.createObjectURL(file);
-      onTextureSelect(url, 3); // Default scale for custom uploads
+      try {
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`;
+        const filePath = `custom/${fileName}`;
+
+        // Create a temporary object URL for immediate feedback
+        const tempUrl = URL.createObjectURL(file);
+
+        // We'll proceed with this URL for now, but in a real app you'd upload:
+        // const { error: uploadError } = await supabase.storage.from('patterns').upload(filePath, file);
+        // if (uploadError) throw uploadError;
+        // const { data } = supabase.storage.from('patterns').getPublicUrl(filePath);
+        // onTextureSelect(data.publicUrl);
+
+        // For now, since we don't have the supabase client initialized here, we'll use the object URL 
+        // BUT we need to make sure the parent component handles this or we initialize supabase here.
+        // Given the requirement is to "attach it as a file for us/our vendors to look at",
+        // we MUST upload it.
+
+        // Let's dynamically import to avoid server-side issues if any
+        const { createClient } = await import('@/lib/supabase/client');
+        const supabase = createClient();
+
+        const { error: uploadError } = await supabase.storage.from('patterns').upload(filePath, file);
+
+        if (uploadError) {
+          console.error('Upload error:', uploadError);
+          // Fallback to local preview if upload fails, or show error? 
+          // User wants it attached, so let's alert.
+          alert('Failed to upload custom pattern. Please try again.');
+          return;
+        }
+
+        const { data } = supabase.storage.from('patterns').getPublicUrl(filePath);
+        console.log('Uploaded custom pattern:', data.publicUrl);
+        onTextureSelect(data.publicUrl);
+
+      } catch (err) {
+        console.error('Error handling file upload:', err);
+        alert('An error occurred while uploading. Please try again.');
+      }
     }
   };
 
@@ -146,7 +171,7 @@ export function TextureSelector({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <Label className="text-base font-semibold">Texture</Label>
-        <Button variant="ghost" size="sm" onClick={() => onTextureSelect(null, 1)}>
+        <Button variant="ghost" size="sm" onClick={() => onTextureSelect(null)}>
           Clear
         </Button>
       </div>
@@ -163,13 +188,8 @@ export function TextureSelector({
 
         <TabsContent value="fabric" className="space-y-3 mt-4">
           <div className="grid grid-cols-2 gap-2">
-            {loadingPatterns ? (
-              <>
-                {[1, 2, 3, 4].map((i) => (
-                  <Skeleton key={i} className="h-24 rounded-lg" />
-                ))}
-              </>
-            ) : (supabasePatterns.filter((p) => p.category === 'fabric') || []).length === 0 ? (
+            {/* Only show fabrics from Supabase (admins). Local fabricTextures are not shown to stay in sync with admin-managed fabrics */}
+            {(supabasePatterns.filter((p) => p.category === 'fabric') || []).length === 0 ? (
               <div className="col-span-2 text-center text-sm text-muted-foreground">
                 No fabrics available — add fabrics in the admin console.
               </div>
@@ -182,23 +202,15 @@ export function TextureSelector({
                     className="h-auto flex-col gap-2 p-2"
                     onClick={() => {
                       console.log('TextureSelector (Fabric): selecting', texture.name, texture.url);
-                      // Use stored scale or fallback
-                      onTextureSelect(texture.url, texture.scale);
+                      onTextureSelect(texture.url);
                     }}
                   >
                     <div className="w-full h-16 rounded overflow-hidden bg-muted relative">
-                      <img
+                      <Image
                         src={texture.preview || '/placeholder.svg?height=64&width=64'}
                         alt={texture.name}
-                        crossOrigin="anonymous"
-                        referrerPolicy="no-referrer"
-                        className="absolute inset-0 w-full h-full object-cover"
-                        onError={(e) => {
-                          const target = e.currentTarget;
-                          if (texture.url && target.src !== texture.url) {
-                            target.src = texture.url;
-                          }
-                        }}
+                        fill
+                        className="object-cover"
                       />
                     </div>
                     <span className="text-xs">{texture.name}</span>
@@ -211,13 +223,8 @@ export function TextureSelector({
 
         <TabsContent value="pattern" className="space-y-3 mt-4">
           <div className="grid grid-cols-2 gap-2">
-            {loadingPatterns ? (
-              <>
-                {[1, 2, 3, 4].map((i) => (
-                  <Skeleton key={i} className="h-24 rounded-lg" />
-                ))}
-              </>
-            ) : (supabasePatterns.filter((p) => p.category === 'pattern') || []).length === 0 ? (
+            {/* Only show patterns from Supabase (admins). Local patternTextures are not shown to stay in sync with admin-managed patterns */}
+            {(supabasePatterns.filter((p) => p.category === 'pattern') || []).length === 0 ? (
               <div className="col-span-2 text-center text-sm text-muted-foreground">
                 No patterns available — add patterns in the admin console.
               </div>
@@ -228,20 +235,14 @@ export function TextureSelector({
                     key={texture.url}
                     variant={currentTexture === texture.url ? 'default' : 'outline'}
                     className="h-auto flex-col gap-2 p-2"
-                    // Use stored scale
-                    onClick={() => onTextureSelect(texture.url, texture.scale)}
+                    onClick={() => onTextureSelect(texture.url)}
                   >
                     <div className="w-full h-16 rounded overflow-hidden bg-muted relative">
-                      <img
+                      <Image
                         src={texture.preview || '/placeholder.svg?height=64&width=64'}
                         alt={texture.name}
-                        className="absolute inset-0 w-full h-full object-cover"
-                        onError={(e) => {
-                          const target = e.currentTarget;
-                          if (texture.url && target.src !== texture.url) {
-                            target.src = texture.url;
-                          }
-                        }}
+                        fill
+                        className="object-cover"
                       />
                     </div>
                     <span className="text-xs">{texture.name}</span>
@@ -269,22 +270,6 @@ export function TextureSelector({
           </div>
         </TabsContent>
       </Tabs>
-
-      {currentTexture && onScaleChange && (
-        <div className="pt-4 border-t space-y-3">
-          <div className="flex items-center justify-between">
-            <Label>Texture Scale (Tiling)</Label>
-            <span className="text-xs text-muted-foreground">{Number(textureScale ?? 1).toFixed(1)}x</span>
-          </div>
-          <Slider
-            value={[textureScale ?? 1]}
-            min={0.5}
-            max={10}
-            step={0.1}
-            onValueChange={(vals) => onScaleChange(vals[0])}
-          />
-        </div>
-      )}
     </div>
   );
 }

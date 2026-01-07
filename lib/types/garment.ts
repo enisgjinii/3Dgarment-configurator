@@ -2,7 +2,6 @@ export interface PanelConfig {
   // If color is null/undefined, the model's authored material/color will be used
   color?: string | null;
   texture: string | null;
-  textureScale?: number;
 }
 
 export interface LogoConfig {
