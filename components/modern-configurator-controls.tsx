@@ -37,6 +37,8 @@ interface ModernConfiguratorControlsProps {
   onPatternChange?: (id: string | null) => void;
   onColorChange?: (id: string | null) => void;
   onPriceChange?: (price: number | null) => void;
+  onAddToCart?: () => void;
+  selectedModel?: string;
 }
 
 const STANDARD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
@@ -71,6 +73,8 @@ export function ModernConfiguratorControls({
   // onPatternChange, // unused
   // onColorChange, // unused
   onPriceChange,
+  onAddToCart,
+  selectedModel,
 }: ModernConfiguratorControlsProps) {
   const {
     loading,
@@ -531,7 +535,7 @@ export function ModernConfiguratorControls({
           </div>
 
           <div className="space-y-2">
-            {modelProgression.map((progression, index) => (
+            {modelProgression.map((progression) => (
               <div
                 key={progression.step}
                 className={`flex items-center justify-between p-2 md:p-3 rounded-lg border cursor-pointer transition-all ${currentProgressionStep === progression.step
