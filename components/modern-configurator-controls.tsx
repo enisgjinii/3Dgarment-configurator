@@ -7,14 +7,13 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
-import { ArrowLeft, ArrowRight, Info, Save } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Info, Save, ShoppingCart } from 'lucide-react';
 import type { GarmentConfig } from '@/lib/types/garment';
 import { SizeChart } from '@/components/size-chart';
 import { TextureSelector } from '@/components/texture-selector';
 import { useAdminColors } from '@/lib/hooks/use-admin-colors';
 import { generateModelProgression, type ModelProgression } from '@/lib/garment-models';
 import { SaveDesignModal } from '@/components/save-design-modal';
-import { Checkbox } from '@/components/ui/checkbox';
 import { useAvailableModels } from '@/lib/hooks/use-available-models';
 import { toFilename, toDisplayName } from '@/lib/utils/model-name-mapping';
 import toast from 'react-hot-toast';
@@ -51,38 +50,7 @@ const SIZE_CHART = {
   XXL: { bust: '46-48"', waist: '38-40"', hips: '48-50"' },
 };
 
-const COLORS = [
-  '#000000',
-  '#FFFFFF',
-  '#FF0000',
-  '#00FF00',
-  '#0000FF',
-  '#FFFF00',
-  '#FF00FF',
-  '#00FFFF',
-  '#FFA500',
-  '#800080',
-  '#FFC0CB',
-  '#8B4513',
-  '#808080',
-  '#FFD700',
-  '#4B0082',
-  '#DC143C',
-  '#20B2AA',
-  '#32CD32',
-  '#FF1493',
-  '#1E90FF',
-  '#F0E68C',
-  '#DDA0DD',
-  '#90EE90',
-  '#FFB6C1',
-  '#F08080',
-  '#FF6347',
-  '#40E0D0',
-  '#EE82EE',
-  '#98FB98',
-  '#FFDAB9',
-];
+// COLORS constant removed as it was unused (using adminColors)
 
 export function ModernConfiguratorControls({
   config,
@@ -100,8 +68,8 @@ export function ModernConfiguratorControls({
   selectedColorId,
   onPocketChange,
   onSizeChange,
-  onPatternChange,
-  onColorChange,
+  // onPatternChange, // unused
+  // onColorChange, // unused
   onPriceChange,
 }: ModernConfiguratorControlsProps) {
   const {
@@ -1063,7 +1031,7 @@ export function ModernConfiguratorControls({
 
   return (
     <TooltipProvider>
-      <div className="w-full md:w-[420px] lg:w-[450px] h-full bg-white dark:bg-black flex flex-col flex-shrink-0 md:border-r border-slate-200 dark:border-slate-800">
+      <div className="relative z-10 w-full md:w-[420px] lg:w-[450px] h-full bg-white dark:bg-black flex flex-col flex-shrink-0 md:border-r border-slate-200 dark:border-slate-800">
         {/* Header - Hidden on mobile sheet, visible on desktop */}
         {!isMobileSheet && (
           <div className="flex-shrink-0 p-3 md:p-6 border-b border-slate-200 dark:border-slate-800">
@@ -1090,6 +1058,17 @@ export function ModernConfiguratorControls({
               {title}
             </h1>
             {renderStepIndicator()}
+            {currentStep === 3 && (
+              <div className="mt-4 flex justify-end">
+                <Button
+                  onClick={onAddToCart}
+                  className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white shadow-lg shadow-green-500/20"
+                >
+                  <ShoppingCart className="w-4 h-4 mr-2" />
+                  Add to Cart
+                </Button>
+              </div>
+            )}
           </div>
         )}
 
