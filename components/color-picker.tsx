@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useAdminColors } from '@/lib/hooks/use-admin-colors';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -14,7 +14,7 @@ interface ColorPickerProps {
   onColorChange: (color: string | null) => void;
 }
 
-const PRESET_COLORS = [
+const _PRESET_COLORS = [
   '#ffffff',
   '#f8f9fa',
   '#e9ecef',
@@ -139,22 +139,38 @@ export function ColorPicker({ label, color, onColorChange }: ColorPickerProps) {
 
               <button
                 type="button"
-                className="ml-2 text-sm text-muted-foreground px-2 py-1 rounded border border-border"
+                className="ml-2 text-sm text-muted-foreground px-2 py-1 rounded border border-border hover:bg-destructive/10 hover:text-destructive hover:border-destructive/50 transition-colors"
                 onClick={() => {
                   // clear color to let model use original authored material
                   onColorChange(null);
                   setIsOpen(false);
                 }}
               >
-                Use model color
+                Clear
               </button>
             </div>
 
             <div className="space-y-2">
               <Label className="text-sm font-medium">Preset Colors</Label>
               <div className="grid grid-cols-10 gap-1">
+                {/* None option - clears color to use original */}
+                <button
+                  className={cn(
+                    'w-6 h-6 rounded border-2 border-dashed border-muted-foreground/50 hover:scale-110 transition-transform flex items-center justify-center text-[8px] text-muted-foreground bg-gradient-to-br from-white to-gray-100',
+                    !color && 'ring-2 ring-primary ring-offset-1',
+                  )}
+                  onClick={() => {
+                    onColorChange(null);
+                    setIsOpen(false);
+                  }}
+                  title="None - Use Original"
+                >
+                  ✕
+                </button>
                 {(adminColors ?? []).length === 0 ? (
-                  <div className="col-span-10 text-sm text-muted-foreground">No admin colors available. Add colors in the admin dashboard.</div>
+                  <div className="col-span-9 text-sm text-muted-foreground">
+                    No admin colors available. Add colors in the admin dashboard.
+                  </div>
                 ) : (
                   (adminColors || []).map((presetColor) => (
                     <button
@@ -181,6 +197,6 @@ export function ColorPicker({ label, color, onColorChange }: ColorPickerProps) {
   );
 }
 
-  // Fetch admin-managed colors from the server and show them in the color picker.
-  // Run client-side in a small effect so it doesn't block.
-  // admin hook lives in /lib/hooks/use-admin-colors.ts
+// Fetch admin-managed colors from the server and show them in the color picker.
+// Run client-side in a small effect so it doesn't block.
+// admin hook lives in /lib/hooks/use-admin-colors.ts

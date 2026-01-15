@@ -1,4 +1,5 @@
 export interface PanelConfig {
+  textureScale: undefined;
   // If color is null/undefined, the model's authored material/color will be used
   color?: string | null;
   texture: string | null;

@@ -143,7 +143,7 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
         // const { data } = supabase.storage.from('patterns').getPublicUrl(filePath);
         // onTextureSelect(data.publicUrl);
 
-        // For now, since we don't have the supabase client initialized here, we'll use the object URL 
+        // For now, since we don't have the supabase client initialized here, we'll use the object URL
         // BUT we need to make sure the parent component handles this or we initialize supabase here.
         // Given the requirement is to "attach it as a file for us/our vendors to look at",
         // we MUST upload it.
@@ -152,11 +152,13 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
         const { createClient } = await import('@/lib/supabase/client');
         const supabase = createClient();
 
-        const { error: uploadError } = await supabase.storage.from('patterns').upload(filePath, file);
+        const { error: uploadError } = await supabase.storage
+          .from('patterns')
+          .upload(filePath, file);
 
         if (uploadError) {
           console.error('Upload error:', uploadError);
-          // Fallback to local preview if upload fails, or show error? 
+          // Fallback to local preview if upload fails, or show error?
           // User wants it attached, so let's alert.
           alert('Failed to upload custom pattern. Please try again.');
           return;
@@ -165,7 +167,6 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
         const { data } = supabase.storage.from('patterns').getPublicUrl(filePath);
         console.log('Uploaded custom pattern:', data.publicUrl);
         onTextureSelect(data.publicUrl);
-
       } catch (err) {
         console.error('Error handling file upload:', err);
         alert('An error occurred while uploading. Please try again.');
@@ -194,9 +195,20 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
 
         <TabsContent value="fabric" className="space-y-3 mt-4">
           <div className="grid grid-cols-2 gap-2">
+            {/* None option - clears texture */}
+            <Button
+              variant={currentTexture === null ? 'default' : 'outline'}
+              className="h-auto flex-col gap-2 p-2"
+              onClick={() => onTextureSelect(null)}
+            >
+              <div className="w-full h-16 rounded overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center border-2 border-dashed border-muted-foreground/30">
+                <span className="text-2xl text-muted-foreground">✕</span>
+              </div>
+              <span className="text-xs">None</span>
+            </Button>
             {/* Only show fabrics from Supabase (admins). Local fabricTextures are not shown to stay in sync with admin-managed fabrics */}
             {(supabasePatterns.filter((p) => p.category === 'fabric') || []).length === 0 ? (
-              <div className="col-span-2 text-center text-sm text-muted-foreground">
+              <div className="col-span-1 text-center text-sm text-muted-foreground">
                 No fabrics available — add fabrics in the admin console.
               </div>
             ) : (
@@ -229,9 +241,20 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
 
         <TabsContent value="pattern" className="space-y-3 mt-4">
           <div className="grid grid-cols-2 gap-2">
+            {/* None option - clears texture */}
+            <Button
+              variant={currentTexture === null ? 'default' : 'outline'}
+              className="h-auto flex-col gap-2 p-2"
+              onClick={() => onTextureSelect(null)}
+            >
+              <div className="w-full h-16 rounded overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center border-2 border-dashed border-muted-foreground/30">
+                <span className="text-2xl text-muted-foreground">✕</span>
+              </div>
+              <span className="text-xs">None</span>
+            </Button>
             {/* Only show patterns from Supabase (admins). Local patternTextures are not shown to stay in sync with admin-managed patterns */}
             {(supabasePatterns.filter((p) => p.category === 'pattern') || []).length === 0 ? (
-              <div className="col-span-2 text-center text-sm text-muted-foreground">
+              <div className="col-span-1 text-center text-sm text-muted-foreground">
                 No patterns available — add patterns in the admin console.
               </div>
             ) : (
@@ -260,7 +283,7 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
         </TabsContent>
 
         <TabsContent value="custom" className="space-y-3 mt-4">
-      <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
+          <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
             <input
               type="file"
               accept="image/*"
@@ -271,7 +294,9 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
             <label htmlFor="texture-upload" className="cursor-pointer">
               <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
               <p className="text-sm text-muted-foreground">Click to upload custom texture</p>
-              <p className="text-xs text-muted-foreground mt-1">All image formats supported (up to 50MB)</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                All image formats supported (up to 50MB)
+              </p>
             </label>
           </div>
         </TabsContent>
