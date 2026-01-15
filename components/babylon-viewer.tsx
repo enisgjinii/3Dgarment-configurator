@@ -883,7 +883,17 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
       disableWebGL2Support: false,
       alpha: true,
       premultipliedAlpha: false,
+      // Performance optimizations
+      powerPreference: 'high-performance',
+      failIfMajorPerformanceCaveat: false,
+      doNotHandleContextLost: true, // Skip context-lost handling overhead
+      audioEngine: false, // Disable audio for 3D viewer
     });
+
+    // Apply additional performance tweaks
+    engine.enableOfflineSupport = false; // Disable IndexedDB caching for faster startup
+    (engine as any).doNotHandleTouchAction = true; // Let CSS handle touch-action
+    (engine as any).disableManifestCheck = true; // Skip manifest checks
     engineRef.current = engine;
     // Make the engine's internal canvas background transparent so the page
     // underneath can show through when the scene clear alpha is 0.
@@ -892,6 +902,14 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
     const scene = new Scene(engine);
     sceneRef.current = scene;
     console.log('BabylonViewer: Scene created');
+
+    // Scene-level performance optimizations
+    scene.skipPointerMovePicking = true; // Skip costly pointer checks when not needed
+    scene.autoClearDepthAndStencil = false; // We handle clearing ourselves
+    scene.blockMaterialDirtyMechanism = true; // Reduce material update overhead
+    scene.useConstantAnimationDeltaTime = true; // Smoother animations
+    (scene as any).skipFrustumClipping = false; // Keep frustum clipping for performance
+    scene.pointerMovePredicate = () => false; // Disable pointer move checks entirely
 
     // root URL where model files are served from and the requested file name
     const rootUrl = '/models/';

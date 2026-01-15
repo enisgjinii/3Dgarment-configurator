@@ -123,12 +123,12 @@ export function CheckoutModal({ isOpen, onClose, config, totalPrice, selectedMod
 
     // Helper for Detail Row
     const DetailRow = ({ label, value, icon: Icon }: { label: string, value: string, icon?: any }) => (
-        <div className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800 last:border-0">
-            <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+        <div className="flex items-center justify-between gap-2 py-2 border-b border-slate-100 dark:border-slate-800 last:border-0">
+            <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 shrink-0">
                 {Icon && <Icon className="w-4 h-4" />}
                 <span className="text-sm">{label}</span>
             </div>
-            <span className="text-sm font-semibold text-slate-900 dark:text-white capitalize">{value}</span>
+            <span className="text-sm font-semibold text-slate-900 dark:text-white capitalize truncate max-w-[180px]" title={value}>{value}</span>
         </div>
     );
 
@@ -264,7 +264,14 @@ export function CheckoutModal({ isOpen, onClose, config, totalPrice, selectedMod
                                             )}
 
                                             {config.body?.texture && (
-                                                <DetailRow label="Pattern" value={config.body.texture.replace(/-/g, ' ')} />
+                                                <DetailRow 
+                                                    label="Pattern" 
+                                                    value={
+                                                        config.body.texture.includes('http') 
+                                                            ? config.body.texture.split('/').pop()?.split('?')[0]?.replace(/\.[^/.]+$/, '').replace(/-/g, ' ') || 'Custom Pattern'
+                                                            : config.body.texture.replace(/-/g, ' ')
+                                                    } 
+                                                />
                                             )}
                                         </div>
                                     </div>
