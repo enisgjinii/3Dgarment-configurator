@@ -22,6 +22,7 @@ import {
   DracoCompression,
   SceneOptimizer,
   SceneOptimizerOptions,
+  Material,
 } from '@babylonjs/core';
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
 import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
@@ -524,29 +525,46 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
               const applyTexToMaterial = (texToApply: Texture) => {
                 try {
                   if (isPBR) {
-                    (mat as PBRMaterial).albedoTexture = texToApply;
-                    (mat as PBRMaterial).useAlphaFromAlbedoTexture = false;
-                    (mat as PBRMaterial).metallic = 0;
-                    (mat as PBRMaterial).roughness = 0.9;
-                    (mat as PBRMaterial).unlit = false;
-                    if (color) (mat as PBRMaterial).albedoColor = colorToApply;
-                    else (mat as PBRMaterial).albedoColor = new Color3(1, 1, 1);
+                    const pbrMat = mat as PBRMaterial;
+                    // Unfreeze the material if frozen
+                    if (pbrMat.isFrozen) {
+                      pbrMat.unfreeze();
+                    }
+                    pbrMat.albedoTexture = texToApply;
+                    pbrMat.useAlphaFromAlbedoTexture = false;
+                    pbrMat.metallic = 0;
+                    pbrMat.roughness = 0.9;
+                    pbrMat.unlit = false;
+                    if (color) pbrMat.albedoColor = colorToApply;
+                    else pbrMat.albedoColor = new Color3(1, 1, 1);
+                    
+                    // Force material update
+                    pbrMat.markDirty();
+                    pbrMat.markAsDirty(Material.TextureDirtyFlag);
                   } else {
-                    (mat as StandardMaterial).diffuseTexture = texToApply;
-                    (mat as StandardMaterial).useAlphaFromDiffuseTexture = false;
-                    if (color) (mat as StandardMaterial).diffuseColor = colorToApply;
-                    else (mat as StandardMaterial).diffuseColor = new Color3(1, 1, 1);
-                    (mat as StandardMaterial).emissiveColor = new Color3(0, 0, 0);
-                    (mat as StandardMaterial).specularColor = new Color3(0.2, 0.2, 0.2);
-                    (mat as StandardMaterial).ambientColor = new Color3(0.3, 0.3, 0.3);
+                    const stdMat = mat as StandardMaterial;
+                    if (stdMat.isFrozen) {
+                      stdMat.unfreeze();
+                    }
+                    stdMat.diffuseTexture = texToApply;
+                    stdMat.useAlphaFromDiffuseTexture = false;
+                    if (color) stdMat.diffuseColor = colorToApply;
+                    else stdMat.diffuseColor = new Color3(1, 1, 1);
+                    stdMat.emissiveColor = new Color3(0, 0, 0);
+                    stdMat.specularColor = new Color3(0.2, 0.2, 0.2);
+                    stdMat.ambientColor = new Color3(0.3, 0.3, 0.3);
+                    stdMat.markDirty();
                   }
-                  try {
-                    (mat as any).markAsDirty(1);
-                  } catch (e) {
-                    /* ignore */
+                  
+                  // Force mesh to re-use the material
+                  m.material = mat;
+                  
+                  // Mark all materials in scene as dirty
+                  if (scene) {
+                    scene.markAllMaterialsAsDirty(Material.TextureDirtyFlag);
                   }
                 } catch (e) {
-                  // ignore
+                  console.error('BabylonViewer: error in applyTexToMaterial:', e);
                 }
               };
 
@@ -609,6 +627,13 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
 
                         // Apply texture to the material now that it is ready
                         applyTexToMaterial(tex);
+                        console.log('BabylonViewer: Texture LOADED and APPLIED:', texture.slice(-40), 'to mesh', m.name);
+                        
+                        // VERIFY the texture is actually on the material
+                        const verifyTex = isPBR 
+                          ? (mat as PBRMaterial).albedoTexture 
+                          : (mat as StandardMaterial).diffuseTexture;
+                        console.log('BabylonViewer: VERIFY - material has texture:', !!verifyTex, 'isReady:', verifyTex?.isReady?.());
 
                         // Dispose previous texture if it is not cached anywhere
                         try {

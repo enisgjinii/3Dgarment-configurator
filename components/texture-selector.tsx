@@ -38,7 +38,7 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
               name: p.name,
               url: p.texture_url,
               preview: p.thumbnail_url || p.texture_url,
-              category: 'pattern',
+              category: p.category || 'pattern',
             }));
             setSupabasePatterns(mapped);
             return;
@@ -67,7 +67,7 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
                 name: p.name,
                 url: p.texture_url,
                 preview: p.thumbnail_url || p.texture_url,
-                category: 'pattern',
+                category: p.category || 'pattern',
               }));
               setSupabasePatterns(mapped);
               return;
@@ -264,7 +264,10 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
                     key={texture.url}
                     variant={currentTexture === texture.url ? 'default' : 'outline'}
                     className="h-auto flex-col gap-2 p-2"
-                    onClick={() => onTextureSelect(texture.url)}
+                    onClick={() => {
+                      console.log('TextureSelector (Pattern): selecting', texture.name, texture.url);
+                      onTextureSelect(texture.url);
+                    }}
                   >
                     <div className="w-full h-16 rounded overflow-hidden bg-muted relative">
                       <Image
