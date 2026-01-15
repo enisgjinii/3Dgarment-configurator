@@ -445,12 +445,10 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
       
       meshes.forEach((m) => {
         try {
-          // Use partial matching - check if mesh name includes any of the panel names OR vice versa
-          const meshNameLower = (m.name || '').toLowerCase();
-          const matchesPanel = panelNames.some(pn => {
-            const panelLower = (pn || '').toLowerCase();
-            return meshNameLower.includes(panelLower) || panelLower.includes(meshNameLower) || meshNameLower === panelLower;
-          });
+          // Check if this mesh should be processed - either it's in the panelNames list OR panelNames includes it
+          const meshName = m.name || '';
+          const matchesPanel = panelNames.includes(meshName) || 
+            panelNames.some(pn => meshName.toLowerCase().includes(pn.toLowerCase()) || pn.toLowerCase().includes(meshName.toLowerCase()));
           
           if (!matchesPanel) return;
           
@@ -845,44 +843,28 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
         }
       }
 
-      // Also apply garment color to any mesh whose name includes 'cloth' (case-insensitive)
+      // Apply to garment meshes only - ONLY meshes with 'Cloth' in name (same logic as colors)
       try {
         const meshes = modelRootRef.current.getChildMeshes();
-        const clothNames = meshes
-          .filter((m) => ((m.name || '') + '').toLowerCase().includes('cloth'))
+        
+        // ONLY include meshes with 'Cloth' in their name (excluding body, hair, eyes, etc.)
+        const clothMeshNames = meshes
+          .filter((m) => {
+            const nameLower = (m.name || '').toLowerCase();
+            return nameLower.includes('cloth');
+          })
           .map((m) => m.name);
-
-        console.log('BabylonViewer: Found cloth meshes:', clothNames);
-
-        if (clothNames.length > 0) {
-          console.log(
-            'BabylonViewer: Applying to cloth meshes - color:',
-            config?.body?.color,
-            'texture:',
-            config?.body?.texture,
-          );
+        
+        console.log('BabylonViewer: Cloth mesh names for texture:', clothMeshNames);
+        console.log('BabylonViewer: Applying - color:', config?.body?.color, 'texture:', config?.body?.texture);
+        
+        // Apply ONLY to cloth meshes (garment), NOT to body/hair/eyes
+        if (clothMeshNames.length > 0 && (config?.body?.color || config?.body?.texture)) {
           applyBabylonPanelMaterial(
-            clothNames,
+            clothMeshNames,
             config && config.body ? (config.body.color ?? null) : null,
             config && config.body ? (config.body.texture ?? null) : null,
           );
-        } else {
-          // Fallback: if no cloth meshes found and no panels, apply to ALL visible meshes
-          const allMeshNames = meshes.filter((m) => m.isVisible).map((m) => m.name);
-          console.log(
-            'BabylonViewer: No cloth meshes - applying to all visible meshes:',
-            allMeshNames.slice(0, 5),
-            '... (total:',
-            allMeshNames.length,
-            ')',
-          );
-          if (allMeshNames.length > 0 && config?.body?.texture) {
-            applyBabylonPanelMaterial(
-              allMeshNames,
-              config && config.body ? (config.body.color ?? null) : null,
-              config && config.body ? (config.body.texture ?? null) : null,
-            );
-          }
         }
       } catch (e) {
         console.error('BabylonViewer: error finding/applying cloth meshes:', e);
