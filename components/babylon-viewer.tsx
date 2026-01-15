@@ -15,7 +15,6 @@ import {
   Color3,
   TransformNode,
   AbstractMesh,
-  AssetsManager,
   AssetContainer,
   ImageProcessingConfiguration,
   Texture,
@@ -84,7 +83,7 @@ const ensureMeshHasUVs = (m: AbstractMesh): boolean => {
     }
 
     const sizeX = maxX - minX || 1;
-    const sizeY = maxY - minY || 1;
+    // const sizeY = maxY - minY || 1; // unused
     const sizeZ = maxZ - minZ || 1;
 
     // Create UVs per-vertex using X/Z projection (good heuristic for garments)
@@ -92,7 +91,7 @@ const ensureMeshHasUVs = (m: AbstractMesh): boolean => {
     const uvs = new Float32Array(vertexCount * 2);
     for (let vi = 0; vi < vertexCount; ++vi) {
       const x = positions[vi * 3 + 0];
-      const y = positions[vi * 3 + 1];
+      // const y = positions[vi * 3 + 1]; // unused
       const z = positions[vi * 3 + 2];
 
       // Use XZ projection: u from X axis, v from Z axis
@@ -201,7 +200,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
   const [isRecording, setIsRecording] = useState(false);
   const [recordingProgress, setRecordingProgress] = useState(0);
   const [showRecordingDialog, setShowRecordingDialog] = useState(false);
-  const [recordingSettings, setRecordingSettings] = useState<RecordingSettings | null>(null);
+  const [_recordingSettings, setRecordingSettings] = useState<RecordingSettings | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
   const recordingStartTimeRef = useRef<number>(0);
@@ -324,7 +323,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
       mediaRecorderRef.current = mediaRecorder;
       recordedChunksRef.current = [];
       recordingStartTimeRef.current = Date.now();
-      setRecordingSettings(settings);
+      // setRecordingSettings(settings); // unused
 
       // Update progress
       const progressInterval = setInterval(() => {
@@ -403,7 +402,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
 
         setIsRecording(false);
         setRecordingProgress(0);
-        setRecordingSettings(null);
+        // setRecordingSettings(null); // unused
         recordedChunksRef.current = [];
       };
 
@@ -1340,8 +1339,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
         // Determine per-model hide substrings when selectedModel is a known key
         const isFilename = selectedModel.includes('.glb') || selectedModel.includes('.gltf');
         const modelCfg = isFilename ? null : (GARMENT_MODELS as any)[selectedModel];
-        const perModelHide: string[] =
-          modelCfg && Array.isArray(modelCfg.hideMeshes) ? modelCfg.hideMeshes : [];
+        // Determine per-model hide substrings when selectedModel is a known key
+        // const perModelHide: string[] = ... (unused)
 
         // Ensure visibility matches the current showBody toggle right after load.
         // New behavior: when showBody is false, hide everything except meshes whose
@@ -1508,7 +1507,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
           container.addAllToScene();
           setIsLoading(false);
           isLoadingRef.current = false;
-        } catch (err2) {
+        } catch (_err2) {
           if (!isMountedRef.current || !scene || scene.isDisposed) return;
 
           try {

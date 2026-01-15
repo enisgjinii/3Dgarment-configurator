@@ -123,6 +123,12 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
+      // Validate file size (50MB limit)
+      if (file.size > 50 * 1024 * 1024) {
+        alert('File size exceeds 50MB limit. Please upload a smaller file.');
+        return;
+      }
+
       try {
         const fileExt = file.name.split('.').pop();
         const fileName = `${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`;
@@ -254,7 +260,7 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
         </TabsContent>
 
         <TabsContent value="custom" className="space-y-3 mt-4">
-          <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
+      <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
             <input
               type="file"
               accept="image/*"
@@ -265,7 +271,7 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
             <label htmlFor="texture-upload" className="cursor-pointer">
               <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
               <p className="text-sm text-muted-foreground">Click to upload custom texture</p>
-              <p className="text-xs text-muted-foreground mt-1">PNG, JPG up to 10MB</p>
+              <p className="text-xs text-muted-foreground mt-1">All image formats supported (up to 50MB)</p>
             </label>
           </div>
         </TabsContent>
