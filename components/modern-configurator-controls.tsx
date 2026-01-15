@@ -1135,25 +1135,44 @@ export function ModernConfiguratorControls({
                 {dynamicPrice !== null ? `${dynamicPrice.toFixed(2)} AED` : 'Select options'}
               </div>
 
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    onClick={handleNext}
-                    disabled={currentStep === 3}
-                    className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white flex-shrink-0 h-9 md:h-10 px-3 md:px-4"
-                    size="sm"
-                  >
-                    <span className="text-xs md:text-sm">Next</span>
-                    <ArrowRight className="w-3 h-3 md:w-4 md:h-4 ml-1 md:ml-2" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="max-w-xs">
-                  <p className="font-medium">Next Step</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Continue to the next configuration step
-                  </p>
-                </TooltipContent>
-              </Tooltip>
+              {currentStep === 3 ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      onClick={onAddToCart}
+                      className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white flex-shrink-0 h-9 md:h-10 px-3 md:px-4 shadow-lg shadow-green-500/25"
+                      size="sm"
+                    >
+                      <span className="text-xs md:text-sm">🛒 Add to Cart</span>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="max-w-xs">
+                    <p className="font-medium">Add to Cart</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Add your customized garment to the cart
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              ) : (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      onClick={handleNext}
+                      className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white flex-shrink-0 h-9 md:h-10 px-3 md:px-4"
+                      size="sm"
+                    >
+                      <span className="text-xs md:text-sm">Next</span>
+                      <ArrowRight className="w-3 h-3 md:w-4 md:h-4 ml-1 md:ml-2" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="max-w-xs">
+                    <p className="font-medium">Next Step</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Continue to the next configuration step
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              )}
             </div>
           </div>
         )}
