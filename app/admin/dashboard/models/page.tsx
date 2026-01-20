@@ -60,9 +60,8 @@ function ModelPreview({ modelId, modelName }: ModelPreviewProps) {
       try {
         const { Engine, Scene, ArcRotateCamera, Vector3, HemisphericLight, SceneLoader, Color4 } =
           await import('@babylonjs/core');
-        const { DefaultRenderingPipeline } = await import(
-          '@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline'
-        );
+        const { DefaultRenderingPipeline } =
+          await import('@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline');
         await import('@babylonjs/loaders/glTF');
 
         if (cancelled) return;
@@ -835,9 +834,7 @@ export default function ModelsPage() {
                       <Input
                         placeholder="Model name"
                         value={editForm.model_name}
-                        onChange={(e) =>
-                          setEditForm({ ...editForm, model_name: e.target.value })
-                        }
+                        onChange={(e) => setEditForm({ ...editForm, model_name: e.target.value })}
                       />
                     </div>
                     <div className="grid gap-2">
@@ -1047,7 +1044,11 @@ export default function ModelsPage() {
                               </TooltipTrigger>
                               <TooltipContent>Edit Model</TooltipContent>
                             </Tooltip>
-                            <Button size="icon" variant="ghost" onClick={() => trashModel(model.id)}>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => trashModel(model.id)}
+                            >
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </>

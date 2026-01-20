@@ -35,18 +35,18 @@ export async function GET() {
       supabaseServer
         .from('design_colors')
         .select('id,name,hex,category,is_active')
-        .eq('is_active', true)
+        .eq('is_active', true),
     ]);
 
     if (settingsRes.error) console.warn('Supabase model_settings error', settingsRes.error.message);
     else if (settingsRes.data) settings = settingsRes.data;
 
-    if (patternsRes.error) console.warn('Supabase design_patterns error', patternsRes.error.message);
+    if (patternsRes.error)
+      console.warn('Supabase design_patterns error', patternsRes.error.message);
     else if (patternsRes.data) patterns = patternsRes.data;
 
     if (colorsRes.error) console.warn('Supabase design_colors error', colorsRes.error.message);
     else if (colorsRes.data) colors = colorsRes.data;
-
   } catch (err) {
     console.warn('Supabase request failed', err);
   }
@@ -79,7 +79,7 @@ export async function GET() {
   return NextResponse.json(payload, {
     status: 200,
     headers: {
-      'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300'
-    }
+      'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+    },
   });
 }

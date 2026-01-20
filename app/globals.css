@@ -3,7 +3,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-
 * {
   font-family: 'Poppins', sans-serif;
 }

@@ -92,7 +92,7 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
           handler();
         };
       }
-    } catch (e) {
+    } catch {
       // ignore
     }
 
@@ -114,7 +114,7 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
       if (pollId) clearInterval(pollId);
       try {
         if (bc) bc.close();
-      } catch (e) {
+      } catch {
         // ignore
       }
     };
@@ -134,9 +134,6 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
         const fileName = `${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`;
         const filePath = `custom/${fileName}`;
 
-        // Create a temporary object URL for immediate feedback
-        const tempUrl = URL.createObjectURL(file);
-
         // We'll proceed with this URL for now, but in a real app you'd upload:
         // const { error: uploadError } = await supabase.storage.from('patterns').upload(filePath, file);
         // if (uploadError) throw uploadError;
@@ -148,28 +145,36 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
         // Given the requirement is to "attach it as a file for us/our vendors to look at",
         // we MUST upload it.
 
-        // Let's dynamically import to avoid server-side issues if any
+        // Deprecated block removed in favor of the clearer logic above
+
+        // Initialize supabase client
         const { createClient } = await import('@/lib/supabase/client');
         const supabase = createClient();
 
+        console.log('Starting custom pattern upload to "patterns" bucket...');
+
         const { error: uploadError } = await supabase.storage
           .from('patterns')
-          .upload(filePath, file);
+          .upload(filePath, file, {
+            cacheControl: '3600',
+            upsert: false,
+          });
 
         if (uploadError) {
-          console.error('Upload error:', uploadError);
-          // Fallback to local preview if upload fails, or show error?
-          // User wants it attached, so let's alert.
-          alert('Failed to upload custom pattern. Please try again.');
+          console.error('Supabase upload error:', uploadError);
+          // If the user isn't logged in, RLS might block this.
+          // However, for a configurator, we often need public uploads or a specialized signed URL.
+          // Try to alert specific error
+          alert(`Failed to upload custom pattern: ${uploadError.message}`);
           return;
         }
 
-        const { data } = supabase.storage.from('patterns').getPublicUrl(filePath);
-        console.log('Uploaded custom pattern:', data.publicUrl);
-        onTextureSelect(data.publicUrl);
-      } catch (err) {
+        const { data: publicUrlData } = supabase.storage.from('patterns').getPublicUrl(filePath);
+        console.log('Uploaded custom pattern successfully:', publicUrlData.publicUrl);
+        onTextureSelect(publicUrlData.publicUrl);
+      } catch (err: any) {
         console.error('Error handling file upload:', err);
-        alert('An error occurred while uploading. Please try again.');
+        alert(`An error occurred while uploading: ${err.message || 'Unknown error'}`);
       }
     }
   };
@@ -265,7 +270,11 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
                     variant={currentTexture === texture.url ? 'default' : 'outline'}
                     className="h-auto flex-col gap-2 p-2"
                     onClick={() => {
-                      console.log('TextureSelector (Pattern): selecting', texture.name, texture.url);
+                      console.log(
+                        'TextureSelector (Pattern): selecting',
+                        texture.name,
+                        texture.url,
+                      );
                       onTextureSelect(texture.url);
                     }}
                   >

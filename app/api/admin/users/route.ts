@@ -99,9 +99,8 @@ export async function PATCH(request: NextRequest) {
       }
     } else if (action === 'toggle_admin') {
       // Get user email first
-      const { data: authUser, error: fetchError } = await adminClient.auth.admin.getUserById(
-        userId,
-      );
+      const { data: authUser, error: fetchError } =
+        await adminClient.auth.admin.getUserById(userId);
 
       if (fetchError || !authUser) {
         return NextResponse.json({ error: 'User not found' }, { status: 404 });
@@ -120,7 +119,10 @@ export async function PATCH(request: NextRequest) {
           if (insertError.code !== '23505') {
             // 23505 is unique violation
             console.error('Error granting admin:', insertError);
-            return NextResponse.json({ error: 'Failed to grant admin privileges' }, { status: 500 });
+            return NextResponse.json(
+              { error: 'Failed to grant admin privileges' },
+              { status: 500 },
+            );
           }
         }
       } else {

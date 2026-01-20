@@ -4,13 +4,13 @@ import { useEffect } from 'react';
 import Clarity from '@microsoft/clarity';
 
 export function ClarityAnalytics() {
-    useEffect(() => {
-        const projectId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || 'uvab8v82t8';
+  useEffect(() => {
+    const projectId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || 'uvab8v82t8';
 
-        if (projectId) {
-            Clarity.init(projectId);
-        }
-    }, []);
+    if (projectId) {
+      Clarity.init(projectId);
+    }
+  }, []);
 
-    return null;
+  return null;
 }

@@ -26,7 +26,7 @@ async function convertAll() {
     '**/.pnpm/**',
     '**/.github/**',
     '**/dist/**',
-    '**/out/**'
+    '**/out/**',
   ];
 
   console.log('Searching for .md files...');
@@ -59,7 +59,8 @@ async function convertAll() {
       await mdToPdf({ path: inputPath }, { dest: outFull });
     } catch (err) {
       // Improve error reporting to assist debugging.
-      const message = err && (err.message || err.toString()) ? (err.message || err.toString()) : String(err);
+      const message =
+        err && (err.message || err.toString()) ? err.message || err.toString() : String(err);
       console.error(`Failed to convert ${relativePath}: ${message}`);
       // Also write a tiny error file so that users can know which files failed when
       // scanning the pdf output directory.

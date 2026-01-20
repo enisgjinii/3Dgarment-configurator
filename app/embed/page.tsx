@@ -12,10 +12,13 @@ function EmbedContent() {
   const [wooCommerceAvailable, setWooCommerceAvailable] = useState(false);
 
   // Handler for cart success
-  const handleCartSuccess = useCallback((data: { message: string; cartUrl: string; checkoutUrl: string }) => {
-    toast.success(data.message || 'Added to cart!');
-    // Optionally redirect or show options
-  }, []);
+  const handleCartSuccess = useCallback(
+    (data: { message: string; cartUrl: string; checkoutUrl: string }) => {
+      toast.success(data.message || 'Added to cart!');
+      // Optionally redirect or show options
+    },
+    [],
+  );
 
   // Handler for cart error
   const handleCartError = useCallback((data: { error: string; code: string }) => {
@@ -62,10 +65,13 @@ function EmbedContent() {
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         // Send height to parent
-        window.parent.postMessage({
-          type: 'HEIGHT_UPDATED',
-          height: entry.contentRect.height
-        }, '*');
+        window.parent.postMessage(
+          {
+            type: 'HEIGHT_UPDATED',
+            height: entry.contentRect.height,
+          },
+          '*',
+        );
       }
     });
 

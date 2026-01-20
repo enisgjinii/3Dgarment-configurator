@@ -76,12 +76,7 @@ export function ModernConfiguratorControls({
   onAddToCart,
   selectedModel,
 }: ModernConfiguratorControlsProps) {
-  const {
-    loading,
-    getAllNecks,
-    getAllSleeves,
-    getAllSkirts,
-  } = useAvailableModels();
+  const { loading, getAllNecks, getAllSleeves, getAllSkirts } = useAvailableModels();
 
   const [internalStep, setInternalStep] = useState(1);
   const currentStep = externalStep ?? internalStep;
@@ -120,7 +115,10 @@ export function ModernConfiguratorControls({
   }, [loading, selectedNeck, getAllSleeves]);
   const allSkirts = useMemo(() => {
     if (loading || !selectedNeck || !selectedSleeve) return [];
-    return getAllSkirts(selectedNeck, selectedSleeve).map((o) => ({ ...o, display: toDisplayName(o.name) }));
+    return getAllSkirts(selectedNeck, selectedSleeve).map((o) => ({
+      ...o,
+      display: toDisplayName(o.name),
+    }));
   }, [loading, selectedNeck, selectedSleeve, getAllSkirts]);
 
   const adminColors = useAdminColors();
@@ -278,12 +276,13 @@ export function ModernConfiguratorControls({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <div
-                    className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-base md:text-lg font-semibold transition-colors cursor-pointer ${step.active
-                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
-                      : currentStep > step.n
-                        ? 'bg-purple-500/30 text-purple-300'
-                        : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
-                      }`}
+                    className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-base md:text-lg font-semibold transition-colors cursor-pointer ${
+                      step.active
+                        ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
+                        : currentStep > step.n
+                          ? 'bg-purple-500/30 text-purple-300'
+                          : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
+                    }`}
                   >
                     {step.n}
                   </div>
@@ -312,10 +311,11 @@ export function ModernConfiguratorControls({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <span
-                    className={`w-10 md:w-12 text-center text-xs md:text-sm font-medium whitespace-nowrap cursor-pointer ${step.active
-                      ? 'text-slate-900 dark:text-white'
-                      : 'text-slate-500 dark:text-slate-400'
-                      }`}
+                    className={`w-10 md:w-12 text-center text-xs md:text-sm font-medium whitespace-nowrap cursor-pointer ${
+                      step.active
+                        ? 'text-slate-900 dark:text-white'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
                   >
                     {step.label}
                   </span>
@@ -380,12 +380,13 @@ export function ModernConfiguratorControls({
                       // Update model to show neck-only immediately
                       updateModel(name, null, null);
                     }}
-                    className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${selectedNeck === name
-                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                      : isEnabled
-                        ? 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                        : 'bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
-                      }`}
+                    className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
+                      selectedNeck === name
+                        ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                        : isEnabled
+                          ? 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                          : 'bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                    }`}
                   >
                     {display}
                   </button>
@@ -393,7 +394,9 @@ export function ModernConfiguratorControls({
                 <TooltipContent side="top" className="max-w-xs">
                   <p className="font-medium">{display}</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {isEnabled ? 'Click to select this neck design for your garment' : 'Disabled design (admin turned off)'}
+                    {isEnabled
+                      ? 'Click to select this neck design for your garment'
+                      : 'Disabled design (admin turned off)'}
                   </p>
                 </TooltipContent>
               </Tooltip>
@@ -440,12 +443,13 @@ export function ModernConfiguratorControls({
                       // Update model with neck + sleeve (no skirt yet)
                       updateModel(selectedNeck, name, null);
                     }}
-                    className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${selectedSleeve === name
-                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                      : isEnabled
-                        ? 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                        : 'bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
-                      }`}
+                    className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
+                      selectedSleeve === name
+                        ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                        : isEnabled
+                          ? 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                          : 'bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                    }`}
                   >
                     {display}
                   </button>
@@ -453,7 +457,9 @@ export function ModernConfiguratorControls({
                 <TooltipContent side="top" className="max-w-xs">
                   <p className="font-medium">{display}</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {isEnabled ? 'Click to select this sleeve design for your garment' : 'Disabled design (admin turned off)'}
+                    {isEnabled
+                      ? 'Click to select this sleeve design for your garment'
+                      : 'Disabled design (admin turned off)'}
                   </p>
                 </TooltipContent>
               </Tooltip>
@@ -499,12 +505,13 @@ export function ModernConfiguratorControls({
                         setSelectedSkirt(name);
                         updateModel(selectedNeck, selectedSleeve, name);
                       }}
-                      className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${selectedSkirt === name
-                        ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                        : isEnabled
-                          ? 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                          : 'bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
-                        }`}
+                      className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
+                        selectedSkirt === name
+                          ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                          : isEnabled
+                            ? 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                            : 'bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                      }`}
                     >
                       {display}
                     </button>
@@ -512,7 +519,9 @@ export function ModernConfiguratorControls({
                   <TooltipContent side="top" className="max-w-xs">
                     <p className="font-medium">{display}</p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      {isEnabled ? 'Click to select this skirt design for your garment' : 'Disabled design (admin turned off)'}
+                      {isEnabled
+                        ? 'Click to select this skirt design for your garment'
+                        : 'Disabled design (admin turned off)'}
                     </p>
                   </TooltipContent>
                 </Tooltip>
@@ -538,10 +547,11 @@ export function ModernConfiguratorControls({
             {modelProgression.map((progression) => (
               <div
                 key={progression.step}
-                className={`flex items-center justify-between p-2 md:p-3 rounded-lg border cursor-pointer transition-all ${currentProgressionStep === progression.step
-                  ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white border-purple-500'
-                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-purple-300 dark:hover:border-purple-600'
-                  }`}
+                className={`flex items-center justify-between p-2 md:p-3 rounded-lg border cursor-pointer transition-all ${
+                  currentProgressionStep === progression.step
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white border-purple-500'
+                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-purple-300 dark:hover:border-purple-600'
+                }`}
                 onClick={() => {
                   setCurrentProgressionStep(progression.step);
                   if (onModelChange) {
@@ -551,27 +561,30 @@ export function ModernConfiguratorControls({
               >
                 <div className="flex items-center gap-2 md:gap-3">
                   <div
-                    className={`w-6 h-6 md:w-8 md:h-8 rounded-full flex items-center justify-center text-xs md:text-sm font-bold ${currentProgressionStep === progression.step
-                      ? 'bg-white text-purple-600'
-                      : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-                      }`}
+                    className={`w-6 h-6 md:w-8 md:h-8 rounded-full flex items-center justify-center text-xs md:text-sm font-bold ${
+                      currentProgressionStep === progression.step
+                        ? 'bg-white text-purple-600'
+                        : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                    }`}
                   >
                     {progression.step}
                   </div>
                   <div>
                     <div
-                      className={`text-xs md:text-sm font-medium ${currentProgressionStep === progression.step
-                        ? 'text-white'
-                        : 'text-slate-900 dark:text-white'
-                        }`}
+                      className={`text-xs md:text-sm font-medium ${
+                        currentProgressionStep === progression.step
+                          ? 'text-white'
+                          : 'text-slate-900 dark:text-white'
+                      }`}
                     >
                       {progression.description}
                     </div>
                     <div
-                      className={`text-xs opacity-75 ${currentProgressionStep === progression.step
-                        ? 'text-white'
-                        : 'text-slate-500 dark:text-slate-400'
-                        }`}
+                      className={`text-xs opacity-75 ${
+                        currentProgressionStep === progression.step
+                          ? 'text-white'
+                          : 'text-slate-500 dark:text-slate-400'
+                      }`}
                     >
                       {progression.modelFilename.replace('.gltf', '').replace(/_/g, ' → ')}
                     </div>
@@ -624,10 +637,11 @@ export function ModernConfiguratorControls({
                         neckTrim: { ...config.neckTrim, color },
                       });
                     }}
-                    className={`w-full aspect-square rounded-lg border-2 transition-all ${selectedColor === color
-                      ? 'border-white scale-110'
-                      : 'border-slate-600 hover:scale-105'
-                      }`}
+                    className={`w-full aspect-square rounded-lg border-2 transition-all ${
+                      selectedColor === color
+                        ? 'border-white scale-110'
+                        : 'border-slate-600 hover:scale-105'
+                    }`}
                     style={{ backgroundColor: color }}
                   >
                     {selectedColor === color && (
@@ -718,29 +732,34 @@ export function ModernConfiguratorControls({
                         onPocketChange(selectedPocketId === pocket.id ? null : pocket.id);
                       }
                     }}
-                    className={`w-full p-3 md:p-4 rounded-lg border transition-all text-left ${selectedPocketId === pocket.id
-                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                      : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                      }`}
+                    className={`w-full p-3 md:p-4 rounded-lg border transition-all text-left ${
+                      selectedPocketId === pocket.id
+                        ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                        : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                    }`}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
                         <p className="text-sm md:text-base font-medium">{pocket.name}</p>
                         {pocket.description && (
-                          <p className={`text-xs mt-1 ${selectedPocketId === pocket.id
-                            ? 'text-white/90'
-                            : 'text-slate-500 dark:text-slate-400'
-                            }`}>
+                          <p
+                            className={`text-xs mt-1 ${
+                              selectedPocketId === pocket.id
+                                ? 'text-white/90'
+                                : 'text-slate-500 dark:text-slate-400'
+                            }`}
+                          >
                             {pocket.description}
                           </p>
                         )}
                       </div>
                       <Badge
                         variant={selectedPocketId === pocket.id ? 'secondary' : 'default'}
-                        className={`ml-2 ${selectedPocketId === pocket.id
-                          ? 'bg-white/20 text-white border-white/30'
-                          : 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'
-                          }`}
+                        className={`ml-2 ${
+                          selectedPocketId === pocket.id
+                            ? 'bg-white/20 text-white border-white/30'
+                            : 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'
+                        }`}
                       >
                         +{pocket.price} AED
                       </Badge>
@@ -808,10 +827,11 @@ export function ModernConfiguratorControls({
             <TooltipTrigger asChild>
               <button
                 onClick={() => setSizeMode('standard')}
-                className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${sizeMode === 'standard'
-                  ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
-                  : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
-                  }`}
+                className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${
+                  sizeMode === 'standard'
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
+                    : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
+                }`}
               >
                 Standard Sizes
               </button>
@@ -827,10 +847,11 @@ export function ModernConfiguratorControls({
             <TooltipTrigger asChild>
               <button
                 onClick={() => setSizeMode('custom')}
-                className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${sizeMode === 'custom'
-                  ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
-                  : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
-                  }`}
+                className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${
+                  sizeMode === 'custom'
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
+                    : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
+                }`}
               >
                 Custom Measurements
               </button>
@@ -860,10 +881,11 @@ export function ModernConfiguratorControls({
                     <TooltipTrigger asChild>
                       <button
                         onClick={() => setSelectedSize(size)}
-                        className={`p-2 md:p-3 rounded-lg border transition-all ${selectedSize === size
-                          ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                          : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                          }`}
+                        className={`p-2 md:p-3 rounded-lg border transition-all ${
+                          selectedSize === size
+                            ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                            : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                        }`}
                       >
                         <div className="text-lg md:text-xl font-bold mb-1">{size}</div>
                         <div className="text-[9px] md:text-[10px] space-y-0.5">
@@ -897,28 +919,34 @@ export function ModernConfiguratorControls({
                             onSizeChange(size.id);
                           }
                         }}
-                        className={`p-2 md:p-3 rounded-lg border transition-all relative ${selectedSizeId === size.id
-                          ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                          : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                          }`}
+                        className={`p-2 md:p-3 rounded-lg border transition-all relative ${
+                          selectedSizeId === size.id
+                            ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                            : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                        }`}
                       >
                         {size.price_modifier !== 0 && (
                           <Badge
                             variant="secondary"
-                            className={`absolute -top-1 -right-1 text-[9px] ${selectedSizeId === size.id
-                              ? 'bg-white/20 text-white border-white/30'
-                              : 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'
-                              }`}
+                            className={`absolute -top-1 -right-1 text-[9px] ${
+                              selectedSizeId === size.id
+                                ? 'bg-white/20 text-white border-white/30'
+                                : 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'
+                            }`}
                           >
-                            {size.price_modifier > 0 ? '+' : ''}{size.price_modifier} AED
+                            {size.price_modifier > 0 ? '+' : ''}
+                            {size.price_modifier} AED
                           </Badge>
                         )}
                         <div className="text-lg md:text-xl font-bold mb-1">{size.name}</div>
                         {size.description && (
-                          <div className={`text-[9px] md:text-[10px] ${selectedSizeId === size.id
-                            ? 'text-white/90'
-                            : 'text-slate-500 dark:text-slate-400'
-                            }`}>
+                          <div
+                            className={`text-[9px] md:text-[10px] ${
+                              selectedSizeId === size.id
+                                ? 'text-white/90'
+                                : 'text-slate-500 dark:text-slate-400'
+                            }`}
+                          >
                             {size.description}
                           </div>
                         )}
@@ -1031,7 +1059,16 @@ export function ModernConfiguratorControls({
     };
 
     calculatePrice();
-  }, [selectedNeck, selectedSleeve, selectedSkirt, selectedPocketId, selectedSizeId, selectedPatternId, selectedColorId, onPriceChange]);
+  }, [
+    selectedNeck,
+    selectedSleeve,
+    selectedSkirt,
+    selectedPocketId,
+    selectedSizeId,
+    selectedPatternId,
+    selectedColorId,
+    onPriceChange,
+  ]);
 
   return (
     <TooltipProvider>

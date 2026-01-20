@@ -22,9 +22,7 @@ export function GarmentConfigurator({
   garmentType,
   coordBottom,
 }: GarmentConfiguratorProps) {
-  const [selectedModel, setSelectedModel] = useState(
-    'underwear-base.glb',
-  );
+  const [selectedModel, setSelectedModel] = useState('underwear-base.glb');
   const [autoRotate, setAutoRotate] = useState(false);
   const [showBody, setShowBody] = useState(true);
   const [activeSection, setActiveSection] = useState('');
@@ -196,11 +194,14 @@ export function GarmentConfigurator({
 
           {/* Bottom Sheet - Floating Card Style */}
           <div
-            className={`fixed left-4 right-4 bottom-24 bg-background/95 backdrop-blur-md border border-border rounded-3xl z-50 transition-all duration-300 ease-out shadow-2xl ${isSheetOpen ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0 pointer-events-none'
-              }`}
+            className={`fixed left-4 right-4 bottom-24 bg-background/95 backdrop-blur-md border border-border rounded-3xl z-50 transition-all duration-300 ease-out shadow-2xl ${
+              isSheetOpen
+                ? 'translate-y-0 opacity-100'
+                : 'translate-y-8 opacity-0 pointer-events-none'
+            }`}
             style={{
               height: sheetHeight === 'peek' ? 'auto' : sheetHeight === 'half' ? '35vh' : '55vh',
-              minHeight: '60px'
+              minHeight: '60px',
             }}
           >
             <div className="flex flex-col h-full">
@@ -217,8 +218,9 @@ export function GarmentConfigurator({
                     {[1, 2, 3].map((step) => (
                       <div
                         key={step}
-                        className={`h-1 flex-1 rounded-full transition-all duration-500 ${step <= currentStep ? 'bg-primary' : 'bg-slate-200 dark:bg-slate-700'
-                          }`}
+                        className={`h-1 flex-1 rounded-full transition-all duration-500 ${
+                          step <= currentStep ? 'bg-primary' : 'bg-slate-200 dark:bg-slate-700'
+                        }`}
                       />
                     ))}
                   </div>
@@ -253,8 +255,9 @@ export function GarmentConfigurator({
                       {[1, 2, 3].map((step) => (
                         <div
                           key={step}
-                          className={`h-1 flex-1 rounded-full transition-all ${step <= currentStep ? 'bg-primary' : 'bg-slate-200 dark:bg-slate-700'
-                            }`}
+                          className={`h-1 flex-1 rounded-full transition-all ${
+                            step <= currentStep ? 'bg-primary' : 'bg-slate-200 dark:bg-slate-700'
+                          }`}
                         />
                       ))}
                     </div>
@@ -264,7 +267,10 @@ export function GarmentConfigurator({
                       {currentStep === 3 && 'Size'}
                     </h2>
                   </div>
-                  <button onClick={handleSheetClose} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                  <button
+                    onClick={handleSheetClose}
+                    className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  >
                     <X className="h-5 w-5 text-muted-foreground" />
                   </button>
                 </div>

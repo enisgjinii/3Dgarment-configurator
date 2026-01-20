@@ -76,9 +76,7 @@ export function CoordBottomSelector({ onSelectBottom, onBack }: CoordBottomSelec
           </Card>
 
           {/* Co-ord with Pants Card - DISABLED */}
-          <Card
-            className="group relative bg-white/40 dark:bg-slate-800/30 backdrop-blur-sm border-slate-200 dark:border-slate-700 overflow-hidden p-8 opacity-50 cursor-not-allowed"
-          >
+          <Card className="group relative bg-white/40 dark:bg-slate-800/30 backdrop-blur-sm border-slate-200 dark:border-slate-700 overflow-hidden p-8 opacity-50 cursor-not-allowed">
             <div className="flex flex-col items-center text-center space-y-4">
               <div className="w-20 h-20 rounded-full bg-gradient-to-br from-gray-400 to-gray-500 flex items-center justify-center">
                 <Shirt className="w-10 h-10 text-white" />
@@ -88,9 +86,7 @@ export function CoordBottomSelector({ onSelectBottom, onBack }: CoordBottomSelec
                 Co-ord with Pants
               </h2>
 
-              <p className="text-slate-600 dark:text-gray-400 leading-relaxed">
-                Coming Soon
-              </p>
+              <p className="text-slate-600 dark:text-gray-400 leading-relaxed">Coming Soon</p>
             </div>
 
             {/* Disabled overlay */}

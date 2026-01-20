@@ -14,13 +14,13 @@ async function runMigration() {
       sql: `
         ALTER TABLE size_options 
         ADD COLUMN IF NOT EXISTS description TEXT;
-      `
+      `,
     });
 
     if (error) {
       // Try direct query if RPC doesn't exist
       console.log('RPC not available, trying direct query...');
-      
+
       // Since we can't run DDL directly via the client, let's provide manual instructions
       console.log('\n⚠️  Please run this SQL in your Supabase SQL Editor:');
       console.log('   https://app.supabase.com/project/urblwhyobxbipeieiicm/sql/new\n');

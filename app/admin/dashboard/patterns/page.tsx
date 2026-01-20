@@ -3,12 +3,11 @@
 import * as React from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Switch } from '@/components/ui/switch';
 import {
   Select,
   SelectContent,
@@ -59,6 +58,7 @@ interface DesignPattern {
   texture_url: string;
   thumbnail_url: string | null;
   is_active: boolean;
+  scale: number;
   created_at: string;
   updated_at: string;
 }
@@ -72,7 +72,6 @@ export default function PatternsPage() {
   const [selectedCategory, setSelectedCategory] = React.useState<string>('all');
   const [statusFilter, setStatusFilter] = React.useState<'all' | 'active' | 'inactive'>('all');
   const [error, setError] = React.useState<string | null>(null);
-  const [success, setSuccess] = React.useState<string | null>(null);
   const [currentPage, setCurrentPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(25);
   const [selectedPatterns, setSelectedPatterns] = React.useState<string[]>([]);
@@ -87,12 +86,11 @@ export default function PatternsPage() {
     thumbnail_url: '',
     price: 0,
     is_active: true,
+    scale: 1,
   });
   const [textureFile, setTextureFile] = React.useState<File | null>(null);
   const [thumbnailFile, setThumbnailFile] = React.useState<File | null>(null);
   const [uploading, setUploading] = React.useState(false);
-  const [editing, setEditing] = React.useState<string | null>(null);
-  const [editingForm, setEditingForm] = React.useState<any>(null);
 
   React.useEffect(() => {
     fetchPatterns();
@@ -158,6 +156,7 @@ export default function PatternsPage() {
         thumbnail_url: '',
         price: 0,
         is_active: true,
+        scale: 1,
       });
       setTextureFile(null);
       setThumbnailFile(null);
@@ -169,7 +168,7 @@ export default function PatternsPage() {
           bc.postMessage({ event: 'patternsChanged' });
           bc.close();
         }
-      } catch (e) {
+      } catch {
         // ignore
       }
       fetchPatterns();
@@ -198,28 +197,6 @@ export default function PatternsPage() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to fetch patterns');
       setError(err instanceof Error ? err.message : 'Failed to fetch patterns');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleEdit = async (id: string) => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/admin/patterns', {
-        method: 'PATCH',
-        body: JSON.stringify({ id, ...editingForm }),
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to update');
-      toast.success('Pattern updated successfully');
-      setEditing(null);
-      window.dispatchEvent(new Event('patternsChanged'));
-      fetchPatterns();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to update pattern');
-      setError(err.message || 'Failed to update pattern');
     } finally {
       setLoading(false);
     }
@@ -264,7 +241,8 @@ export default function PatternsPage() {
       setSelectedPatterns([]);
       window.dispatchEvent(new Event('patternsChanged'));
       fetchPatterns();
-    } catch (err: any) {
+      fetchPatterns();
+    } catch {
       toast.error('An error occurred during bulk delete');
       setError('An error occurred during bulk delete');
     }
@@ -287,7 +265,8 @@ export default function PatternsPage() {
       setSelectedPatterns([]);
       window.dispatchEvent(new Event('patternsChanged'));
       fetchPatterns();
-    } catch (err: any) {
+      fetchPatterns();
+    } catch {
       toast.error('An error occurred during bulk update');
       setError('An error occurred during bulk update');
     }
@@ -365,12 +344,6 @@ export default function PatternsPage() {
       {error && (
         <Alert variant="destructive">
           <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
-
-      {success && (
-        <Alert>
-          <AlertDescription>{success}</AlertDescription>
         </Alert>
       )}
 
@@ -526,6 +499,21 @@ export default function PatternsPage() {
                   value={addForm.price}
                   onChange={(e) =>
                     setAddForm({ ...addForm, price: parseFloat(e.target.value) || 0 })
+                  }
+                />
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="scale">Pattern Scale</Label>
+                <Input
+                  id="scale"
+                  type="number"
+                  step="0.1"
+                  min="0.1"
+                  placeholder="1.0"
+                  value={addForm.scale}
+                  onChange={(e) =>
+                    setAddForm({ ...addForm, scale: parseFloat(e.target.value) || 1 })
                   }
                 />
               </div>

@@ -4,7 +4,6 @@ const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABAS
 const SUPABASE_SERVICE_ROLE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-
 if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
   // Do not throw during build — only when used at runtime we want a clear error.
   // Consumers should handle missing envs gracefully.
@@ -28,13 +27,9 @@ export const getSupabaseServerClient = () => {
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  client = createClient(
-    url || 'https://placeholder.supabase.co',
-    key || 'placeholder-key',
-    {
-      auth: { persistSession: false },
-    },
-  );
+  client = createClient(url || 'https://placeholder.supabase.co', key || 'placeholder-key', {
+    auth: { persistSession: false },
+  });
   return client;
 };
 

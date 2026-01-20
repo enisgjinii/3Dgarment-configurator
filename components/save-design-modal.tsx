@@ -259,7 +259,10 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
               <>
                 <div className="space-y-3">
                   <div>
-                    <Label htmlFor="email" className="text-xs uppercase text-muted-foreground font-semibold tracking-wider">
+                    <Label
+                      htmlFor="email"
+                      className="text-xs uppercase text-muted-foreground font-semibold tracking-wider"
+                    >
                       Email Address *
                     </Label>
                     <Input
@@ -275,7 +278,10 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <Label htmlFor="firstName" className="text-xs uppercase text-muted-foreground font-semibold tracking-wider">
+                      <Label
+                        htmlFor="firstName"
+                        className="text-xs uppercase text-muted-foreground font-semibold tracking-wider"
+                      >
                         First Name
                       </Label>
                       <Input
@@ -289,7 +295,10 @@ export function SaveDesignModal({ isOpen, onClose, config, selectedModel }: Save
                     </div>
 
                     <div>
-                      <Label htmlFor="lastName" className="text-xs uppercase text-muted-foreground font-semibold tracking-wider">
+                      <Label
+                        htmlFor="lastName"
+                        className="text-xs uppercase text-muted-foreground font-semibold tracking-wider"
+                      >
                         Last Name
                       </Label>
                       <Input

@@ -11,7 +11,7 @@ import nodemailer from 'nodemailer';
 function getEmailTransporter() {
   if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
     throw new Error(
-      'Email configuration is missing. Please set SMTP_HOST, SMTP_USER, and SMTP_PASS environment variables.'
+      'Email configuration is missing. Please set SMTP_HOST, SMTP_USER, and SMTP_PASS environment variables.',
     );
   }
 
@@ -43,6 +43,7 @@ export async function sendOrderConfirmationEmail(
     orderKey: string;
     firstName?: string;
     lastName?: string;
+    phone?: string;
     totalAmount?: number;
     products?: Array<{
       name: string;
@@ -50,7 +51,7 @@ export async function sendOrderConfirmationEmail(
       price?: number;
     }>;
     checkoutUrl?: string;
-  }
+  },
 ): Promise<void> {
   try {
     if (!isEmailConfigured()) {
@@ -59,12 +60,16 @@ export async function sendOrderConfirmationEmail(
     }
 
     const transporter = getEmailTransporter();
-    const customerName = `${orderData.firstName || ''} ${orderData.lastName || ''}`.trim() || 'Valued Customer';
+    const customerName =
+      `${orderData.firstName || ''} ${orderData.lastName || ''}`.trim() || 'Valued Customer';
 
     // Format product list if available
     const productsList = orderData.products
       ? orderData.products
-          .map((p) => `<li>${p.name} x ${p.quantity}${p.price ? ` - $${p.price.toFixed(2)}` : ''}</li>`)
+          .map(
+            (p) =>
+              `<li>${p.name} x ${p.quantity}${p.price ? ` - $${p.price.toFixed(2)}` : ''}</li>`,
+          )
           .join('')
       : '';
 
@@ -84,6 +89,7 @@ export async function sendOrderConfirmationEmail(
             <div style="color: #6B7280; line-height: 1.8;">
               <p><strong>Order Number:</strong> <span style="color: #1F2937;">#${orderData.orderId}</span></p>
               <p><strong>Order Key:</strong> <span style="color: #1F2937; font-family: monospace;">${orderData.orderKey}</span></p>
+              ${orderData.phone ? `<p><strong>Phone:</strong> <span style="color: #1F2937;">${orderData.phone}</span></p>` : ''}
               ${orderData.totalAmount ? `<p><strong>Total Amount:</strong> <span style="color: #1F2937; font-weight: bold;">$${orderData.totalAmount.toFixed(2)}</span></p>` : ''}
               <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
             </div>
@@ -131,7 +137,9 @@ export async function sendOrderConfirmationEmail(
     };
 
     await transporter.sendMail(mailOptions);
-    console.log(`Order confirmation email sent to ${recipientEmail} for order #${orderData.orderId}`);
+    console.log(
+      `Order confirmation email sent to ${recipientEmail} for order #${orderData.orderId}`,
+    );
   } catch (error) {
     console.error('Failed to send order confirmation email:', error);
     // Don't throw error - email failure shouldn't break the order process
@@ -149,7 +157,7 @@ export async function sendDesignConfirmationEmail(
     modelId: string;
     jsonData?: string;
     pngBuffer?: string | Buffer;
-  }
+  },
 ): Promise<void> {
   try {
     if (!isEmailConfigured()) {
@@ -158,7 +166,8 @@ export async function sendDesignConfirmationEmail(
     }
 
     const transporter = getEmailTransporter();
-    const userName = `${designData.firstName || ''} ${designData.lastName || ''}`.trim() || 'Designer';
+    const userName =
+      `${designData.firstName || ''} ${designData.lastName || ''}`.trim() || 'Designer';
 
     // Prepare attachments
     const attachments: Array<{

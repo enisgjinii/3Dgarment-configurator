@@ -31,4 +31,3 @@ Clients requested a professional, guided, “step-by-step” feel: seeing the ga
 Select a neck: viewer updates to neck-only model.
 Select a sleeve: viewer updates to top-with-sleeve model.
 Select a skirt: viewer updates to full garment model and pricing is calculated.
-

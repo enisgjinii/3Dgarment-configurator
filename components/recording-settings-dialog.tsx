@@ -68,10 +68,11 @@ export function RecordingSettingsDialog({
                 <button
                   key={format}
                   onClick={() => setSettings({ ...settings, format })}
-                  className={`py-1.5 px-2 rounded-lg text-xs font-medium transition-all border ${settings.format === format
+                  className={`py-1.5 px-2 rounded-lg text-xs font-medium transition-all border ${
+                    settings.format === format
                       ? 'bg-purple-500 border-purple-500 text-white shadow-sm'
                       : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white hover:border-purple-300 dark:hover:border-purple-700'
-                    }`}
+                  }`}
                 >
                   {format.toUpperCase()}
                 </button>
@@ -115,10 +116,11 @@ export function RecordingSettingsDialog({
                 <button
                   key={quality}
                   onClick={() => setSettings({ ...settings, quality })}
-                  className={`py-1.5 px-1 rounded-lg text-[10px] font-medium transition-all border ${settings.quality === quality
+                  className={`py-1.5 px-1 rounded-lg text-[10px] font-medium transition-all border ${
+                    settings.quality === quality
                       ? 'bg-purple-500 border-purple-500 text-white shadow-sm'
                       : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white hover:border-purple-300 dark:hover:border-purple-700'
-                    }`}
+                  }`}
                 >
                   {quality.charAt(0).toUpperCase() + quality.slice(1)}
                 </button>
@@ -139,10 +141,11 @@ export function RecordingSettingsDialog({
                 <button
                   key={fps}
                   onClick={() => setSettings({ ...settings, fps })}
-                  className={`py-1.5 px-2 rounded-lg text-xs font-medium transition-all border ${settings.fps === fps
+                  className={`py-1.5 px-2 rounded-lg text-xs font-medium transition-all border ${
+                    settings.fps === fps
                       ? 'bg-purple-500 border-purple-500 text-white shadow-sm'
                       : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white hover:border-purple-300 dark:hover:border-purple-700'
-                    }`}
+                  }`}
                 >
                   {fps} FPS
                 </button>
@@ -165,10 +168,11 @@ export function RecordingSettingsDialog({
                 <button
                   key={value}
                   onClick={() => setSettings({ ...settings, cameraAnimation: value as any })}
-                  className={`py-2 px-3 rounded-lg text-xs font-medium transition-all border ${settings.cameraAnimation === value
+                  className={`py-2 px-3 rounded-lg text-xs font-medium transition-all border ${
+                    settings.cameraAnimation === value
                       ? 'bg-purple-500 border-purple-500 text-white shadow-sm'
                       : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white hover:border-purple-300 dark:hover:border-purple-700'
-                    }`}
+                  }`}
                 >
                   {label}
                 </button>
