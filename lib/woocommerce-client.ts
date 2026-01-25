@@ -152,6 +152,15 @@ export function formatGarmentMetaData(
     meta.push({ key: 'Pocket Option', value: String(config.pocketOptionId) });
   }
 
+  // Handle explicitly attached custom file (separate from texture)
+  if (config.customFileUrl) {
+    meta.push({ key: 'Attached Pattern File', value: String(config.customFileUrl) });
+    meta.push({ 
+      key: 'Applied to Model', 
+      value: config.applyCustomFileToModel ? 'Yes' : 'No' 
+    });
+  }
+
   // Store full config as JSON for reference
   meta.push({ key: '_garment_config_json', value: JSON.stringify(config) });
 

@@ -687,11 +687,24 @@ export function ModernConfiguratorControls({
         </h3>
         <TextureSelector
           currentTexture={config.body.texture}
+          uploadedFileUrl={config.customFileUrl}
           onTextureSelect={(texture) => {
             console.log('Texture selected:', texture);
             onChange({
               ...config,
               body: { ...config.body, texture },
+            });
+          }}
+          onFileUpload={(fileUrl, applyToModel) => {
+            console.log('File uploaded:', fileUrl, 'Apply to model:', applyToModel);
+            onChange({
+              ...config,
+              customFileUrl: fileUrl,
+              applyCustomFileToModel: applyToModel,
+              body: {
+                ...config.body,
+                texture: applyToModel ? fileUrl : (config.body.texture === fileUrl ? null : config.body.texture)
+              }
             });
           }}
         />

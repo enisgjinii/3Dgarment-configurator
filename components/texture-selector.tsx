@@ -11,11 +11,20 @@ import Image from 'next/image';
 
 interface TextureSelectorProps {
   onTextureSelect: (textureUrl: string | null) => void;
+  onFileUpload?: (fileUrl: string | null, applyToModel: boolean) => void;
   currentTexture: string | null;
+  uploadedFileUrl?: string | null;
 }
+import { Checkbox } from '@/components/ui/checkbox';
 
-export function TextureSelector({ onTextureSelect, currentTexture }: TextureSelectorProps) {
+export function TextureSelector({
+  onTextureSelect,
+  onFileUpload,
+  currentTexture,
+  uploadedFileUrl,
+}: TextureSelectorProps) {
   const [activeCategory, setActiveCategory] = useState<'fabric' | 'pattern' | 'custom'>('fabric');
+  const [applyToModel, setApplyToModel] = useState(true);
 
   const [supabasePatterns, setSupabasePatterns] = useState<any[]>([]);
 
@@ -171,7 +180,17 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
 
         const { data: publicUrlData } = supabase.storage.from('patterns').getPublicUrl(filePath);
         console.log('Uploaded custom pattern successfully:', publicUrlData.publicUrl);
-        onTextureSelect(publicUrlData.publicUrl);
+
+        if (onFileUpload) {
+          onFileUpload(publicUrlData.publicUrl, applyToModel);
+        }
+
+        if (applyToModel) {
+          onTextureSelect(publicUrlData.publicUrl);
+        } else {
+          // Just clear the current texture if they uploaded something but didn't want it applied
+          // onTextureSelect(null); // Optional: keep current texture or clear it? Let's keep current.
+        }
       } catch (err: any) {
         console.error('Error handling file upload:', err);
         alert(`An error occurred while uploading: ${err.message || 'Unknown error'}`);
@@ -310,6 +329,49 @@ export function TextureSelector({ onTextureSelect, currentTexture }: TextureSele
                 All image formats supported (up to 50MB)
               </p>
             </label>
+          </div>
+
+          {uploadedFileUrl && (
+            <div className="bg-slate-50 dark:bg-slate-800 p-3 rounded-lg flex items-center gap-3">
+              <div className="w-12 h-12 rounded bg-slate-200 relative overflow-hidden shrink-0">
+                <Image
+                  src={uploadedFileUrl}
+                  alt="Uploaded file"
+                  fill
+                  className="object-cover"
+                />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium truncate">Custom File Uploaded</p>
+                <p className="text-xs text-muted-foreground truncate">Attached to order</p>
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-start space-x-2 pt-2">
+            <Checkbox
+              id="apply-model"
+              checked={applyToModel}
+              onCheckedChange={(checked) => {
+                const newVal = checked === true;
+                setApplyToModel(newVal);
+                // If we have an uploaded file, update its application state immediately
+                if (uploadedFileUrl && onFileUpload) {
+                  onFileUpload(uploadedFileUrl, newVal);
+                }
+              }}
+            />
+            <div className="grid gap-1.5 leading-none">
+              <label
+                htmlFor="apply-model"
+                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+              >
+                Apply to 3D Model
+              </label>
+              <p className="text-xs text-muted-foreground">
+                Uncheck this if you only want to attach the file for reference without visualizing it on the mannequin.
+              </p>
+            </div>
           </div>
         </TabsContent>
       </Tabs>

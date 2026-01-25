@@ -89,7 +89,11 @@ export interface GarmentConfig {
   // pattern selection (from design_patterns table)
   patternId?: string | null;
   // Keep legacy support
+  // legacy support
   addPocket?: boolean;
+  // Custom file upload (without necessarily applying as texture)
+  customFileUrl?: string | null;
+  applyCustomFileToModel?: boolean;
 }
 
 export interface GarmentModel {
