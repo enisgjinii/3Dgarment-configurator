@@ -48,8 +48,8 @@ export async function POST(request: NextRequest) {
 
     // Create order data
     const orderData: CreateOrderRequest = {
-      payment_method: 'pending',
-      payment_method_title: 'Pending Payment',
+      payment_method: 'bacs',
+      payment_method_title: 'Direct Bank Transfer',
       set_paid: false,
       billing: {
         first_name: customer?.firstName || 'Guest',
@@ -67,8 +67,8 @@ export async function POST(request: NextRequest) {
           product_id: productId,
           quantity: quantity,
           meta_data: metaData,
-          // Note: WooCommerce may not allow price override via API without plugin
-          // The price stored in meta_data can be used for reference
+          // Force the custom price
+          total: price ? String(price) : undefined,
         },
       ],
       meta_data: [

@@ -47,6 +47,8 @@ export function CheckoutModal({
   const [isProcessing, setIsProcessing] = useState(false);
   const [checkoutResult, setCheckoutResult] = useState<CheckoutResult | null>(null);
   const [email, setEmail] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
 
   // Parse the model filename to get design details
@@ -58,6 +60,10 @@ export function CheckoutModal({
   const handleAddToCart = async () => {
     if (!email || !email.includes('@')) {
       toast.error('Please enter a valid email address');
+      return;
+    }
+    if (!firstName || !lastName) {
+      toast.error('Please enter your full name');
       return;
     }
 
@@ -80,6 +86,8 @@ export function CheckoutModal({
           },
           customer: {
             email: email,
+            firstName: firstName,
+            lastName: lastName,
             phone: phone,
           },
           price: totalPrice,
@@ -102,7 +110,7 @@ export function CheckoutModal({
         });
         toast.error(data.error || 'Failed to add to cart');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Checkout error:', error);
       const errorMessage = error instanceof Error ? error.message : 'Network error';
       setCheckoutResult({
@@ -403,6 +411,34 @@ export function CheckoutModal({
                         onChange={(e) => setEmail(e.target.value)}
                         className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
                       />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-2">
+                        <Label htmlFor="firstName" className="text-xs text-slate-500">
+                          First Name
+                        </Label>
+                        <Input
+                          id="firstName"
+                          type="text"
+                          placeholder="First Name"
+                          value={firstName}
+                          onChange={(e) => setFirstName(e.target.value)}
+                          className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="lastName" className="text-xs text-slate-500">
+                          Last Name
+                        </Label>
+                        <Input
+                          id="lastName"
+                          type="text"
+                          placeholder="Last Name"
+                          value={lastName}
+                          onChange={(e) => setLastName(e.target.value)}
+                          className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
+                        />
+                      </div>
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="phone" className="text-xs text-slate-500">

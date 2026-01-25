@@ -83,6 +83,7 @@ export interface CreateOrderRequest {
     quantity: number;
     meta_data?: Array<{ key: string; value: string }>;
     price?: number;
+    total?: string;
   }>;
   meta_data?: Array<{ key: string; value: string }>;
 }
