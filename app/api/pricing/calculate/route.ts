@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Get model base price
-    const { data: model, error: modelError } = await supabase
+    const { data: model, error: _modelError } = await supabase
       .from('model_settings')
       .select('base_price, currency')
       .eq('model_id', modelId)
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
         .single();
 
       if (pocket && pocket.price) {
-        pocketPrice = pocket.price;
+        pocketPrice = 0; // Cost removed as per request
         breakdown.push({ label: `Pocket: ${pocket.name}`, amount: pocketPrice });
       }
     }
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
         .single();
 
       if (pattern && pattern.price) {
-        patternPrice = pattern.price;
+        patternPrice = 0; // Cost removed as per request
         breakdown.push({ label: `Pattern: ${pattern.name}`, amount: patternPrice });
       }
     }
@@ -84,7 +84,7 @@ export async function POST(request: NextRequest) {
         .single();
 
       if (color && color.price) {
-        colorPrice = color.price;
+        colorPrice = 0; // Cost removed as per request
         breakdown.push({ label: `Color: ${color.name}`, amount: colorPrice });
       }
     }

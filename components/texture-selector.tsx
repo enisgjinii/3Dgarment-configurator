@@ -24,7 +24,7 @@ export function TextureSelector({
   uploadedFileUrl,
 }: TextureSelectorProps) {
   const [activeCategory, setActiveCategory] = useState<'fabric' | 'pattern' | 'custom'>('fabric');
-  const [applyToModel, setApplyToModel] = useState(true);
+  const [applyToModel, setApplyToModel] = useState(false);
 
   const [supabasePatterns, setSupabasePatterns] = useState<any[]>([]);
 

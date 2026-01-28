@@ -123,15 +123,8 @@ export function CheckoutModal({
     }
   };
 
-  const handleGoToCheckout = () => {
-    if (checkoutResult?.checkoutUrl) {
-      if (window.parent !== window) {
-        window.parent.location.href = checkoutResult.checkoutUrl;
-      } else {
-        window.open(checkoutResult.checkoutUrl, '_blank');
-      }
-    }
-  };
+  // handleGoToCheckout removed as redirect is disabled for quotation mode
+  // const handleGoToCheckout = () => { ... }
 
   const handleClose = () => {
     setCheckoutResult(null);
@@ -226,10 +219,10 @@ export function CheckoutModal({
                     <Check className="w-4 h-4" /> Success
                   </motion.div>
                   <DialogTitle className="text-3xl font-bold text-slate-900 dark:text-white">
-                    Added to Cart
+                    Request Quote Sent
                   </DialogTitle>
                   <p className="text-slate-500 dark:text-slate-400">
-                    Your custom masterpiece is ready for checkout.
+                    Your design and contact details have been received. We will contact you shortly.
                   </p>
                 </div>
               ) : (
@@ -497,7 +490,7 @@ export function CheckoutModal({
                       </>
                     ) : (
                       <>
-                        Add to Cart <ArrowRight className="ml-2 h-5 w-5" />
+                        Request Quote <ArrowRight className="ml-2 h-5 w-5" />
                       </>
                     )}
                   </Button>
@@ -506,6 +499,8 @@ export function CheckoutModal({
 
               {checkoutResult?.success && (
                 <div className="space-y-3">
+                  {/* Payment flow removed as per request - Quotation Mode Only */}
+                  {/* 
                   {checkoutResult.checkoutUrl && (
                     <Button
                       onClick={handleGoToCheckout}
@@ -513,13 +508,13 @@ export function CheckoutModal({
                     >
                       Check Out Now
                     </Button>
-                  )}
+                  )} 
+                  */}
                   <Button
-                    variant="ghost"
                     onClick={handleClose}
-                    className="w-full text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                    className="w-full h-14 text-lg rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
                   >
-                    Continue Shopping
+                    Close & Continue Designing
                   </Button>
                 </div>
               )}

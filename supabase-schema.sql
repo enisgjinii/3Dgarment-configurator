@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS design_patterns (
   texture_url TEXT NOT NULL,
   thumbnail_url TEXT,
   is_active BOOLEAN DEFAULT true,
+  scale numeric DEFAULT 1,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );

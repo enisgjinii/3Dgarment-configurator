@@ -11,15 +11,7 @@ import type { CreateOrderRequest } from '@/lib/types/woocommerce';
 export async function POST(request: NextRequest) {
   try {
     // Check if WooCommerce is configured
-    if (!isWooCommerceConfigured()) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'WooCommerce is not configured. Please set environment variables.',
-        },
-        { status: 500 },
-      );
-    }
+    const isWcConfigured = isWooCommerceConfigured();
 
     const body = await request.json();
     const { productId, quantity = 1, config, price, customer } = body;
@@ -76,37 +68,70 @@ export async function POST(request: NextRequest) {
         { key: '_garment_config_full', value: JSON.stringify(config) },
       ],
     };
+    let order: any = null;
 
-    // Create order in WooCommerce
-    const order = await createOrder(orderData);
+    if (isWcConfigured) {
+      try {
+        // Create order in WooCommerce if configured
+        order = await createOrder(orderData);
+      } catch (wcError) {
+        console.error('WooCommerce order creation failed:', wcError);
+        // Fallback to email-only quote if WC fails
+      }
+    }
 
-    // Send order confirmation email if customer has email
+    // If no order created (WC down or not configured), create a pseudo-order for the quote
+    if (!order) {
+      const quoteId = Math.floor(100000 + Math.random() * 900000); // 6 digit ID
+      order = {
+        id: quoteId,
+        order_key: `quote_${Date.now()}`,
+        status: 'pending',
+        total: String(price || 0),
+        line_items: [
+          {
+            name: `Custom Garment Request`,
+            quantity: quantity,
+            total: String(price || 0),
+            product_id: productId
+          }
+        ]
+      };
+      
+      console.log(`Generated internal quote #${quoteId} (WooCommerce skipped)`);
+    }
+
+    // Send order/quote confirmation email if customer has email
     if (customer?.email && customer.email !== 'guest@example.com') {
-      await sendOrderConfirmationEmail(customer.email, {
-        orderId: order.id,
-        orderKey: order.order_key,
-        firstName: customer.firstName || '',
-        lastName: customer.lastName || '',
-        totalAmount: order.total ? parseFloat(order.total) : undefined,
-        products: order.line_items?.map((item: any) => ({
-          name: item.name || `Product #${item.product_id}`,
-          quantity: item.quantity,
-          price: item.total ? parseFloat(item.total) : undefined,
-        })),
-        checkoutUrl:
-          order.payment_url || `${getCheckoutUrl()}/order-pay/${order.id}/?key=${order.order_key}`,
-        phone: customer.phone,
-      });
+      try {
+        await sendOrderConfirmationEmail(customer.email, {
+          orderId: order.id,
+          orderKey: order.order_key,
+          firstName: customer.firstName || '',
+          lastName: customer.lastName || '',
+          totalAmount: order.total ? parseFloat(order.total) : undefined,
+          products: order.line_items?.map((item: any) => ({
+            name: item.name || `Product #${item.product_id}`,
+            quantity: item.quantity,
+            price: item.total ? parseFloat(item.total) : undefined,
+          })),
+          // No checkout URL for quotes
+          checkoutUrl: undefined, 
+          phone: customer.phone,
+        });
+      } catch (emailError) {
+        console.error('Failed to send email:', emailError);
+      }
     }
 
     return NextResponse.json({
       success: true,
-      message: 'Order created successfully',
+      message: 'Quote request received successfully',
       orderId: order.id,
       orderKey: order.order_key,
-      checkoutUrl:
-        order.payment_url || `${getCheckoutUrl()}/order-pay/${order.id}/?key=${order.order_key}`,
-      status: order.status,
+      // No checkout URL for quotes
+      checkoutUrl: undefined,
+      status: 'pending',
     });
   } catch (error) {
     console.error('WooCommerce add-to-cart error:', error);
