@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { ModernConfiguratorControls } from './modern-configurator-controls';
 import { MobileBottomNav } from './mobile-bottom-nav';
 import { CheckoutModal } from './checkout-modal';
@@ -28,6 +28,7 @@ export function GarmentConfigurator({
   const [activeSection, setActiveSection] = useState('');
   const [currentStep, setCurrentStep] = useState(1);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const mobileScrollRef = useRef<HTMLDivElement>(null);
   const [sheetHeight, setSheetHeight] = useState<'peek' | 'half' | 'full'>('peek');
   const [hasInteracted, setHasInteracted] = useState(false);
   // no renderer reference needed
@@ -90,6 +91,12 @@ export function GarmentConfigurator({
     }
     setCurrentStep(step);
     setHasInteracted(true);
+    
+    // Scroll mobile sheet to top when changing steps
+    if (mobileScrollRef.current) {
+      mobileScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
     // Open sheet to half height when changing steps on mobile
     if (window.innerWidth < 768) {
       setIsSheetOpen(true);
@@ -279,7 +286,7 @@ export function GarmentConfigurator({
               {/* Content Area */}
               {sheetHeight !== 'peek' && (
                 <>
-                  <div className="flex-1 overflow-y-auto overflow-x-hidden px-2">
+                  <div ref={mobileScrollRef} className="flex-1 overflow-y-auto overflow-x-hidden px-2">
                     <ModernConfiguratorControls
                       config={config}
                       onChange={setConfig}
@@ -318,9 +325,7 @@ export function GarmentConfigurator({
                         {currentStep === 1 ? 'Close' : 'Back'}
                       </button>
 
-                      <div className="text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                        {dynamicPrice !== null ? `${dynamicPrice.toFixed(2)} AED` : '...'}
-                      </div>
+
 
                       {currentStep === 3 ? (
                         <button

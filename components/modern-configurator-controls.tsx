@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
@@ -77,10 +77,19 @@ export function ModernConfiguratorControls({
   selectedModel,
 }: ModernConfiguratorControlsProps) {
   const { loading, getAllNecks, getAllSleeves, getAllSkirts } = useAvailableModels();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const [internalStep, setInternalStep] = useState(1);
   const currentStep = externalStep ?? internalStep;
   const setCurrentStep = externalStepChange ?? setInternalStep;
+  
+  // Scroll to top when step changes
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [currentStep]);
+
   const [selectedNeck, setSelectedNeck] = useState<string | null>(null);
   const [selectedSleeve, setSelectedSleeve] = useState<string | null>(null);
   const [selectedSkirt, setSelectedSkirt] = useState<string | null>(null);
@@ -766,16 +775,6 @@ export function ModernConfiguratorControls({
                           </p>
                         )}
                       </div>
-                      <Badge
-                        variant={selectedPocketId === pocket.id ? 'secondary' : 'default'}
-                        className={`ml-2 ${
-                          selectedPocketId === pocket.id
-                            ? 'bg-white/20 text-white border-white/30'
-                            : 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'
-                        }`}
-                      >
-                        +{pocket.price} AED
-                      </Badge>
                     </div>
                   </button>
                 </TooltipTrigger>
@@ -938,19 +937,6 @@ export function ModernConfiguratorControls({
                             : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
                         }`}
                       >
-                        {size.price_modifier !== 0 && (
-                          <Badge
-                            variant="secondary"
-                            className={`absolute -top-1 -right-1 text-[9px] ${
-                              selectedSizeId === size.id
-                                ? 'bg-white/20 text-white border-white/30'
-                                : 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'
-                            }`}
-                          >
-                            {size.price_modifier > 0 ? '+' : ''}
-                            {size.price_modifier} AED
-                          </Badge>
-                        )}
                         <div className="text-lg md:text-xl font-bold mb-1">{size.name}</div>
                         {size.description && (
                           <div
@@ -1127,7 +1113,7 @@ export function ModernConfiguratorControls({
         )}
 
         {/* Content - Scrollable area that takes remaining space */}
-        <div className="flex-1 overflow-y-auto min-h-0 overscroll-contain">
+        <div ref={scrollContainerRef} className="flex-1 overflow-y-auto min-h-0 overscroll-contain">
           <div className="p-3 md:p-6">
             {currentStep === 1 && renderStep1Design()}
             {currentStep === 2 && renderStep2Customize()}
@@ -1181,9 +1167,7 @@ export function ModernConfiguratorControls({
                 )}
               </div>
 
-              <div className="text-sm md:text-lg font-bold text-purple-400 flex-shrink-0">
-                {dynamicPrice !== null ? `${dynamicPrice.toFixed(2)} AED` : 'Select options'}
-              </div>
+
 
               {currentStep === 3 ? (
                 <Tooltip>

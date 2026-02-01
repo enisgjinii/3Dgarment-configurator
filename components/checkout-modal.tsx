@@ -228,10 +228,10 @@ export function CheckoutModal({
               ) : (
                 <div className="space-y-1">
                   <DialogTitle className="text-2xl font-bold text-slate-900 dark:text-white">
-                    Order Summary
+                    Request Quote
                   </DialogTitle>
                   <p className="text-slate-500 dark:text-slate-400">
-                    Please verify all customization options below.
+                    Enter your contact details and we'll send you a personalized quote.
                   </p>
                 </div>
               )}
@@ -262,16 +262,12 @@ export function CheckoutModal({
 
                     <div className="h-px w-full bg-gradient-to-r from-transparent via-slate-300 dark:via-slate-700 to-transparent my-4" />
 
-                    <div className="grid grid-cols-2 gap-4 text-left">
-                      <div>
-                        <p className="text-xs text-slate-500 mb-1">Total Amount</p>
-                        <p className="font-semibold text-lg">{totalPrice?.toFixed(2)} AED</p>
-                      </div>
+                    <div className="grid grid-cols-1 gap-4 text-left">
                       <div>
                         <p className="text-xs text-slate-500 mb-1">Status</p>
-                        <p className="font-semibold text-green-600">Reserved</p>
+                        <p className="font-semibold text-green-600">Quote Requested</p>
                       </div>
-                      <div className="col-span-2">
+                      <div>
                         <p className="text-xs text-slate-500 mb-1">Sent to</p>
                         <p className="font-medium text-slate-900 dark:text-white">{email}</p>
                       </div>
@@ -448,21 +444,7 @@ export function CheckoutModal({
                     </div>
                   </div>
 
-                  {/* Price Footer */}
-                  <div className="mt-2 pt-4 border-t border-slate-100 dark:border-slate-800">
-                    <div className="flex items-end justify-between">
-                      <div>
-                        <p className="text-sm text-slate-500 mb-1">Total Price</p>
-                        <p className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-pink-600">
-                          {totalPrice ? totalPrice.toFixed(2) : '0.00'}{' '}
-                          <span className="text-lg text-slate-400 font-medium">AED</span>
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-xs text-slate-400">VAT Included</p>
-                      </div>
-                    </div>
-                  </div>
+
                 </div>
               )}
             </div>
