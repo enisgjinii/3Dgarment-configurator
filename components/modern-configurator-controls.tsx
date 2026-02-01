@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
@@ -51,6 +52,35 @@ const SIZE_CHART = {
   XL: { bust: '42-44"', waist: '34-36"', hips: '44-46"' },
   XXL: { bust: '46-48"', waist: '38-40"', hips: '48-50"' },
 };
+
+// Animated card variants for staggered animations
+const cardVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      delay: i * 0.1,
+      duration: 0.4,
+      ease: [0.25, 0.46, 0.45, 0.94],
+    },
+  }),
+};
+
+// Animated Card wrapper component
+const AnimatedCard = ({ children, index = 0, className = '' }: { children: React.ReactNode; index?: number; className?: string }) => (
+  <motion.div
+    custom={index}
+    initial="hidden"
+    animate="visible"
+    variants={cardVariants}
+    className={className}
+  >
+    <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6 transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/5 hover:border-purple-500/30">
+      {children}
+    </Card>
+  </motion.div>
+);
 
 // COLORS constant removed as it was unused (using adminColors)
 
@@ -1071,10 +1101,20 @@ export function ModernConfiguratorControls({
 
   return (
     <TooltipProvider>
-      <div className="relative z-10 w-full md:w-[420px] lg:w-[450px] h-full bg-white dark:bg-black flex flex-col flex-shrink-0 md:border-r border-slate-200 dark:border-slate-800">
+      <motion.div 
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.4, ease: 'easeOut' }}
+        className="relative z-10 w-full md:w-[380px] lg:w-[420px] xl:w-[450px] h-full bg-white dark:bg-black flex flex-col flex-shrink-0 md:border-r border-slate-200 dark:border-slate-800"
+      >
         {/* Header - Hidden on mobile sheet, visible on desktop */}
         {!isMobileSheet && (
-          <div className="flex-shrink-0 p-3 md:p-6 border-b border-slate-200 dark:border-slate-800">
+          <motion.div 
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1, duration: 0.3 }}
+            className="flex-shrink-0 p-3 md:p-4 lg:p-6 border-b border-slate-200 dark:border-slate-800"
+          >
             {onBack && (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -1094,30 +1134,45 @@ export function ModernConfiguratorControls({
                 </TooltipContent>
               </Tooltip>
             )}
-            <h1 className="text-lg md:text-2xl font-bold text-slate-900 dark:text-white mb-2 md:mb-4">
+            <h1 className="text-base md:text-xl lg:text-2xl font-bold text-slate-900 dark:text-white mb-2 md:mb-4">
               {title}
             </h1>
             {renderStepIndicator()}
             {currentStep === 3 && (
-              <div className="mt-4 flex justify-end">
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.3 }}
+                className="mt-4 flex justify-end"
+              >
                 <Button
                   onClick={onAddToCart}
-                  className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white shadow-lg shadow-green-500/20"
+                  className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white shadow-lg shadow-green-500/20 transition-transform hover:scale-[1.02] active:scale-[0.98]"
                 >
                   <ShoppingCart className="w-4 h-4 mr-2" />
                   Add to Cart
                 </Button>
-              </div>
+              </motion.div>
             )}
-          </div>
+          </motion.div>
         )}
 
         {/* Content - Scrollable area that takes remaining space */}
         <div ref={scrollContainerRef} className="flex-1 overflow-y-auto min-h-0 overscroll-contain">
-          <div className="p-3 md:p-6">
-            {currentStep === 1 && renderStep1Design()}
-            {currentStep === 2 && renderStep2Customize()}
-            {currentStep === 3 && renderStep3Size()}
+          <div className="p-3 md:p-4 lg:p-6">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentStep}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.3, ease: 'easeInOut' }}
+              >
+                {currentStep === 1 && renderStep1Design()}
+                {currentStep === 2 && renderStep2Customize()}
+                {currentStep === 3 && renderStep3Size()}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
 
@@ -1222,7 +1277,7 @@ export function ModernConfiguratorControls({
               : null
           }
         />
-      </div>
+      </motion.div>
     </TooltipProvider>
   );
 }

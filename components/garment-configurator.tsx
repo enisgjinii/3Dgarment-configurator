@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ModernConfiguratorControls } from './modern-configurator-controls';
 import { MobileBottomNav } from './mobile-bottom-nav';
 import { CheckoutModal } from './checkout-modal';
 import BabylonViewer from './babylon-viewer';
 import type { GarmentConfig } from '@/lib/types/garment';
-import { Camera, Settings2, X, ChevronUp } from 'lucide-react';
+import { X, ChevronUp } from 'lucide-react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import toast from 'react-hot-toast';
 // Babylon viewer does not expose a renderer; we keep the UI simple
@@ -25,7 +26,7 @@ export function GarmentConfigurator({
   const [selectedModel, setSelectedModel] = useState('underwear-base.glb');
   const [autoRotate, setAutoRotate] = useState(false);
   const [showBody, setShowBody] = useState(true);
-  const [activeSection, setActiveSection] = useState('');
+  const [_activeSection, setActiveSection] = useState('');
   const [currentStep, setCurrentStep] = useState(1);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const mobileScrollRef = useRef<HTMLDivElement>(null);
@@ -33,9 +34,9 @@ export function GarmentConfigurator({
   const [hasInteracted, setHasInteracted] = useState(false);
   // no renderer reference needed
   const [config, setConfig] = useState<GarmentConfig>({
-    body: { color: '#ffffff', texture: null },
-    sleeves: { color: '#ffffff', texture: null },
-    neckTrim: { color: '#000000', texture: null },
+    body: { color: '#ffffff', texture: null, textureScale: undefined },
+    sleeves: { color: '#ffffff', texture: null, textureScale: undefined },
+    neckTrim: { color: '#000000', texture: null, textureScale: undefined },
     logo: null,
     variant: 'neck-scoop_sleeve-ruffle_skirt-drawstring.gltf',
     // default podium color
@@ -138,7 +139,7 @@ export function GarmentConfigurator({
     }
   }, [hasInteracted]);
 
-  const handlePanelTouch = (_panelKey: string | null) => {
+  const _handlePanelTouch = (_panelKey: string | null) => {
     // Open the colors section and ensure controls are visible on mobile
     setActiveSection('colors');
 
@@ -150,7 +151,7 @@ export function GarmentConfigurator({
     // TODO: could also set a focusedPanel state to scroll/highlight the specific panel in controls
     // noop in Babylon viewer for now
   };
-  const steps = [
+  const _steps = [
     { n: 1, label: 'Design' },
     { n: 2, label: 'Customize' },
     { n: 3, label: 'Size & Fit' },
@@ -199,18 +200,21 @@ export function GarmentConfigurator({
         <div className="md:hidden">
           {/* No backdrop - users can see 3D model clearly */}
 
-          {/* Bottom Sheet - Floating Card Style */}
-          <div
-            className={`fixed left-4 right-4 bottom-24 bg-background/95 backdrop-blur-md border border-border rounded-3xl z-50 transition-all duration-300 ease-out shadow-2xl ${
-              isSheetOpen
-                ? 'translate-y-0 opacity-100'
-                : 'translate-y-8 opacity-0 pointer-events-none'
-            }`}
-            style={{
-              height: sheetHeight === 'peek' ? 'auto' : sheetHeight === 'half' ? '35vh' : '55vh',
-              minHeight: '60px',
-            }}
-          >
+          {/* Bottom Sheet - Floating Card Style with Animation */}
+          <AnimatePresence>
+            {isSheetOpen && (
+              <motion.div
+                initial={{ y: 100, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: 100, opacity: 0 }}
+                transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+                className="fixed left-2 right-2 sm:left-4 sm:right-4 bottom-20 sm:bottom-24 bg-background/95 backdrop-blur-md border border-border rounded-2xl sm:rounded-3xl z-50 shadow-2xl"
+                style={{
+                  height: sheetHeight === 'peek' ? 'auto' : sheetHeight === 'half' ? '40vh' : '60vh',
+                  minHeight: '60px',
+                  maxHeight: 'calc(100vh - 140px)',
+                }}
+              >
             <div className="flex flex-col h-full">
               {/* Sheet Handle - Removed for cleaner look, swipe gesture still works via framer-motion if needed */}
               <div className="hidden md:flex justify-center pt-3 pb-1 cursor-grab active:cursor-grabbing">
@@ -332,7 +336,7 @@ export function GarmentConfigurator({
                           onClick={() => {
                             setShowCheckout(true);
                           }}
-                          className="px-5 py-2 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white hover:from-green-600 hover:to-emerald-700 transition-all shadow-lg shadow-green-500/25 text-sm font-semibold active:scale-95 flex items-center gap-1"
+                          className="px-4 sm:px-5 py-2 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white hover:from-green-600 hover:to-emerald-700 transition-all shadow-lg shadow-green-500/25 text-xs sm:text-sm font-semibold active:scale-95 flex items-center gap-1"
                         >
                           🛒 Add to Cart
                         </button>
@@ -341,7 +345,7 @@ export function GarmentConfigurator({
                           onClick={() => {
                             handleStepChange(currentStep + 1);
                           }}
-                          className="px-5 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 text-sm font-semibold active:scale-95"
+                          className="px-4 sm:px-5 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 text-xs sm:text-sm font-semibold active:scale-95"
                         >
                           Next
                         </button>
@@ -351,7 +355,9 @@ export function GarmentConfigurator({
                 </>
               )}
             </div>
-          </div>
+          </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Bottom Navigation */}
           <MobileBottomNav

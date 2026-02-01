@@ -33,6 +33,7 @@ import { flattenPatternImage } from '@/lib/image-utils';
 import type { GarmentConfig } from '@/lib/types/garment';
 import { Loader2, Camera, Video, Maximize, Minimize, Settings2, X } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   RecordingSettingsDialog,
   type RecordingSettings,
@@ -1608,12 +1609,59 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
       />
 
       {/* Loading Overlay */}
-      {isLoading && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm z-20">
-          <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
-          <p className="text-sm text-muted-foreground">Loading model... {loadingProgress}%</p>
-        </div>
-      )}
+      <AnimatePresence>
+        {isLoading && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="absolute inset-0 flex flex-col items-center justify-center bg-background/90 backdrop-blur-md z-20"
+          >
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.1, duration: 0.4, type: 'spring' }}
+              className="relative"
+            >
+              {/* Animated ring */}
+              <div className="w-20 h-20 rounded-full border-4 border-slate-200 dark:border-slate-700" />
+              <motion.div
+                className="absolute inset-0 w-20 h-20 rounded-full border-4 border-transparent border-t-purple-500 border-r-pink-500"
+                animate={{ rotate: 360 }}
+                transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
+              />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="text-lg font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
+                  {loadingProgress}%
+                </span>
+              </div>
+            </motion.div>
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="mt-4 text-sm text-muted-foreground"
+            >
+              Loading 3D model...
+            </motion.p>
+            {/* Progress bar */}
+            <motion.div
+              initial={{ width: 0, opacity: 0 }}
+              animate={{ width: 200, opacity: 1 }}
+              transition={{ delay: 0.3 }}
+              className="mt-4 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"
+            >
+              <motion.div
+                className="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"
+                initial={{ width: '0%' }}
+                animate={{ width: `${loadingProgress}%` }}
+                transition={{ duration: 0.3 }}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Recording Indicator */}
       {isRecording && (
