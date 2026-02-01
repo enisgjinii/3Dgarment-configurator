@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
     const isWcConfigured = isWooCommerceConfigured();
 
     const body = await request.json();
-    const { productId, quantity = 1, config, price, customer } = body;
+    const { productId, quantity = 1, config, price, customer, screenshot } = body;
 
     if (!productId) {
       return NextResponse.json(
@@ -115,9 +115,10 @@ export async function POST(request: NextRequest) {
             quantity: item.quantity,
             price: item.total ? parseFloat(item.total) : undefined,
           })),
-          // No checkout URL for quotes
           checkoutUrl: undefined, 
           phone: customer.phone,
+          config: config,
+          pngBuffer: screenshot,
         });
       } catch (emailError) {
         console.error('Failed to send email:', emailError);

@@ -51,6 +51,8 @@ export async function sendOrderConfirmationEmail(
       price?: number;
     }>;
     checkoutUrl?: string;
+    config?: any;
+    pngBuffer?: string | Buffer;
   },
 ): Promise<void> {
   try {
@@ -68,10 +70,46 @@ export async function sendOrderConfirmationEmail(
       ? orderData.products
           .map(
             (p) =>
-              `<li>${p.name} x ${p.quantity}${p.price ? ` - $${p.price.toFixed(2)}` : ''}</li>`,
+              `<li>${p.name} x ${p.quantity}</li>`,
           )
           .join('')
       : '';
+
+    // Prepare attachments for design preview
+    const attachments: Array<{
+      filename: string;
+      content: string;
+      contentType?: string;
+      cid?: string;
+    }> = [];
+
+    if (orderData.pngBuffer) {
+      let content: string;
+      if (typeof orderData.pngBuffer === 'string') {
+        content = orderData.pngBuffer.replace(/^data:image\/png;base64,/, '');
+      } else {
+        content = orderData.pngBuffer.toString('base64');
+      }
+
+      attachments.push({
+        filename: `design-preview-${orderData.orderId}.png`,
+        content: content,
+        contentType: 'image/png',
+        cid: 'designPreview',
+      });
+    }
+
+    // Extract configuration details
+    const configDetails = orderData.config ? {
+      modelId: orderData.config.model || orderData.config.designDetails?.modelId || 'Custom Design',
+      garmentType: orderData.config.designDetails?.garmentType || orderData.config.garmentType || 'N/A',
+      coordType: orderData.config.designDetails?.coordType || orderData.config.coordType || 'N/A',
+      size: orderData.config.size || 'N/A',
+      primaryColor: orderData.config.primaryColor || orderData.config.colors?.primary || 'N/A',
+      secondaryColor: orderData.config.secondaryColor || orderData.config.colors?.secondary || 'N/A',
+      texture: orderData.config.texture || 'N/A',
+      logo: orderData.config.logo ? 'Yes' : 'No',
+    } : null;
 
     const mailOptions = {
       from: process.env.SMTP_FROM || '"Garment Configurator" <noreply@yourdomain.com>',
@@ -84,16 +122,37 @@ export async function sendOrderConfirmationEmail(
             <p style="color: #6B7280; font-size: 16px;">Thank you for your order, ${customerName}</p>
           </div>
 
+          ${orderData.pngBuffer ? `
+          <div style="text-align: center; margin-bottom: 30px;">
+            <img src="cid:designPreview" alt="Your Custom Design" style="max-width: 100%; height: auto; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);" />
+          </div>
+          ` : ''}
+
           <div style="background: #F9FAFB; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
             <h2 style="color: #374151; margin-bottom: 15px;">Order Details</h2>
             <div style="color: #6B7280; line-height: 1.8;">
               <p><strong>Order Number:</strong> <span style="color: #1F2937;">#${orderData.orderId}</span></p>
               <p><strong>Order Key:</strong> <span style="color: #1F2937; font-family: monospace;">${orderData.orderKey}</span></p>
               ${orderData.phone ? `<p><strong>Phone:</strong> <span style="color: #1F2937;">${orderData.phone}</span></p>` : ''}
-              ${orderData.totalAmount ? `<p><strong>Total Amount:</strong> <span style="color: #1F2937; font-weight: bold;">$${orderData.totalAmount.toFixed(2)}</span></p>` : ''}
               <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
             </div>
           </div>
+
+          ${configDetails ? `
+          <div style="background: #F3F4F6; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+            <h3 style="color: #374151; margin-bottom: 15px;">🎨 Design Specifications</h3>
+            <div style="color: #6B7280; line-height: 1.8;">
+              <p><strong>Model:</strong> <span style="color: #1F2937;">${configDetails.modelId}</span></p>
+              <p><strong>Garment Type:</strong> <span style="color: #1F2937; text-transform: capitalize;">${configDetails.garmentType}</span></p>
+              <p><strong>Coord Type:</strong> <span style="color: #1F2937; text-transform: capitalize;">${configDetails.coordType}</span></p>
+              <p><strong>Size:</strong> <span style="color: #1F2937; text-transform: uppercase;">${configDetails.size}</span></p>
+              <p><strong>Primary Color:</strong> <span style="color: #1F2937;">${configDetails.primaryColor}</span></p>
+              <p><strong>Secondary Color:</strong> <span style="color: #1F2937;">${configDetails.secondaryColor}</span></p>
+              <p><strong>Texture:</strong> <span style="color: #1F2937; text-transform: capitalize;">${configDetails.texture}</span></p>
+              <p><strong>Logo:</strong> <span style="color: #1F2937;">${configDetails.logo}</span></p>
+            </div>
+          </div>
+          ` : ''}
 
           ${
             productsList
@@ -111,7 +170,7 @@ export async function sendOrderConfirmationEmail(
           <div style="background: #DBEAFE; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #3B82F6;">
             <h3 style="color: #1E40AF; margin-bottom: 10px;">📋 Next Steps</h3>
             <p style="color: #1E40AF; margin: 0;">
-              Your order has been received and is being processed. You will receive another email with tracking information once your order ships.
+              Your order has been received and is being processed. Our team will review your custom design and contact you shortly with a detailed quote and timeline.
             </p>
           </div>
 
@@ -134,6 +193,7 @@ export async function sendOrderConfirmationEmail(
           </div>
         </div>
       `,
+      attachments: attachments,
     };
 
     await transporter.sendMail(mailOptions);

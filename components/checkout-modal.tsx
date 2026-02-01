@@ -71,6 +71,17 @@ export function CheckoutModal({
     setCheckoutResult(null);
 
     try {
+      // Capture screenshot from 3D viewer canvas
+      let screenshot = null;
+      const canvas = document.querySelector('canvas');
+      if (canvas) {
+        try {
+          screenshot = canvas.toDataURL('image/png');
+        } catch (error) {
+          console.error('Failed to capture screenshot:', error);
+        }
+      }
+
       const response = await fetch('/api/woocommerce/add-to-cart', {
         method: 'POST',
         headers: {
@@ -91,6 +102,7 @@ export function CheckoutModal({
             phone: phone,
           },
           price: totalPrice,
+          screenshot: screenshot,
         }),
       });
 
