@@ -81,6 +81,7 @@ export async function sendOrderConfirmationEmail(
       content: string;
       contentType?: string;
       cid?: string;
+      encoding?: string;
     }> = [];
 
     if (orderData.pngBuffer) {
@@ -95,6 +96,7 @@ export async function sendOrderConfirmationEmail(
         filename: `design-preview-${orderData.orderId}.png`,
         content: content,
         contentType: 'image/png',
+        encoding: 'base64',
         cid: 'designPreview',
       });
     }
@@ -116,82 +118,191 @@ export async function sendOrderConfirmationEmail(
       to: recipientEmail,
       subject: `Order Confirmation #${orderData.orderId}`,
       html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-          <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #8B5CF6; margin-bottom: 10px;">✓ Order Confirmed!</h1>
-            <p style="color: #6B7280; font-size: 16px;">Thank you for your order, ${customerName}</p>
-          </div>
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>Order Confirmation</title>
+        </head>
+        <body style="margin: 0; padding: 0; background-color: #f5f5f5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+          <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f5f5f5; padding: 20px 0;">
+            <tr>
+              <td align="center">
+                <table width="600" cellpadding="0" cellspacing="0" style="max-width: 600px; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                  
+                  <!-- Header -->
+                  <tr>
+                    <td style="background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%); padding: 40px 30px; text-align: center;">
+                      <table width="100%" cellpadding="0" cellspacing="0">
+                        <tr>
+                          <td style="text-align: center;">
+                            <div style="width: 80px; height: 80px; background-color: rgba(255,255,255,0.2); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px; backdrop-filter: blur(10px);">
+                              <span style="font-size: 48px; color: #ffffff;">✓</span>
+                            </div>
+                            <h1 style="margin: 0; color: #ffffff; font-size: 32px; font-weight: 700; letter-spacing: -0.5px;">Order Confirmed!</h1>
+                            <p style="margin: 10px 0 0 0; color: rgba(255,255,255,0.95); font-size: 16px;">Thank you for your order, ${customerName}</p>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
 
-          ${orderData.pngBuffer ? `
-          <div style="text-align: center; margin-bottom: 30px;">
-            <img src="cid:designPreview" alt="Your Custom Design" style="max-width: 100%; height: auto; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);" />
-          </div>
-          ` : ''}
+                  <!-- Design Preview -->
+                  ${orderData.pngBuffer ? `
+                  <tr>
+                    <td style="padding: 30px; background: linear-gradient(180deg, #fafafa 0%, #ffffff 100%);">
+                      <table width="100%" cellpadding="0" cellspacing="0">
+                        <tr>
+                          <td style="text-align: center;">
+                            <h2 style="margin: 0 0 20px 0; color: #1F2937; font-size: 20px; font-weight: 600;">Your Custom Design</h2>
+                            <div style="background: #ffffff; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: inline-block;">
+                              <img src="cid:designPreview" alt="Your Custom Design" style="max-width: 100%; height: auto; border-radius: 8px; display: block;" width="500" />
+                            </div>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                  ` : ''}
 
-          <div style="background: #F9FAFB; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-            <h2 style="color: #374151; margin-bottom: 15px;">Order Details</h2>
-            <div style="color: #6B7280; line-height: 1.8;">
-              <p><strong>Order Number:</strong> <span style="color: #1F2937;">#${orderData.orderId}</span></p>
-              <p><strong>Order Key:</strong> <span style="color: #1F2937; font-family: monospace;">${orderData.orderKey}</span></p>
-              ${orderData.phone ? `<p><strong>Phone:</strong> <span style="color: #1F2937;">${orderData.phone}</span></p>` : ''}
-              <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
-            </div>
-          </div>
+                  <!-- Order Details -->
+                  <tr>
+                    <td style="padding: 30px;">
+                      <table width="100%" cellpadding="0" cellspacing="0" style="background: #F9FAFB; border-radius: 12px; padding: 24px;">
+                        <tr>
+                          <td>
+                            <h2 style="margin: 0 0 20px 0; color: #1F2937; font-size: 18px; font-weight: 600; border-bottom: 2px solid #E5E7EB; padding-bottom: 12px;">📦 Order Information</h2>
+                            <table width="100%" cellpadding="8" cellspacing="0">
+                              <tr>
+                                <td style="color: #6B7280; font-size: 14px; padding: 8px 0;">Order Number:</td>
+                                <td style="color: #1F2937; font-size: 14px; font-weight: 600; text-align: right; padding: 8px 0;">#${orderData.orderId}</td>
+                              </tr>
+                              <tr>
+                                <td style="color: #6B7280; font-size: 14px; padding: 8px 0;">Order Key:</td>
+                                <td style="color: #1F2937; font-size: 13px; font-family: monospace; text-align: right; padding: 8px 0;">${orderData.orderKey}</td>
+                              </tr>
+                              ${orderData.phone ? `
+                              <tr>
+                                <td style="color: #6B7280; font-size: 14px; padding: 8px 0;">Phone:</td>
+                                <td style="color: #1F2937; font-size: 14px; font-weight: 500; text-align: right; padding: 8px 0;">${orderData.phone}</td>
+                              </tr>
+                              ` : ''}
+                              <tr>
+                                <td style="color: #6B7280; font-size: 14px; padding: 8px 0;">Date:</td>
+                                <td style="color: #1F2937; font-size: 14px; font-weight: 500; text-align: right; padding: 8px 0;">${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
 
-          ${configDetails ? `
-          <div style="background: #F3F4F6; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-            <h3 style="color: #374151; margin-bottom: 15px;">🎨 Design Specifications</h3>
-            <div style="color: #6B7280; line-height: 1.8;">
-              <p><strong>Model:</strong> <span style="color: #1F2937;">${configDetails.modelId}</span></p>
-              <p><strong>Garment Type:</strong> <span style="color: #1F2937; text-transform: capitalize;">${configDetails.garmentType}</span></p>
-              <p><strong>Coord Type:</strong> <span style="color: #1F2937; text-transform: capitalize;">${configDetails.coordType}</span></p>
-              <p><strong>Size:</strong> <span style="color: #1F2937; text-transform: uppercase;">${configDetails.size}</span></p>
-              <p><strong>Primary Color:</strong> <span style="color: #1F2937;">${configDetails.primaryColor}</span></p>
-              <p><strong>Secondary Color:</strong> <span style="color: #1F2937;">${configDetails.secondaryColor}</span></p>
-              <p><strong>Texture:</strong> <span style="color: #1F2937; text-transform: capitalize;">${configDetails.texture}</span></p>
-              <p><strong>Logo:</strong> <span style="color: #1F2937;">${configDetails.logo}</span></p>
-            </div>
-          </div>
-          ` : ''}
+                  <!-- Design Specifications -->
+                  ${configDetails ? `
+                  <tr>
+                    <td style="padding: 0 30px 30px 30px;">
+                      <table width="100%" cellpadding="0" cellspacing="0" style="background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); border-radius: 12px; padding: 24px; border: 2px solid #FCD34D;">
+                        <tr>
+                          <td>
+                            <h2 style="margin: 0 0 20px 0; color: #92400E; font-size: 18px; font-weight: 600; border-bottom: 2px solid rgba(146, 64, 14, 0.2); padding-bottom: 12px;">🎨 Design Specifications</h2>
+                            <table width="100%" cellpadding="6" cellspacing="0">
+                              <tr>
+                                <td style="color: #78350F; font-size: 14px; padding: 6px 0; width: 45%;">Model:</td>
+                                <td style="color: #451A03; font-size: 14px; font-weight: 600; padding: 6px 0;">${configDetails.modelId}</td>
+                              </tr>
+                              <tr>
+                                <td style="color: #78350F; font-size: 14px; padding: 6px 0;">Garment Type:</td>
+                                <td style="color: #451A03; font-size: 14px; font-weight: 600; text-transform: capitalize; padding: 6px 0;">${configDetails.garmentType}</td>
+                              </tr>
+                              <tr>
+                                <td style="color: #78350F; font-size: 14px; padding: 6px 0;">Coord Type:</td>
+                                <td style="color: #451A03; font-size: 14px; font-weight: 600; text-transform: capitalize; padding: 6px 0;">${configDetails.coordType}</td>
+                              </tr>
+                              <tr>
+                                <td style="color: #78350F; font-size: 14px; padding: 6px 0;">Size:</td>
+                                <td style="color: #451A03; font-size: 14px; font-weight: 700; text-transform: uppercase; padding: 6px 0;">${configDetails.size}</td>
+                              </tr>
+                              <tr>
+                                <td style="color: #78350F; font-size: 14px; padding: 6px 0;">Primary Color:</td>
+                                <td style="padding: 6px 0;">
+                                  <span style="display: inline-block; width: 20px; height: 20px; background-color: ${configDetails.primaryColor}; border: 2px solid #fff; border-radius: 4px; vertical-align: middle; margin-right: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.2);"></span>
+                                  <span style="color: #451A03; font-size: 14px; font-weight: 600; vertical-align: middle;">${configDetails.primaryColor}</span>
+                                </td>
+                              </tr>
+                              <tr>
+                                <td style="color: #78350F; font-size: 14px; padding: 6px 0;">Secondary Color:</td>
+                                <td style="padding: 6px 0;">
+                                  <span style="display: inline-block; width: 20px; height: 20px; background-color: ${configDetails.secondaryColor}; border: 2px solid #fff; border-radius: 4px; vertical-align: middle; margin-right: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.2);"></span>
+                                  <span style="color: #451A03; font-size: 14px; font-weight: 600; vertical-align: middle;">${configDetails.secondaryColor}</span>
+                                </td>
+                              </tr>
+                              <tr>
+                                <td style="color: #78350F; font-size: 14px; padding: 6px 0;">Texture:</td>
+                                <td style="color: #451A03; font-size: 14px; font-weight: 600; text-transform: capitalize; padding: 6px 0;">${configDetails.texture}</td>
+                              </tr>
+                              <tr>
+                                <td style="color: #78350F; font-size: 14px; padding: 6px 0;">Logo:</td>
+                                <td style="color: #451A03; font-size: 14px; font-weight: 600; padding: 6px 0;">${configDetails.logo}</td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                  ` : ''}
 
-          ${
-            productsList
-              ? `
-            <div style="background: #F3F4F6; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-              <h3 style="color: #374151; margin-bottom: 15px;">Items Ordered</h3>
-              <ul style="color: #6B7280; padding-left: 20px; margin: 0;">
-                ${productsList}
-              </ul>
-            </div>
-          `
-              : ''
-          }
+                  <!-- Next Steps -->
+                  <tr>
+                    <td style="padding: 0 30px 30px 30px;">
+                      <table width="100%" cellpadding="0" cellspacing="0" style="background: linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%); border-radius: 12px; padding: 24px; border-left: 4px solid #3B82F6;">
+                        <tr>
+                          <td>
+                            <h3 style="margin: 0 0 12px 0; color: #1E40AF; font-size: 16px; font-weight: 600;">📋 What Happens Next?</h3>
+                            <p style="margin: 0; color: #1E3A8A; font-size: 14px; line-height: 1.6;">
+                              Your custom garment order has been received and is being processed. Our design team will review your specifications and contact you shortly with:
+                            </p>
+                            <ul style="margin: 12px 0 0 0; padding-left: 20px; color: #1E3A8A; font-size: 14px; line-height: 1.8;">
+                              <li>A detailed price quote</li>
+                              <li>Production timeline</li>
+                              <li>Any clarifications if needed</li>
+                            </ul>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
 
-          <div style="background: #DBEAFE; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #3B82F6;">
-            <h3 style="color: #1E40AF; margin-bottom: 10px;">📋 Next Steps</h3>
-            <p style="color: #1E40AF; margin: 0;">
-              Your order has been received and is being processed. Our team will review your custom design and contact you shortly with a detailed quote and timeline.
-            </p>
-          </div>
+                  ${
+                    orderData.checkoutUrl
+                      ? `
+                  <tr>
+                    <td style="padding: 0 30px 30px 30px; text-align: center;">
+                      <a href="${orderData.checkoutUrl}" style="display: inline-block; background: linear-gradient(135deg, #8B5CF6, #EC4899); color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 15px; box-shadow: 0 4px 6px rgba(139, 92, 246, 0.3);">
+                        View Order Details →
+                      </a>
+                    </td>
+                  </tr>
+                  `
+                      : ''
+                  }
 
-          ${
-            orderData.checkoutUrl
-              ? `
-            <div style="text-align: center; margin-top: 30px;">
-              <a href="${orderData.checkoutUrl}" 
-                 style="background: linear-gradient(135deg, #8B5CF6, #EC4899); color: white; padding: 12px 30px; text-decoration: none; border-radius: 6px; display: inline-block;">
-                View Order Details
-              </a>
-            </div>
-          `
-              : ''
-          }
+                  <!-- Footer -->
+                  <tr>
+                    <td style="padding: 30px; background-color: #F9FAFB; border-top: 1px solid #E5E7EB; text-align: center;">
+                      <p style="margin: 0 0 8px 0; color: #6B7280; font-size: 13px;">Need help? Contact our support team</p>
+                      <p style="margin: 0; color: #9CA3AF; font-size: 12px;">© 2025 Garment Configurator. All rights reserved.</p>
+                    </td>
+                  </tr>
 
-          <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #E5E7EB; text-align: center; color: #9CA3AF; font-size: 12px;">
-            <p>If you have any questions, please contact our support team.</p>
-            <p>© 2025 Garment Configurator. All rights reserved.</p>
-          </div>
-        </div>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </body>
+        </html>
       `,
       attachments: attachments,
     };
