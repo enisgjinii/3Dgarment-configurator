@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -28,6 +28,11 @@ import {
   AlertCircle,
   Info,
   Edit,
+  Palette,
+  Upload,
+  Image,
+  Phone,
+  Building2,
 } from 'lucide-react';
 
 interface EmailSettings {
@@ -37,6 +42,16 @@ interface EmailSettings {
   smtp_pass: string;
   smtp_from: string;
   app_url: string;
+  // Branding settings
+  company_name: string;
+  company_logo_url: string;
+  primary_color: string;
+  secondary_color: string;
+  footer_text: string;
+  support_email: string;
+  support_phone: string;
+  order_email_subject: string;
+  design_save_email_subject: string;
 }
 
 export default function EmailSettingsPage() {
@@ -47,25 +62,59 @@ export default function EmailSettingsPage() {
     smtp_pass: '',
     smtp_from: '',
     app_url: 'http://localhost:3000',
+    // Branding defaults
+    company_name: 'Garment Configurator',
+    company_logo_url: '',
+    primary_color: '#8B5CF6',
+    secondary_color: '#EC4899',
+    footer_text: 'Thank you for using our service. Need help? Contact our support team.',
+    support_email: '',
+    support_phone: '',
+    order_email_subject: 'Order Confirmation #{{orderId}}',
+    design_save_email_subject: 'Your Garment Design Has Been Saved!',
   });
 
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
+  const [testEmail, setTestEmail] = useState('');
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
   const [saveStatus, setSaveStatus] = useState<{ success: boolean; message: string } | null>(null);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    // Load current settings from environment or API
-    const currentSettings: EmailSettings = {
-      smtp_host: process.env.NEXT_PUBLIC_SMTP_HOST || '',
-      smtp_port: process.env.NEXT_PUBLIC_SMTP_PORT || '587',
-      smtp_user: process.env.NEXT_PUBLIC_SMTP_USER || '',
-      smtp_pass: process.env.NEXT_PUBLIC_SMTP_PASS || '',
-      smtp_from: process.env.NEXT_PUBLIC_SMTP_FROM || '',
-      app_url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+    // Load settings from API
+    const loadSettings = async () => {
+      try {
+        const response = await fetch('/api/admin/email-settings');
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.data) {
+            setSettings(prev => ({
+              ...prev,
+              smtp_host: data.data.smtp_host || '',
+              smtp_port: String(data.data.smtp_port || 587),
+              smtp_user: data.data.smtp_user || '',
+              smtp_from: data.data.smtp_from || '',
+              app_url: data.data.app_url || 'http://localhost:3000',
+              company_name: data.data.company_name || 'Garment Configurator',
+              company_logo_url: data.data.company_logo_url || '',
+              primary_color: data.data.primary_color || '#8B5CF6',
+              secondary_color: data.data.secondary_color || '#EC4899',
+              footer_text: data.data.footer_text || 'Thank you for using our service.',
+              support_email: data.data.support_email || '',
+              support_phone: data.data.support_phone || '',
+              order_email_subject: data.data.order_email_subject || 'Order Confirmation #{{orderId}}',
+              design_save_email_subject: data.data.design_save_email_subject || 'Your Garment Design Has Been Saved!',
+            }));
+          }
+        }
+      } catch (error) {
+        console.error('Failed to load email settings:', error);
+      }
     };
-    setSettings(currentSettings);
+    loadSettings();
   }, []);
 
   const handleSave = async () => {
@@ -93,6 +142,10 @@ export default function EmailSettingsPage() {
   };
 
   const handleTestEmail = async () => {
+    if (!testEmail) {
+      setTestResult({ success: false, message: 'Please enter a test email address' });
+      return;
+    }
     setIsTesting(true);
     setTestResult(null);
 
@@ -100,7 +153,7 @@ export default function EmailSettingsPage() {
       const response = await fetch('/api/admin/email-settings/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(settings),
+        body: JSON.stringify({ ...settings, testEmail }),
       });
 
       const result = await response.json();
@@ -112,15 +165,55 @@ export default function EmailSettingsPage() {
     }
   };
 
+  const handleLogoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      setSaveStatus({ success: false, message: 'Please select an image file' });
+      return;
+    }
+
+    // Validate file size (max 2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      setSaveStatus({ success: false, message: 'Image must be less than 2MB' });
+      return;
+    }
+
+    setIsUploadingLogo(true);
+    try {
+      const formData = new FormData();
+      formData.append('logo', file);
+
+      const response = await fetch('/api/admin/email-settings/logo', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const result = await response.json();
+      if (response.ok && result.url) {
+        setSettings(prev => ({ ...prev, company_logo_url: result.url }));
+        setSaveStatus({ success: true, message: 'Logo uploaded successfully!' });
+      } else {
+        setSaveStatus({ success: false, message: result.error || 'Failed to upload logo' });
+      }
+    } catch (error) {
+      setSaveStatus({ success: false, message: 'Failed to upload logo' });
+    } finally {
+      setIsUploadingLogo(false);
+    }
+  };
+
   const loadPreset = (provider: string) => {
     const presets = {
       gmail: {
+        ...settings,
         smtp_host: 'smtp.gmail.com',
         smtp_port: '587',
         smtp_user: '',
         smtp_pass: '',
-        smtp_from: '"Garment Configurator" <your-email@gmail.com>',
-        app_url: settings.app_url,
+        smtp_from: `"${settings.company_name}" <your-email@gmail.com>`,
       },
     };
 
@@ -139,7 +232,7 @@ export default function EmailSettingsPage() {
         <div>
           <h1 className="text-3xl font-bold">Email Settings</h1>
           <p className="text-muted-foreground">
-            Configure SMTP settings for sending email notifications
+            Configure SMTP settings and brand customization for email notifications
           </p>
         </div>
         <Badge variant="outline" className="flex items-center gap-2">
@@ -149,10 +242,14 @@ export default function EmailSettingsPage() {
       </div>
 
       <Tabs defaultValue="settings" className="space-y-6">
-        <TabsList>
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="settings" className="flex items-center gap-2">
             <Settings className="w-4 h-4" />
             SMTP Settings
+          </TabsTrigger>
+          <TabsTrigger value="branding" className="flex items-center gap-2">
+            <Palette className="w-4 h-4" />
+            Branding
           </TabsTrigger>
           <TabsTrigger value="test" className="flex items-center gap-2">
             <TestTube className="w-4 h-4" />
@@ -339,12 +436,261 @@ export default function EmailSettingsPage() {
           </div>
         </TabsContent>
 
+        {/* Branding Tab */}
+        <TabsContent value="branding" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Building2 className="w-5 h-5" />
+                Company Information
+              </CardTitle>
+              <CardDescription>
+                Customize your company branding for email communications
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="company_name">Company Name</Label>
+                  <Input
+                    id="company_name"
+                    value={settings.company_name}
+                    onChange={(e) => setSettings({ ...settings, company_name: e.target.value })}
+                    placeholder="Your Company Name"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Displayed in email headers and footers
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label>Company Logo</Label>
+                  <div className="flex items-center gap-4">
+                    {settings.company_logo_url ? (
+                      <div className="relative">
+                        <img
+                          src={settings.company_logo_url}
+                          alt="Company Logo"
+                          className="h-16 w-auto object-contain border rounded p-1"
+                        />
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          className="absolute -top-2 -right-2 h-6 w-6 p-0"
+                          onClick={() => setSettings({ ...settings, company_logo_url: '' })}
+                        >
+                          ×
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="h-16 w-32 border-2 border-dashed rounded flex items-center justify-center text-muted-foreground">
+                        <Image className="w-6 h-6" />
+                      </div>
+                    )}
+                    <div>
+                      <input
+                        ref={logoInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleLogoUpload}
+                      />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => logoInputRef.current?.click()}
+                        disabled={isUploadingLogo}
+                      >
+                        <Upload className="w-4 h-4 mr-2" />
+                        {isUploadingLogo ? 'Uploading...' : 'Upload Logo'}
+                      </Button>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        PNG, JPG up to 2MB. Recommended: 200x50px
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="support_email">Support Email</Label>
+                  <Input
+                    id="support_email"
+                    type="email"
+                    value={settings.support_email}
+                    onChange={(e) => setSettings({ ...settings, support_email: e.target.value })}
+                    placeholder="support@yourcompany.com"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="support_phone">Support Phone</Label>
+                  <Input
+                    id="support_phone"
+                    value={settings.support_phone}
+                    onChange={(e) => setSettings({ ...settings, support_phone: e.target.value })}
+                    placeholder="+1 (555) 123-4567"
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Palette className="w-5 h-5" />
+                Brand Colors
+              </CardTitle>
+              <CardDescription>
+                Choose colors that match your brand identity
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="primary_color">Primary Color</Label>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="color"
+                      id="primary_color"
+                      value={settings.primary_color}
+                      onChange={(e) => setSettings({ ...settings, primary_color: e.target.value })}
+                      className="h-10 w-16 rounded border cursor-pointer"
+                    />
+                    <Input
+                      value={settings.primary_color}
+                      onChange={(e) => setSettings({ ...settings, primary_color: e.target.value })}
+                      placeholder="#8B5CF6"
+                      className="font-mono w-28"
+                    />
+                    <div
+                      className="h-10 flex-1 rounded"
+                      style={{ background: `linear-gradient(135deg, ${settings.primary_color} 0%, ${settings.secondary_color} 100%)` }}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">Used for email headers and buttons</p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="secondary_color">Secondary Color</Label>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="color"
+                      id="secondary_color"
+                      value={settings.secondary_color}
+                      onChange={(e) => setSettings({ ...settings, secondary_color: e.target.value })}
+                      className="h-10 w-16 rounded border cursor-pointer"
+                    />
+                    <Input
+                      value={settings.secondary_color}
+                      onChange={(e) => setSettings({ ...settings, secondary_color: e.target.value })}
+                      placeholder="#EC4899"
+                      className="font-mono w-28"
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">Used for gradients and accents</p>
+                </div>
+              </div>
+
+              {/* Preview */}
+              <div className="mt-4 p-4 border rounded-lg">
+                <Label className="text-sm font-medium mb-2 block">Email Header Preview</Label>
+                <div
+                  className="p-6 rounded-lg text-white text-center"
+                  style={{ background: `linear-gradient(135deg, ${settings.primary_color} 0%, ${settings.secondary_color} 100%)` }}
+                >
+                  {settings.company_logo_url && (
+                    <img
+                      src={settings.company_logo_url}
+                      alt="Logo"
+                      className="h-10 mx-auto mb-3 object-contain"
+                      style={{ filter: 'brightness(0) invert(1)' }}
+                    />
+                  )}
+                  <h3 className="text-xl font-bold">{settings.company_name}</h3>
+                  <p className="text-sm opacity-90 mt-1">Order Confirmed!</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Mail className="w-5 h-5" />
+                Email Content
+              </CardTitle>
+              <CardDescription>
+                Customize email subjects and footer text
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="order_email_subject">Order Confirmation Subject</Label>
+                  <Input
+                    id="order_email_subject"
+                    value={settings.order_email_subject}
+                    onChange={(e) => setSettings({ ...settings, order_email_subject: e.target.value })}
+                    placeholder="Order Confirmation #{{orderId}}"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Use {'{{orderId}}'} for dynamic order number
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="design_save_email_subject">Design Save Subject</Label>
+                  <Input
+                    id="design_save_email_subject"
+                    value={settings.design_save_email_subject}
+                    onChange={(e) => setSettings({ ...settings, design_save_email_subject: e.target.value })}
+                    placeholder="Your Garment Design Has Been Saved!"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="footer_text">Footer Text</Label>
+                <Textarea
+                  id="footer_text"
+                  value={settings.footer_text}
+                  onChange={(e) => setSettings({ ...settings, footer_text: e.target.value })}
+                  placeholder="Thank you for using our service. Need help? Contact our support team."
+                  rows={3}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Displayed at the bottom of all emails
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {saveStatus && (
+            <Alert className={saveStatus.success ? 'border-green-500' : 'border-red-500'}>
+              {saveStatus.success ? (
+                <CheckCircle className="h-4 w-4 text-green-500" />
+              ) : (
+                <AlertCircle className="h-4 w-4 text-red-500" />
+              )}
+              <AlertDescription>{saveStatus.message}</AlertDescription>
+            </Alert>
+          )}
+
+          <div className="flex gap-2">
+            <Button onClick={handleSave} disabled={isLoading}>
+              <Save className="w-4 h-4 mr-2" />
+              {isLoading ? 'Saving...' : 'Save Branding Settings'}
+            </Button>
+          </div>
+        </TabsContent>
+
         <TabsContent value="test" className="space-y-6">
           <Card>
             <CardHeader>
               <CardTitle>Test Email Configuration</CardTitle>
               <CardDescription>
-                Send a test email to verify your SMTP settings are working
+                Send a test email to verify your SMTP settings and see how your branding looks
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -354,7 +700,8 @@ export default function EmailSettingsPage() {
                   id="test_email"
                   type="email"
                   placeholder="test@example.com"
-                  // Add state for test email if needed
+                  value={testEmail}
+                  onChange={(e) => setTestEmail(e.target.value)}
                 />
               </div>
 

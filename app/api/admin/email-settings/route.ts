@@ -6,7 +6,7 @@ export async function POST(request: Request) {
   try {
     const settings = await request.json();
 
-    // Validate required fields
+    // Validate required SMTP fields
     const requiredFields = ['smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_from'];
     const missingFields = requiredFields.filter((field) => !settings[field]);
 
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Test the connection first
+    // Test the SMTP connection first
     const transporter = nodemailer.createTransport({
       host: settings.smtp_host,
       port: parseInt(settings.smtp_port),
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
         .single();
 
       if (!checkError) {
-        // Table exists, proceed with save
+        // Table exists, proceed with save including branding fields
         const updateData = {
           smtp_host: settings.smtp_host,
           smtp_port: parseInt(settings.smtp_port),
@@ -51,18 +51,24 @@ export async function POST(request: Request) {
           smtp_pass: settings.smtp_pass,
           smtp_from: settings.smtp_from,
           app_url: settings.app_url,
+          // Branding fields
+          company_name: settings.company_name || 'Garment Configurator',
+          company_logo_url: settings.company_logo_url || null,
+          primary_color: settings.primary_color || '#8B5CF6',
+          secondary_color: settings.secondary_color || '#EC4899',
+          footer_text: settings.footer_text || 'Thank you for using our service.',
+          support_email: settings.support_email || null,
+          support_phone: settings.support_phone || null,
+          order_email_subject: settings.order_email_subject || 'Order Confirmation #{{orderId}}',
+          design_save_email_subject: settings.design_save_email_subject || 'Your Garment Design Has Been Saved!',
           updated_at: new Date().toISOString(),
         };
 
         const insertData = {
-          smtp_host: settings.smtp_host,
-          smtp_port: parseInt(settings.smtp_port),
-          smtp_user: settings.smtp_user,
-          smtp_pass: settings.smtp_pass,
-          smtp_from: settings.smtp_from,
-          app_url: settings.app_url,
+          ...updateData,
           is_active: true,
         };
+        delete (insertData as any).updated_at;
 
         if (existingSettings) {
           // Update existing settings
@@ -87,9 +93,9 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       message:
-        'Email settings validated successfully! ' +
+        'Email settings saved successfully! ' +
         (dbError
-          ? '(Database not available - please create the email_settings table)'
+          ? '(Database not available - please run the email branding migration)'
           : '(Settings saved to database)'),
     });
   } catch (error: any) {
@@ -131,6 +137,16 @@ export async function GET() {
       smtp_user: process.env.SMTP_USER || '',
       smtp_from: process.env.SMTP_FROM || '"Garment Configurator" <noreply@yourdomain.com>',
       app_url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+      // Default branding
+      company_name: 'Garment Configurator',
+      company_logo_url: '',
+      primary_color: '#8B5CF6',
+      secondary_color: '#EC4899',
+      footer_text: 'Thank you for using our service. Need help? Contact our support team.',
+      support_email: '',
+      support_phone: '',
+      order_email_subject: 'Order Confirmation #{{orderId}}',
+      design_save_email_subject: 'Your Garment Design Has Been Saved!',
       is_active: true,
     };
 

@@ -382,12 +382,14 @@ export default function ModelsPage() {
   const [showEdit, setShowEdit] = React.useState(false);
   const [editForm, setEditForm] = React.useState<{
     id: string;
+    model_id: string;
     model_name: string;
     category: string;
     base_price: number;
     currency: string;
     is_enabled: boolean;
   } | null>(null);
+  const [isReuploadingModel, setIsReuploadingModel] = React.useState(false);
   const [showTrashed, setShowTrashed] = React.useState(false);
 
   React.useEffect(() => {
@@ -566,6 +568,69 @@ export default function ModelsPage() {
       fetchModels();
     } catch (err: any) {
       setError(err.message || 'Failed to update model');
+    }
+  };
+
+  // Reupload model file to fix glitchy models
+  const handleReuploadModel = async (file?: File) => {
+    if (!file || !editForm) return;
+    
+    setIsReuploadingModel(true);
+    try {
+      // Validate file type
+      const extMatch = file.name.match(/\.(gltf|glb)$/i);
+      if (!extMatch) {
+        throw new Error('Please upload a .glb or .gltf file');
+      }
+
+      // Ensure bucket exists
+      const created = await ensureBucket();
+      if (!created) {
+        throw new Error('Could not access storage');
+      }
+
+      const ext = extMatch[0].toLowerCase();
+      const modelId = editForm.model_id;
+      const path = `models/${modelId}${ext}`;
+
+      // Delete old file first (both extensions)
+      try {
+        await supabase.storage.from('models').remove([`models/${modelId}.glb`]);
+        await supabase.storage.from('models').remove([`models/${modelId}.gltf`]);
+      } catch (e) {
+        // Ignore delete errors - file might not exist
+      }
+
+      // Upload new file
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from('models')
+        .upload(path, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: publicUrlData } = supabase.storage.from('models').getPublicUrl(path);
+      const publicUrl = publicUrlData?.publicUrl;
+
+      // Update model record with new URL
+      const res = await fetch('/api/admin/models', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          id: editForm.id,
+          model_url: publicUrl,
+        }),
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to update model');
+
+      setSuccess('Model file replaced successfully! The new file should now display correctly.');
+      fetchModels();
+    } catch (err: any) {
+      setError(err.message || 'Failed to reupload model');
+    } finally {
+      setIsReuploadingModel(false);
     }
   };
 
@@ -823,7 +888,7 @@ export default function ModelsPage() {
               </DialogContent>
             </Dialog>
             <Dialog open={showEdit} onOpenChange={setShowEdit}>
-              <DialogContent>
+              <DialogContent className="max-w-lg">
                 <DialogHeader>
                   <DialogTitle>Edit Model</DialogTitle>
                 </DialogHeader>
@@ -880,6 +945,56 @@ export default function ModelsPage() {
                         }
                       />
                       <label className="text-sm font-medium">Enabled</label>
+                    </div>
+
+                    {/* Model File Reupload Section */}
+                    <div className="border-t pt-4 mt-2">
+                      <div className="grid gap-2">
+                        <label className="text-sm font-medium flex items-center gap-2">
+                          <RefreshCw className="h-4 w-4" />
+                          Replace Model File
+                        </label>
+                        <p className="text-xs text-muted-foreground">
+                          If the 3D model is displaying incorrectly (turning black or glitchy), 
+                          you can re-export from CLO3D and upload the new file here.
+                        </p>
+                        <div className="mt-2">
+                          <input
+                            id={`model-reupload-${editForm.id}`}
+                            type="file"
+                            accept=".glb,.gltf"
+                            onChange={(e) => handleReuploadModel(e.target.files?.[0])}
+                            className="hidden"
+                            disabled={isReuploadingModel}
+                          />
+                          <label
+                            htmlFor={`model-reupload-${editForm.id}`}
+                            className={`cursor-pointer block rounded border-2 border-dashed p-4 text-center transition-colors ${
+                              isReuploadingModel 
+                                ? 'bg-muted border-muted-foreground/20 cursor-not-allowed' 
+                                : 'hover:border-primary hover:bg-muted/50'
+                            }`}
+                            onDragOver={(e) => { e.preventDefault(); }}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              if (!isReuploadingModel) {
+                                handleReuploadModel(e.dataTransfer.files?.[0]);
+                              }
+                            }}
+                          >
+                            {isReuploadingModel ? (
+                              <span className="flex items-center justify-center gap-2">
+                                <RefreshCw className="h-4 w-4 animate-spin" />
+                                Uploading new model...
+                              </span>
+                            ) : (
+                              <span className="text-sm">
+                                📁 Drag & drop new GLB/GLTF file here or click to select
+                              </span>
+                            )}
+                          </label>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -1030,6 +1145,7 @@ export default function ModelsPage() {
                                   onClick={() => {
                                     setEditForm({
                                       id: model.id,
+                                      model_id: model.model_id,
                                       model_name: model.model_name,
                                       category: model.category,
                                       base_price: model.base_price || 29.99,
@@ -1110,6 +1226,7 @@ export default function ModelsPage() {
                                 onClick={() => {
                                   setEditForm({
                                     id: model.id,
+                                    model_id: model.model_id,
                                     model_name: model.model_name,
                                     category: model.category,
                                     base_price: model.base_price || 29.99,

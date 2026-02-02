@@ -1,17 +1,96 @@
 /**
  * Email Sending Utility
  * Handles sending confirmation emails for orders and design saves
+ * Supports dynamic branding from database settings
  */
 
 import nodemailer from 'nodemailer';
+import { createServerClient } from '@/lib/supabase/server';
+
+/**
+ * Email branding settings interface
+ */
+interface EmailBranding {
+  company_name: string;
+  company_logo_url: string | null;
+  primary_color: string;
+  secondary_color: string;
+  footer_text: string;
+  support_email: string | null;
+  support_phone: string | null;
+  order_email_subject: string;
+  design_save_email_subject: string;
+  smtp_from: string;
+  app_url: string;
+}
+
+/**
+ * Get email settings from database or fallback to env
+ */
+async function getEmailSettings(): Promise<EmailBranding | null> {
+  try {
+    const supabase = await createServerClient();
+    const { data, error } = await supabase
+      .from('email_settings')
+      .select('*')
+      .eq('is_active', true)
+      .single();
+
+    if (!error && data) {
+      return data as EmailBranding;
+    }
+  } catch (e) {
+    console.log('Could not fetch email settings from database');
+  }
+
+  // Return defaults from environment
+  return {
+    company_name: 'Garment Configurator',
+    company_logo_url: null,
+    primary_color: '#8B5CF6',
+    secondary_color: '#EC4899',
+    footer_text: 'Thank you for using our service. Need help? Contact our support team.',
+    support_email: null,
+    support_phone: null,
+    order_email_subject: 'Order Confirmation #{{orderId}}',
+    design_save_email_subject: 'Your Garment Design Has Been Saved!',
+    smtp_from: process.env.SMTP_FROM || '"Garment Configurator" <noreply@yourdomain.com>',
+    app_url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+  };
+}
 
 /**
  * Create and configure the email transporter
  */
-function getEmailTransporter() {
+async function getEmailTransporter() {
+  // Try to get settings from database first
+  try {
+    const supabase = await createServerClient();
+    const { data, error } = await supabase
+      .from('email_settings')
+      .select('smtp_host, smtp_port, smtp_user, smtp_pass')
+      .eq('is_active', true)
+      .single();
+
+    if (!error && data && data.smtp_host && data.smtp_user && data.smtp_pass) {
+      return nodemailer.createTransport({
+        host: data.smtp_host,
+        port: data.smtp_port || 587,
+        secure: data.smtp_port === 465,
+        auth: {
+          user: data.smtp_user,
+          pass: data.smtp_pass,
+        },
+      });
+    }
+  } catch (e) {
+    console.log('Could not fetch SMTP settings from database, using env variables');
+  }
+
+  // Fallback to environment variables
   if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
     throw new Error(
-      'Email configuration is missing. Please set SMTP_HOST, SMTP_USER, and SMTP_PASS environment variables.',
+      'Email configuration is missing. Please configure SMTP settings in admin or set environment variables.',
     );
   }
 
@@ -29,7 +108,23 @@ function getEmailTransporter() {
 /**
  * Check if email configuration is available
  */
-export function isEmailConfigured(): boolean {
+export async function isEmailConfigured(): Promise<boolean> {
+  // Check database first
+  try {
+    const supabase = await createServerClient();
+    const { data, error } = await supabase
+      .from('email_settings')
+      .select('smtp_host, smtp_user, smtp_pass')
+      .eq('is_active', true)
+      .single();
+
+    if (!error && data && data.smtp_host && data.smtp_user && data.smtp_pass) {
+      return true;
+    }
+  } catch (e) {
+    // Fall through to env check
+  }
+
   return !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 }
 
@@ -56,12 +151,19 @@ export async function sendOrderConfirmationEmail(
   },
 ): Promise<void> {
   try {
-    if (!isEmailConfigured()) {
+    if (!(await isEmailConfigured())) {
       console.log('Email configuration not found, skipping order confirmation email');
       return;
     }
 
-    const transporter = getEmailTransporter();
+    // Get branding settings
+    const branding = await getEmailSettings();
+    if (!branding) {
+      console.log('Could not load email settings');
+      return;
+    }
+
+    const transporter = await getEmailTransporter();
     const customerName =
       `${orderData.firstName || ''} ${orderData.lastName || ''}`.trim() || 'Valued Customer';
 
@@ -113,10 +215,23 @@ export async function sendOrderConfirmationEmail(
       logo: orderData.config.logo ? 'Yes' : 'No',
     } : null;
 
+    // Use branding colors and settings
+    const primaryColor = branding.primary_color || '#8B5CF6';
+    const secondaryColor = branding.secondary_color || '#EC4899';
+    const companyName = branding.company_name || 'Garment Configurator';
+    const logoUrl = branding.company_logo_url;
+    const footerText = branding.footer_text || 'Thank you for using our service.';
+    const supportEmail = branding.support_email;
+    const supportPhone = branding.support_phone;
+    
+    // Dynamic subject line
+    const emailSubject = (branding.order_email_subject || 'Order Confirmation #{{orderId}}')
+      .replace('{{orderId}}', String(orderData.orderId));
+
     const mailOptions = {
-      from: process.env.SMTP_FROM || '"Garment Configurator" <noreply@yourdomain.com>',
+      from: branding.smtp_from || process.env.SMTP_FROM || `"${companyName}" <noreply@yourdomain.com>`,
       to: recipientEmail,
-      subject: `Order Confirmation #${orderData.orderId}`,
+      subject: emailSubject,
       html: `
         <!DOCTYPE html>
         <html>
@@ -131,15 +246,19 @@ export async function sendOrderConfirmationEmail(
               <td align="center">
                 <table width="600" cellpadding="0" cellspacing="0" style="max-width: 600px; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
                   
-                  <!-- Header -->
+                  <!-- Header with dynamic branding -->
                   <tr>
-                    <td style="background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%); padding: 40px 30px; text-align: center;">
+                    <td style="background: linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%); padding: 40px 30px; text-align: center;">
                       <table width="100%" cellpadding="0" cellspacing="0">
                         <tr>
                           <td style="text-align: center;">
+                            ${logoUrl ? `
+                            <img src="${logoUrl}" alt="${companyName}" style="max-height: 50px; max-width: 200px; margin-bottom: 20px;" />
+                            ` : `
                             <div style="width: 80px; height: 80px; background-color: rgba(255,255,255,0.2); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px; backdrop-filter: blur(10px);">
                               <span style="font-size: 48px; color: #ffffff;">✓</span>
                             </div>
+                            `}
                             <h1 style="margin: 0; color: #ffffff; font-size: 32px; font-weight: 700; letter-spacing: -0.5px;">Order Confirmed!</h1>
                             <p style="margin: 10px 0 0 0; color: rgba(255,255,255,0.95); font-size: 16px;">Thank you for your order, ${customerName}</p>
                           </td>
@@ -280,7 +399,7 @@ export async function sendOrderConfirmationEmail(
                       ? `
                   <tr>
                     <td style="padding: 0 30px 30px 30px; text-align: center;">
-                      <a href="${orderData.checkoutUrl}" style="display: inline-block; background: linear-gradient(135deg, #8B5CF6, #EC4899); color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 15px; box-shadow: 0 4px 6px rgba(139, 92, 246, 0.3);">
+                      <a href="${orderData.checkoutUrl}" style="display: inline-block; background: linear-gradient(135deg, ${primaryColor}, ${secondaryColor}); color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 15px; box-shadow: 0 4px 6px rgba(139, 92, 246, 0.3);">
                         View Order Details →
                       </a>
                     </td>
@@ -289,11 +408,18 @@ export async function sendOrderConfirmationEmail(
                       : ''
                   }
 
-                  <!-- Footer -->
+                  <!-- Footer with dynamic branding -->
                   <tr>
                     <td style="padding: 30px; background-color: #F9FAFB; border-top: 1px solid #E5E7EB; text-align: center;">
-                      <p style="margin: 0 0 8px 0; color: #6B7280; font-size: 13px;">Need help? Contact our support team</p>
-                      <p style="margin: 0; color: #9CA3AF; font-size: 12px;">© 2025 Garment Configurator. All rights reserved.</p>
+                      <p style="margin: 0 0 8px 0; color: #6B7280; font-size: 13px;">${footerText}</p>
+                      ${supportEmail || supportPhone ? `
+                      <p style="margin: 0 0 8px 0; color: #6B7280; font-size: 13px;">
+                        ${supportEmail ? `Email: <a href="mailto:${supportEmail}" style="color: ${primaryColor};">${supportEmail}</a>` : ''}
+                        ${supportEmail && supportPhone ? ' | ' : ''}
+                        ${supportPhone ? `Phone: ${supportPhone}` : ''}
+                      </p>
+                      ` : ''}
+                      <p style="margin: 0; color: #9CA3AF; font-size: 12px;">© ${new Date().getFullYear()} ${companyName}. All rights reserved.</p>
                     </td>
                   </tr>
 
@@ -331,14 +457,31 @@ export async function sendDesignConfirmationEmail(
   },
 ): Promise<void> {
   try {
-    if (!isEmailConfigured()) {
+    if (!(await isEmailConfigured())) {
       console.log('Email configuration not found, skipping design confirmation email');
       return;
     }
 
-    const transporter = getEmailTransporter();
+    // Get branding settings
+    const branding = await getEmailSettings();
+    if (!branding) {
+      console.log('Could not load email settings');
+      return;
+    }
+
+    const transporter = await getEmailTransporter();
     const userName =
       `${designData.firstName || ''} ${designData.lastName || ''}`.trim() || 'Designer';
+
+    // Use branding colors and settings
+    const primaryColor = branding.primary_color || '#8B5CF6';
+    const secondaryColor = branding.secondary_color || '#EC4899';
+    const companyName = branding.company_name || 'Garment Configurator';
+    const logoUrl = branding.company_logo_url;
+    const footerText = branding.footer_text || 'Thank you for using our service.';
+    const supportEmail = branding.support_email;
+    const supportPhone = branding.support_phone;
+    const appUrl = branding.app_url || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 
     // Prepare attachments
     const attachments: Array<{
@@ -372,15 +515,20 @@ export async function sendDesignConfirmationEmail(
       });
     }
 
+    const emailSubject = branding.design_save_email_subject || 'Your Garment Design Has Been Saved!';
+
     const mailOptions = {
-      from: process.env.SMTP_FROM || '"Garment Configurator" <noreply@yourdomain.com>',
+      from: branding.smtp_from || process.env.SMTP_FROM || `"${companyName}" <noreply@yourdomain.com>`,
       to: userEmail,
-      subject: 'Your Garment Design Has Been Saved!',
+      subject: emailSubject,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-          <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #8B5CF6; margin-bottom: 10px;">✨ Design Saved Successfully!</h1>
-            <p style="color: #6B7280; font-size: 16px;">Thank you for using our Garment Configurator</p>
+          <div style="text-align: center; margin-bottom: 30px; padding: 30px; background: linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%); border-radius: 12px;">
+            ${logoUrl ? `
+            <img src="${logoUrl}" alt="${companyName}" style="max-height: 40px; max-width: 180px; margin-bottom: 15px;" />
+            ` : ''}
+            <h1 style="color: #ffffff; margin-bottom: 10px;">✨ Design Saved Successfully!</h1>
+            <p style="color: rgba(255,255,255,0.9); font-size: 16px; margin: 0;">Thank you for using ${companyName}</p>
           </div>
           
           <div style="background: #F9FAFB; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
@@ -400,15 +548,22 @@ export async function sendDesignConfirmationEmail(
           </div>
           
           <div style="text-align: center; margin-top: 30px;">
-            <a href="${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}" 
-               style="background: linear-gradient(135deg, #8B5CF6, #EC4899); color: white; padding: 12px 30px; text-decoration: none; border-radius: 6px; display: inline-block;">
+            <a href="${appUrl}" 
+               style="background: linear-gradient(135deg, ${primaryColor}, ${secondaryColor}); color: white; padding: 12px 30px; text-decoration: none; border-radius: 6px; display: inline-block;">
               Create Another Design
             </a>
           </div>
           
           <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #E5E7EB; text-align: center; color: #9CA3AF; font-size: 12px;">
-            <p>This is an automated message. Please do not reply to this email.</p>
-            <p>© 2025 Garment Configurator. All rights reserved.</p>
+            <p style="margin: 0 0 8px 0; color: #6B7280;">${footerText}</p>
+            ${supportEmail || supportPhone ? `
+            <p style="margin: 0 0 8px 0; color: #6B7280;">
+              ${supportEmail ? `Email: <a href="mailto:${supportEmail}" style="color: ${primaryColor};">${supportEmail}</a>` : ''}
+              ${supportEmail && supportPhone ? ' | ' : ''}
+              ${supportPhone ? `Phone: ${supportPhone}` : ''}
+            </p>
+            ` : ''}
+            <p style="margin: 0;">© ${new Date().getFullYear()} ${companyName}. All rights reserved.</p>
           </div>
         </div>
       `,
