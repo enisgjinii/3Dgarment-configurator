@@ -212,24 +212,33 @@ function PreviewContent() {
     </button>
   );
 
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
   return (
     <div className="h-screen flex flex-col bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 overflow-hidden">
       {/* Compact Header */}
-      <header className="flex-shrink-0 bg-slate-900/80 backdrop-blur-xl border-b border-white/10">
-        <div className="px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-              <Package className="w-4 h-4 text-white" />
+      <header className="flex-shrink-0 bg-slate-900/80 backdrop-blur-xl border-b border-white/10 z-20">
+        <div className="px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+              <Package className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-white">Design Preview</h1>
+              <h1 className="text-base sm:text-lg font-bold text-white">Design Preview</h1>
               {orderId && (
-                <p className="text-xs text-white/50">Order #{orderId}</p>
+                <p className="text-[10px] sm:text-xs text-white/50">Order #{orderId}</p>
               )}
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-medium">
+            {/* Mobile sidebar toggle */}
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
+            >
+              <Scissors className="w-4 h-4 text-white" />
+            </button>
+            <span className="hidden sm:inline-flex px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-medium">
               3D View
             </span>
           </div>
@@ -237,10 +246,26 @@ function PreviewContent() {
       </header>
 
       {/* Main Content - Full Height */}
-      <main className="flex-1 flex overflow-hidden">
-        {/* Left Sidebar */}
+      <main className="flex-1 flex overflow-hidden relative">
+        {/* Left Sidebar - Responsive */}
         {!isFullscreen && (
-          <aside className="w-80 flex-shrink-0 bg-slate-900/50 border-r border-white/10 overflow-y-auto p-4 space-y-3">
+          <aside className={`
+            ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+            absolute lg:relative z-10 h-full
+            w-72 sm:w-80 flex-shrink-0 
+            bg-slate-900/95 lg:bg-slate-900/50 
+            border-r border-white/10 
+            overflow-y-auto p-3 sm:p-4 space-y-2 sm:space-y-3
+            transition-transform duration-300 ease-in-out
+            backdrop-blur-xl lg:backdrop-blur-none
+          `}>
+            {/* Mobile close button */}
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="lg:hidden absolute top-3 right-3 p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
+            >
+              <ChevronDown className="w-4 h-4 text-white rotate-90" />
+            </button>
             
             {/* Design Configuration */}
             <div className="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
@@ -251,7 +276,7 @@ function PreviewContent() {
                 onToggle={() => toggleSection('design')}
               />
               {expandedSections.design && (
-                <div className="px-4 pb-4 space-y-1">
+                <div className="px-3 sm:px-4 pb-3 sm:pb-4 space-y-1">
                   <InfoRow label="Model" value={formatModelName(model)} />
                   {config.variant && (
                     <InfoRow label="Variant" value={formatModelName(String(config.variant))} />
@@ -361,9 +386,17 @@ function PreviewContent() {
           </aside>
         )}
 
+        {/* Mobile sidebar overlay */}
+        {!isFullscreen && sidebarOpen && (
+          <div 
+            className="lg:hidden absolute inset-0 bg-black/50 z-[5]"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+
         {/* Right Canvas - Takes remaining space */}
-        <div className={`flex-1 relative ${isFullscreen ? '' : 'p-4'}`}>
-          <div className={`relative h-full rounded-2xl overflow-hidden bg-white shadow-2xl ${isFullscreen ? 'rounded-none' : ''}`}>
+        <div className={`flex-1 relative ${isFullscreen ? '' : 'p-2 sm:p-3 lg:p-4'}`}>
+          <div className={`relative w-full h-full rounded-xl sm:rounded-2xl overflow-hidden bg-white shadow-2xl ${isFullscreen ? 'rounded-none' : ''}`}>
             
             {/* 3D Canvas */}
             {canvasReady && !loadError ? (
@@ -377,52 +410,52 @@ function PreviewContent() {
             ) : loadError ? (
               <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
                 <div className="text-center space-y-4 p-6">
-                  <div className="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center mx-auto">
-                    <Eye className="w-8 h-8 text-amber-600" />
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-amber-100 flex items-center justify-center mx-auto">
+                    <Eye className="w-6 h-6 sm:w-8 sm:h-8 text-amber-600" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-slate-800">Model Taking Too Long</h3>
-                    <p className="text-slate-500 text-sm mt-1">The 3D model is taking longer than expected to load.</p>
+                    <h3 className="text-base sm:text-lg font-semibold text-slate-800">Model Taking Too Long</h3>
+                    <p className="text-slate-500 text-xs sm:text-sm mt-1">The 3D model is taking longer than expected to load.</p>
                   </div>
                   <button 
                     onClick={handleRetry}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-600 text-white hover:bg-purple-700 transition-colors"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-purple-600 text-white text-sm hover:bg-purple-700 transition-colors"
                   >
-                    <RefreshCw className="w-4 h-4" />
+                    <RefreshCw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     Retry Loading
                   </button>
-                  <p className="text-xs text-slate-400">Model: {model}</p>
+                  <p className="text-[10px] sm:text-xs text-slate-400 max-w-xs mx-auto truncate">Model: {model}</p>
                 </div>
               </div>
             ) : (
               <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
-                <div className="text-center space-y-4">
-                  <div className="w-16 h-16 border-4 border-purple-500/30 border-t-purple-500 rounded-full animate-spin mx-auto" />
-                  <p className="text-slate-500 text-sm font-medium">Initializing 3D Viewer...</p>
+                <div className="text-center space-y-3 sm:space-y-4">
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 border-4 border-purple-500/30 border-t-purple-500 rounded-full animate-spin mx-auto" />
+                  <p className="text-slate-500 text-xs sm:text-sm font-medium">Initializing 3D Viewer...</p>
                 </div>
               </div>
             )}
 
             {/* Viewer Controls */}
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 py-2 rounded-full bg-black/40 backdrop-blur-md">
-              <span className="text-xs text-white/70">Drag to rotate</span>
-              <span className="text-white/30">•</span>
-              <span className="text-xs text-white/70">Scroll to zoom</span>
+            <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-black/40 backdrop-blur-md">
+              <span className="text-[10px] sm:text-xs text-white/70">Drag to rotate</span>
+              <span className="text-white/30 hidden sm:inline">•</span>
+              <span className="text-[10px] sm:text-xs text-white/70 hidden sm:inline">Scroll to zoom</span>
             </div>
 
             {/* Fullscreen Toggle */}
             <button 
               onClick={() => setIsFullscreen(!isFullscreen)}
-              className="absolute top-4 right-4 p-2 rounded-lg bg-black/40 backdrop-blur-md hover:bg-black/60 transition-colors"
+              className="absolute top-3 sm:top-4 right-3 sm:right-4 p-1.5 sm:p-2 rounded-lg bg-black/40 backdrop-blur-md hover:bg-black/60 transition-colors"
             >
-              <Maximize2 className="w-4 h-4 text-white" />
+              <Maximize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
             </button>
 
             {/* Close fullscreen */}
             {isFullscreen && (
               <button 
                 onClick={() => setIsFullscreen(false)}
-                className="absolute top-4 left-4 px-4 py-2 rounded-lg bg-black/40 backdrop-blur-md hover:bg-black/60 transition-colors text-white text-sm"
+                className="absolute top-3 sm:top-4 left-3 sm:left-4 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-black/40 backdrop-blur-md hover:bg-black/60 transition-colors text-white text-xs sm:text-sm"
               >
                 ← Back
               </button>

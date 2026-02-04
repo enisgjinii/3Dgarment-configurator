@@ -176,7 +176,7 @@ export function LazyCanvas({
 
   if (!isVisible) {
     return (
-      <div className="flex-1 relative flex items-center justify-center bg-white">
+      <div className="absolute inset-0 flex items-center justify-center bg-white">
         <div className="flex flex-col items-center gap-4">
           <Spinner className="w-8 h-8" />
           <p className="text-sm text-muted-foreground">Initializing 3D viewer...</p>
@@ -186,7 +186,7 @@ export function LazyCanvas({
   }
 
   return (
-    <div className="flex-1 relative bg-white">
+    <div className="absolute inset-0 bg-white">
       <Canvas
         camera={{ position: [0, 0, 5], fov: 50 }}
         gl={{
