@@ -364,10 +364,14 @@ export function GarmentScene({
     setModelLoaded(false);
     onModelLoaded?.(false);
     
-    // Then set loaded after the primitive mounts
+    // Then set loaded after the primitive mounts and trigger camera update
     const timer = setTimeout(() => {
       setModelLoaded(true);
       onModelLoaded?.(true);
+      // Trigger camera update to recalculate bounds and position
+      if (groupRef.current) {
+        groupRef.current.userData.needsCameraUpdate = true;
+      }
     }, 200);
     
     return () => clearTimeout(timer);
@@ -375,9 +379,14 @@ export function GarmentScene({
   }, [model]);
 
   // Reset any accumulated rotation whenever the user switches models so each starts from a neutral orientation.
+  // Also trigger camera update to recalculate model bounds
   useEffect(() => {
     if (autoRotateGroupRef.current) {
       autoRotateGroupRef.current.rotation.set(0, 0, 0);
+    }
+    // Trigger camera update when model changes
+    if (groupRef.current) {
+      groupRef.current.userData.needsCameraUpdate = true;
     }
   }, [modelKey]);
 
@@ -451,29 +460,33 @@ export function GarmentScene({
       if (groupRef.current.userData.needsCameraUpdate) {
         const camera = state.camera as THREE.PerspectiveCamera;
 
-        // Calculate the vertical center of the model for camera lookAt
+        // Calculate the bounds of the model for camera positioning
         contentRef.current.updateMatrixWorld(true);
         const { box, size, center } = getSafeBounds(contentRef.current);
+        
+        // Center the model at origin
+        const modelCenter = new THREE.Vector3(0, center.y, 0);
+        
+        // Calculate maximum dimension with padding
         const maxDim = Math.max(size.x, size.y, size.z);
+        const padding = 1.3; // 30% padding around the model
+        
+        // Calculate distance needed to fit the model in view
         const fov = camera.fov * (Math.PI / 180);
-        // Move camera a bit further to ensure full model framing across variants
-        const computedZ = Math.abs(maxDim / 2 / Math.tan(fov / 2)) * 2.2;
-        // Ensure a sensible non-zero distance even for empty/very small bounds
-        const cameraZ = Math.max(3.5, isFinite(computedZ) ? computedZ : 6);
-        const safeY = isFinite(center.y)
-          ? center.y
-          : isFinite(box.min.y) && isFinite(box.max.y)
-            ? (box.min.y + box.max.y) / 2
-            : 0.5;
-        const target = new THREE.Vector3(0, safeY, 0);
-
-        camera.position.set(0, safeY, cameraZ);
-        camera.lookAt(target);
+        const height = maxDim * padding;
+        const distance = height / (2 * Math.tan(fov / 2));
+        
+        // Position camera at center height, looking at model
+        const cameraDistance = Math.max(3.5, distance);
+        const safeY = isFinite(center.y) ? center.y : 0.5;
+        
+        camera.position.set(0, safeY, cameraDistance);
+        camera.lookAt(modelCenter);
         camera.updateProjectionMatrix();
 
-        onCenterChange?.(target.clone());
+        onCenterChange?.(modelCenter.clone());
 
-        groupRef.current.userData.modelCenter = target;
+        groupRef.current.userData.modelCenter = modelCenter;
         groupRef.current.userData.modelSize = size;
 
         groupRef.current.userData.needsCameraUpdate = false;

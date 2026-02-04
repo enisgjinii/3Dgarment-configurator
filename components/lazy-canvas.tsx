@@ -188,7 +188,7 @@ export function LazyCanvas({
   return (
     <div className="absolute inset-0 bg-white">
       <Canvas
-        camera={{ position: [0, 0, 5], fov: 50 }}
+        camera={{ position: [0, 0.5, 5], fov: 45 }}
         gl={{
           antialias: true,
           powerPreference: 'high-performance',
