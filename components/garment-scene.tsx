@@ -237,6 +237,14 @@ export function GarmentScene({
     }
   }, [model, getSafeBounds]);
 
+  // Memoize config values to prevent infinite re-renders
+  const bodyColor = config.body.color;
+  const bodyTexture = config.body.texture;
+  const sleevesColor = config.sleeves.color;
+  const sleevesTexture = config.sleeves.texture;
+  const neckTrimColor = config.neckTrim.color;
+  const neckTrimTexture = config.neckTrim.texture;
+
   // Re-apply panel materials when configuration changes (colors/textures).
   // This mirrors the Babylon viewer which updates materials reactively when
   // the `config` changes. Without this, three.js only applied overrides on
@@ -244,26 +252,13 @@ export function GarmentScene({
   useEffect(() => {
     const root = modelRef.current ?? contentRef.current;
     if (!root) {
-      console.log('GarmentScene: no root available for color application');
       return;
     }
 
-    console.log('GarmentScene: applying colors - body:', config.body.color);
-
     try {
-      applyPanelMaterial(root, modelConfig.panels.body, config.body.color, config.body.texture);
-      applyPanelMaterial(
-        root,
-        modelConfig.panels.sleeves,
-        config.sleeves.color,
-        config.sleeves.texture,
-      );
-      applyPanelMaterial(
-        root,
-        modelConfig.panels.neckTrim,
-        config.neckTrim.color,
-        config.neckTrim.texture,
-      );
+      applyPanelMaterial(root, modelConfig.panels.body, bodyColor, bodyTexture);
+      applyPanelMaterial(root, modelConfig.panels.sleeves, sleevesColor, sleevesTexture);
+      applyPanelMaterial(root, modelConfig.panels.neckTrim, neckTrimColor, neckTrimTexture);
 
       // Also apply garment color to any mesh whose name includes 'cloth'
       const clothNames: string[] = [];
@@ -275,20 +270,13 @@ export function GarmentScene({
           }
         }
       });
-      console.log('GarmentScene: found cloth meshes:', clothNames);
       if (clothNames.length > 0) {
-        console.log(
-          'GarmentScene: applying body color',
-          config.body.color,
-          'to cloth meshes:',
-          clothNames,
-        );
-        applyPanelMaterial(root, clothNames, config.body.color, config.body.texture);
+        applyPanelMaterial(root, clothNames, bodyColor, bodyTexture);
       }
     } catch (e) {
       console.error('GarmentScene: error applying materials:', e);
     }
-  }, [model, modelKey, modelConfig, config]);
+  }, [model, modelKey, modelConfig, bodyColor, bodyTexture, sleevesColor, sleevesTexture, neckTrimColor, neckTrimTexture]);
 
   // Debug logging effect (separate from loading state management)
   useEffect(() => {
