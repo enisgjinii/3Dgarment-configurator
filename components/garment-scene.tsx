@@ -290,6 +290,7 @@ export function GarmentScene({
     }
   }, [model, modelKey, modelConfig, config]);
 
+  // Debug logging effect (separate from loading state management)
   useEffect(() => {
     const root = modelRef.current;
     if (!root) return;
@@ -300,8 +301,6 @@ export function GarmentScene({
       console.log(`Model ${modelKey} diagnostics:`, diagnostics);
     }
 
-    setModelLoaded(true);
-    onModelLoaded?.(true);
     // Optionally dump mesh names + parent chain for debugging in development
     if (process.env.NODE_ENV === 'development' && debugDumpMeshes) {
       console.group(`Mesh dump for model ${modelKey}`);
@@ -363,10 +362,23 @@ export function GarmentScene({
     }
   }, [model, modelKey]);
 
+  // Handle model loaded state - runs when model reference changes
   useEffect(() => {
+    // First reset to loading state
     setModelLoaded(false);
     onModelLoaded?.(false);
-  }, [model]);
+    
+    // Use a small delay to allow the primitive to mount and set modelRef
+    const timer = setTimeout(() => {
+      const root = modelRef.current;
+      if (root) {
+        setModelLoaded(true);
+        onModelLoaded?.(true);
+      }
+    }, 100);
+    
+    return () => clearTimeout(timer);
+  }, [model, onModelLoaded]);
 
   // Reset any accumulated rotation whenever the user switches models so each starts from a neutral orientation.
   useEffect(() => {
