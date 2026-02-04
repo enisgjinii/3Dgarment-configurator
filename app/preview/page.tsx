@@ -213,10 +213,10 @@ function PreviewContent() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+    <div className="h-screen flex flex-col bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 overflow-hidden">
       {/* Compact Header */}
-      <header className="sticky top-0 z-50 bg-slate-900/80 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <header className="flex-shrink-0 bg-slate-900/80 backdrop-blur-xl border-b border-white/10">
+        <div className="px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
               <Package className="w-4 h-4 text-white" />
@@ -236,212 +236,200 @@ function PreviewContent() {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto p-4 lg:p-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
-          
-          {/* 3D Viewer - Main Focus */}
-          <div className={`${isFullscreen ? 'fixed inset-0 z-50 bg-slate-900' : 'lg:col-span-8'}`}>
-            <div className={`relative rounded-2xl overflow-hidden bg-gradient-to-br from-white to-slate-100 shadow-2xl ${isFullscreen ? 'h-full' : 'h-[400px] sm:h-[500px] lg:h-[600px]'}`}>
-              
-              {/* 3D Canvas */}
-              {canvasReady && !loadError ? (
-                <LazyCanvas
-                  key={canvasKey}
-                  config={config}
-                  selectedModel={model}
-                  autoRotate={true}
-                  showBody={true}
-                />
-              ) : loadError ? (
-                <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
-                  <div className="text-center space-y-4 p-6">
-                    <div className="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center mx-auto">
-                      <Eye className="w-8 h-8 text-amber-600" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold text-slate-800">Model Taking Too Long</h3>
-                      <p className="text-slate-500 text-sm mt-1">The 3D model is taking longer than expected to load.</p>
-                    </div>
-                    <button 
-                      onClick={handleRetry}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-600 text-white hover:bg-purple-700 transition-colors"
-                    >
-                      <RefreshCw className="w-4 h-4" />
-                      Retry Loading
-                    </button>
-                    <p className="text-xs text-slate-400">Model: {model}</p>
-                  </div>
+      {/* Main Content - Full Height */}
+      <main className="flex-1 flex overflow-hidden">
+        {/* Left Sidebar */}
+        {!isFullscreen && (
+          <aside className="w-80 flex-shrink-0 bg-slate-900/50 border-r border-white/10 overflow-y-auto p-4 space-y-3">
+            
+            {/* Design Configuration */}
+            <div className="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
+              <SectionHeader 
+                icon={Scissors} 
+                title="Design Configuration" 
+                expanded={expandedSections.design}
+                onToggle={() => toggleSection('design')}
+              />
+              {expandedSections.design && (
+                <div className="px-4 pb-4 space-y-1">
+                  <InfoRow label="Model" value={formatModelName(model)} />
+                  {config.variant && (
+                    <InfoRow label="Variant" value={formatModelName(String(config.variant))} />
+                  )}
+                  {config.size && <InfoRow label="Size" value={String(config.size)} />}
+                  {config.addPocket && <InfoRow label="Pockets" value="Included" />}
                 </div>
-              ) : (
-                <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
-                  <div className="text-center space-y-4">
-                    <div className="w-16 h-16 border-4 border-purple-500/30 border-t-purple-500 rounded-full animate-spin mx-auto" />
-                    <p className="text-slate-500 text-sm font-medium">Initializing 3D Viewer...</p>
-                  </div>
-                </div>
-              )}
-
-              {/* Viewer Controls */}
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 py-2 rounded-full bg-black/40 backdrop-blur-md">
-                <span className="text-xs text-white/70">Drag to rotate</span>
-                <span className="text-white/30">•</span>
-                <span className="text-xs text-white/70">Scroll to zoom</span>
-              </div>
-
-              {/* Fullscreen Toggle */}
-              <button 
-                onClick={() => setIsFullscreen(!isFullscreen)}
-                className="absolute top-4 right-4 p-2 rounded-lg bg-black/40 backdrop-blur-md hover:bg-black/60 transition-colors"
-              >
-                <Maximize2 className="w-4 h-4 text-white" />
-              </button>
-
-              {/* Close fullscreen */}
-              {isFullscreen && (
-                <button 
-                  onClick={() => setIsFullscreen(false)}
-                  className="absolute top-4 left-4 px-4 py-2 rounded-lg bg-black/40 backdrop-blur-md hover:bg-black/60 transition-colors text-white text-sm"
-                >
-                  ← Back
-                </button>
               )}
             </div>
-          </div>
 
-          {/* Configuration Panel */}
-          {!isFullscreen && (
-            <div className="lg:col-span-4 space-y-3">
-              
-              {/* Design Configuration */}
+            {/* Colors & Materials */}
+            <div className="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
+              <SectionHeader 
+                icon={Palette} 
+                title="Colors & Materials" 
+                expanded={expandedSections.colors}
+                onToggle={() => toggleSection('colors')}
+                iconColor="text-pink-400"
+              />
+              {expandedSections.colors && (
+                <div className="px-4 pb-4 space-y-2">
+                  {config.body?.color && (
+                    <ColorCard color={config.body.color} label="Body Color" />
+                  )}
+                  {config.sleeves?.color && (
+                    <ColorCard color={config.sleeves.color} label="Sleeve Color" />
+                  )}
+                  {config.neckTrim?.color && (
+                    <ColorCard color={config.neckTrim.color} label="Neck Trim Color" />
+                  )}
+                  {config.body?.texture && (
+                    <div className="pt-2 border-t border-white/10">
+                      <InfoRow 
+                        label="Pattern" 
+                        value={
+                          typeof config.body.texture === 'string' && config.body.texture.includes('http')
+                            ? config.body.texture.split('/').pop()?.split('?')[0] || 'Custom'
+                            : String(config.body.texture)
+                        } 
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Sizing */}
+            {(config.size || config.measurements) && (
               <div className="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
                 <SectionHeader 
-                  icon={Scissors} 
-                  title="Design Configuration" 
-                  expanded={expandedSections.design}
-                  onToggle={() => toggleSection('design')}
+                  icon={Ruler} 
+                  title="Size & Measurements" 
+                  expanded={expandedSections.sizing}
+                  onToggle={() => toggleSection('sizing')}
+                  iconColor="text-cyan-400"
                 />
-                {expandedSections.design && (
-                  <div className="px-4 pb-4 space-y-1">
-                    <InfoRow label="Model" value={formatModelName(model)} />
-                    {config.variant && (
-                      <InfoRow label="Variant" value={formatModelName(String(config.variant))} />
-                    )}
-                    {config.size && <InfoRow label="Size" value={String(config.size)} />}
-                    {config.addPocket && <InfoRow label="Pockets" value="Included" />}
-                  </div>
-                )}
-              </div>
-
-              {/* Colors & Materials */}
-              <div className="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
-                <SectionHeader 
-                  icon={Palette} 
-                  title="Colors & Materials" 
-                  expanded={expandedSections.colors}
-                  onToggle={() => toggleSection('colors')}
-                  iconColor="text-pink-400"
-                />
-                {expandedSections.colors && (
-                  <div className="px-4 pb-4 space-y-2">
-                    {config.body?.color && (
-                      <ColorCard color={config.body.color} label="Body Color" />
-                    )}
-                    {config.sleeves?.color && (
-                      <ColorCard color={config.sleeves.color} label="Sleeve Color" />
-                    )}
-                    {config.neckTrim?.color && (
-                      <ColorCard color={config.neckTrim.color} label="Neck Trim Color" />
-                    )}
-                    {config.body?.texture && (
-                      <div className="pt-2 border-t border-white/10">
-                        <InfoRow 
-                          label="Pattern" 
-                          value={
-                            typeof config.body.texture === 'string' && config.body.texture.includes('http')
-                              ? config.body.texture.split('/').pop()?.split('?')[0] || 'Custom'
-                              : String(config.body.texture)
-                          } 
-                        />
+                {expandedSections.sizing && (
+                  <div className="px-4 pb-4">
+                    {config.size && <InfoRow label="Selected Size" value={String(config.size)} />}
+                    {config.measurements && (
+                      <div className="mt-3 text-xs">
+                        <p className="text-white/50 mb-2">Custom Measurements:</p>
+                        <pre className="bg-black/20 p-3 rounded-lg overflow-x-auto text-white/70 font-mono">
+                          {JSON.stringify(config.measurements, null, 2)}
+                        </pre>
                       </div>
                     )}
                   </div>
                 )}
               </div>
+            )}
 
-              {/* Sizing */}
-              {(config.size || config.measurements) && (
-                <div className="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
-                  <SectionHeader 
-                    icon={Ruler} 
-                    title="Size & Measurements" 
-                    expanded={expandedSections.sizing}
-                    onToggle={() => toggleSection('sizing')}
-                    iconColor="text-cyan-400"
-                  />
-                  {expandedSections.sizing && (
-                    <div className="px-4 pb-4">
-                      {config.size && <InfoRow label="Selected Size" value={String(config.size)} />}
-                      {config.measurements && (
-                        <div className="mt-3 text-xs">
-                          <p className="text-white/50 mb-2">Custom Measurements:</p>
-                          <pre className="bg-black/20 p-3 rounded-lg overflow-x-auto text-white/70 font-mono">
-                            {JSON.stringify(config.measurements, null, 2)}
-                          </pre>
-                        </div>
+            {/* Full Configuration JSON */}
+            <div className="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
+              <SectionHeader 
+                icon={Download} 
+                title="Full Configuration (JSON)" 
+                expanded={expandedSections.json}
+                onToggle={() => toggleSection('json')}
+                iconColor="text-amber-400"
+              />
+              {expandedSections.json && (
+                <div className="px-4 pb-4">
+                  <div className="relative">
+                    <pre className="bg-black/30 p-3 rounded-lg overflow-x-auto max-h-60 text-[10px] text-white/60 font-mono">
+                      {JSON.stringify(rawConfig, null, 2)}
+                    </pre>
+                    <button
+                      onClick={copyJsonToClipboard}
+                      className="absolute top-2 right-2 p-2 rounded-md bg-white/10 hover:bg-white/20 transition-colors"
+                      title="Copy to clipboard"
+                    >
+                      {copiedJson ? (
+                        <Check className="w-3 h-3 text-green-400" />
+                      ) : (
+                        <Copy className="w-3 h-3 text-white/60" />
                       )}
-                    </div>
-                  )}
+                    </button>
+                  </div>
+                  <p className="mt-2 text-xs text-white/40">
+                    This data contains all configuration details for the tailor.
+                  </p>
                 </div>
               )}
-
-              {/* Full Configuration JSON */}
-              <div className="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
-                <SectionHeader 
-                  icon={Download} 
-                  title="Full Configuration (JSON)" 
-                  expanded={expandedSections.json}
-                  onToggle={() => toggleSection('json')}
-                  iconColor="text-amber-400"
-                />
-                {expandedSections.json && (
-                  <div className="px-4 pb-4">
-                    <div className="relative">
-                      <pre className="bg-black/30 p-3 rounded-lg overflow-x-auto max-h-60 text-[10px] text-white/60 font-mono">
-                        {JSON.stringify(rawConfig, null, 2)}
-                      </pre>
-                      <button
-                        onClick={copyJsonToClipboard}
-                        className="absolute top-2 right-2 p-2 rounded-md bg-white/10 hover:bg-white/20 transition-colors"
-                        title="Copy to clipboard"
-                      >
-                        {copiedJson ? (
-                          <Check className="w-3 h-3 text-green-400" />
-                        ) : (
-                          <Copy className="w-3 h-3 text-white/60" />
-                        )}
-                      </button>
-                    </div>
-                    <p className="mt-2 text-xs text-white/40">
-                      This data contains all configuration details for the tailor.
-                    </p>
-                  </div>
-                )}
-              </div>
-
             </div>
-          )}
+
+          </aside>
+        )}
+
+        {/* Right Canvas - Takes remaining space */}
+        <div className={`flex-1 relative ${isFullscreen ? '' : 'p-4'}`}>
+          <div className={`relative h-full rounded-2xl overflow-hidden bg-white shadow-2xl ${isFullscreen ? 'rounded-none' : ''}`}>
+            
+            {/* 3D Canvas */}
+            {canvasReady && !loadError ? (
+              <LazyCanvas
+                key={canvasKey}
+                config={config}
+                selectedModel={model}
+                autoRotate={false}
+                showBody={true}
+              />
+            ) : loadError ? (
+              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
+                <div className="text-center space-y-4 p-6">
+                  <div className="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center mx-auto">
+                    <Eye className="w-8 h-8 text-amber-600" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-slate-800">Model Taking Too Long</h3>
+                    <p className="text-slate-500 text-sm mt-1">The 3D model is taking longer than expected to load.</p>
+                  </div>
+                  <button 
+                    onClick={handleRetry}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-600 text-white hover:bg-purple-700 transition-colors"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                    Retry Loading
+                  </button>
+                  <p className="text-xs text-slate-400">Model: {model}</p>
+                </div>
+              </div>
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
+                <div className="text-center space-y-4">
+                  <div className="w-16 h-16 border-4 border-purple-500/30 border-t-purple-500 rounded-full animate-spin mx-auto" />
+                  <p className="text-slate-500 text-sm font-medium">Initializing 3D Viewer...</p>
+                </div>
+              </div>
+            )}
+
+            {/* Viewer Controls */}
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 py-2 rounded-full bg-black/40 backdrop-blur-md">
+              <span className="text-xs text-white/70">Drag to rotate</span>
+              <span className="text-white/30">•</span>
+              <span className="text-xs text-white/70">Scroll to zoom</span>
+            </div>
+
+            {/* Fullscreen Toggle */}
+            <button 
+              onClick={() => setIsFullscreen(!isFullscreen)}
+              className="absolute top-4 right-4 p-2 rounded-lg bg-black/40 backdrop-blur-md hover:bg-black/60 transition-colors"
+            >
+              <Maximize2 className="w-4 h-4 text-white" />
+            </button>
+
+            {/* Close fullscreen */}
+            {isFullscreen && (
+              <button 
+                onClick={() => setIsFullscreen(false)}
+                className="absolute top-4 left-4 px-4 py-2 rounded-lg bg-black/40 backdrop-blur-md hover:bg-black/60 transition-colors text-white text-sm"
+              >
+                ← Back
+              </button>
+            )}
+          </div>
         </div>
       </main>
-
-      {/* Footer */}
-      <footer className="mt-8 border-t border-white/5">
-        <div className="max-w-7xl mx-auto px-4 py-4 text-center">
-          <p className="text-xs text-white/30">
-            Design preview for tailoring purposes • All configuration details included above
-          </p>
-        </div>
-      </footer>
     </div>
   );
 }
