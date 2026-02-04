@@ -14,6 +14,7 @@ import {
   Ruler,
   Scissors,
   Mail,
+  MapPin,
 } from 'lucide-react';
 import { GarmentConfig } from '@/lib/types/garment';
 import toast from 'react-hot-toast';
@@ -50,6 +51,13 @@ export function CheckoutModal({
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
+  
+  // Shipping address fields
+  const [address, setAddress] = useState('');
+  const [city, setCity] = useState('');
+  const [state, setState] = useState('');
+  const [postcode, setPostcode] = useState('');
+  const [country, setCountry] = useState('AE'); // Default to UAE
 
   // Parse the model filename to get design details
   const designDetails = useMemo(() => {
@@ -100,6 +108,11 @@ export function CheckoutModal({
             firstName: firstName,
             lastName: lastName,
             phone: phone,
+            address: address,
+            city: city,
+            state: state,
+            postcode: postcode,
+            country: country,
           },
           price: totalPrice,
           screenshot: screenshot,
@@ -453,6 +466,96 @@ export function CheckoutModal({
                         onChange={(e) => setPhone(e.target.value)}
                         className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
                       />
+                    </div>
+                  </div>
+
+                  {/* 5. Shipping Address */}
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-green-500" /> Shipping Address
+                    </h3>
+                    <p className="text-xs text-slate-500 -mt-2">
+                      Required for accurate shipping cost calculation
+                    </p>
+                    <div className="space-y-2">
+                      <Label htmlFor="address" className="text-xs text-slate-500">
+                        Street Address
+                      </Label>
+                      <Input
+                        id="address"
+                        type="text"
+                        placeholder="Enter your street address"
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
+                        className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-2">
+                        <Label htmlFor="city" className="text-xs text-slate-500">
+                          City
+                        </Label>
+                        <Input
+                          id="city"
+                          type="text"
+                          placeholder="City"
+                          value={city}
+                          onChange={(e) => setCity(e.target.value)}
+                          className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="state" className="text-xs text-slate-500">
+                          State / Emirate
+                        </Label>
+                        <Input
+                          id="state"
+                          type="text"
+                          placeholder="State"
+                          value={state}
+                          onChange={(e) => setState(e.target.value)}
+                          className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-2">
+                        <Label htmlFor="postcode" className="text-xs text-slate-500">
+                          Postal / ZIP Code
+                        </Label>
+                        <Input
+                          id="postcode"
+                          type="text"
+                          placeholder="Postal code"
+                          value={postcode}
+                          onChange={(e) => setPostcode(e.target.value)}
+                          className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="country" className="text-xs text-slate-500">
+                          Country
+                        </Label>
+                        <select
+                          id="country"
+                          value={country}
+                          onChange={(e) => setCountry(e.target.value)}
+                          className="h-11 w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-sm focus:ring-2 focus:ring-purple-500/20 focus:outline-none"
+                        >
+                          <option value="AE">United Arab Emirates</option>
+                          <option value="SA">Saudi Arabia</option>
+                          <option value="QA">Qatar</option>
+                          <option value="KW">Kuwait</option>
+                          <option value="BH">Bahrain</option>
+                          <option value="OM">Oman</option>
+                          <option value="US">United States</option>
+                          <option value="GB">United Kingdom</option>
+                          <option value="IN">India</option>
+                          <option value="PK">Pakistan</option>
+                          <option value="PH">Philippines</option>
+                          <option value="OTHER">Other</option>
+                        </select>
+                      </div>
                     </div>
                   </div>
 

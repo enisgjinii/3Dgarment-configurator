@@ -54,6 +54,15 @@ export async function POST(request: NextRequest) {
         postcode: customer?.postcode || '',
         country: customer?.country || 'AE',
       },
+      shipping: {
+        first_name: customer?.firstName || 'Guest',
+        last_name: customer?.lastName || 'Customer',
+        address_1: customer?.address || '',
+        city: customer?.city || '',
+        state: customer?.state || '',
+        postcode: customer?.postcode || '',
+        country: customer?.country || 'AE',
+      },
       line_items: [
         {
           product_id: productId,
@@ -66,6 +75,7 @@ export async function POST(request: NextRequest) {
       meta_data: [
         { key: '_garment_configurator_order', value: 'yes' },
         { key: '_garment_config_full', value: JSON.stringify(config) },
+        { key: '📍 Shipping Address', value: customer?.address ? `${customer.address}, ${customer.city || ''}, ${customer.state || ''} ${customer.postcode || ''}, ${customer.country || 'AE'}` : 'Not provided' },
       ],
     };
     let order: any = null;

@@ -164,6 +164,14 @@ export function formatGarmentMetaData(
   // Store full config as JSON for reference
   meta.push({ key: '_garment_config_json', value: JSON.stringify(config) });
 
+  // Generate 3D preview URL for viewing the design
+  const previewConfig = Buffer.from(JSON.stringify(config)).toString('base64');
+  const previewBaseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.VERCEL_URL 
+    ? `https://${process.env.VERCEL_URL}` 
+    : 'http://localhost:3000';
+  const previewUrl = `${previewBaseUrl}/preview?config=${encodeURIComponent(previewConfig)}&model=${encodeURIComponent(String(config.model || ''))}`;
+  meta.push({ key: '🔗 View 3D Design', value: previewUrl });
+
   return meta;
 }
 
