@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useMemo, useState, useEffect } from 'react';
+import { Suspense, useMemo, useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { 
@@ -45,6 +45,7 @@ function PreviewContent() {
   const [canvasReady, setCanvasReady] = useState(false);
   const [canvasKey, setCanvasKey] = useState(0); // For force refresh
   const [loadError, setLoadError] = useState(false);
+  const loadTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Parse config from URL parameter (base64 encoded JSON)
   const { config, model, orderId, rawConfig } = useMemo(() => {
@@ -108,14 +109,31 @@ function PreviewContent() {
   // Timeout to detect if loading is taking too long
   useEffect(() => {
     if (!canvasReady) return;
-    const timeout = setTimeout(() => {
+    
+    // Clear any existing timeout
+    if (loadTimeoutRef.current) {
+      clearTimeout(loadTimeoutRef.current);
+    }
+    
+    loadTimeoutRef.current = setTimeout(() => {
       setLoadError(true);
-    }, 15000); // 15 second timeout
-    return () => clearTimeout(timeout);
+    }, 30000); // 30 second timeout (increased from 15)
+    
+    return () => {
+      if (loadTimeoutRef.current) {
+        clearTimeout(loadTimeoutRef.current);
+      }
+    };
   }, [canvasReady, canvasKey]);
+
+  // Clear timeout when we detect model is loaded (via LazyCanvas internal state)
+  // This is handled by the LazyCanvas showing/hiding its own loading overlay
 
   const handleRetry = () => {
     setLoadError(false);
+    if (loadTimeoutRef.current) {
+      clearTimeout(loadTimeoutRef.current);
+    }
     setCanvasKey(prev => prev + 1);
   };
 

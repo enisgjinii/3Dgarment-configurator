@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Environment, Preload } from '@react-three/drei';
 import { GarmentScene } from './garment-scene';
@@ -122,7 +122,7 @@ function CanvasContent({
         autoRotate={!!autoRotate}
         showBody={showBody}
         debugDumpMeshes={debugDumpMeshes}
-        onModelLoaded={(loaded: boolean) => setModelLoaded?.(loaded)}
+        onModelLoaded={setModelLoaded}
       />
 
       <OrbitControls

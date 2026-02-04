@@ -350,23 +350,29 @@ export function GarmentScene({
     }
   }, [model, modelKey]);
 
-  // Handle model loaded state - runs when model reference changes
+  // Handle model loaded state - runs when model is available
   useEffect(() => {
-    // First reset to loading state
+    // If model exists (useGLTF loaded it), mark as loaded after a brief delay
+    // to allow the React tree to render the <primitive>
+    if (!model) {
+      setModelLoaded(false);
+      onModelLoaded?.(false);
+      return;
+    }
+    
+    // Reset first
     setModelLoaded(false);
     onModelLoaded?.(false);
     
-    // Use a small delay to allow the primitive to mount and set modelRef
+    // Then set loaded after the primitive mounts
     const timer = setTimeout(() => {
-      const root = modelRef.current;
-      if (root) {
-        setModelLoaded(true);
-        onModelLoaded?.(true);
-      }
-    }, 100);
+      setModelLoaded(true);
+      onModelLoaded?.(true);
+    }, 200);
     
     return () => clearTimeout(timer);
-  }, [model, onModelLoaded]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [model]);
 
   // Reset any accumulated rotation whenever the user switches models so each starts from a neutral orientation.
   useEffect(() => {
