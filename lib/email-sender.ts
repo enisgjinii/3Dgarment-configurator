@@ -209,6 +209,10 @@ export async function sendOrderConfirmationEmail(
       garmentType: orderData.config.designDetails?.garmentType || orderData.config.garmentType || 'N/A',
       coordType: orderData.config.designDetails?.coordType || orderData.config.coordType || 'N/A',
       size: orderData.config.size || 'N/A',
+      pocketOption:
+        orderData.config.pocketOptionName ||
+        orderData.config.pocketOptionId ||
+        (orderData.config.addPocket ? 'Included' : 'N/A'),
       primaryColor: orderData.config.primaryColor || orderData.config.colors?.primary || 'N/A',
       secondaryColor: orderData.config.secondaryColor || orderData.config.colors?.secondary || 'N/A',
       texture: orderData.config.texture || 'N/A',
@@ -342,6 +346,10 @@ export async function sendOrderConfirmationEmail(
                               <tr>
                                 <td style="color: #78350F; font-size: 14px; padding: 6px 0;">Size:</td>
                                 <td style="color: #451A03; font-size: 14px; font-weight: 700; text-transform: uppercase; padding: 6px 0;">${configDetails.size}</td>
+                              </tr>
+                              <tr>
+                                <td style="color: #78350F; font-size: 14px; padding: 6px 0;">Pocket Option:</td>
+                                <td style="color: #451A03; font-size: 14px; font-weight: 600; padding: 6px 0;">${configDetails.pocketOption}</td>
                               </tr>
                               <tr>
                                 <td style="color: #78350F; font-size: 14px; padding: 6px 0;">Primary Color:</td>

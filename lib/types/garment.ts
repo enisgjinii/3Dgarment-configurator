@@ -86,6 +86,7 @@ export interface GarmentConfig {
   measurements?: QuickFitMeasurements | FullFitMeasurements;
   // pocket option
   pocketOptionId?: string | null;
+  pocketOptionName?: string | null;
   // pattern selection (from design_patterns table)
   patternId?: string | null;
   // Keep legacy support

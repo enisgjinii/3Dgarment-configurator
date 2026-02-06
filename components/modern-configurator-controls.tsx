@@ -780,9 +780,16 @@ export function ModernConfiguratorControls({
                 <TooltipTrigger asChild>
                   <button
                     onClick={() => {
+                      const nextPocketId = selectedPocketId === pocket.id ? null : pocket.id;
                       if (onPocketChange) {
-                        onPocketChange(selectedPocketId === pocket.id ? null : pocket.id);
+                        onPocketChange(nextPocketId);
                       }
+                      onChange({
+                        ...config,
+                        pocketOptionId: nextPocketId,
+                        pocketOptionName: nextPocketId ? pocket.name : null,
+                        addPocket: Boolean(nextPocketId),
+                      });
                     }}
                     className={`w-full p-3 md:p-4 rounded-lg border transition-all text-left ${
                       selectedPocketId === pocket.id
@@ -922,7 +929,13 @@ export function ModernConfiguratorControls({
                   <Tooltip key={size}>
                     <TooltipTrigger asChild>
                       <button
-                        onClick={() => setSelectedSize(size)}
+                        onClick={() => {
+                          setSelectedSize(size);
+                          onChange({
+                            ...config,
+                            size: size,
+                          });
+                        }}
                         className={`p-2 md:p-3 rounded-lg border transition-all ${
                           selectedSize === size
                             ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
@@ -960,6 +973,10 @@ export function ModernConfiguratorControls({
                           if (onSizeChange) {
                             onSizeChange(size.id);
                           }
+                          onChange({
+                            ...config,
+                            size: size.name,
+                          });
                         }}
                         className={`p-2 md:p-3 rounded-lg border transition-all relative ${
                           selectedSizeId === size.id
