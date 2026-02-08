@@ -148,8 +148,12 @@ export function formatGarmentMetaData(
     meta.push({ key: 'Pattern', value: String(config.pattern) });
   }
 
-  if (config.pocketOptionId) {
+  if (config.pocketOptionName) {
+    meta.push({ key: 'Pocket Option', value: String(config.pocketOptionName) });
+  } else if (config.pocketOptionId) {
     meta.push({ key: 'Pocket Option', value: String(config.pocketOptionId) });
+  } else if (config.addPocket) {
+    meta.push({ key: 'Pocket Option', value: 'Included' });
   }
 
   // Handle explicitly attached custom file (separate from texture)

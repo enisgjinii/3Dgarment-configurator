@@ -203,16 +203,16 @@ export async function sendOrderConfirmationEmail(
       });
     }
 
-    // Extract configuration details
     const configDetails = orderData.config ? {
       modelId: orderData.config.model || orderData.config.designDetails?.modelId || 'Custom Design',
       garmentType: orderData.config.designDetails?.garmentType || orderData.config.garmentType || 'N/A',
       coordType: orderData.config.designDetails?.coordType || orderData.config.coordType || 'N/A',
-      size: orderData.config.size || 'N/A',
+      size:
+        orderData.config.size ||
+        (orderData.config.measurements ? 'Custom measurements' : 'Not selected'),
       pocketOption:
         orderData.config.pocketOptionName ||
-        orderData.config.pocketOptionId ||
-        (orderData.config.addPocket ? 'Included' : 'N/A'),
+        (orderData.config.pocketOptionId || orderData.config.addPocket ? 'Included' : 'Not selected'),
       primaryColor: orderData.config.primaryColor || orderData.config.colors?.primary || 'N/A',
       secondaryColor: orderData.config.secondaryColor || orderData.config.colors?.secondary || 'N/A',
       texture: orderData.config.texture || 'N/A',
