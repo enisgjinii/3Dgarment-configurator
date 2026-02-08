@@ -353,8 +353,14 @@ export function CheckoutModal({
                         />
                       )}
 
-                      {(config.addPocket || config.pocketOptionId) && (
-                        <DetailRow label="Pockets" value="Included" />
+                      {(config.pocketOptionName || config.pocketOptionId || config.addPocket) && (
+                        <DetailRow
+                          label="Pockets"
+                          value={
+                            config.pocketOptionName ||
+                            (config.pocketOptionId || config.addPocket ? 'Included' : 'Not selected')
+                          }
+                        />
                       )}
 
                       {config.body?.texture && (
@@ -394,7 +400,7 @@ export function CheckoutModal({
                   </div>
 
                   {/* 3. Sizing Info */}
-                  {config.size && (
+                  {(config.size || config.measurements) && (
                     <div className="space-y-3">
                       <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                         <Ruler className="w-4 h-4 text-pink-500" /> Size & Fit
@@ -402,7 +408,7 @@ export function CheckoutModal({
                       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 rounded-xl flex items-center justify-between shadow-sm">
                         <span className="text-slate-500 text-sm">Selected Size</span>
                         <span className="font-bold text-lg bg-slate-100 dark:bg-slate-800 px-4 py-1 rounded-lg min-w-[3rem] text-center">
-                          {config.size}
+                          {config.size || 'Custom measurements'}
                         </span>
                       </div>
                     </div>
