@@ -124,11 +124,19 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground overflow-x-hidden;
   }
 }
 
 @layer components {
+  .animate-delay-1000 {
+    animation-delay: 1s;
+  }
+
+  .animate-delay-2000 {
+    animation-delay: 2s;
+  }
+
   .prose {
     @apply text-foreground;
     color: var(--foreground);

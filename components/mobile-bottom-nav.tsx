@@ -31,7 +31,7 @@ export function MobileBottomNav({
       initial={{ y: 100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ delay: 0.3, type: 'spring', damping: 20, stiffness: 300 }}
-      className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-50 md:hidden"
+      className="fixed bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] sm:bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] left-1/2 -translate-x-1/2 z-50 md:hidden"
     >
       <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-full shadow-2xl px-2 sm:px-3 py-2 flex items-center gap-1 sm:gap-2">
         {steps.map(({ n, label, icon: Icon, description }) => (
@@ -47,10 +47,16 @@ export function MobileBottomNav({
                   className={cn(
                     'rounded-full h-10 w-10 sm:h-11 sm:w-11 transition-all duration-300',
                     currentStep === n
-                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg shadow-purple-500/30'
+                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg shadow-purple-500/30 ring-2 ring-purple-300/40 dark:ring-purple-400/30'
                       : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800',
                   )}
-                  onClick={() => onStepChange(n)}
+                  onClick={() => {
+                    if (currentStep === n && isSheetOpen) {
+                      onToggleSheet();
+                    } else {
+                      onStepChange(n);
+                    }
+                  }}
                 >
                   <Icon className="h-5 w-5" />
                 </Button>
@@ -58,6 +64,7 @@ export function MobileBottomNav({
             </TooltipTrigger>
             <TooltipContent side="top" className="max-w-xs">
               <p className="font-medium">{label}</p>
+              <p className="text-xs text-muted-foreground mt-1">{description}</p>
             </TooltipContent>
           </Tooltip>
         ))}

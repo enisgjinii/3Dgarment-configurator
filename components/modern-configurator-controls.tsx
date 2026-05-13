@@ -676,15 +676,21 @@ export function ModernConfiguratorControls({
                         neckTrim: { ...config.neckTrim, color },
                       });
                     }}
-                    className={`w-full aspect-square rounded-lg border-2 transition-all ${
+                    className={`relative w-full aspect-square rounded-lg border-2 transition-all ${
                       selectedColor === color
                         ? 'border-white scale-110'
                         : 'border-slate-600 hover:scale-105'
                     }`}
-                    style={{ backgroundColor: color }}
                   >
+                    <svg
+                      className="w-full h-full rounded-md"
+                      viewBox="0 0 100 100"
+                      aria-hidden="true"
+                    >
+                      <rect x="0" y="0" width="100" height="100" fill={color} />
+                    </svg>
                     {selectedColor === color && (
-                      <div className="w-full h-full flex items-center justify-center">
+                      <div className="absolute inset-0 flex items-center justify-center">
                         <svg
                           className="w-6 h-6 text-white drop-shadow-lg"
                           fill="currentColor"
@@ -711,10 +717,11 @@ export function ModernConfiguratorControls({
           )}
         </div>
         <div className="flex items-center gap-2 text-xs md:text-sm text-slate-700 dark:text-slate-300">
-          <div
-            className="w-5 h-5 md:w-6 md:h-6 rounded border border-slate-300 dark:border-slate-600"
-            style={{ backgroundColor: selectedColor }}
-          />
+          <div className="w-5 h-5 md:w-6 md:h-6 rounded border border-slate-300 dark:border-slate-600 overflow-hidden">
+            <svg className="w-full h-full" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="0" y="0" width="24" height="24" fill={selectedColor} />
+            </svg>
+          </div>
           <span>Selected: {selectedColor}</span>
         </div>
       </Card>
@@ -1122,7 +1129,7 @@ export function ModernConfiguratorControls({
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.4, ease: 'easeOut' }}
-        className="relative z-10 w-full md:w-[380px] lg:w-[420px] xl:w-[450px] h-full bg-white dark:bg-black flex flex-col flex-shrink-0 md:border-r border-slate-200 dark:border-slate-800"
+        className="relative z-10 w-full md:w-[340px] lg:w-[380px] xl:w-[420px] h-full bg-white dark:bg-black flex flex-col flex-shrink-0 md:border-r border-slate-200 dark:border-slate-800"
       >
         {/* Header - Hidden on mobile sheet, visible on desktop */}
         {!isMobileSheet && (

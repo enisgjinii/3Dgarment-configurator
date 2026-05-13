@@ -172,9 +172,9 @@ export function GarmentConfigurator({
 
   return (
     <TooltipProvider>
-      <div className="flex w-full h-full bg-slate-100 dark:bg-slate-900 overflow-hidden relative">
+      <div className="flex w-full min-h-[100svh] md:min-h-[100dvh] md:h-[100dvh] bg-slate-100 dark:bg-slate-900 overflow-hidden relative">
         {/* Desktop Sidebar - Left Side */}
-        <div className="hidden md:block h-full">
+        <div className="hidden md:block h-[100dvh]">
           <ModernConfiguratorControls
             config={config}
             onChange={setConfig}
@@ -198,7 +198,7 @@ export function GarmentConfigurator({
         </div>
 
         {/* 3D Viewer - Full screen */}
-        <div className="flex-1 relative min-w-0 pb-20 md:pb-0">
+        <div className="flex-1 relative min-w-0 pb-[5.5rem] sm:pb-24 md:pb-0">
           <BabylonViewer
             selectedModel={selectedModel}
             autoRotate={autoRotate}
@@ -221,11 +221,11 @@ export function GarmentConfigurator({
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 100, opacity: 0 }}
                 transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                className="fixed left-2 right-2 sm:left-4 sm:right-4 bottom-20 sm:bottom-24 bg-background/95 backdrop-blur-md border border-border rounded-2xl sm:rounded-3xl z-50 shadow-2xl"
+                className="fixed left-2 right-2 sm:left-4 sm:right-4 bottom-[calc(env(safe-area-inset-bottom)+5rem)] sm:bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] bg-background/95 backdrop-blur-md border border-border rounded-2xl sm:rounded-3xl z-50 shadow-2xl"
                 style={{
                   height: sheetHeight === 'peek' ? 'auto' : sheetHeight === 'half' ? '45dvh' : '72dvh',
                   minHeight: '60px',
-                  maxHeight: 'calc(100dvh - 140px)',
+                  maxHeight: 'calc(100dvh - 132px)',
                 }}
               >
             <div className="flex flex-col h-full">
