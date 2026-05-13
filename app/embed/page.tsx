@@ -85,9 +85,13 @@ function EmbedContent() {
 
     if (variant || bodyColor || sleevesColor) {
       setInitialConfig({
-        body: { color: bodyColor || '#ffffff', texture: null },
-        sleeves: { color: sleevesColor || '#ffffff', texture: null },
-        neckTrim: { color: '#000000', texture: null },
+        body: { color: bodyColor || '#ffffff', texture: null, textureScale: undefined },
+        sleeves: {
+          color: sleevesColor || '#ffffff',
+          texture: null,
+          textureScale: undefined,
+        },
+        neckTrim: { color: '#000000', texture: null, textureScale: undefined },
         logo: null,
         variant: variant || 'default',
       });
@@ -100,8 +104,8 @@ function EmbedContent() {
   }, [searchParams]);
 
   return (
-    <div className="w-full h-screen flex items-center justify-center bg-gray-50">
-      <div className="w-full max-w-7xl h-[600px] relative rounded-2xl overflow-hidden shadow-xl bg-white">
+    <div className="flex min-h-[100dvh] w-full items-stretch justify-center bg-gray-50 sm:items-center sm:p-4">
+      <div className="relative h-[100dvh] w-full overflow-hidden bg-white sm:h-[600px] sm:max-w-7xl sm:rounded-2xl sm:shadow-xl">
         <GarmentConfigurator initialConfig={initialConfig} />
       </div>
     </div>
@@ -111,7 +115,7 @@ function EmbedContent() {
 export default function EmbedPage() {
   return (
     <Suspense
-      fallback={<div className="w-full h-screen flex items-center justify-center">Loading...</div>}
+      fallback={<div className="flex min-h-[100dvh] w-full items-center justify-center">Loading...</div>}
     >
       <EmbedContent />
     </Suspense>

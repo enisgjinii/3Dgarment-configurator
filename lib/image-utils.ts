@@ -32,6 +32,77 @@ export const flattenPatternImage = (url: string): Promise<string> => {
   });
 };
 
+interface CanvasPreviewOptions {
+  maxDimension?: number;
+  mimeType?: 'image/jpeg' | 'image/png' | 'image/webp';
+  quality?: number;
+  maxDataUrlLength?: number;
+  backgroundColor?: string;
+}
+
+export const captureCanvasPreview = ({
+  maxDimension = 960,
+  mimeType = 'image/jpeg',
+  quality = 0.82,
+  maxDataUrlLength = 1_200_000,
+  backgroundColor = '#ffffff',
+}: CanvasPreviewOptions = {}): string | null => {
+  if (typeof document === 'undefined') {
+    return null;
+  }
+
+  const sourceCanvas = document.querySelector('canvas');
+  if (!(sourceCanvas instanceof HTMLCanvasElement)) {
+    return null;
+  }
+
+  const sourceWidth = sourceCanvas.width || sourceCanvas.clientWidth;
+  const sourceHeight = sourceCanvas.height || sourceCanvas.clientHeight;
+
+  if (!sourceWidth || !sourceHeight) {
+    return null;
+  }
+
+  const scale = Math.min(1, maxDimension / Math.max(sourceWidth, sourceHeight));
+  const targetWidth = Math.max(1, Math.round(sourceWidth * scale));
+  const targetHeight = Math.max(1, Math.round(sourceHeight * scale));
+  const previewCanvas = document.createElement('canvas');
+
+  previewCanvas.width = targetWidth;
+  previewCanvas.height = targetHeight;
+
+  const ctx = previewCanvas.getContext('2d');
+  if (!ctx) {
+    return null;
+  }
+
+  try {
+    if (mimeType !== 'image/png') {
+      ctx.fillStyle = backgroundColor;
+      ctx.fillRect(0, 0, targetWidth, targetHeight);
+    } else {
+      ctx.clearRect(0, 0, targetWidth, targetHeight);
+    }
+
+    ctx.drawImage(sourceCanvas, 0, 0, targetWidth, targetHeight);
+
+    let dataUrl = previewCanvas.toDataURL(mimeType, quality);
+
+    if (dataUrl.length > maxDataUrlLength && mimeType !== 'image/jpeg') {
+      dataUrl = previewCanvas.toDataURL('image/jpeg', 0.78);
+    }
+
+    if (dataUrl.length > maxDataUrlLength) {
+      return null;
+    }
+
+    return dataUrl;
+  } catch (error) {
+    console.warn('Failed to capture canvas preview:', error);
+    return null;
+  }
+};
+
 export const generateThumbnail = (file: File, size: number = 256): Promise<File> => {
   return new Promise((resolve, reject) => {
     const img = new Image();

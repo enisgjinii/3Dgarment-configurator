@@ -24,7 +24,7 @@ export default function Home() {
 
   if (!webglSupported) {
     return (
-      <main className="w-full h-screen flex items-center justify-center p-4">
+      <main className="w-full min-h-[100dvh] flex items-center justify-center p-4">
         <Alert variant="destructive" className="max-w-md">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>WebGL Not Supported</AlertTitle>
@@ -39,7 +39,7 @@ export default function Home() {
 
   if (currentStep === 'landing') {
     return (
-      <main className="w-full h-screen">
+      <main className="w-full min-h-[100dvh]">
         <LandingPage onGetStarted={() => setCurrentStep('type-selection')} />
       </main>
     );
@@ -47,7 +47,7 @@ export default function Home() {
 
   if (currentStep === 'type-selection') {
     return (
-      <main className="w-full h-screen">
+      <main className="w-full min-h-[100dvh]">
         <GarmentTypeSelector
           onSelectType={(type) => {
             setGarmentType(type);
@@ -64,7 +64,7 @@ export default function Home() {
 
   if (currentStep === 'coord-bottom') {
     return (
-      <main className="w-full h-screen">
+      <main className="w-full min-h-[100dvh]">
         <CoordBottomSelector
           onSelectBottom={(bottom) => {
             setCoordBottom(bottom);
@@ -77,7 +77,7 @@ export default function Home() {
   }
 
   return (
-    <main className="w-full h-screen">
+    <main className="w-full min-h-[100dvh]">
       <GarmentConfigurator garmentType={garmentType} coordBottom={coordBottom} />
     </main>
   );

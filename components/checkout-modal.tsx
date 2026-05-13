@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -20,6 +22,7 @@ import { GarmentConfig } from '@/lib/types/garment';
 import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
 import { parseModelFilename } from '@/lib/garment-models';
+import { captureCanvasPreview } from '@/lib/image-utils';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -79,16 +82,12 @@ export function CheckoutModal({
     setCheckoutResult(null);
 
     try {
-      // Capture screenshot from 3D viewer canvas
-      let screenshot = null;
-      const canvas = document.querySelector('canvas');
-      if (canvas) {
-        try {
-          screenshot = canvas.toDataURL('image/png');
-        } catch (error) {
-          console.error('Failed to capture screenshot:', error);
-        }
-      }
+      const screenshot = captureCanvasPreview({
+        maxDimension: 960,
+        mimeType: 'image/jpeg',
+        quality: 0.82,
+        maxDataUrlLength: 900_000,
+      });
 
       const response = await fetch('/api/woocommerce/add-to-cart', {
         method: 'POST',
@@ -119,9 +118,16 @@ export function CheckoutModal({
         }),
       });
 
-      const data = await response.json();
+      const contentType = response.headers.get('content-type') || '';
+      const data = contentType.includes('application/json')
+        ? await response.json().catch(() => null)
+        : null;
 
-      if (data.success) {
+      if (!response.ok) {
+        throw new Error(data?.error || `Failed to submit quote (${response.status})`);
+      }
+
+      if (data?.success) {
         setCheckoutResult({
           success: true,
           orderId: data.orderId,
@@ -129,15 +135,22 @@ export function CheckoutModal({
         });
         toast.success('Added to cart successfully!');
       } else {
+        const failureMessage = data?.error || 'Failed to add to cart';
         setCheckoutResult({
           success: false,
-          error: data.error || 'Failed to add to cart',
+          error: failureMessage,
         });
-        toast.error(data.error || 'Failed to add to cart');
+        toast.error(failureMessage);
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error('Checkout error:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Network error';
+      const rawErrorMessage = error instanceof Error ? error.message : '';
+      const errorMessage =
+        error instanceof TypeError ||
+        /failed to fetch|network|load failed|too large|body/i.test(rawErrorMessage)
+          ? 'We couldn’t submit your quote right now. Please try again.'
+          : rawErrorMessage || 'We couldn’t submit your quote right now. Please try again.';
+
       setCheckoutResult({
         success: false,
         error: errorMessage,
@@ -196,7 +209,7 @@ export function CheckoutModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[425px] md:max-w-[600px] lg:max-w-[900px] p-0 overflow-hidden bg-white dark:bg-slate-950 border-none shadow-2xl rounded-3xl">
+      <DialogContent className="h-[100dvh] max-h-[100dvh] w-screen max-w-none rounded-none border-none bg-white p-0 shadow-2xl overflow-hidden dark:bg-slate-950 sm:h-auto sm:max-h-[90dvh] sm:w-[calc(100vw-2rem)] sm:max-w-[425px] sm:rounded-3xl md:max-w-[600px] lg:max-w-[900px]">
         <div className="flex flex-col lg:flex-row h-full max-h-[90vh]">
           {/* Visual Side */}
           <div
@@ -232,7 +245,7 @@ export function CheckoutModal({
           </div>
 
           {/* Content Side */}
-          <div className="flex-1 p-6 md:p-8 lg:p-10 flex flex-col relative w-full lg:w-3/5">
+          <div className="relative flex w-full flex-1 flex-col p-4 sm:p-6 md:p-8 lg:w-3/5 lg:p-10">
             <DialogHeader className="mb-6 z-10">
               {checkoutResult?.success ? (
                 <div className="text-center lg:text-left space-y-2">
@@ -262,7 +275,7 @@ export function CheckoutModal({
               )}
             </DialogHeader>
 
-            <div className="flex-1 overflow-y-auto pr-2 -mr-2 space-y-6 custom-scrollbar">
+            <div className="flex-1 space-y-6 overflow-y-auto pr-1 sm:-mr-2 sm:pr-2 custom-scrollbar">
               {checkoutResult?.success ? (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
@@ -544,6 +557,7 @@ export function CheckoutModal({
                         </Label>
                         <select
                           id="country"
+                          aria-label="Country"
                           value={country}
                           onChange={(e) => setCountry(e.target.value)}
                           className="h-11 w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-sm focus:ring-2 focus:ring-purple-500/20 focus:outline-none"
@@ -570,10 +584,11 @@ export function CheckoutModal({
               )}
             </div>
 
-            <div className="pt-6 mt-auto">
+            <div className="mt-auto pt-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:pt-6 sm:pb-0">
               {!checkoutResult?.success && !checkoutResult?.error && (
                 <div className="flex flex-col-reverse sm:flex-row gap-3">
                   <Button
+                    type="button"
                     variant="outline"
                     onClick={handleClose}
                     disabled={isProcessing}
@@ -582,6 +597,7 @@ export function CheckoutModal({
                     Back to Design
                   </Button>
                   <Button
+                    type="button"
                     onClick={handleAddToCart}
                     disabled={isProcessing}
                     className="h-12 flex-1 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white shadow-lg shadow-purple-500/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
@@ -614,6 +630,7 @@ export function CheckoutModal({
                   )} 
                   */}
                   <Button
+                    type="button"
                     onClick={handleClose}
                     className="w-full h-14 text-lg rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
                   >

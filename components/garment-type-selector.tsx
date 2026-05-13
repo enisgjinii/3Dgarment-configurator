@@ -10,7 +10,7 @@ interface GarmentTypeSelectorProps {
 
 export function GarmentTypeSelector({ onSelectType }: GarmentTypeSelectorProps) {
   return (
-    <div className="relative w-full h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-purple-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 overflow-hidden">
+    <div className="relative w-full min-h-[100dvh] bg-gradient-to-br from-purple-50 via-pink-50 to-purple-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 overflow-hidden">
       {/* Theme Toggle - Top Right Corner */}
       <div className="absolute top-4 right-4 z-20">
         <ThemeToggle />

@@ -18,12 +18,14 @@ interface GarmentConfiguratorProps {
   coordBottom?: 'skirt' | 'pants' | null;
 }
 
+const DEFAULT_MODEL_FILENAME = 'neck-scoop_sleeve-ruffle_skirt-drawstring.gltf';
+
 export function GarmentConfigurator({
   initialConfig,
   garmentType,
   coordBottom,
 }: GarmentConfiguratorProps) {
-  const [selectedModel, setSelectedModel] = useState('underwear-base.glb');
+  const [selectedModel, setSelectedModel] = useState(DEFAULT_MODEL_FILENAME);
   const [autoRotate, setAutoRotate] = useState(false);
   const [showBody, setShowBody] = useState(true);
   const [_activeSection, setActiveSection] = useState('');
@@ -38,7 +40,7 @@ export function GarmentConfigurator({
     sleeves: { color: '#ffffff', texture: null, textureScale: undefined },
     neckTrim: { color: '#000000', texture: null, textureScale: undefined },
     logo: null,
-    variant: 'neck-scoop_sleeve-ruffle_skirt-drawstring.gltf',
+    variant: DEFAULT_MODEL_FILENAME,
     // default podium color
     podiumColor: '#f5f5f5',
     addPocket: false,
@@ -60,6 +62,14 @@ export function GarmentConfigurator({
   }, [initialConfig]);
 
   useEffect(() => {
+    setConfig((currentConfig) =>
+      currentConfig.variant === selectedModel
+        ? currentConfig
+        : { ...currentConfig, variant: selectedModel },
+    );
+  }, [selectedModel]);
+
+  useEffect(() => {
     if (window.parent !== window) {
       window.parent.postMessage(
         {
@@ -74,6 +84,9 @@ export function GarmentConfigurator({
   const handleAutoRotateChange = useCallback((newAutoRotate: boolean) => {
     setAutoRotate(newAutoRotate);
   }, []);
+
+  const getPreferredSheetHeight = (step: number): 'half' | 'full' =>
+    step === 3 ? 'full' : 'half';
 
   const handleStepChange = (step: number) => {
     // Prevent moving forward without required fields completed
@@ -101,18 +114,18 @@ export function GarmentConfigurator({
     // Open sheet to half height when changing steps on mobile
     if (window.innerWidth < 768) {
       setIsSheetOpen(true);
-      setSheetHeight('half');
+      setSheetHeight(getPreferredSheetHeight(step));
     }
   };
 
   const handleSheetToggle = () => {
     if (!isSheetOpen) {
       setIsSheetOpen(true);
-      setSheetHeight('half');
+      setSheetHeight(getPreferredSheetHeight(currentStep));
     } else {
       // Cycle through heights: peek -> half -> full -> closed
       if (sheetHeight === 'peek') {
-        setSheetHeight('half');
+        setSheetHeight(getPreferredSheetHeight(currentStep));
       } else if (sheetHeight === 'half') {
         setSheetHeight('full');
       } else {
@@ -210,9 +223,9 @@ export function GarmentConfigurator({
                 transition={{ type: 'spring', damping: 25, stiffness: 300 }}
                 className="fixed left-2 right-2 sm:left-4 sm:right-4 bottom-20 sm:bottom-24 bg-background/95 backdrop-blur-md border border-border rounded-2xl sm:rounded-3xl z-50 shadow-2xl"
                 style={{
-                  height: sheetHeight === 'peek' ? 'auto' : sheetHeight === 'half' ? '40vh' : '60vh',
+                  height: sheetHeight === 'peek' ? 'auto' : sheetHeight === 'half' ? '45dvh' : '72dvh',
                   minHeight: '60px',
-                  maxHeight: 'calc(100vh - 140px)',
+                  maxHeight: 'calc(100dvh - 140px)',
                 }}
               >
             <div className="flex flex-col h-full">
@@ -249,7 +262,10 @@ export function GarmentConfigurator({
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => setSheetHeight('half')}
+                      aria-label="Open step options"
+                      title="Open step options"
                       className="group flex items-center justify-center w-10 h-10 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-primary/30 active:scale-95 transition-all"
                     >
                       <ChevronUp className="w-6 h-6 transition-transform group-hover:-translate-y-0.5" />
@@ -279,7 +295,10 @@ export function GarmentConfigurator({
                     </h2>
                   </div>
                   <button
+                    type="button"
                     onClick={handleSheetClose}
+                    aria-label="Close step options"
+                    title="Close step options"
                     className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                   >
                     <X className="h-5 w-5 text-muted-foreground" />
@@ -314,9 +333,10 @@ export function GarmentConfigurator({
                   </div>
 
                   {/* Footer Actions */}
-                  <div className="flex-shrink-0 p-3 border-t border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+                  <div className="flex-shrink-0 border-t border-border bg-background/95 px-3 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur supports-[backdrop-filter]:bg-background/60">
                     <div className="flex items-center justify-between gap-2">
                       <button
+                        type="button"
                         onClick={() => {
                           if (currentStep > 1) {
                             setCurrentStep(currentStep - 1);
@@ -333,6 +353,7 @@ export function GarmentConfigurator({
 
                       {currentStep === 3 ? (
                         <button
+                          type="button"
                           onClick={() => {
                             setShowCheckout(true);
                           }}
@@ -342,6 +363,7 @@ export function GarmentConfigurator({
                         </button>
                       ) : (
                         <button
+                          type="button"
                           onClick={() => {
                             handleStepChange(currentStep + 1);
                           }}

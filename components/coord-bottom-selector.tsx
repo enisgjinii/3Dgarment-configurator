@@ -12,7 +12,7 @@ interface CoordBottomSelectorProps {
 
 export function CoordBottomSelector({ onSelectBottom, onBack }: CoordBottomSelectorProps) {
   return (
-    <div className="relative w-full h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-purple-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 overflow-hidden">
+    <div className="relative w-full min-h-[100dvh] bg-gradient-to-br from-purple-50 via-pink-50 to-purple-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 overflow-hidden">
       {/* Animated background dots */}
       <div className="absolute top-20 left-10 w-3 h-3 bg-purple-400 rounded-full animate-pulse" />
       <div

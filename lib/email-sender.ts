@@ -7,6 +7,41 @@
 import nodemailer from 'nodemailer';
 import { createServerClient } from '@/lib/supabase/server';
 
+function createInlineImageAttachment(
+  imageData: string | Buffer,
+  filenameBase: string,
+  cid: string,
+): {
+  filename: string;
+  content: string;
+  contentType: string;
+  cid: string;
+  encoding: 'base64';
+} {
+  if (typeof imageData === 'string') {
+    const dataUrlMatch = imageData.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+    const contentType = dataUrlMatch?.[1] || 'image/png';
+    const content = dataUrlMatch?.[2] || imageData.replace(/^data:image\/png;base64,/, '');
+    const extension = contentType === 'image/jpeg' ? 'jpg' : contentType.split('/')[1] || 'png';
+
+    return {
+      filename: `${filenameBase}.${extension}`,
+      content,
+      contentType,
+      cid,
+      encoding: 'base64',
+    };
+  }
+
+  return {
+    filename: `${filenameBase}.png`,
+    content: imageData.toString('base64'),
+    contentType: 'image/png',
+    cid,
+    encoding: 'base64',
+  };
+}
+
 /**
  * Email branding settings interface
  */
@@ -22,6 +57,13 @@ interface EmailBranding {
   design_save_email_subject: string;
   smtp_from: string;
   app_url: string;
+}
+
+interface EmailTransportSettings {
+  smtp_host?: string | null;
+  smtp_port?: number | null;
+  smtp_user?: string | null;
+  smtp_pass?: string | null;
 }
 
 /**
@@ -72,14 +114,21 @@ async function getEmailTransporter() {
       .eq('is_active', true)
       .single();
 
-    if (!error && data && data.smtp_host && data.smtp_user && data.smtp_pass) {
+    const smtpSettings = (data as EmailTransportSettings | null) || null;
+
+    if (
+      !error &&
+      smtpSettings?.smtp_host &&
+      smtpSettings.smtp_user &&
+      smtpSettings.smtp_pass
+    ) {
       return nodemailer.createTransport({
-        host: data.smtp_host,
-        port: data.smtp_port || 587,
-        secure: data.smtp_port === 465,
+        host: smtpSettings.smtp_host,
+        port: smtpSettings.smtp_port || 587,
+        secure: smtpSettings.smtp_port === 465,
         auth: {
-          user: data.smtp_user,
-          pass: data.smtp_pass,
+          user: smtpSettings.smtp_user,
+          pass: smtpSettings.smtp_pass,
         },
       });
     }
@@ -118,7 +167,14 @@ export async function isEmailConfigured(): Promise<boolean> {
       .eq('is_active', true)
       .single();
 
-    if (!error && data && data.smtp_host && data.smtp_user && data.smtp_pass) {
+    const smtpSettings = (data as EmailTransportSettings | null) || null;
+
+    if (
+      !error &&
+      smtpSettings?.smtp_host &&
+      smtpSettings.smtp_user &&
+      smtpSettings.smtp_pass
+    ) {
       return true;
     }
   } catch (e) {
@@ -187,20 +243,13 @@ export async function sendOrderConfirmationEmail(
     }> = [];
 
     if (orderData.pngBuffer) {
-      let content: string;
-      if (typeof orderData.pngBuffer === 'string') {
-        content = orderData.pngBuffer.replace(/^data:image\/png;base64,/, '');
-      } else {
-        content = orderData.pngBuffer.toString('base64');
-      }
-
-      attachments.push({
-        filename: `design-preview-${orderData.orderId}.png`,
-        content: content,
-        contentType: 'image/png',
-        encoding: 'base64',
-        cid: 'designPreview',
-      });
+      attachments.push(
+        createInlineImageAttachment(
+          orderData.pngBuffer,
+          `design-preview-${orderData.orderId}`,
+          'designPreview',
+        ),
+      );
     }
 
     const configDetails = orderData.config ? {
