@@ -10,7 +10,6 @@ import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/comp
 import { ArrowLeft, ArrowRight, Info, Save, ShoppingCart } from 'lucide-react';
 import type { GarmentConfig } from '@/lib/types/garment';
 import { SizeChart } from '@/components/size-chart';
-import { TextureSelector } from '@/components/texture-selector';
 import { useAdminColors } from '@/lib/hooks/use-admin-colors';
 import { generateModelProgression, type ModelProgression } from '@/lib/garment-models';
 import { SaveDesignModal } from '@/components/save-design-modal';
@@ -770,36 +769,6 @@ export function ModernConfiguratorControls({
           </div>
           <span>Selected: {selectedColor}</span>
         </div>
-      </Card>
-
-      {/* Pattern Selection */}
-      <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
-        <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4">
-          Pattern
-        </h3>
-        <TextureSelector
-          currentTexture={config.body.texture}
-          uploadedFileUrl={config.customFileUrl}
-          onTextureSelect={(texture) => {
-            console.log('Texture selected:', texture);
-            onChange({
-              ...config,
-              body: { ...config.body, texture },
-            });
-          }}
-          onFileUpload={(fileUrl, applyToModel) => {
-            console.log('File uploaded:', fileUrl, 'Apply to model:', applyToModel);
-            onChange({
-              ...config,
-              customFileUrl: fileUrl,
-              applyCustomFileToModel: applyToModel,
-              body: {
-                ...config.body,
-                texture: applyToModel ? fileUrl : (config.body.texture === fileUrl ? null : config.body.texture)
-              }
-            });
-          }}
-        />
       </Card>
 
       {/* Add Pockets Option */}

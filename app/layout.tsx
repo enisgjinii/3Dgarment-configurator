@@ -26,7 +26,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${poppins.variable} font-sans antialiased font-normal`}>
+      <body
+        suppressHydrationWarning
+        className={`${poppins.variable} font-sans antialiased font-normal`}
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

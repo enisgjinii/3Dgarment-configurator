@@ -21,6 +21,26 @@ interface GarmentConfiguratorProps {
 const DEFAULT_MODEL_FILENAME = 'neck-scoop_sleeve-ruffle_skirt-drawstring.gltf';
 const CONFIGURATOR_STEP_KEY = 'garment-configurator:current-step';
 
+const stripTextureOverrides = (incomingConfig: GarmentConfig): GarmentConfig => ({
+  ...incomingConfig,
+  body: {
+    ...incomingConfig.body,
+    texture: null,
+    textureScale: undefined,
+  },
+  sleeves: {
+    ...incomingConfig.sleeves,
+    texture: null,
+    textureScale: undefined,
+  },
+  neckTrim: {
+    ...incomingConfig.neckTrim,
+    texture: null,
+    textureScale: undefined,
+  },
+  applyCustomFileToModel: false,
+});
+
 export function GarmentConfigurator({
   initialConfig,
   garmentType,
@@ -53,9 +73,13 @@ export function GarmentConfigurator({
   const [selectedColorId, setSelectedColorId] = useState<string | null>(null);
   const [showCheckout, setShowCheckout] = useState(false);
 
+  const handleConfigChange = useCallback((nextConfig: GarmentConfig) => {
+    setConfig(stripTextureOverrides(nextConfig));
+  }, []);
+
   useEffect(() => {
     if (initialConfig) {
-      setConfig(initialConfig);
+      setConfig(stripTextureOverrides(initialConfig));
       if (initialConfig.variant) {
         setSelectedModel(initialConfig.variant);
       }
@@ -200,7 +224,7 @@ export function GarmentConfigurator({
         <div className="hidden md:block h-[100dvh]">
           <ModernConfiguratorControls
             config={config}
-            onChange={setConfig}
+            onChange={handleConfigChange}
             garmentType={garmentType}
             coordBottom={coordBottom}
             currentStep={currentStep}
@@ -335,7 +359,7 @@ export function GarmentConfigurator({
                   <div ref={mobileScrollRef} className="flex-1 overflow-y-auto overflow-x-hidden px-2">
                     <ModernConfiguratorControls
                       config={config}
-                      onChange={setConfig}
+                      onChange={handleConfigChange}
                       garmentType={garmentType}
                       coordBottom={coordBottom}
                       currentStep={currentStep}
