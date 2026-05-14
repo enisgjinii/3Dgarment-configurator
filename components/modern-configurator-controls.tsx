@@ -3,7 +3,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -18,6 +17,12 @@ import { SaveDesignModal } from '@/components/save-design-modal';
 import { useAvailableModels } from '@/lib/hooks/use-available-models';
 import { toFilename, toDisplayName } from '@/lib/utils/model-name-mapping';
 import toast from 'react-hot-toast';
+
+interface ParsedModelSelection {
+  neck: string | null;
+  sleeve: string | null;
+  skirt: string | null;
+}
 
 interface ModernConfiguratorControlsProps {
   config: GarmentConfig;
@@ -53,36 +58,24 @@ const SIZE_CHART = {
   XXL: { bust: '46-48"', waist: '38-40"', hips: '48-50"' },
 };
 
-// Animated card variants for staggered animations
-const cardVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      delay: i * 0.1,
-      duration: 0.4,
-      ease: [0.25, 0.46, 0.45, 0.94],
-    },
-  }),
-};
-
-// Animated Card wrapper component
-const AnimatedCard = ({ children, index = 0, className = '' }: { children: React.ReactNode; index?: number; className?: string }) => (
-  <motion.div
-    custom={index}
-    initial="hidden"
-    animate="visible"
-    variants={cardVariants}
-    className={className}
-  >
-    <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6 transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/5 hover:border-purple-500/30">
-      {children}
-    </Card>
-  </motion.div>
-);
-
 // COLORS constant removed as it was unused (using adminColors)
+
+const parseModelSelection = (modelFilename?: string): ParsedModelSelection => {
+  if (!modelFilename) {
+    return { neck: null, sleeve: null, skirt: null };
+  }
+
+  const normalized = modelFilename.replace(/\.gltf$/i, '').replace(/_only$/i, '');
+  const neckMatch = normalized.match(/(?:^|_)neck-([^_]+)/i);
+  const sleeveMatch = normalized.match(/(?:^|_)sleeve-([^_]+)/i);
+  const skirtMatch = normalized.match(/(?:^|_)skirt-([^_]+)/i);
+
+  return {
+    neck: neckMatch?.[1] ?? null,
+    sleeve: sleeveMatch?.[1] ?? null,
+    skirt: skirtMatch?.[1] ?? null,
+  };
+};
 
 export function ModernConfiguratorControls({
   config,
@@ -161,6 +154,59 @@ export function ModernConfiguratorControls({
   }, [loading, selectedNeck, selectedSleeve, getAllSkirts]);
 
   const adminColors = useAdminColors();
+
+  useEffect(() => {
+    const parsedSelection = parseModelSelection(selectedModel);
+
+    if (parsedSelection.neck) {
+      const matchingNeck = allNecks.find((option) => toFilename(option.name) === parsedSelection.neck);
+      if (matchingNeck && matchingNeck.name !== selectedNeck) {
+        setSelectedNeck(matchingNeck.name);
+      }
+    }
+
+    if (parsedSelection.sleeve) {
+      const matchingSleeve = allSleeves.find(
+        (option) => toFilename(option.name) === parsedSelection.sleeve,
+      );
+      if (matchingSleeve && matchingSleeve.name !== selectedSleeve) {
+        setSelectedSleeve(matchingSleeve.name);
+      }
+    } else if (selectedSleeve) {
+      setSelectedSleeve(null);
+    }
+
+    if (parsedSelection.skirt) {
+      const matchingSkirt = allSkirts.find((option) => toFilename(option.name) === parsedSelection.skirt);
+      if (matchingSkirt && matchingSkirt.name !== selectedSkirt) {
+        setSelectedSkirt(matchingSkirt.name);
+      }
+    } else if (selectedSkirt) {
+      setSelectedSkirt(null);
+    }
+  }, [allNecks, allSleeves, allSkirts, selectedModel, selectedNeck, selectedSleeve, selectedSkirt]);
+
+  useEffect(() => {
+    const configColor = config.body?.color ?? '#FFFFFF';
+    if (configColor !== selectedColor) {
+      setSelectedColor(configColor);
+    }
+  }, [config.body?.color, selectedColor]);
+
+  useEffect(() => {
+    const configSize = config.size ?? '';
+    if (configSize !== selectedSize) {
+      setSelectedSize(configSize);
+    }
+  }, [config.size, selectedSize]);
+
+  useEffect(() => {
+    const hasMeasurements = Boolean(config.measurements && Object.keys(config.measurements).length > 0);
+    const nextSizeMode = hasMeasurements ? 'custom' : 'standard';
+    if (nextSizeMode !== sizeMode) {
+      setSizeMode(nextSizeMode);
+    }
+  }, [config.measurements, sizeMode]);
 
   // Fetch pocket options from database
   useEffect(() => {
@@ -1075,7 +1121,7 @@ export function ModernConfiguratorControls({
     </div>
   );
 
-  const [dynamicPrice, setDynamicPrice] = useState<number | null>(null);
+  const [_dynamicPrice, setDynamicPrice] = useState<number | null>(null);
 
   // Calculate dynamic price from API
   useEffect(() => {

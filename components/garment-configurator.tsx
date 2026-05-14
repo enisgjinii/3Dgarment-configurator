@@ -19,6 +19,7 @@ interface GarmentConfiguratorProps {
 }
 
 const DEFAULT_MODEL_FILENAME = 'neck-scoop_sleeve-ruffle_skirt-drawstring.gltf';
+const CONFIGURATOR_STEP_KEY = 'garment-configurator:current-step';
 
 export function GarmentConfigurator({
   initialConfig,
@@ -60,6 +61,28 @@ export function GarmentConfigurator({
       }
     }
   }, [initialConfig]);
+
+  useEffect(() => {
+    try {
+      const savedStep = window.sessionStorage.getItem(CONFIGURATOR_STEP_KEY);
+      if (!savedStep) return;
+
+      const parsedStep = Number.parseInt(savedStep, 10);
+      if (Number.isNaN(parsedStep) || parsedStep < 1 || parsedStep > 3) {
+        window.sessionStorage.removeItem(CONFIGURATOR_STEP_KEY);
+        return;
+      }
+
+      setCurrentStep(parsedStep);
+    } catch (error) {
+      console.warn('Unable to restore configurator step:', error);
+      window.sessionStorage.removeItem(CONFIGURATOR_STEP_KEY);
+    }
+  }, []);
+
+  useEffect(() => {
+    window.sessionStorage.setItem(CONFIGURATOR_STEP_KEY, String(currentStep));
+  }, [currentStep]);
 
   useEffect(() => {
     setConfig((currentConfig) =>
@@ -339,7 +362,7 @@ export function GarmentConfigurator({
                         type="button"
                         onClick={() => {
                           if (currentStep > 1) {
-                            setCurrentStep(currentStep - 1);
+                            handleStepChange(currentStep - 1);
                           } else {
                             handleSheetClose();
                           }
