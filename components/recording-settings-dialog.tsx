@@ -25,7 +25,7 @@ export function RecordingSettingsDialog({
   onStart,
 }: RecordingSettingsDialogProps) {
   const [settings, setSettings] = useState<RecordingSettings>({
-    format: 'mp4',
+    format: 'webm',
     duration: 10,
     quality: 'high',
     fps: 30,
@@ -51,6 +51,8 @@ export function RecordingSettingsDialog({
           <button
             onClick={onClose}
             className="text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
+            title="Close recording settings"
+            aria-label="Close recording settings"
           >
             <X className="w-5 h-5" />
           </button>
@@ -78,6 +80,9 @@ export function RecordingSettingsDialog({
                 </button>
               ))}
             </div>
+            <p className="text-[10px] text-slate-400 text-center mt-1">
+              WebM is the most stable in-browser export. MP4 depends on native browser support.
+            </p>
           </div>
 
           {/* Duration */}
@@ -98,6 +103,8 @@ export function RecordingSettingsDialog({
               value={settings.duration}
               onChange={(e) => setSettings({ ...settings, duration: parseInt(e.target.value) })}
               className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-500"
+              title="Recording duration"
+              aria-label="Recording duration"
             />
             <div className="flex justify-between text-[10px] text-slate-400 mt-1">
               <span>5s</span>

@@ -213,6 +213,33 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showViewControls, setShowViewControls] = useState(false);
 
+  const getFullscreenElement = () => {
+    const fullscreenDocument = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      mozFullScreenElement?: Element | null;
+      msFullscreenElement?: Element | null;
+    };
+
+    return (
+      document.fullscreenElement ||
+      fullscreenDocument.webkitFullscreenElement ||
+      fullscreenDocument.mozFullScreenElement ||
+      fullscreenDocument.msFullscreenElement ||
+      null
+    );
+  };
+
+  const downloadBlob = (blob: Blob, extension: string) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `garment-${Date.now()}.${extension}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+  };
+
   // Trigger preloading of other models after initial load
   useEffect(() => {
     if (!sceneRef.current) return;
@@ -231,17 +258,43 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
 
   useEffect(() => {
     const handleFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
+      setIsFullscreen(!!getFullscreenElement());
+
+      requestAnimationFrame(() => {
+        try {
+          engineRef.current?.resize();
+        } catch (error) {
+          // ignore resize failures during fullscreen transitions
+        }
+      });
     };
 
     document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange as EventListener);
+    document.addEventListener('mozfullscreenchange', handleFullscreenChange as EventListener);
+    document.addEventListener('MSFullscreenChange', handleFullscreenChange as EventListener);
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener(
+        'webkitfullscreenchange',
+        handleFullscreenChange as EventListener,
+      );
+      document.removeEventListener('mozfullscreenchange', handleFullscreenChange as EventListener);
+      document.removeEventListener('MSFullscreenChange', handleFullscreenChange as EventListener);
     };
   }, []);
 
   const toggleFullscreen = async () => {
-    const wrapper = wrapperRef.current;
+    const wrapper = wrapperRef.current as (HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+      mozRequestFullScreen?: () => Promise<void> | void;
+      msRequestFullscreen?: () => Promise<void> | void;
+    }) | null;
+    const fullscreenDocument = document as Document & {
+      webkitExitFullscreen?: () => Promise<void> | void;
+      mozCancelFullScreen?: () => Promise<void> | void;
+      msExitFullscreen?: () => Promise<void> | void;
+    };
 
     if (!wrapper) {
       console.error('Canvas wrapper ref is not available');
@@ -249,16 +302,13 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
     }
 
     try {
-      if (!document.fullscreenElement) {
+      if (!getFullscreenElement()) {
         // Request fullscreen with cross-browser support
         if (wrapper.requestFullscreen) {
           await wrapper.requestFullscreen();
         } else if ((wrapper as any).webkitRequestFullscreen) {
           // Safari support
           await (wrapper as any).webkitRequestFullscreen();
-        } else if ((wrapper as any).webkitEnterFullscreen) {
-          // iOS Video/Canvas fallback
-          await (wrapper as any).webkitEnterFullscreen();
         } else if ((wrapper as any).mozRequestFullScreen) {
           // Firefox support
           await (wrapper as any).mozRequestFullScreen();
@@ -270,12 +320,12 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
         // Exit fullscreen with cross-browser support
         if (document.exitFullscreen) {
           await document.exitFullscreen();
-        } else if ((document as any).webkitExitFullscreen) {
-          await (document as any).webkitExitFullscreen();
-        } else if ((document as any).mozCancelFullScreen) {
-          await (document as any).mozCancelFullScreen();
-        } else if ((document as any).msExitFullscreen) {
-          await (document as any).msExitFullscreen();
+        } else if (fullscreenDocument.webkitExitFullscreen) {
+          await fullscreenDocument.webkitExitFullscreen();
+        } else if (fullscreenDocument.mozCancelFullScreen) {
+          await fullscreenDocument.mozCancelFullScreen();
+        } else if (fullscreenDocument.msExitFullscreen) {
+          await fullscreenDocument.msExitFullscreen();
         }
       }
     } catch (err) {
@@ -288,6 +338,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
     const canvas = canvasRef.current;
     const scene = sceneRef.current;
     const camera = scene?.activeCamera as any;
+    let stream: MediaStream | null = null;
 
     if (!canvas || !scene || !camera) return;
 
@@ -304,7 +355,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
       }
 
       // Setup recording
-      const stream = canvas.captureStream(settings.fps);
+      stream = canvas.captureStream(settings.fps);
+      const tracks = stream.getTracks();
       const qualityBitrates = {
         low: 2000000,
         medium: 5000000,
@@ -312,14 +364,26 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
         ultra: 15000000,
       };
 
-      const options = {
-        mimeType: 'video/webm;codecs=vp9',
+      const preferredMimeTypes =
+        settings.format === 'mp4'
+          ? ['video/mp4;codecs=h264,aac', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4']
+          : ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+
+      const selectedMimeType =
+        preferredMimeTypes.find((mimeType) => MediaRecorder.isTypeSupported(mimeType)) || '';
+
+      const options: MediaRecorderOptions = {
         videoBitsPerSecond: qualityBitrates[settings.quality],
       };
 
-      if (!MediaRecorder.isTypeSupported(options.mimeType)) {
-        options.mimeType = 'video/webm;codecs=vp8';
+      if (selectedMimeType) {
+        options.mimeType = selectedMimeType;
       }
+
+      const nativeExtension = selectedMimeType.includes('mp4') ? 'mp4' : 'webm';
+      const nativeMimeType = selectedMimeType || `video/${nativeExtension}`;
+      const canRecordRequestedFormat =
+        settings.format === 'webm' || (settings.format === 'mp4' && nativeExtension === 'mp4');
 
       const mediaRecorder = new MediaRecorder(stream, options);
       mediaRecorderRef.current = mediaRecorder;
@@ -350,56 +414,50 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
       mediaRecorder.onstop = async () => {
         try {
           clearInterval(progressInterval);
+          tracks.forEach((track) => track.stop());
 
           if (cameraAnimationRef.current) {
             cameraAnimationRef.current.stop();
             cameraAnimationRef.current = null;
           }
 
-          const webmBlob = new Blob(recordedChunksRef.current, { type: 'video/webm' });
+          const recordedBlob = new Blob(recordedChunksRef.current, { type: nativeMimeType });
 
-          // Show converting message
-          const convertingMsg = document.createElement('div');
-          convertingMsg.className =
-            'fixed top-4 left-1/2 -translate-x-1/2 bg-purple-500 text-white px-4 py-2 rounded-lg shadow-lg z-50';
-          convertingMsg.textContent = `Converting to ${settings.format.toUpperCase()}...`;
-          document.body.appendChild(convertingMsg);
+          let finalBlob = recordedBlob;
+          let extension = nativeExtension;
 
-          let finalBlob: Blob;
-          let extension: string;
+          if (settings.format === 'gif') {
+            const shouldAttemptGifConversion = !/Mobi|Android|iPhone|iPad|iPod/i.test(
+              navigator.userAgent || '',
+            );
 
-          if (settings.format === 'mp4') {
-            const { convertWebMToMP4 } = await import('@/lib/video-converter');
-            finalBlob = await convertWebMToMP4(webmBlob);
-            extension = 'mp4';
-          } else if (settings.format === 'gif') {
-            const { convertWebMToGIF } = await import('@/lib/video-converter');
-            finalBlob = await convertWebMToGIF(webmBlob);
-            extension = 'gif';
-          } else {
-            finalBlob = webmBlob;
-            extension = 'webm';
+            if (shouldAttemptGifConversion) {
+              const convertingMsg = document.createElement('div');
+              convertingMsg.className =
+                'fixed top-4 left-1/2 -translate-x-1/2 bg-purple-500 text-white px-4 py-2 rounded-lg shadow-lg z-50';
+              convertingMsg.textContent = 'Converting to GIF...';
+              document.body.appendChild(convertingMsg);
+
+              try {
+                const { convertWebMToGIF } = await import('@/lib/video-converter');
+                finalBlob = await convertWebMToGIF(recordedBlob);
+                extension = 'gif';
+              } finally {
+                convertingMsg.remove();
+              }
+            }
+          } else if (!canRecordRequestedFormat && settings.format === 'mp4') {
+            console.warn(
+              'BabylonViewer: Native MP4 recording is not supported in this browser. Saving WebM instead to avoid unstable client-side transcoding.',
+            );
           }
 
-          // Download
-          const url = URL.createObjectURL(finalBlob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `garment-${Date.now()}.${extension}`;
-          a.click();
-          URL.revokeObjectURL(url);
-
-          document.body.removeChild(convertingMsg);
+          downloadBlob(finalBlob, extension);
         } catch (error) {
           console.error('Error processing video:', error);
-          // Fallback
-          const webmBlob = new Blob(recordedChunksRef.current, { type: 'video/webm' });
-          const url = URL.createObjectURL(webmBlob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `garment-${Date.now()}.webm`;
-          a.click();
-          URL.revokeObjectURL(url);
+          tracks.forEach((track) => track.stop());
+          const fallbackBlob = new Blob(recordedChunksRef.current, { type: nativeMimeType });
+          downloadBlob(fallbackBlob, nativeExtension);
         }
 
         setIsRecording(false);
@@ -419,6 +477,11 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
       }, settings.duration * 1000);
     } catch (error) {
       console.error('Error starting recording:', error);
+      try {
+        stream?.getTracks?.().forEach((track) => track.stop());
+      } catch (cleanupError) {
+        // ignore cleanup failures
+      }
       alert('Failed to start recording. Please check browser permissions.');
       if (cameraAnimationRef.current) {
         cameraAnimationRef.current.stop();
@@ -957,17 +1020,19 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
     const perfTier = getPerformanceTier();
 
     const setDPR = () => {
-      // Choose DPR based on performance tier to trade quality vs. speed
+      // Choose DPR based on performance tier to trade quality vs. speed.
+      // Previous caps were noticeably soft on Retina/HiDPI screens.
       const rawDPR = window.devicePixelRatio || 1;
+      const ua = navigator.userAgent || '';
+      const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
       let targetDpr = 1;
 
-      // Stricter DPR scaling for better performance
       if (perfTier === 'high') {
-        targetDpr = Math.min(rawDPR, 1.5); // Cap at 1.5x for high-end (2x is often overkill)
+        targetDpr = Math.min(rawDPR, 2);
       } else if (perfTier === 'medium') {
-        targetDpr = Math.min(rawDPR, 1.0); // Cap at 1.0x for medium (native CSS pixel match)
+        targetDpr = Math.min(rawDPR, isMobile ? 1.25 : 1.5);
       } else {
-        targetDpr = Math.min(rawDPR, 0.8); // Sub-native for low-end to ensuring fluidity
+        targetDpr = Math.min(rawDPR, isMobile ? 0.9 : 1.0);
       }
 
       engine.setHardwareScalingLevel(1 / targetDpr);
@@ -998,7 +1063,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
         if (perfTier === 'high') {
           pipeline.samples = Math.min(4, maxMSAA); // 4x MSAA is sufficient
         } else {
-          pipeline.samples = 1; // MSAA off for medium
+          pipeline.samples = Math.min(2, maxMSAA); // Keep some MSAA for medium devices
         }
       } catch (e) {
         pipeline.samples = 1;
@@ -1036,22 +1101,19 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
     // Initialize SceneOptimizer for automatic performance tuning
     // Initialize SceneOptimizer for automatic performance tuning
     // Use aggressive config for low tier, moderate for others
-    const optimizerOptions =
-      perfTier === 'low'
-        ? SceneOptimizerOptions.HighDegradationAllowed(30)
-        : SceneOptimizerOptions.ModerateDegradationAllowed(45);
+    if (perfTier === 'low') {
+      const optimizerOptions = SceneOptimizerOptions.HighDegradationAllowed(30);
 
-    // Add hardware scaling optimization
-    // (Note: we need to import HardwareScalingOptimization if strict TS, but often it's on SceneOptimizer)
-    // For now we rely on standard presets which include texture resizing, shadow disabling etc.
-
-    // Disable merging and other destructive optimizations that might affect visibility toggles
-    optimizerOptions.optimizations = optimizerOptions.optimizations.filter(
-      (o) =>
-        o.constructor.name !== 'MergeMeshesOptimization' &&
-        o.constructor.name !== 'RemoveMeshOptimization',
-    );
-    SceneOptimizer.OptimizeAsync(scene, optimizerOptions);
+      // Keep only non-destructive optimizations for low-end devices.
+      optimizerOptions.optimizations = optimizerOptions.optimizations.filter(
+        (o) =>
+          o.constructor.name !== 'MergeMeshesOptimization' &&
+          o.constructor.name !== 'RemoveMeshOptimization' &&
+          o.constructor.name !== 'TextureOptimization' &&
+          o.constructor.name !== 'HardwareScalingOptimization',
+      );
+      SceneOptimizer.OptimizeAsync(scene, optimizerOptions);
+    }
 
     // Simple podium (optional)
     const podium = MeshBuilder.CreateCylinder(
@@ -1699,6 +1761,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
                   autoRotate ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
                 }`}
                 onClick={() => onAutoRotateChange && onAutoRotateChange(!autoRotate)}
+                title={autoRotate ? 'Disable auto-rotate' : 'Enable auto-rotate'}
+                aria-label={autoRotate ? 'Disable auto-rotate' : 'Enable auto-rotate'}
               >
                 <span
                   className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform ${
@@ -1716,6 +1780,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
                   showBody ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
                 }`}
                 onClick={() => onShowBodyChange && onShowBodyChange(!showBody)}
+                title={showBody ? 'Hide body model' : 'Show body model'}
+                aria-label={showBody ? 'Hide body model' : 'Show body model'}
               >
                 <span
                   className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform ${

@@ -46,6 +46,23 @@ function PreviewContent() {
   const [canvasKey, setCanvasKey] = useState(0); // For force refresh
   const [loadError, setLoadError] = useState(false);
   const loadTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const fullscreenTargetRef = useRef<HTMLDivElement | null>(null);
+
+  const getFullscreenElement = () => {
+    const fullscreenDocument = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      mozFullScreenElement?: Element | null;
+      msFullscreenElement?: Element | null;
+    };
+
+    return (
+      document.fullscreenElement ||
+      fullscreenDocument.webkitFullscreenElement ||
+      fullscreenDocument.mozFullScreenElement ||
+      fullscreenDocument.msFullscreenElement ||
+      null
+    );
+  };
 
   // Parse config from URL parameter (base64 encoded JSON)
   const { config, model, orderId, rawConfig } = useMemo(() => {
@@ -106,6 +123,27 @@ function PreviewContent() {
     return () => clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!getFullscreenElement());
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange as EventListener);
+    document.addEventListener('mozfullscreenchange', handleFullscreenChange as EventListener);
+    document.addEventListener('MSFullscreenChange', handleFullscreenChange as EventListener);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener(
+        'webkitfullscreenchange',
+        handleFullscreenChange as EventListener,
+      );
+      document.removeEventListener('mozfullscreenchange', handleFullscreenChange as EventListener);
+      document.removeEventListener('MSFullscreenChange', handleFullscreenChange as EventListener);
+    };
+  }, []);
+
   // Timeout to detect if loading is taking too long
   useEffect(() => {
     if (!canvasReady) return;
@@ -158,6 +196,50 @@ function PreviewContent() {
       .split(' ')
       .map(word => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
+  };
+
+  const toggleFullscreen = async () => {
+    const target = fullscreenTargetRef.current as (HTMLDivElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+      mozRequestFullScreen?: () => Promise<void> | void;
+      msRequestFullscreen?: () => Promise<void> | void;
+    }) | null;
+    const fullscreenDocument = document as Document & {
+      webkitExitFullscreen?: () => Promise<void> | void;
+      mozCancelFullScreen?: () => Promise<void> | void;
+      msExitFullscreen?: () => Promise<void> | void;
+    };
+
+    if (!target) return;
+
+    try {
+      if (!getFullscreenElement()) {
+        if (target.requestFullscreen) {
+          await target.requestFullscreen();
+        } else if (fullscreenTargetRef.current && (target as any).webkitRequestFullscreen) {
+          await (target as any).webkitRequestFullscreen();
+        } else if ((target as any).mozRequestFullScreen) {
+          await (target as any).mozRequestFullScreen();
+        } else if ((target as any).msRequestFullscreen) {
+          await (target as any).msRequestFullscreen();
+        } else {
+          setIsFullscreen(true);
+        }
+      } else if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      } else if (fullscreenDocument.webkitExitFullscreen) {
+        await fullscreenDocument.webkitExitFullscreen();
+      } else if (fullscreenDocument.mozCancelFullScreen) {
+        await fullscreenDocument.mozCancelFullScreen();
+      } else if (fullscreenDocument.msExitFullscreen) {
+        await fullscreenDocument.msExitFullscreen();
+      } else {
+        setIsFullscreen(false);
+      }
+    } catch (error) {
+      console.error('Failed to toggle preview fullscreen:', error);
+      setIsFullscreen((previous) => !previous);
+    }
   };
 
   // Color card component
@@ -235,6 +317,8 @@ function PreviewContent() {
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
               className="lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
+              title={sidebarOpen ? 'Hide configuration sidebar' : 'Show configuration sidebar'}
+              aria-label={sidebarOpen ? 'Hide configuration sidebar' : 'Show configuration sidebar'}
             >
               <Scissors className="w-4 h-4 text-white" />
             </button>
@@ -263,6 +347,8 @@ function PreviewContent() {
             <button
               onClick={() => setSidebarOpen(false)}
               className="lg:hidden absolute top-3 right-3 p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
+              title="Close configuration sidebar"
+              aria-label="Close configuration sidebar"
             >
               <ChevronDown className="w-4 h-4 text-white rotate-90" />
             </button>
@@ -396,7 +482,10 @@ function PreviewContent() {
 
         {/* Right Canvas - Takes remaining space */}
         <div className={`flex-1 relative ${isFullscreen ? '' : 'p-2 sm:p-3 lg:p-4'}`}>
-          <div className={`relative w-full h-full rounded-xl sm:rounded-2xl overflow-hidden bg-white shadow-2xl ${isFullscreen ? 'rounded-none' : ''}`}>
+          <div
+            ref={fullscreenTargetRef}
+            className={`relative w-full h-full rounded-xl sm:rounded-2xl overflow-hidden bg-white shadow-2xl ${isFullscreen ? 'rounded-none' : ''}`}
+          >
             
             {/* 3D Canvas */}
             {canvasReady && !loadError ? (
@@ -445,8 +534,9 @@ function PreviewContent() {
 
             {/* Fullscreen Toggle */}
             <button 
-              onClick={() => setIsFullscreen(!isFullscreen)}
+              onClick={toggleFullscreen}
               className="absolute top-3 sm:top-4 right-3 sm:right-4 p-1.5 sm:p-2 rounded-lg bg-black/40 backdrop-blur-md hover:bg-black/60 transition-colors"
+              title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
             >
               <Maximize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
             </button>
@@ -454,7 +544,7 @@ function PreviewContent() {
             {/* Close fullscreen */}
             {isFullscreen && (
               <button 
-                onClick={() => setIsFullscreen(false)}
+                onClick={toggleFullscreen}
                 className="absolute top-3 sm:top-4 left-3 sm:left-4 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-black/40 backdrop-blur-md hover:bg-black/60 transition-colors text-white text-xs sm:text-sm"
               >
                 ← Back
