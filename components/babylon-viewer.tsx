@@ -1244,6 +1244,12 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
 
     const load = async () => {
       try {
+        if (!selectedModel) {
+          setIsLoading(false);
+          setLoadingProgress(0);
+          return;
+        }
+
         // Check if component is still mounted before loading
         if (!isMountedRef.current) return;
 
@@ -1724,6 +1730,17 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {!selectedModel && !isLoading && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/70 backdrop-blur-sm">
+          <div className="rounded-xl border border-border bg-card px-4 py-3 text-center shadow-lg">
+            <p className="text-sm font-medium text-foreground">Start by choosing a design</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Select neck, sleeve, and skirt options to preview your garment.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Recording Indicator */}
       {isRecording && (

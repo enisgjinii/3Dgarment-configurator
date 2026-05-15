@@ -18,7 +18,7 @@ interface GarmentConfiguratorProps {
   coordBottom?: 'skirt' | 'pants' | null;
 }
 
-const DEFAULT_MODEL_FILENAME = 'neck-scoop_sleeve-ruffle_skirt-drawstring.gltf';
+const EMPTY_MODEL_FILENAME = '';
 const CONFIGURATOR_STEP_KEY = 'garment-configurator:current-step';
 
 const stripTextureOverrides = (incomingConfig: GarmentConfig): GarmentConfig => ({
@@ -46,7 +46,7 @@ export function GarmentConfigurator({
   garmentType,
   coordBottom,
 }: GarmentConfiguratorProps) {
-  const [selectedModel, setSelectedModel] = useState(DEFAULT_MODEL_FILENAME);
+  const [selectedModel, setSelectedModel] = useState(EMPTY_MODEL_FILENAME);
   const [autoRotate, setAutoRotate] = useState(false);
   const [showBody, setShowBody] = useState(true);
   const [_activeSection, setActiveSection] = useState('');
@@ -61,7 +61,7 @@ export function GarmentConfigurator({
     sleeves: { color: '#ffffff', texture: null, textureScale: undefined },
     neckTrim: { color: '#000000', texture: null, textureScale: undefined },
     logo: null,
-    variant: DEFAULT_MODEL_FILENAME,
+    variant: EMPTY_MODEL_FILENAME,
     // default podium color
     podiumColor: '#f5f5f5',
     addPocket: false,
@@ -132,6 +132,20 @@ export function GarmentConfigurator({
     setAutoRotate(newAutoRotate);
   }, []);
 
+  const isDesignSelectionComplete = useCallback(
+    (model: string) => {
+      if (!model) return false;
+
+      const hasNeck = /(?:^|_)neck-[^_]+/i.test(model);
+      const hasSleeve = /(?:^|_)sleeve-[^_]+/i.test(model);
+      const hasSkirt = /(?:^|_)skirt-[^_.]+/i.test(model);
+      const requiresSkirt = garmentType !== 'co-ord' || coordBottom === 'skirt';
+
+      return hasNeck && hasSleeve && (!requiresSkirt || hasSkirt);
+    },
+    [garmentType, coordBottom],
+  );
+
   const getPreferredSheetHeight = (step: number): 'half' | 'full' =>
     step === 3 ? 'full' : 'half';
 
@@ -139,7 +153,7 @@ export function GarmentConfigurator({
     // Prevent moving forward without required fields completed
     if (step > currentStep) {
       const canProceedFrom = (s: number) => {
-        if (s === 1) return Boolean(selectedModel);
+        if (s === 1) return isDesignSelectionComplete(selectedModel);
         if (s === 2) return Boolean(config.body?.color);
         return true;
       };

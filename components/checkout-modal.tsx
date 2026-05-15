@@ -209,8 +209,8 @@ export function CheckoutModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="h-[100dvh] max-h-[100dvh] w-screen max-w-none rounded-none border-none bg-white p-0 shadow-2xl overflow-hidden dark:bg-slate-950 sm:h-auto sm:max-h-[90dvh] sm:w-[calc(100vw-2rem)] sm:max-w-[425px] sm:rounded-3xl md:max-w-[600px] lg:max-w-[900px]">
-        <div className="flex flex-col lg:flex-row h-full max-h-[90vh]">
+      <DialogContent className="h-[100dvh] max-h-[100dvh] w-screen max-w-none rounded-none border-none bg-white p-0 shadow-2xl overflow-y-auto sm:overflow-hidden dark:bg-slate-950 sm:h-auto sm:max-h-[90dvh] sm:w-[calc(100vw-2rem)] sm:max-w-[425px] sm:rounded-3xl md:max-w-[600px] lg:max-w-[900px]">
+        <div className="flex flex-col lg:flex-row h-full max-h-full min-h-0 sm:max-h-[90vh]">
           {/* Visual Side */}
           <div
             className={`relative hidden lg:flex w-2/5 bg-slate-50 dark:bg-slate-900 items-center justify-center p-8 overflow-hidden transition-all duration-500 ${checkoutResult?.success ? 'bg-green-50 dark:bg-green-950/20' : ''}`}
@@ -245,7 +245,7 @@ export function CheckoutModal({
           </div>
 
           {/* Content Side */}
-          <div className="relative flex w-full flex-1 flex-col p-4 sm:p-6 md:p-8 lg:w-3/5 lg:p-10">
+          <div className="relative flex w-full flex-1 min-h-0 flex-col p-4 sm:p-6 md:p-8 lg:w-3/5 lg:p-10">
             <DialogHeader className="mb-6 z-10">
               {checkoutResult?.success ? (
                 <div className="text-center lg:text-left space-y-2">
@@ -275,7 +275,7 @@ export function CheckoutModal({
               )}
             </DialogHeader>
 
-            <div className="flex-1 space-y-6 overflow-y-auto pr-1 sm:-mr-2 sm:pr-2 custom-scrollbar">
+            <div className="flex-1 min-h-0 space-y-6 overflow-y-auto overscroll-y-contain pr-1 sm:-mr-2 sm:pr-2 [-webkit-overflow-scrolling:touch] custom-scrollbar">
               {checkoutResult?.success ? (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
