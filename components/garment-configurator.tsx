@@ -97,16 +97,39 @@ export function GarmentConfigurator({
         return;
       }
 
+      const modelForValidation = initialConfig?.variant ?? selectedModel;
+      const hasNeck = /(?:^|_)neck-[^_]+/i.test(modelForValidation);
+      const hasSleeve = /(?:^|_)sleeve-[^_]+/i.test(modelForValidation);
+      const hasSkirt = /(?:^|_)skirt-[^_.]+/i.test(modelForValidation);
+      const requiresSkirt = garmentType !== 'co-ord' || coordBottom === 'skirt';
+      const canResumeStepBeyondDesign =
+        hasNeck && hasSleeve && (!requiresSkirt || hasSkirt);
+
+      if (parsedStep > 1 && !canResumeStepBeyondDesign) {
+        setCurrentStep(1);
+        window.sessionStorage.setItem(CONFIGURATOR_STEP_KEY, '1');
+        return;
+      }
+
       setCurrentStep(parsedStep);
     } catch (error) {
       console.warn('Unable to restore configurator step:', error);
       window.sessionStorage.removeItem(CONFIGURATOR_STEP_KEY);
     }
-  }, []);
+  }, [initialConfig?.variant, selectedModel, garmentType, coordBottom]);
 
   useEffect(() => {
     window.sessionStorage.setItem(CONFIGURATOR_STEP_KEY, String(currentStep));
   }, [currentStep]);
+
+  useEffect(() => {
+    if (currentStep <= 1) return;
+
+    if (!isDesignSelectionComplete(selectedModel)) {
+      setCurrentStep(1);
+      window.sessionStorage.setItem(CONFIGURATOR_STEP_KEY, '1');
+    }
+  }, [currentStep, selectedModel, isDesignSelectionComplete]);
 
   useEffect(() => {
     setConfig((currentConfig) =>
