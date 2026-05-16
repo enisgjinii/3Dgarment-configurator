@@ -22,6 +22,8 @@ export const metadata: Metadata = {
   },
 };
 
+const isVercelDeployment = Boolean(process.env.NEXT_PUBLIC_VERCEL_ENV);
+
 import { ClarityAnalytics } from '@/components/analytics/clarity-analytics';
 
 export default function RootLayout({
@@ -45,7 +47,7 @@ export default function RootLayout({
           <Toaster position="top-center" />
           <ClarityAnalytics />
         </ThemeProvider>
-        <Analytics />
+        {isVercelDeployment ? <Analytics /> : null}
       </body>
     </html>
   );
