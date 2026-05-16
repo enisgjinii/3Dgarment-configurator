@@ -15,6 +15,11 @@ export const metadata: Metadata = {
   title: 'Garment Design 2000+',
   description: 'Garment Design 2000+ — configurable 3D garment preview',
   generator: 'garment-design-2000+',
+  icons: {
+    icon: '/icon.svg',
+    shortcut: '/icon.svg',
+    apple: '/icon.svg',
+  },
 };
 
 import { ClarityAnalytics } from '@/components/analytics/clarity-analytics';

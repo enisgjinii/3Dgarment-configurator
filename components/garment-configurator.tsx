@@ -77,6 +77,20 @@ export function GarmentConfigurator({
     setConfig(stripTextureOverrides(nextConfig));
   }, []);
 
+  const isDesignSelectionComplete = useCallback(
+    (model: string) => {
+      if (!model) return false;
+
+      const hasNeck = /(?:^|_)neck-[^_]+/i.test(model);
+      const hasSleeve = /(?:^|_)sleeve-[^_]+/i.test(model);
+      const hasSkirt = /(?:^|_)skirt-[^_.]+/i.test(model);
+      const requiresSkirt = garmentType !== 'co-ord' || coordBottom === 'skirt';
+
+      return hasNeck && hasSleeve && (!requiresSkirt || hasSkirt);
+    },
+    [garmentType, coordBottom],
+  );
+
   useEffect(() => {
     if (initialConfig) {
       setConfig(stripTextureOverrides(initialConfig));
@@ -154,20 +168,6 @@ export function GarmentConfigurator({
   const handleAutoRotateChange = useCallback((newAutoRotate: boolean) => {
     setAutoRotate(newAutoRotate);
   }, []);
-
-  const isDesignSelectionComplete = useCallback(
-    (model: string) => {
-      if (!model) return false;
-
-      const hasNeck = /(?:^|_)neck-[^_]+/i.test(model);
-      const hasSleeve = /(?:^|_)sleeve-[^_]+/i.test(model);
-      const hasSkirt = /(?:^|_)skirt-[^_.]+/i.test(model);
-      const requiresSkirt = garmentType !== 'co-ord' || coordBottom === 'skirt';
-
-      return hasNeck && hasSleeve && (!requiresSkirt || hasSkirt);
-    },
-    [garmentType, coordBottom],
-  );
 
   const getPreferredSheetHeight = (step: number): 'half' | 'full' =>
     step === 3 ? 'full' : 'half';
