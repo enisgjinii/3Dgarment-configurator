@@ -8,6 +8,7 @@ import {
   ArcRotateCamera,
   Vector3,
   HemisphericLight,
+  PointLight,
   Color4,
   SceneLoader,
   MeshBuilder,
@@ -212,6 +213,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
   // Fullscreen state
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showViewControls, setShowViewControls] = useState(false);
+
+  type RealismTier = 'ultra' | 'high-mobile' | 'balanced-mobile';
 
   const getFullscreenElement = () => {
     const fullscreenDocument = document as Document & {
@@ -994,30 +997,33 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
     );
     camera.lowerRadiusLimit = 1.5;
     camera.upperRadiusLimit = 50;
-    camera.wheelPrecision = 50; // Smoother zoom
+    // Interaction tuning for immediate response with smooth motion.
+    camera.wheelPrecision = 28;
+    camera.inertia = 0.72;
+    camera.panningInertia = 0.72;
+    camera.angularSensibilityX = 1800;
+    camera.angularSensibilityY = 1800;
+    camera.useAutoRotationBehavior = false;
     camera.attachControl(canvas, true);
 
-    // Performance-aware rendering tweaks with enhanced detection
-    const getPerformanceTier = () => {
+    // Performance-aware realism profile.
+    // Goal: push visuals as high as possible on every device while preserving responsiveness.
+    const getRealismTier = (): RealismTier => {
       try {
         const ua = navigator.userAgent || '';
         const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
         const deviceMemory = (navigator as any).deviceMemory || 4;
         const cores = navigator.hardwareConcurrency || 4;
 
-        // Enhanced mobile detection
-        const isLowEndMobile = isMobile && (deviceMemory <= 2 || cores <= 4);
-        const isHighEndMobile = isMobile && deviceMemory >= 6 && cores >= 6;
-
-        if (isLowEndMobile || deviceMemory <= 1 || cores <= 2) return 'low';
-        if (isHighEndMobile && deviceMemory >= 8 && cores >= 8) return 'high';
-        if (isMobile || deviceMemory <= 4 || cores <= 4) return 'medium';
-        return 'high';
+        if (!isMobile && deviceMemory >= 8 && cores >= 8) return 'ultra';
+        if (!isMobile && deviceMemory >= 4 && cores >= 4) return 'ultra';
+        if (isMobile && deviceMemory >= 6 && cores >= 6) return 'high-mobile';
+        return 'balanced-mobile';
       } catch (e) {
-        return 'medium';
+        return 'high-mobile';
       }
     };
-    const perfTier = getPerformanceTier();
+    const realismTier = getRealismTier();
 
     const setDPR = () => {
       // Choose DPR based on performance tier to trade quality vs. speed.
@@ -1027,12 +1033,12 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
       const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
       let targetDpr = 1;
 
-      if (perfTier === 'high') {
+      if (realismTier === 'ultra') {
         targetDpr = Math.min(rawDPR, 2);
-      } else if (perfTier === 'medium') {
-        targetDpr = Math.min(rawDPR, isMobile ? 1.25 : 1.5);
+      } else if (realismTier === 'high-mobile') {
+        targetDpr = Math.min(rawDPR, isMobile ? 1.5 : 1.75);
       } else {
-        targetDpr = Math.min(rawDPR, isMobile ? 0.9 : 1.0);
+        targetDpr = Math.min(rawDPR, isMobile ? 1.2 : 1.4);
       }
 
       engine.setHardwareScalingLevel(1 / targetDpr);
@@ -1042,9 +1048,9 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
     // Tone mapping (ACES), mild exposure and contrast for nicer highlights
     scene.imageProcessingConfiguration.toneMappingEnabled = true;
     scene.imageProcessingConfiguration.toneMappingType =
-      ImageProcessingConfiguration.TONEMAPPING_ACES;
-    scene.imageProcessingConfiguration.exposure = 1.05;
-    scene.imageProcessingConfiguration.contrast = 1.02;
+      ImageProcessingConfiguration.TONEMAPPING_STANDARD;
+    scene.imageProcessingConfiguration.exposure = 1.0;
+    scene.imageProcessingConfiguration.contrast = 1.0;
     // Apply image processing by post-process when available for consistent color output
     try {
       scene.imageProcessingConfiguration.applyByPostProcess = true;
@@ -1054,13 +1060,13 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
 
     // Post-processing and MSAA tuned per performance tier
     let pipeline: DefaultRenderingPipeline | null = null;
-    if (perfTier !== 'low') {
+    {
       pipeline = new DefaultRenderingPipeline('defaultPipeline', true, scene, [camera]);
       pipeline.fxaaEnabled = true;
       try {
         const caps: any = engine.getCaps ? engine.getCaps() : {};
         const maxMSAA = (caps && (caps.maxMSAASamples || caps.maxSamples || 8)) || 8;
-        if (perfTier === 'high') {
+        if (realismTier === 'ultra') {
           pipeline.samples = Math.min(4, maxMSAA); // 4x MSAA is sufficient
         } else {
           pipeline.samples = Math.min(2, maxMSAA); // Keep some MSAA for medium devices
@@ -1068,40 +1074,84 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
       } catch (e) {
         pipeline.samples = 1;
       }
+
+      // Cinematic post-processing for a more realistic look.
+      pipeline.bloomEnabled = true;
+      pipeline.bloomThreshold = realismTier === 'balanced-mobile' ? 0.9 : 0.82;
+      pipeline.bloomWeight = realismTier === 'ultra' ? 0.28 : 0.2;
+      pipeline.bloomKernel = realismTier === 'ultra' ? 96 : realismTier === 'high-mobile' ? 72 : 48;
+      pipeline.bloomScale = 0.5;
+
+      pipeline.sharpenEnabled = true;
+      pipeline.sharpen.colorAmount = realismTier === 'ultra' ? 1.0 : 0.85;
+      pipeline.sharpen.edgeAmount = realismTier === 'ultra' ? 0.35 : 0.22;
+
+      // Keep output clean and neutral by default (no film grain / color fringing).
+      pipeline.grainEnabled = false;
+      pipeline.chromaticAberrationEnabled = false;
     }
 
-    // Soft studio lighting
-    new HemisphericLight('hemi1', new Vector3(0, 1, 0), scene);
-    // Directional light to produce soft shadows
+    // Layered studio lighting for more depth and realism.
+    const hemi = new HemisphericLight('hemi1', new Vector3(0, 1, 0), scene);
+    hemi.intensity = realismTier === 'ultra' ? 0.5 : 0.45;
+
+    const fillLight = new PointLight('fillLight', new Vector3(-4, 4, -3), scene);
+    fillLight.intensity = realismTier === 'ultra' ? 0.35 : 0.25;
+    fillLight.range = 18;
+
+    const rimLight = new PointLight('rimLight', new Vector3(4.5, 5, 4), scene);
+    rimLight.intensity = realismTier === 'ultra' ? 0.45 : 0.3;
+    rimLight.range = 22;
+
+    // Key directional light for defined shadows
     const dirLight = new DirectionalLight('dir', new Vector3(-0.5, -1.0, -0.4), scene);
     dirLight.position = new Vector3(5, 8, 5);
-    // Initialize ShadowGenerator only if not low tier
-    if (perfTier !== 'low') {
+    dirLight.intensity = realismTier === 'ultra' ? 1.25 : 1.1;
+
+    // High quality soft shadows
+    {
       const maxTex = engine.getCaps()?.maxTextureSize || 4096;
-      // Moderate shadow map sizes
-      let shadowMapSize = Math.min(2048, maxTex);
-      if (perfTier === 'medium') shadowMapSize = Math.min(1024, maxTex);
+      let shadowMapSize = Math.min(realismTier === 'ultra' ? 4096 : 2048, maxTex);
+      if (realismTier === 'balanced-mobile') shadowMapSize = Math.min(1536, maxTex);
 
       const shadowGen = new ShadowGenerator(shadowMapSize, dirLight);
       shadowGen.useBlurExponentialShadowMap = true;
-      // Higher blur kernel yields softer, more natural shadows (costlier)
-      shadowGen.blurKernel = perfTier === 'high' ? 64 : 32;
+      shadowGen.blurKernel = realismTier === 'ultra' ? 56 : 36;
+      // Bias tuning to reduce acne/shimmer without making shadows float.
+      shadowGen.bias = realismTier === 'ultra' ? 0.00012 : 0.00018;
+      shadowGen.normalBias = realismTier === 'ultra' ? 0.035 : 0.05;
+      shadowGen.darkness = realismTier === 'ultra' ? 0.3 : 0.24;
+      shadowGen.transparencyShadow = true;
+
+      try {
+        shadowGen.usePercentageCloserFiltering = true;
+      } catch (e) {
+        // ignore if not available
+      }
       // Use kernel blur if available for smoother results
       try {
         // newer Babylon versions offer useKernelBlur/kernel
         (shadowGen as any).useKernelBlur = true;
-        (shadowGen as any).kernel = perfTier === 'high' ? 64 : 32;
+        (shadowGen as any).kernel = realismTier === 'ultra' ? 64 : 40;
       } catch (e) {
         // ignore if not present
       }
-      shadowGen.transparencyShadow = true;
+
+      // Contact hardening can cause noisy shadow edges on some GPUs/drivers.
+      // Keep it disabled for consistent, clean output.
+      try {
+        (shadowGen as any).useContactHardeningShadow = false;
+      } catch (e) {
+        // ignore if not available
+      }
+
       shadowGenRef.current = shadowGen;
     }
 
     // Initialize SceneOptimizer for automatic performance tuning
     // Initialize SceneOptimizer for automatic performance tuning
     // Use aggressive config for low tier, moderate for others
-    if (perfTier === 'low') {
+    if (realismTier === 'balanced-mobile') {
       const optimizerOptions = SceneOptimizerOptions.HighDegradationAllowed(30);
 
       // Keep only non-destructive optimizations for low-end devices.
@@ -1145,57 +1195,23 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
     };
     window.addEventListener('resize', resize);
 
-    // Throttled render loop with visibility handling and adaptive FPS
-    let lastFrame = performance.now();
-    let frameInterval =
-      perfTier === 'low' ? 1000 / 30 : perfTier === 'medium' ? 1000 / 45 : 1000 / 60;
-    let frameCount = 0;
-    let fpsCheckTime = performance.now();
-
-    // Adaptive FPS adjustment
-    const adjustFPS = () => {
-      frameCount++;
-      const now = performance.now();
-      const elapsed = now - fpsCheckTime;
-
-      // Check every 2 seconds
-      if (elapsed >= 2000) {
-        const actualFPS = (frameCount / elapsed) * 1000;
-        const targetFPS = perfTier === 'low' ? 30 : perfTier === 'medium' ? 45 : 60;
-
-        // If FPS is consistently low, reduce target
-        if (actualFPS < targetFPS * 0.8) {
-          frameInterval = Math.min(frameInterval * 1.2, 1000 / 20); // Don't go below 20 FPS
-        } else if (actualFPS > targetFPS * 0.95 && frameInterval > 1000 / 60) {
-          frameInterval = Math.max(frameInterval * 0.9, 1000 / 60); // Don't go above 60 FPS
-        }
-
-        frameCount = 0;
-        fpsCheckTime = now;
-      }
-    };
-
+    // Real-time render loop with no artificial frame delay.
     const renderStep = () => {
       // skip rendering when the document is hidden
       if (document.hidden) return;
 
-      const now = performance.now();
-      if (now - lastFrame >= frameInterval) {
-        lastFrame = now;
-        const deltaTime = engine.getDeltaTime();
+      const deltaTime = engine.getDeltaTime();
 
-        if (autoRotateRef.current && modelRootRef.current) {
-          modelRootRef.current.addRotation(0, deltaTime * 0.001, 0);
-        }
-
-        // Update camera animation during recording
-        if (cameraAnimationRef.current) {
-          cameraAnimationRef.current.update(deltaTime);
-        }
-
-        scene.render();
-        adjustFPS();
+      if (autoRotateRef.current && modelRootRef.current) {
+        modelRootRef.current.addRotation(0, deltaTime * 0.001, 0);
       }
+
+      // Update camera animation during recording
+      if (cameraAnimationRef.current) {
+        cameraAnimationRef.current.update(deltaTime);
+      }
+
+      scene.render();
     };
 
     engine.runRenderLoop(renderStep);
@@ -1206,8 +1222,6 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
         if (document.hidden) {
           engine.stopRenderLoop(renderStep);
         } else {
-          // reset timer and resume
-          lastFrame = performance.now();
           engine.runRenderLoop(renderStep);
         }
       } catch (e) {
@@ -1335,6 +1349,35 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
             }
           } catch (e) {
             // ignore individual texture failures
+          }
+        });
+
+        // Tune loaded PBR materials for more realistic response without overriding authored textures.
+        scene.materials.forEach((material) => {
+          try {
+            if (!material || material.getClassName?.() !== 'PBRMaterial') return;
+            const pbr = material as PBRMaterial;
+
+            pbr.usePhysicalLightFalloff = true;
+            pbr.environmentIntensity = realismTier === 'ultra' ? 1.2 : 1.05;
+            pbr.cameraExposure = realismTier === 'ultra' ? 1.03 : 1.0;
+            pbr.cameraContrast = realismTier === 'ultra' ? 1.06 : 1.03;
+
+            if (pbr.metallic === undefined || Number.isNaN(pbr.metallic)) {
+              pbr.metallic = 0;
+            }
+            if (pbr.roughness === undefined || Number.isNaN(pbr.roughness)) {
+              pbr.roughness = 0.85;
+            }
+
+            // Slight sheen-like feel on garments while staying subtle.
+            if ((pbr as any).clearCoat) {
+              (pbr as any).clearCoat.isEnabled = true;
+              (pbr as any).clearCoat.intensity = realismTier === 'ultra' ? 0.14 : 0.08;
+              (pbr as any).clearCoat.roughness = 0.78;
+            }
+          } catch (e) {
+            // ignore per-material failures
           }
         });
 
