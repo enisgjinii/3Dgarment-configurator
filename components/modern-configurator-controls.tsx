@@ -199,13 +199,23 @@ export function ModernConfiguratorControls({
     }
   }, [config.size, selectedSize]);
 
+  // Only auto-set sizeMode to custom if measurements exist AND user hasn't manually clicked the button
+  const [userSelectedSizeMode, setUserSelectedSizeMode] = useState(false);
+
+  const handleSizeModeChange = (mode: 'standard' | 'custom') => {
+    setSizeMode(mode);
+    setUserSelectedSizeMode(true);
+  };
+
   useEffect(() => {
+    if (userSelectedSizeMode) return; // Don't override manual selection
+    
     const hasMeasurements = Boolean(config.measurements && Object.keys(config.measurements).length > 0);
     const nextSizeMode = hasMeasurements ? 'custom' : 'standard';
     if (nextSizeMode !== sizeMode) {
       setSizeMode(nextSizeMode);
     }
-  }, [config.measurements, sizeMode]);
+  }, [config.measurements, sizeMode, userSelectedSizeMode]);
 
   // Fetch pocket options from database
   useEffect(() => {
@@ -894,46 +904,28 @@ export function ModernConfiguratorControls({
         </Tooltip>
 
         <div className="flex gap-2 mb-4 md:mb-6">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={() => setSizeMode('standard')}
-                className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${
-                  sizeMode === 'standard'
-                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
-                    : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
-                }`}
-              >
-                Standard Sizes
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="top" className="max-w-xs">
-              <p className="font-medium">Standard Sizes</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Choose from our standard size chart (XS, S, M, L, XL, XXL)
-              </p>
-            </TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={() => setSizeMode('custom')}
-                className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all ${
-                  sizeMode === 'custom'
-                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
-                    : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
-                }`}
-              >
-                Custom Measurements
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="top" className="max-w-xs">
-              <p className="font-medium">Custom Measurements</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Provide your exact measurements for a perfect fit
-              </p>
-            </TooltipContent>
-          </Tooltip>
+          <button
+            onClick={() => handleSizeModeChange('standard')}
+            title="Choose from our standard size chart (XS, S, M, L, XL, XXL)"
+            className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all focus:outline-none cursor-pointer ${
+              sizeMode === 'standard'
+                ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
+                : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
+            }`}
+          >
+            Standard Sizes
+          </button>
+          <button
+            onClick={() => handleSizeModeChange('custom')}
+            title="Provide your exact measurements for a perfect fit"
+            className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all focus:outline-none cursor-pointer ${
+              sizeMode === 'custom'
+                ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
+                : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700'
+            }`}
+          >
+            Custom Measurements
+          </button>
         </div>
 
         {sizeMode === 'standard' ? (
