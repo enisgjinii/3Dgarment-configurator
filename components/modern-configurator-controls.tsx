@@ -15,6 +15,7 @@ import { generateModelProgression, type ModelProgression } from '@/lib/garment-m
 import { SaveDesignModal } from '@/components/save-design-modal';
 import { useAvailableModels } from '@/lib/hooks/use-available-models';
 import { toFilename, toDisplayName } from '@/lib/utils/model-name-mapping';
+import type { DesignPattern } from '@/lib/types/database';
 import toast from 'react-hot-toast';
 
 interface ParsedModelSelection {
@@ -92,12 +93,28 @@ export function ModernConfiguratorControls({
   selectedColorId,
   onPocketChange,
   onSizeChange,
-  // onPatternChange, // unused
+  onPatternChange,
   // onColorChange, // unused
   onPriceChange,
   onAddToCart,
   selectedModel,
 }: ModernConfiguratorControlsProps) {
+  type CustomMeasurementsState = {
+    bust: string;
+    waist: string;
+    hips: string;
+    shoulderWidth: string;
+    sleeveLength: string;
+    dressLength: string;
+    unit: 'cm' | 'in';
+  };
+
+  const toNumberOrUndefined = (value: string) => {
+    if (value === '') return undefined;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : undefined;
+  };
+
   const { loading, getAllNecks, getAllSleeves, getAllSkirts } = useAvailableModels();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -119,11 +136,14 @@ export function ModernConfiguratorControls({
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [sizeMode, setSizeMode] = useState<'standard' | 'custom'>('standard');
   const [selectedSize, setSelectedSize] = useState<string>('');
-  const [customMeasurements, setCustomMeasurements] = useState({
+  const [customMeasurements, setCustomMeasurements] = useState<CustomMeasurementsState>({
     bust: '',
     waist: '',
     hips: '',
-    length: '',
+    shoulderWidth: '',
+    sleeveLength: '',
+    dressLength: '',
+    unit: 'cm',
   });
   const [currentProgressionStep, setCurrentProgressionStep] = useState(4);
   const [modelProgression, setModelProgression] = useState<ModelProgression[]>([]);
@@ -136,6 +156,8 @@ export function ModernConfiguratorControls({
   const [loadingPockets, setLoadingPockets] = useState(true);
   const [sizeOptionsDb, setSizeOptionsDb] = useState<any[]>([]);
   const [loadingSizes, setLoadingSizes] = useState(true);
+  const [patternOptions, setPatternOptions] = useState<DesignPattern[]>([]);
+  const [loadingPatterns, setLoadingPatterns] = useState(true);
 
   const title = garmentType === 'co-ord' ? `Design Your Co-ord Set` : 'Design Your Dress';
 
@@ -217,6 +239,24 @@ export function ModernConfiguratorControls({
     }
   }, [config.size, selectedSize]);
 
+  useEffect(() => {
+    const measurements = config.measurements as Record<string, unknown> | undefined;
+    if (!measurements) {
+      return;
+    }
+
+    setCustomMeasurements((prev) => ({
+      ...prev,
+      bust: measurements.bust != null ? String(measurements.bust) : '',
+      waist: measurements.waist != null ? String(measurements.waist) : '',
+      hips: measurements.hips != null ? String(measurements.hips) : '',
+      shoulderWidth: measurements.shoulderWidth != null ? String(measurements.shoulderWidth) : '',
+      sleeveLength: measurements.sleeveLength != null ? String(measurements.sleeveLength) : '',
+      dressLength: measurements.dressLength != null ? String(measurements.dressLength) : '',
+      unit: measurements.unit === 'in' ? 'in' : 'cm',
+    }));
+  }, [config.measurements]);
+
   // Only auto-set sizeMode to custom if measurements exist AND user hasn't manually clicked the button
   const [userSelectedSizeMode, setUserSelectedSizeMode] = useState(false);
 
@@ -273,6 +313,26 @@ export function ModernConfiguratorControls({
     };
 
     fetchSizes();
+  }, []);
+
+  // Fetch pattern options from database
+  useEffect(() => {
+    const fetchPatterns = async () => {
+      try {
+        setLoadingPatterns(true);
+        const res = await fetch('/api/patterns?active=true');
+        if (res.ok) {
+          const data = await res.json();
+          setPatternOptions(data.data || []);
+        }
+      } catch (error) {
+        console.error('Error fetching pattern options:', error);
+      } finally {
+        setLoadingPatterns(false);
+      }
+    };
+
+    fetchPatterns();
   }, []);
 
   // Update model progression when selections change
@@ -853,6 +913,118 @@ export function ModernConfiguratorControls({
         </div>
       </Card>
 
+      {/* Pattern Selection */}
+      <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4 cursor-help">
+              Fabric Pattern
+            </h3>
+          </TooltipTrigger>
+          <TooltipContent side="top" className="max-w-xs">
+            <p className="font-medium">Choose Pattern</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Select a pattern like polka dots or stripes, or keep a solid color finish.
+            </p>
+          </TooltipContent>
+        </Tooltip>
+
+        {loadingPatterns ? (
+          <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
+            <p className="text-sm md:text-base">Loading patterns...</p>
+          </div>
+        ) : (
+          <div className="space-y-2 md:space-y-3">
+            <button
+              type="button"
+              onClick={() => {
+                if (onPatternChange) {
+                  onPatternChange(null);
+                }
+                onChange({
+                  ...config,
+                  patternId: null,
+                  body: { ...config.body, texture: null, textureScale: undefined },
+                  sleeves: { ...config.sleeves, texture: null, textureScale: undefined },
+                  neckTrim: { ...config.neckTrim, texture: null, textureScale: undefined },
+                });
+              }}
+              className={`w-full rounded-lg border p-3 text-left transition-all ${
+                !selectedPatternId
+                  ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                  : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+              }`}
+            >
+              <p className="text-sm md:text-base font-medium">No Pattern (Solid Color)</p>
+            </button>
+
+            {patternOptions.length === 0 ? (
+              <div className="text-center py-4 text-xs md:text-sm text-slate-500 dark:text-slate-400">
+                No patterns available. Add patterns from admin dashboard.
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2 md:gap-3">
+                {patternOptions.map((pattern) => {
+                  const preview = pattern.thumbnail_url || pattern.texture_url;
+                  const isSelected = selectedPatternId === pattern.id;
+
+                  return (
+                    <button
+                      key={pattern.id}
+                      type="button"
+                      onClick={() => {
+                        const shouldClear = isSelected;
+                        const nextPatternId = shouldClear ? null : pattern.id;
+
+                        if (onPatternChange) {
+                          onPatternChange(nextPatternId);
+                        }
+
+                        onChange({
+                          ...config,
+                          patternId: nextPatternId,
+                          body: {
+                            ...config.body,
+                            texture: shouldClear ? null : pattern.texture_url,
+                            textureScale: shouldClear ? undefined : pattern.scale,
+                          },
+                          sleeves: {
+                            ...config.sleeves,
+                            texture: shouldClear ? null : pattern.texture_url,
+                            textureScale: shouldClear ? undefined : pattern.scale,
+                          },
+                          neckTrim: {
+                            ...config.neckTrim,
+                            texture: shouldClear ? null : pattern.texture_url,
+                            textureScale: shouldClear ? undefined : pattern.scale,
+                          },
+                        });
+                      }}
+                      className={`rounded-lg border p-2 transition-all text-left ${
+                        isSelected
+                          ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                          : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                      }`}
+                    >
+                      {preview ? (
+                        <img
+                          src={preview}
+                          alt={pattern.name}
+                          className="w-full h-20 md:h-24 rounded-md object-cover mb-2"
+                        />
+                      ) : (
+                        <div className="w-full h-20 md:h-24 rounded-md mb-2 bg-slate-200 dark:bg-slate-600" />
+                      )}
+                      <p className="text-xs md:text-sm font-medium truncate">{pattern.name}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+      </Card>
+
       {/* Add Pockets Option */}
       <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
         <Tooltip>
@@ -1082,6 +1254,7 @@ export function ModernConfiguratorControls({
                           onChange({
                             ...config,
                             size: size,
+                            measurements: undefined,
                           });
                         }}
                         className={`p-2 md:p-3 rounded-lg border transition-all ${
@@ -1124,6 +1297,7 @@ export function ModernConfiguratorControls({
                           onChange({
                             ...config,
                             size: size.name,
+                            measurements: undefined,
                           });
                         }}
                         className={`p-2 md:p-3 rounded-lg border transition-all relative ${
@@ -1159,6 +1333,70 @@ export function ModernConfiguratorControls({
           </div>
         ) : (
           <div className="space-y-3 md:space-y-4">
+            <div>
+              <label className="flex items-center gap-1.5 md:gap-2 text-xs md:text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 md:mb-2">
+                Measurement Unit
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = { ...customMeasurements, unit: 'cm' as const };
+                    setCustomMeasurements(next);
+                    onChange({
+                      ...config,
+                      size: undefined,
+                      measurements: {
+                        ...config.measurements,
+                        bust: toNumberOrUndefined(next.bust),
+                        waist: toNumberOrUndefined(next.waist),
+                        hips: toNumberOrUndefined(next.hips),
+                        shoulderWidth: toNumberOrUndefined(next.shoulderWidth),
+                        sleeveLength: toNumberOrUndefined(next.sleeveLength),
+                        dressLength: toNumberOrUndefined(next.dressLength),
+                        unit: next.unit,
+                      },
+                    });
+                  }}
+                  className={`rounded-lg border px-3 py-2 text-xs md:text-sm font-medium transition-all ${
+                    customMeasurements.unit === 'cm'
+                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                      : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                  }`}
+                >
+                  Centimeters (cm)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = { ...customMeasurements, unit: 'in' as const };
+                    setCustomMeasurements(next);
+                    onChange({
+                      ...config,
+                      size: undefined,
+                      measurements: {
+                        ...config.measurements,
+                        bust: toNumberOrUndefined(next.bust),
+                        waist: toNumberOrUndefined(next.waist),
+                        hips: toNumberOrUndefined(next.hips),
+                        shoulderWidth: toNumberOrUndefined(next.shoulderWidth),
+                        sleeveLength: toNumberOrUndefined(next.sleeveLength),
+                        dressLength: toNumberOrUndefined(next.dressLength),
+                        unit: next.unit,
+                      },
+                    });
+                  }}
+                  className={`rounded-lg border px-3 py-2 text-xs md:text-sm font-medium transition-all ${
+                    customMeasurements.unit === 'in'
+                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
+                      : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
+                  }`}
+                >
+                  Inches (in)
+                </button>
+              </div>
+            </div>
+
             {Object.entries({
               'Bust/Chest': {
                 key: 'bust',
@@ -1167,18 +1405,18 @@ export function ModernConfiguratorControls({
               Waist: { key: 'waist', tooltip: 'Measure around your natural waistline' },
               Hips: { key: 'hips', tooltip: 'Measure around the fullest part of your hips' },
               'Shoulder Width': {
-                key: 'shoulder',
+                key: 'shoulderWidth',
                 tooltip: 'Measure from shoulder point to shoulder point across the back',
               },
               'Arm Length': {
-                key: 'armLength',
+                key: 'sleeveLength',
                 tooltip: 'Measure from shoulder to wrist with arm slightly bent',
               },
               'Garment Length': {
-                key: 'garmentLength',
+                key: 'dressLength',
                 tooltip: 'Measure from shoulder to desired hem length',
               },
-            }).map(([label, { key, tooltip }]) => (
+            } as const).map(([label, { key, tooltip }]) => (
               <div key={key}>
                 <label className="flex items-center gap-1.5 md:gap-2 text-xs md:text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 md:mb-2">
                   {label}
@@ -1196,16 +1434,33 @@ export function ModernConfiguratorControls({
                     type="number"
                     value={customMeasurements[key as keyof typeof customMeasurements]}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                      setCustomMeasurements({
-                        ...customMeasurements,
-                        [key]: e.target.value,
-                      })
+                      {
+                        const next = {
+                          ...customMeasurements,
+                          [key]: e.target.value,
+                        };
+                        setCustomMeasurements(next);
+                        onChange({
+                          ...config,
+                          size: undefined,
+                          measurements: {
+                            ...config.measurements,
+                            bust: toNumberOrUndefined(next.bust),
+                            waist: toNumberOrUndefined(next.waist),
+                            hips: toNumberOrUndefined(next.hips),
+                            shoulderWidth: toNumberOrUndefined(next.shoulderWidth),
+                            sleeveLength: toNumberOrUndefined(next.sleeveLength),
+                            dressLength: toNumberOrUndefined(next.dressLength),
+                            unit: next.unit,
+                          },
+                        });
+                      }
                     }
                     placeholder="0"
                     className="bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm h-9 md:h-10"
                   />
                   <span className="flex items-center text-slate-600 dark:text-slate-400 text-xs md:text-sm px-2 md:px-3">
-                    inches
+                    {customMeasurements.unit === 'in' ? 'in' : 'cm'}
                   </span>
                 </div>
               </div>

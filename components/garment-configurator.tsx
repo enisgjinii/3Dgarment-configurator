@@ -21,24 +21,17 @@ interface GarmentConfiguratorProps {
 const EMPTY_MODEL_FILENAME = '';
 const CONFIGURATOR_STEP_KEY = 'garment-configurator:current-step';
 
-const stripTextureOverrides = (incomingConfig: GarmentConfig): GarmentConfig => ({
+const normalizeConfig = (incomingConfig: GarmentConfig): GarmentConfig => ({
   ...incomingConfig,
   body: {
     ...incomingConfig.body,
-    texture: null,
-    textureScale: undefined,
   },
   sleeves: {
     ...incomingConfig.sleeves,
-    texture: null,
-    textureScale: undefined,
   },
   neckTrim: {
     ...incomingConfig.neckTrim,
-    texture: null,
-    textureScale: undefined,
   },
-  applyCustomFileToModel: false,
 });
 
 export function GarmentConfigurator({
@@ -73,9 +66,48 @@ export function GarmentConfigurator({
   const [selectedColorId, setSelectedColorId] = useState<string | null>(null);
   const [showCheckout, setShowCheckout] = useState(false);
 
-  const handleConfigChange = useCallback((nextConfig: GarmentConfig) => {
-    setConfig(stripTextureOverrides(nextConfig));
-  }, []);
+  const collapseMobileSheetToPeek = useCallback(() => {
+    if (typeof window === 'undefined' || window.innerWidth >= 768) return;
+    if (!isSheetOpen || sheetHeight === 'peek') return;
+
+    setIsSheetOpen(true);
+    setSheetHeight('peek');
+  }, [isSheetOpen, sheetHeight]);
+
+  const handleConfigChange = useCallback(
+    (nextConfig: GarmentConfig) => {
+      const normalizedNextConfig = normalizeConfig(nextConfig);
+
+      const hasVisualChange =
+        config.body?.color !== normalizedNextConfig.body?.color ||
+        config.sleeves?.color !== normalizedNextConfig.sleeves?.color ||
+        config.neckTrim?.color !== normalizedNextConfig.neckTrim?.color ||
+        config.body?.texture !== normalizedNextConfig.body?.texture ||
+        config.sleeves?.texture !== normalizedNextConfig.sleeves?.texture ||
+        config.neckTrim?.texture !== normalizedNextConfig.neckTrim?.texture ||
+        config.pocketOptionId !== normalizedNextConfig.pocketOptionId ||
+        config.pocketOptionName !== normalizedNextConfig.pocketOptionName ||
+        config.addPocket !== normalizedNextConfig.addPocket ||
+        config.patternId !== normalizedNextConfig.patternId ||
+        config.customFileUrl !== normalizedNextConfig.customFileUrl;
+
+      setConfig(normalizedNextConfig);
+
+      // Mobile UX: after selecting visual options, collapse the sheet so the full outfit is visible.
+      if (currentStep <= 2 && hasVisualChange) {
+        collapseMobileSheetToPeek();
+      }
+    },
+    [config, currentStep, collapseMobileSheetToPeek],
+  );
+
+  const handleModelSelectionChange = useCallback(
+    (model: string) => {
+      setSelectedModel(model);
+      collapseMobileSheetToPeek();
+    },
+    [collapseMobileSheetToPeek],
+  );
 
   const isDesignSelectionComplete = useCallback(
     (model: string) => {
@@ -93,7 +125,7 @@ export function GarmentConfigurator({
 
   useEffect(() => {
     if (initialConfig) {
-      setConfig(stripTextureOverrides(initialConfig));
+      setConfig(normalizeConfig(initialConfig));
       if (initialConfig.variant) {
         setSelectedModel(initialConfig.variant);
       }
@@ -267,7 +299,7 @@ export function GarmentConfigurator({
             currentStep={currentStep}
             onStepChange={handleStepChange}
             selectedModel={selectedModel}
-            onModelChange={setSelectedModel}
+            onModelChange={handleModelSelectionChange}
             selectedPocketId={selectedPocketId}
             selectedSizeId={selectedSizeId}
             selectedPatternId={selectedPatternId}
@@ -403,7 +435,7 @@ export function GarmentConfigurator({
                       onStepChange={handleStepChange}
                       isMobileSheet={true}
                       selectedModel={selectedModel}
-                      onModelChange={setSelectedModel}
+                      onModelChange={handleModelSelectionChange}
                       selectedPocketId={selectedPocketId}
                       selectedSizeId={selectedSizeId}
                       selectedPatternId={selectedPatternId}
