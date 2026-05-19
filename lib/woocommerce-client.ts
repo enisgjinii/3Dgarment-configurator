@@ -165,6 +165,10 @@ export function formatGarmentMetaData(
     });
   }
 
+  if (config.additionalNotes) {
+    meta.push({ key: 'Additional Requirements', value: String(config.additionalNotes) });
+  }
+
   // Store full config as JSON for reference
   meta.push({ key: '_garment_config_json', value: JSON.stringify(config) });
 

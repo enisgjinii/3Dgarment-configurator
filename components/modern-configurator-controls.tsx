@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
-import { ArrowLeft, ArrowRight, Info, Save, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Info, Paperclip, Save, ShoppingCart, X } from 'lucide-react';
 import type { GarmentConfig } from '@/lib/types/garment';
 import { SizeChart } from '@/components/size-chart';
 import { useAdminColors } from '@/lib/hooks/use-admin-colors';
@@ -128,6 +128,10 @@ export function ModernConfiguratorControls({
   const [currentProgressionStep, setCurrentProgressionStep] = useState(4);
   const [modelProgression, setModelProgression] = useState<ModelProgression[]>([]);
   const [additionalNotes, setAdditionalNotes] = useState('');
+  const [referenceFileUrl, setReferenceFileUrl] = useState<string | null>(
+    config.customFileUrl ?? null,
+  );
+  const [isUploadingReference, setIsUploadingReference] = useState(false);
   const [pocketOptions, setPocketOptions] = useState<any[]>([]);
   const [loadingPockets, setLoadingPockets] = useState(true);
   const [sizeOptionsDb, setSizeOptionsDb] = useState<any[]>([]);
@@ -191,6 +195,20 @@ export function ModernConfiguratorControls({
       setSelectedColor(configColor);
     }
   }, [config.body?.color, selectedColor]);
+
+  useEffect(() => {
+    const notes = config.additionalNotes ?? '';
+    if (notes !== additionalNotes) {
+      setAdditionalNotes(notes);
+    }
+  }, [config.additionalNotes, additionalNotes]);
+
+  useEffect(() => {
+    const nextReferenceUrl = config.customFileUrl ?? null;
+    if (nextReferenceUrl !== referenceFileUrl) {
+      setReferenceFileUrl(nextReferenceUrl);
+    }
+  }, [config.customFileUrl, referenceFileUrl]);
 
   useEffect(() => {
     const configSize = config.size ?? '';
@@ -351,6 +369,60 @@ export function ModernConfiguratorControls({
     if (currentStep > 1) {
       setCurrentStep(currentStep - 1);
     }
+  };
+
+  const handleReferenceUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+
+    if (!file) return;
+
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error('File size exceeds 20MB. Please upload a smaller file.');
+      return;
+    }
+
+    setIsUploadingReference(true);
+    try {
+      const { createClient } = await import('@/lib/supabase/client');
+      const supabase = createClient();
+
+      const fileExt = file.name.split('.').pop() ?? 'bin';
+      const fileName = `${Math.random().toString(36).slice(2)}_${Date.now()}.${fileExt}`;
+      const filePath = `references/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage.from('patterns').upload(filePath, file, {
+        cacheControl: '3600',
+        upsert: false,
+      });
+
+      if (uploadError) {
+        throw uploadError;
+      }
+
+      const { data: publicUrlData } = supabase.storage.from('patterns').getPublicUrl(filePath);
+      const publicUrl = publicUrlData.publicUrl;
+
+      setReferenceFileUrl(publicUrl);
+      onChange({
+        ...config,
+        customFileUrl: publicUrl,
+      });
+      toast.success('Reference file uploaded successfully.');
+    } catch (error) {
+      console.error('Reference file upload failed:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to upload reference file');
+    } finally {
+      setIsUploadingReference(false);
+    }
+  };
+
+  const handleRemoveReferenceFile = () => {
+    setReferenceFileUrl(null);
+    onChange({
+      ...config,
+      customFileUrl: null,
+    });
   };
 
   const renderStepIndicator = () => {
@@ -876,12 +948,74 @@ export function ModernConfiguratorControls({
         </Tooltip>
         <Textarea
           value={additionalNotes}
-          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-            setAdditionalNotes(e.target.value)
-          }
+          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
+            const value = e.target.value;
+            setAdditionalNotes(value);
+            onChange({
+              ...config,
+              additionalNotes: value,
+            });
+          }}
           placeholder="Enter any special requirements or notes..."
           className="bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400 min-h-[100px] md:min-h-[120px] text-sm"
         />
+
+        <div className="mt-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs md:text-sm font-medium text-slate-700 dark:text-slate-300">
+              Upload Reference Photo / Pattern
+            </p>
+            <input
+              id="reference-upload"
+              type="file"
+              accept="image/*,.pdf,.ai,.psd"
+              className="hidden"
+              onChange={handleReferenceUpload}
+              disabled={isUploadingReference}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              asChild
+              className="cursor-pointer"
+              disabled={isUploadingReference}
+            >
+              <label htmlFor="reference-upload" className="cursor-pointer">
+                <Paperclip className="w-4 h-4 mr-1" />
+                {isUploadingReference ? 'Uploading...' : 'Upload'}
+              </label>
+            </Button>
+          </div>
+
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Attach inspiration photos or pattern files for our team to review.
+          </p>
+
+          {referenceFileUrl && (
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-700/40 p-2.5">
+              <a
+                href={referenceFileUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs md:text-sm text-purple-600 dark:text-purple-300 underline truncate"
+                title={referenceFileUrl}
+              >
+                View attached reference file
+              </a>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7"
+                onClick={handleRemoveReferenceFile}
+                title="Remove attached file"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+          )}
+        </div>
       </Card>
     </div>
   );

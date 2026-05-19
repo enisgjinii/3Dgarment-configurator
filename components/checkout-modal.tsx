@@ -391,6 +391,10 @@ export function CheckoutModal({
                           }
                         />
                       )}
+
+                      {config.additionalNotes && (
+                        <DetailRow label="Additional Requirements" value={config.additionalNotes} />
+                      )}
                     </div>
                   </div>
 

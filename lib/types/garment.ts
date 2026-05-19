@@ -92,6 +92,8 @@ export interface GarmentConfig {
   // Keep legacy support
   // legacy support
   addPocket?: boolean;
+  // Additional instructions from Customize step
+  additionalNotes?: string;
   // Custom file upload (without necessarily applying as texture)
   customFileUrl?: string | null;
   applyCustomFileToModel?: boolean;
