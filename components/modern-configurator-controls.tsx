@@ -45,9 +45,55 @@ interface ModernConfiguratorControlsProps {
   onPriceChange?: (price: number | null) => void;
   onAddToCart?: () => void;
   selectedModel?: string;
+  onSelectionCommitted?: () => void;
 }
 
 const STANDARD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+
+const FALLBACK_PATTERN_OPTIONS: DesignPattern[] = [
+  {
+    id: 'fallback-polka-small',
+    name: 'Small Polka Dots',
+    category: 'pattern',
+    texture_url:
+      'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAiIGhlaWdodD0iNTAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjUiIGN5PSIyNSIgcj0iOCIgZmlsbD0iIzAwMDAwMCIvPjwvc3ZnPg==',
+    thumbnail_url:
+      'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAiIGhlaWdodD0iNTAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjUiIGN5PSIyNSIgcj0iOCIgZmlsbD0iIzAwMDAwMCIvPjwvc3ZnPg==',
+    is_active: true,
+    price: 0,
+    scale: 8,
+    created_at: '',
+    updated_at: '',
+  },
+  {
+    id: 'fallback-stripes-vertical',
+    name: 'Vertical Stripes',
+    category: 'pattern',
+    texture_url:
+      'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDAwMDAwIi8+PC9zdmc+',
+    thumbnail_url:
+      'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDAwMDAwIi8+PC9zdmc+',
+    is_active: true,
+    price: 0,
+    scale: 6,
+    created_at: '',
+    updated_at: '',
+  },
+  {
+    id: 'fallback-stripes-horizontal',
+    name: 'Horizontal Stripes',
+    category: 'pattern',
+    texture_url:
+      'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjIwIiBmaWxsPSIjMDAwMDAwIi8+PC9zdmc+',
+    thumbnail_url:
+      'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjIwIiBmaWxsPSIjMDAwMDAwIi8+PC9zdmc+',
+    is_active: true,
+    price: 0,
+    scale: 6,
+    created_at: '',
+    updated_at: '',
+  },
+];
 
 const SIZE_CHART = {
   XS: { bust: '32-33"', waist: '24-25"', hips: '34-35"' },
@@ -98,6 +144,7 @@ export function ModernConfiguratorControls({
   onPriceChange,
   onAddToCart,
   selectedModel,
+  onSelectionCommitted,
 }: ModernConfiguratorControlsProps) {
   type CustomMeasurementsState = {
     bust: string;
@@ -320,13 +367,35 @@ export function ModernConfiguratorControls({
     const fetchPatterns = async () => {
       try {
         setLoadingPatterns(true);
-        const res = await fetch('/api/patterns?active=true');
-        if (res.ok) {
-          const data = await res.json();
-          setPatternOptions(data.data || []);
+        const activeResponse = await fetch('/api/patterns?active=true');
+        let activePatterns: DesignPattern[] = [];
+
+        if (activeResponse.ok) {
+          const activeData = await activeResponse.json();
+          activePatterns = activeData.data || [];
         }
+
+        if (activePatterns.length > 0) {
+          setPatternOptions(activePatterns);
+          return;
+        }
+
+        // Fallback 1: include inactive rows if admin disabled them accidentally.
+        const allResponse = await fetch('/api/patterns');
+        if (allResponse.ok) {
+          const allData = await allResponse.json();
+          const allPatterns: DesignPattern[] = allData.data || [];
+          if (allPatterns.length > 0) {
+            setPatternOptions(allPatterns);
+            return;
+          }
+        }
+
+        // Fallback 2: classic built-in patterns so users always see options.
+        setPatternOptions(FALLBACK_PATTERN_OPTIONS);
       } catch (error) {
         console.error('Error fetching pattern options:', error);
+        setPatternOptions(FALLBACK_PATTERN_OPTIONS);
       } finally {
         setLoadingPatterns(false);
       }
@@ -605,6 +674,7 @@ export function ModernConfiguratorControls({
                       setSelectedSkirt(null);
                       // Update model to show neck-only immediately
                       updateModel(name, null, null);
+                      onSelectionCommitted?.();
                     }}
                     className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
                       selectedNeck === name
@@ -668,6 +738,7 @@ export function ModernConfiguratorControls({
                       setSelectedSkirt(null);
                       // Update model with neck + sleeve (no skirt yet)
                       updateModel(selectedNeck, name, null);
+                      onSelectionCommitted?.();
                     }}
                     className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
                       selectedSleeve === name
@@ -730,6 +801,7 @@ export function ModernConfiguratorControls({
                         if (!isEnabled) return;
                         setSelectedSkirt(name);
                         updateModel(selectedNeck, selectedSleeve, name);
+                        onSelectionCommitted?.();
                       }}
                       className={`p-2 md:p-3 rounded-lg border transition-all text-xs md:text-sm ${
                         selectedSkirt === name
@@ -862,6 +934,7 @@ export function ModernConfiguratorControls({
                         sleeves: { ...config.sleeves, color },
                         neckTrim: { ...config.neckTrim, color },
                       });
+                      onSelectionCommitted?.();
                     }}
                     className={`relative w-full aspect-square rounded-lg border-2 transition-all ${
                       selectedColor === color
@@ -902,6 +975,29 @@ export function ModernConfiguratorControls({
               </Tooltip>
             ))
           )}
+        </div>
+        <div className="flex items-center gap-2 mb-3 md:mb-4">
+          <label className="text-xs md:text-sm text-slate-700 dark:text-slate-300" htmlFor="custom-color-input">
+            Custom color:
+          </label>
+          <input
+            id="custom-color-input"
+            type="color"
+            value={selectedColor}
+            onChange={(e) => {
+              const customColor = e.target.value;
+              setSelectedColor(customColor);
+              onChange({
+                ...config,
+                body: { ...config.body, color: customColor },
+                sleeves: { ...config.sleeves, color: customColor },
+                neckTrim: { ...config.neckTrim, color: customColor },
+              });
+              onSelectionCommitted?.();
+            }}
+            className="h-9 w-14 rounded border border-slate-300 dark:border-slate-600 bg-transparent cursor-pointer"
+            title="Choose any color"
+          />
         </div>
         <div className="flex items-center gap-2 text-xs md:text-sm text-slate-700 dark:text-slate-300">
           <div className="w-5 h-5 md:w-6 md:h-6 rounded border border-slate-300 dark:border-slate-600 overflow-hidden">
@@ -948,6 +1044,7 @@ export function ModernConfiguratorControls({
                   sleeves: { ...config.sleeves, texture: null, textureScale: undefined },
                   neckTrim: { ...config.neckTrim, texture: null, textureScale: undefined },
                 });
+                onSelectionCommitted?.();
               }}
               className={`w-full rounded-lg border p-3 text-left transition-all ${
                 !selectedPatternId
@@ -999,6 +1096,7 @@ export function ModernConfiguratorControls({
                             textureScale: shouldClear ? undefined : pattern.scale,
                           },
                         });
+                        onSelectionCommitted?.();
                       }}
                       className={`rounded-lg border p-2 transition-all text-left ${
                         isSelected
@@ -1066,6 +1164,7 @@ export function ModernConfiguratorControls({
                         pocketOptionName: nextPocketId ? pocket.name : null,
                         addPocket: Boolean(nextPocketId),
                       });
+                      onSelectionCommitted?.();
                     }}
                     className={`w-full p-3 md:p-4 rounded-lg border transition-all text-left ${
                       selectedPocketId === pocket.id
@@ -1211,6 +1310,7 @@ export function ModernConfiguratorControls({
 
         <div className="flex gap-2 mb-4 md:mb-6">
           <button
+            type="button"
             onClick={() => handleSizeModeChange('standard')}
             title="Choose from our standard size chart (XS, S, M, L, XL, XXL)"
             className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all focus:outline-none cursor-pointer ${
@@ -1222,6 +1322,7 @@ export function ModernConfiguratorControls({
             Standard Sizes
           </button>
           <button
+            type="button"
             onClick={() => handleSizeModeChange('custom')}
             title="Provide your exact measurements for a perfect fit"
             className={`flex-1 py-2 px-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all focus:outline-none cursor-pointer ${

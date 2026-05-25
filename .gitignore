@@ -26,3 +26,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+
+# Local browser binaries (installed for one-off PDF generation)
+chrome/

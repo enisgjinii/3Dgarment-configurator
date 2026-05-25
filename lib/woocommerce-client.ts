@@ -111,6 +111,41 @@ export function formatGarmentMetaData(
 ): Array<{ key: string; value: string }> {
   const meta: Array<{ key: string; value: string }> = [];
 
+  const measurementLabels: Record<string, string> = {
+    bust: 'Bust/Chest',
+    waist: 'Waist',
+    hips: 'Hips',
+    shoulderWidth: 'Shoulder Width',
+    sleeveLength: 'Arm Length',
+    dressLength: 'Garment Length',
+    height: 'Height',
+    preferredFit: 'Preferred Fit',
+    shoulderToBustPoint: 'Shoulder to Bust Point',
+    bustPointToBustPoint: 'Bust Point to Bust Point',
+    chest: 'Chest (Full Bust)',
+    underbust: 'Underbust',
+    shoulderToWaistFront: 'Shoulder to Waist (Front)',
+    shoulderToWaistBack: 'Shoulder to Waist (Back)',
+    armhole: 'Armhole',
+    bicepCircumference: 'Bicep Circumference',
+    elbowCircumference: 'Elbow Circumference',
+    wristCircumference: 'Wrist Circumference',
+    neckCircumference: 'Neck Circumference',
+    waistToHip: 'Waist to Hip',
+    hipCircumference: 'Hip Circumference',
+    thighCircumference: 'Thigh Circumference',
+    kneeCircumference: 'Knee Circumference',
+    calfCircumference: 'Calf Circumference',
+    waistToFloor: 'Waist to Floor',
+    notes: 'Measurement Notes',
+  };
+
+  const toReadableMeasurementKey = (key: string) =>
+    measurementLabels[key] ||
+    key
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/^./, (char) => char.toUpperCase());
+
   if (config.model) {
     meta.push({ key: 'Design Model', value: String(config.model) });
   }
@@ -142,6 +177,35 @@ export function formatGarmentMetaData(
 
   if (config.size) {
     meta.push({ key: 'Size', value: String(config.size) });
+  }
+
+  const measurements =
+    config.measurements && typeof config.measurements === 'object'
+      ? (config.measurements as Record<string, unknown>)
+      : null;
+
+  if (measurements) {
+    const unit = measurements.unit === 'in' ? 'in' : 'cm';
+    meta.push({ key: 'Measurement Unit', value: unit === 'in' ? 'Inches (in)' : 'Centimeters (cm)' });
+
+    Object.entries(measurements).forEach(([measurementKey, measurementValue]) => {
+      if (measurementValue == null || measurementValue === '' || measurementKey === 'unit') {
+        return;
+      }
+
+      const shouldAppendUnit =
+        typeof measurementValue === 'number' ||
+        (typeof measurementValue === 'string' && /^\d+(?:\.\d+)?$/.test(measurementValue));
+
+      const formattedValue = shouldAppendUnit
+        ? `${measurementValue} ${unit}`
+        : String(measurementValue);
+
+      meta.push({
+        key: `Measurement - ${toReadableMeasurementKey(measurementKey)}`,
+        value: formattedValue,
+      });
+    });
   }
 
   if (config.pattern) {

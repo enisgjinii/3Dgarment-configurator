@@ -66,13 +66,11 @@ export function GarmentConfigurator({
   const [selectedColorId, setSelectedColorId] = useState<string | null>(null);
   const [showCheckout, setShowCheckout] = useState(false);
 
-  const collapseMobileSheetToPeek = useCallback(() => {
+  const closeMobileSheetAfterSelection = useCallback(() => {
     if (typeof window === 'undefined' || window.innerWidth >= 768) return;
-    if (!isSheetOpen || sheetHeight === 'peek') return;
-
-    setIsSheetOpen(true);
+    setIsSheetOpen(false);
     setSheetHeight('peek');
-  }, [isSheetOpen, sheetHeight]);
+  }, []);
 
   const handleConfigChange = useCallback(
     (nextConfig: GarmentConfig) => {
@@ -95,18 +93,18 @@ export function GarmentConfigurator({
 
       // Mobile UX: after selecting visual options, collapse the sheet so the full outfit is visible.
       if (currentStep <= 2 && hasVisualChange) {
-        collapseMobileSheetToPeek();
+        closeMobileSheetAfterSelection();
       }
     },
-    [config, currentStep, collapseMobileSheetToPeek],
+    [config, currentStep, closeMobileSheetAfterSelection],
   );
 
   const handleModelSelectionChange = useCallback(
     (model: string) => {
       setSelectedModel(model);
-      collapseMobileSheetToPeek();
+      closeMobileSheetAfterSelection();
     },
-    [collapseMobileSheetToPeek],
+    [closeMobileSheetAfterSelection],
   );
 
   const isDesignSelectionComplete = useCallback(
@@ -310,6 +308,7 @@ export function GarmentConfigurator({
             onColorChange={setSelectedColorId}
             onPriceChange={setDynamicPrice}
             onAddToCart={() => setShowCheckout(true)}
+            onSelectionCommitted={closeMobileSheetAfterSelection}
           />
         </div>
 
@@ -445,6 +444,7 @@ export function GarmentConfigurator({
                       onPatternChange={setSelectedPatternId}
                       onColorChange={setSelectedColorId}
                       onPriceChange={setDynamicPrice}
+                      onSelectionCommitted={closeMobileSheetAfterSelection}
                     />
                   </div>
 

@@ -252,6 +252,25 @@ export async function sendOrderConfirmationEmail(
       );
     }
 
+    const measurementSource =
+      orderData.config?.measurements && typeof orderData.config.measurements === 'object'
+        ? (orderData.config.measurements as Record<string, unknown>)
+        : null;
+    const measurementUnit = measurementSource?.unit === 'in' ? 'in' : 'cm';
+    const measurementFieldsForEmail = [
+      { key: 'bust', label: 'Bust/Chest' },
+      { key: 'waist', label: 'Waist' },
+      { key: 'hips', label: 'Hips' },
+      { key: 'shoulderWidth', label: 'Shoulder Width' },
+      { key: 'sleeveLength', label: 'Arm Length' },
+      { key: 'dressLength', label: 'Garment Length' },
+    ];
+    const measurementSummary = measurementSource
+      ? measurementFieldsForEmail
+          .filter(({ key }) => measurementSource[key] !== undefined && measurementSource[key] !== null && measurementSource[key] !== '')
+          .map(({ key, label }) => `${label}: ${measurementSource[key]} ${measurementUnit}`)
+      : [];
+
     const configDetails = orderData.config ? {
       modelId: orderData.config.model || orderData.config.designDetails?.modelId || 'Custom Design',
       garmentType: orderData.config.designDetails?.garmentType || orderData.config.garmentType || 'N/A',
@@ -259,6 +278,13 @@ export async function sendOrderConfirmationEmail(
       size:
         orderData.config.size ||
         (orderData.config.measurements ? 'Custom measurements' : 'Not selected'),
+      measurementUnit:
+        orderData.config.measurements
+          ? measurementUnit === 'in'
+            ? 'Inches (in)'
+            : 'Centimeters (cm)'
+          : 'N/A',
+      measurementSummary,
       pocketOption:
         orderData.config.pocketOptionName ||
         (orderData.config.pocketOptionId || orderData.config.addPocket ? 'Included' : 'Not selected'),
@@ -396,6 +422,18 @@ export async function sendOrderConfirmationEmail(
                                 <td style="color: #78350F; font-size: 14px; padding: 6px 0;">Size:</td>
                                 <td style="color: #451A03; font-size: 14px; font-weight: 700; text-transform: uppercase; padding: 6px 0;">${configDetails.size}</td>
                               </tr>
+                              <tr>
+                                <td style="color: #78350F; font-size: 14px; padding: 6px 0;">Measurement Unit:</td>
+                                <td style="color: #451A03; font-size: 14px; font-weight: 600; padding: 6px 0;">${configDetails.measurementUnit}</td>
+                              </tr>
+                              ${configDetails.measurementSummary.length > 0 ? `
+                              <tr>
+                                <td style="color: #78350F; font-size: 14px; padding: 6px 0; vertical-align: top;">Measurements:</td>
+                                <td style="color: #451A03; font-size: 14px; font-weight: 500; padding: 6px 0;">
+                                  ${configDetails.measurementSummary.join('<br/>')}
+                                </td>
+                              </tr>
+                              ` : ''}
                               <tr>
                                 <td style="color: #78350F; font-size: 14px; padding: 6px 0;">Pocket Option:</td>
                                 <td style="color: #451A03; font-size: 14px; font-weight: 600; padding: 6px 0;">${configDetails.pocketOption}</td>
