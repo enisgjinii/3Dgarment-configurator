@@ -375,7 +375,7 @@ export function GarmentScene({
     }, 200);
     
     return () => clearTimeout(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [model]);
 
   // Reset any accumulated rotation whenever the user switches models so each starts from a neutral orientation.

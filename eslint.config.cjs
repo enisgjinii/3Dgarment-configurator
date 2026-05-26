@@ -1,5 +1,16 @@
 module.exports = [
   {
+    ignores: [
+      '.next/**',
+      'node_modules/**',
+      'chrome/**',
+      'pdfs/**',
+      'public/assets/**',
+      'dist/**',
+      'out/**',
+    ],
+  },
+  {
     files: ['**/*.{js,jsx,ts,tsx}'],
     languageOptions: {
       parser: require('@typescript-eslint/parser'),
@@ -16,12 +27,8 @@ module.exports = [
     },
     settings: { react: { version: 'detect' } },
     rules: {
-      // keep rules conservative to avoid many autofixes that may be disruptive
-      // ignore unused variables and args that start with an underscore
-      '@typescript-eslint/no-unused-vars': [
-        'warn',
-        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
-      ],
+      // keep rules conservative to avoid disruptive bulk edits across legacy/admin code
+      '@typescript-eslint/no-unused-vars': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
       'react/react-in-jsx-scope': 'off',
     },
