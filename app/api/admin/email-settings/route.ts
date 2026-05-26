@@ -1,34 +1,22 @@
 import { NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/server';
-import nodemailer from 'nodemailer';
 
 export async function POST(request: Request) {
   try {
     const settings = await request.json();
 
-    // Validate required SMTP fields
-    const requiredFields = ['smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_from'];
-    const missingFields = requiredFields.filter((field) => !settings[field]);
+    // Only validate SMTP fields when SMTP settings are actually being configured
+    const smtpFields = ['smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_from'];
+    const providedSmtpFields = smtpFields.filter((field) => settings[field]);
+    const hasPartialSmtp = providedSmtpFields.length > 0 && providedSmtpFields.length < smtpFields.length;
 
-    if (missingFields.length > 0) {
+    if (hasPartialSmtp) {
+      const missingFields = smtpFields.filter((field) => !settings[field]);
       return NextResponse.json(
-        { error: `Missing required fields: ${missingFields.join(', ')}` },
+        { error: `Incomplete SMTP configuration. Missing: ${missingFields.join(', ')}` },
         { status: 400 },
       );
     }
-
-    // Test the SMTP connection first
-    const transporter = nodemailer.createTransport({
-      host: settings.smtp_host,
-      port: parseInt(settings.smtp_port),
-      secure: settings.smtp_port === '465', // true for 465, false for other ports
-      auth: {
-        user: settings.smtp_user,
-        pass: settings.smtp_pass,
-      },
-    });
-
-    await transporter.verify();
 
     // Try to save to database, but don't fail if table doesn't exist
     let dbError = null;
@@ -92,11 +80,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message:
-        'Email settings saved successfully! ' +
-        (dbError
-          ? '(Database not available - please run the email branding migration)'
-          : '(Settings saved to database)'),
+      message: dbError
+        ? 'Settings validated but database unavailable — please run the email branding migration.'
+        : 'Settings saved successfully!',
     });
   } catch (error: any) {
     console.error('Email settings error:', error);
