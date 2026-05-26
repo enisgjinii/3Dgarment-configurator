@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAdminColors } from '@/lib/hooks/use-admin-colors';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
@@ -12,6 +13,8 @@ interface ColorPickerProps {
   // color may be null to indicate "use original model color"
   color?: string | null;
   onColorChange: (color: string | null) => void;
+  allowClear?: boolean;
+  placeholder?: string;
 }
 
 const _PRESET_COLORS = [
@@ -103,9 +106,36 @@ const _PRESET_COLORS = [
   '#8b0000',
 ];
 
-export function ColorPicker({ label, color, onColorChange }: ColorPickerProps) {
+export function ColorPicker({
+  label,
+  color,
+  onColorChange,
+  allowClear = true,
+  placeholder = '#8b5cf6',
+}: ColorPickerProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [draftColor, setDraftColor] = useState(color ?? '');
   const adminColors = useAdminColors();
+
+  const presetColors = useMemo(
+    () => Array.from(new Set([...(adminColors ?? []), ..._PRESET_COLORS])),
+    [adminColors],
+  );
+
+  useEffect(() => {
+    setDraftColor(color ?? '');
+  }, [color]);
+
+  const fieldId = `${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-hex`;
+
+  const isHexColor = (value: string) => /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value.trim());
+
+  const applyDraftColor = () => {
+    const nextColor = draftColor.trim();
+    if (!isHexColor(nextColor)) return;
+    onColorChange(nextColor.toLowerCase());
+    setIsOpen(false);
+  };
 
   return (
     <div className="space-y-2">
@@ -128,66 +158,76 @@ export function ColorPicker({ label, color, onColorChange }: ColorPickerProps) {
         </PopoverTrigger>
         <PopoverContent className="w-80 p-4" align="start">
           <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Label className="text-sm font-medium">Custom Color</Label>
-              <input
-                type="color"
-                value={color || '#ffffff'}
-                onChange={(e) => onColorChange(e.target.value)}
-                className="w-8 h-8 rounded border border-border cursor-pointer"
-              />
-
-              <button
-                type="button"
-                className="ml-2 text-sm text-muted-foreground px-2 py-1 rounded border border-border hover:bg-destructive/10 hover:text-destructive hover:border-destructive/50 transition-colors"
-                onClick={() => {
-                  // clear color to let model use original authored material
-                  onColorChange(null);
-                  setIsOpen(false);
-                }}
-              >
-                Clear
-              </button>
+            <div className="space-y-2">
+              <Label htmlFor={fieldId} className="text-sm font-medium">
+                Hex Color
+              </Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  id={fieldId}
+                  value={draftColor}
+                  onChange={(e) => setDraftColor(e.target.value)}
+                  placeholder={placeholder}
+                  className="font-mono"
+                  aria-label={`${label} hex color`}
+                />
+                <Button type="button" variant="secondary" onClick={applyDraftColor} disabled={!isHexColor(draftColor)}>
+                  Apply
+                </Button>
+                {allowClear ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      onColorChange(null);
+                      setIsOpen(false);
+                    }}
+                  >
+                    Clear
+                  </Button>
+                ) : null}
+              </div>
+              <p className="text-xs text-muted-foreground">Enter a hex value like #8B5CF6.</p>
             </div>
 
             <div className="space-y-2">
               <Label className="text-sm font-medium">Preset Colors</Label>
               <div className="grid grid-cols-10 gap-1">
-                {/* None option - clears color to use original */}
-                <button
-                  className={cn(
-                    'w-6 h-6 rounded border-2 border-dashed border-muted-foreground/50 hover:scale-110 transition-transform flex items-center justify-center text-[8px] text-muted-foreground bg-gradient-to-br from-white to-gray-100',
-                    !color && 'ring-2 ring-primary ring-offset-1',
-                  )}
-                  onClick={() => {
-                    onColorChange(null);
-                    setIsOpen(false);
-                  }}
-                  title="None - Use Original"
-                >
-                  ✕
-                </button>
-                {(adminColors ?? []).length === 0 ? (
-                  <div className="col-span-9 text-sm text-muted-foreground">
-                    No admin colors available. Add colors in the admin dashboard.
-                  </div>
-                ) : (
-                  (adminColors || []).map((presetColor) => (
-                    <button
-                      key={presetColor}
-                      className={cn(
-                        'w-6 h-6 rounded border border-border hover:scale-110 transition-transform',
-                        color === presetColor && 'ring-2 ring-primary ring-offset-1',
-                      )}
-                      style={{ backgroundColor: presetColor }}
-                      onClick={() => {
-                        onColorChange(presetColor);
-                        setIsOpen(false);
-                      }}
-                      title={presetColor.toUpperCase()}
-                    />
-                  ))
-                )}
+                {allowClear ? (
+                  <button
+                    type="button"
+                    className={cn(
+                      'w-6 h-6 rounded border-2 border-dashed border-muted-foreground/50 hover:scale-110 transition-transform flex items-center justify-center text-[8px] text-muted-foreground bg-gradient-to-br from-white to-gray-100',
+                      !color && 'ring-2 ring-primary ring-offset-1',
+                    )}
+                    onClick={() => {
+                      onColorChange(null);
+                      setIsOpen(false);
+                    }}
+                    title="None - Use Original"
+                    aria-label="Use original color"
+                  >
+                    ✕
+                  </button>
+                ) : null}
+                {presetColors.map((presetColor) => (
+                  <button
+                    key={presetColor}
+                    type="button"
+                    className={cn(
+                      'w-6 h-6 rounded border border-border hover:scale-110 transition-transform',
+                      color === presetColor && 'ring-2 ring-primary ring-offset-1',
+                    )}
+                    style={{ backgroundColor: presetColor }}
+                    onClick={() => {
+                      onColorChange(presetColor);
+                      setDraftColor(presetColor);
+                      setIsOpen(false);
+                    }}
+                    title={presetColor.toUpperCase()}
+                    aria-label={`Select ${presetColor.toUpperCase()}`}
+                  />
+                ))}
               </div>
             </div>
           </div>

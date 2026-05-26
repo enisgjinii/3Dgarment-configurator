@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ColorPicker } from '@/components/color-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -491,6 +492,8 @@ export default function EmailSettingsPage() {
                         ref={logoInputRef}
                         type="file"
                         accept="image/*"
+                        aria-label="Upload company logo"
+                        title="Upload company logo"
                         className="hidden"
                         onChange={handleLogoUpload}
                       />
@@ -550,45 +553,27 @@ export default function EmailSettingsPage() {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="primary_color">Primary Color</Label>
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="color"
-                      id="primary_color"
-                      value={settings.primary_color}
-                      onChange={(e) => setSettings({ ...settings, primary_color: e.target.value })}
-                      className="h-10 w-16 rounded border cursor-pointer"
-                    />
-                    <Input
-                      value={settings.primary_color}
-                      onChange={(e) => setSettings({ ...settings, primary_color: e.target.value })}
-                      placeholder="#8B5CF6"
-                      className="font-mono w-28"
-                    />
-                    <div
-                      className="h-10 flex-1 rounded"
-                      style={{ background: `linear-gradient(135deg, ${settings.primary_color} 0%, ${settings.secondary_color} 100%)` }}
-                    />
-                  </div>
+                  <ColorPicker
+                    label="Primary Color"
+                    color={settings.primary_color}
+                    onColorChange={(color) =>
+                      setSettings({ ...settings, primary_color: color || '#8B5CF6' })
+                    }
+                    allowClear={false}
+                    placeholder="#8B5CF6"
+                  />
                   <p className="text-xs text-muted-foreground">Used for email headers and buttons</p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="secondary_color">Secondary Color</Label>
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="color"
-                      id="secondary_color"
-                      value={settings.secondary_color}
-                      onChange={(e) => setSettings({ ...settings, secondary_color: e.target.value })}
-                      className="h-10 w-16 rounded border cursor-pointer"
-                    />
-                    <Input
-                      value={settings.secondary_color}
-                      onChange={(e) => setSettings({ ...settings, secondary_color: e.target.value })}
-                      placeholder="#EC4899"
-                      className="font-mono w-28"
-                    />
-                  </div>
+                  <ColorPicker
+                    label="Secondary Color"
+                    color={settings.secondary_color}
+                    onColorChange={(color) =>
+                      setSettings({ ...settings, secondary_color: color || '#EC4899' })
+                    }
+                    allowClear={false}
+                    placeholder="#EC4899"
+                  />
                   <p className="text-xs text-muted-foreground">Used for gradients and accents</p>
                 </div>
               </div>
@@ -604,8 +589,7 @@ export default function EmailSettingsPage() {
                     <img
                       src={settings.company_logo_url}
                       alt="Logo"
-                      className="h-10 mx-auto mb-3 object-contain"
-                      style={{ filter: 'brightness(0) invert(1)' }}
+                      className="h-10 mx-auto mb-3 object-contain brightness-0 invert"
                     />
                   )}
                   <h3 className="text-xl font-bold">{settings.company_name}</h3>
