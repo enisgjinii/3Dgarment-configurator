@@ -17,6 +17,58 @@ class GarmentConfiguratorPlugin
 {
     private $configurator_url = 'https://3d-wearing-configurator.vercel.app';
 
+    /**
+     * Resolve the effective configurator base URL.
+     */
+    private function get_configurator_base_url()
+    {
+        $saved_url = get_option('garment_configurator_url', $this->configurator_url);
+        return $this->sanitize_configurator_url($saved_url);
+    }
+
+    /**
+     * Sanitize and validate configurator URL.
+     *
+     * Accept only public app origins and reject Vercel dashboard links
+     * that redirect end-users to authentication.
+     */
+    public function sanitize_configurator_url($raw_url)
+    {
+        $raw_url = trim((string) $raw_url);
+
+        if ($raw_url === '') {
+            return $this->configurator_url;
+        }
+
+        $url = esc_url_raw($raw_url, array('http', 'https'));
+        $parts = wp_parse_url($url);
+
+        if (empty($parts['scheme']) || empty($parts['host'])) {
+            return $this->configurator_url;
+        }
+
+        $host = strtolower($parts['host']);
+
+        // vercel.com is the dashboard domain and usually requires login.
+        if ($host === 'vercel.com' || $host === 'www.vercel.com') {
+            add_settings_error(
+                'garment_configurator_url',
+                'garment_configurator_url_invalid_domain',
+                __('Use your public app URL (for example, https://your-app.vercel.app), not a vercel.com dashboard link.', 'garment-configurator'),
+                'error'
+            );
+
+            return $this->configurator_url;
+        }
+
+        $normalized_url = $parts['scheme'] . '://' . $host;
+        if (!empty($parts['port'])) {
+            $normalized_url .= ':' . intval($parts['port']);
+        }
+
+        return untrailingslashit($normalized_url);
+    }
+
     public function __construct()
     {
         add_shortcode('garment_configurator', array($this, 'render_shortcode'));
@@ -44,8 +96,8 @@ class GarmentConfiguratorPlugin
             'auto_height' => 'true'
         ), $atts);
 
-        // Get saved configurator URL from settings
-        $saved_url = get_option('garment_configurator_url', $this->configurator_url);
+        // Use sanitized base URL to avoid protected dashboard links.
+        $saved_url = $this->get_configurator_base_url();
 
         // Build URL with parameters
         $url = $saved_url . '/embed';
@@ -133,7 +185,10 @@ class GarmentConfiguratorPlugin
      */
     public function register_settings()
     {
-        register_setting('garment_configurator_settings', 'garment_configurator_url');
+        register_setting('garment_configurator_settings', 'garment_configurator_url', array(
+            'sanitize_callback' => array($this, 'sanitize_configurator_url'),
+            'default' => $this->configurator_url,
+        ));
         register_setting('garment_configurator_settings', 'garment_configurator_product_id');
     }
 
@@ -154,10 +209,10 @@ class GarmentConfiguratorPlugin
                         <th scope="row">Configurator URL</th>
                         <td>
                             <input type="url" name="garment_configurator_url"
-                                value="<?php echo esc_attr(get_option('garment_configurator_url', $this->configurator_url)); ?>"
+                                value="<?php echo esc_attr($this->get_configurator_base_url()); ?>"
                                 class="regular-text" />
                             <p class="description">The URL where your configurator is deployed (e.g.,
-                                https://your-app.vercel.app)</p>
+                                https://your-app.vercel.app). Do not use a vercel.com dashboard URL.</p>
                         </td>
                     </tr>
                     <?php if (class_exists('WooCommerce')): ?>

@@ -33,9 +33,9 @@ Access the admin portal at `/admin` to:
 
 ## Deployment
 
-Your project is live at:
+Use your public deployment URL (for example `https://your-app.vercel.app`) when integrating with WordPress/WooCommerce.
 
-**[https://vercel.com/enisenisnisis-projects/v0-3-d-garment-configurator](https://vercel.com/enisenisnisis-projects/v0-3-d-garment-configurator)**
+Do not use Vercel dashboard/project links (`https://vercel.com/...`) for customer-facing embeds.
 
 ## Build your app
 
