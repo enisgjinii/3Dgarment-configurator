@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
+import { checkAdminAuth } from '@/lib/admin-auth';
 import { createServerClient } from '@/lib/supabase/server';
 
 export async function POST(request: Request) {
+  const auth = await checkAdminAuth(request);
+  if (!auth.authorized) return auth.response;
+
   try {
     const formData = await request.formData();
     const logo = formData.get('logo') as File | null;
@@ -29,7 +33,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const supabase = await createServerClient();
+    const supabase = auth.supabase || (await createServerClient());
 
     // Generate unique filename
     const extension = logo.name.split('.').pop() || 'png';
@@ -125,6 +129,9 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const auth = await checkAdminAuth(request);
+  if (!auth.authorized) return auth.response;
+
   try {
     const { url } = await request.json();
     
@@ -135,14 +142,17 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const supabase = await createServerClient();
+    const supabase = auth.supabase || (await createServerClient());
 
     // Extract path from URL
     const urlObj = new URL(url);
-    const pathMatch = urlObj.pathname.match(/\/branding\/(.+)$/);
-    
-    if (pathMatch) {
-      const filePath = `branding/${pathMatch[1]}`;
+    const publicUrlMarker = '/storage/v1/object/public/branding/';
+    const publicUrlIndex = urlObj.pathname.indexOf(publicUrlMarker);
+
+    if (publicUrlIndex >= 0) {
+      const filePath = decodeURIComponent(
+        urlObj.pathname.slice(publicUrlIndex + publicUrlMarker.length)
+      );
       
       const { error: deleteError } = await supabase.storage
         .from('branding')

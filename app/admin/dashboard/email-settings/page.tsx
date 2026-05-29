@@ -55,6 +55,11 @@ interface EmailSettings {
   design_save_email_subject: string;
 }
 
+type StatusMessage = {
+  success: boolean;
+  message: string;
+};
+
 export default function EmailSettingsPage() {
   const [settings, setSettings] = useState<EmailSettings>({
     smtp_host: '',
@@ -75,47 +80,70 @@ export default function EmailSettingsPage() {
     design_save_email_subject: 'Your Garment Design Has Been Saved!',
   });
 
+  const [activeTab, setActiveTab] = useState('settings');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
   const [testEmail, setTestEmail] = useState('');
-  const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
-  const [saveStatus, setSaveStatus] = useState<{ success: boolean; message: string } | null>(null);
+  const [testResult, setTestResult] = useState<StatusMessage | null>(null);
+  const [saveStatus, setSaveStatus] = useState<StatusMessage | null>(null);
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [hasStoredSmtpPassword, setHasStoredSmtpPassword] = useState(false);
+  const [loadNotice, setLoadNotice] = useState<string | null>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
+
+  const applySettingsData = (data: Partial<EmailSettings>) => {
+    setSettings((prev) => ({
+      ...prev,
+      smtp_host: data.smtp_host ?? '',
+      smtp_port: String(data.smtp_port ?? '587'),
+      smtp_user: data.smtp_user ?? '',
+      smtp_pass: '',
+      smtp_from: data.smtp_from ?? '',
+      app_url: data.app_url ?? 'http://localhost:3000',
+      company_name: data.company_name ?? 'Garment Configurator',
+      company_logo_url: data.company_logo_url ?? '',
+      primary_color: data.primary_color ?? '#8B5CF6',
+      secondary_color: data.secondary_color ?? '#EC4899',
+      footer_text:
+        data.footer_text ??
+        'Thank you for using our service. Need help? Contact our support team.',
+      support_email: data.support_email ?? '',
+      support_phone: data.support_phone ?? '',
+      order_email_subject: data.order_email_subject ?? 'Order Confirmation #{{orderId}}',
+      design_save_email_subject:
+        data.design_save_email_subject ?? 'Your Garment Design Has Been Saved!',
+    }));
+  };
 
   useEffect(() => {
     // Load settings from API
     const loadSettings = async () => {
       try {
         const response = await fetch('/api/admin/email-settings');
-        if (response.ok) {
-          const data = await response.json();
-          if (data.success && data.data) {
-            setSettings(prev => ({
-              ...prev,
-              smtp_host: data.data.smtp_host || '',
-              smtp_port: String(data.data.smtp_port || 587),
-              smtp_user: data.data.smtp_user || '',
-              smtp_from: data.data.smtp_from || '',
-              app_url: data.data.app_url || 'http://localhost:3000',
-              company_name: data.data.company_name || 'Garment Configurator',
-              company_logo_url: data.data.company_logo_url || '',
-              primary_color: data.data.primary_color || '#8B5CF6',
-              secondary_color: data.data.secondary_color || '#EC4899',
-              footer_text: data.data.footer_text || 'Thank you for using our service.',
-              support_email: data.data.support_email || '',
-              support_phone: data.data.support_phone || '',
-              order_email_subject: data.data.order_email_subject || 'Order Confirmation #{{orderId}}',
-              design_save_email_subject: data.data.design_save_email_subject || 'Your Garment Design Has Been Saved!',
-            }));
-          }
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok || !data?.success || !data.data) {
+          console.error('Failed to load email settings:', {
+            status: response.status,
+            data,
+          });
+          setSaveStatus({
+            success: false,
+            message: data?.error || data?.message || 'Failed to load email settings',
+          });
+          return;
         }
+
+        applySettingsData(data.data);
+        setHasStoredSmtpPassword(Boolean(data.meta?.hasStoredPassword));
+        setLoadNotice(data.note || null);
       } catch (error) {
         console.error('Failed to load email settings:', error);
+        setSaveStatus({ success: false, message: 'Failed to load email settings' });
       }
     };
-    loadSettings();
+    void loadSettings();
   }, []);
 
   const handleSave = async () => {
@@ -129,13 +157,34 @@ export default function EmailSettingsPage() {
         body: JSON.stringify(settings),
       });
 
-      if (response.ok) {
-        setSaveStatus({ success: true, message: 'Email settings saved successfully!' });
-      } else {
-        const error = await response.json();
-        setSaveStatus({ success: false, message: error.message || 'Failed to save settings' });
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok || !result?.success) {
+        console.error('Email settings save failed:', {
+          status: response.status,
+          result,
+        });
+        setSaveStatus({
+          success: false,
+          message: result?.error || result?.message || 'Failed to save settings',
+        });
+        return;
       }
+
+      if (result.data) {
+        applySettingsData(result.data);
+      } else {
+        setSettings((prev) => ({ ...prev, smtp_pass: '' }));
+      }
+
+      setHasStoredSmtpPassword(Boolean(result.meta?.hasStoredPassword) || Boolean(settings.smtp_pass));
+      setLoadNotice(result.note || null);
+      setSaveStatus({
+        success: true,
+        message: result.message || 'Email settings saved successfully!',
+      });
     } catch (error) {
+      console.error('Email settings save request failed:', error);
       setSaveStatus({ success: false, message: 'Network error occurred' });
     } finally {
       setIsLoading(false);
@@ -154,12 +203,28 @@ export default function EmailSettingsPage() {
       const response = await fetch('/api/admin/email-settings/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...settings, testEmail }),
+        body: JSON.stringify({ ...settings, test_email: testEmail }),
       });
 
-      const result = await response.json();
-      setTestResult(result);
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.success) {
+        console.error('Email settings test failed:', {
+          status: response.status,
+          result,
+        });
+        setTestResult({
+          success: false,
+          message: result?.error || result?.message || 'Failed to send test email',
+        });
+        return;
+      }
+
+      setTestResult({
+        success: true,
+        message: result.message || 'Test email sent successfully!',
+      });
     } catch (error) {
+      console.error('Email settings test request failed:', error);
       setTestResult({ success: false, message: 'Failed to send test email' });
     } finally {
       setIsTesting(false);
@@ -192,18 +257,37 @@ export default function EmailSettingsPage() {
         body: formData,
       });
 
-      const result = await response.json();
-      if (response.ok && result.url) {
+      const result = await response.json().catch(() => null);
+      if (response.ok && result?.url) {
         setSettings(prev => ({ ...prev, company_logo_url: result.url }));
-        setSaveStatus({ success: true, message: 'Logo uploaded successfully!' });
+        setSaveStatus({
+          success: true,
+          message: result.message || 'Logo uploaded successfully!',
+        });
       } else {
-        setSaveStatus({ success: false, message: result.error || 'Failed to upload logo' });
+        console.error('Logo upload failed:', {
+          status: response.status,
+          result,
+        });
+        setSaveStatus({
+          success: false,
+          message: result?.error || result?.message || 'Failed to upload logo',
+        });
       }
     } catch (error) {
+      console.error('Logo upload request failed:', error);
       setSaveStatus({ success: false, message: 'Failed to upload logo' });
     } finally {
       setIsUploadingLogo(false);
     }
+  };
+
+  const handleLogoClear = () => {
+    setSettings((prev) => ({ ...prev, company_logo_url: '' }));
+    setSaveStatus({
+      success: true,
+      message: 'Logo removed from the draft. Save settings to persist this change.',
+    });
   };
 
   const loadPreset = (provider: string) => {
@@ -242,7 +326,25 @@ export default function EmailSettingsPage() {
         </Badge>
       </div>
 
-      <Tabs defaultValue="settings" className="space-y-6">
+      {loadNotice && (
+        <Alert>
+          <Info className="h-4 w-4" />
+          <AlertDescription>{loadNotice}</AlertDescription>
+        </Alert>
+      )}
+
+      {saveStatus && (
+        <Alert className={saveStatus.success ? 'border-green-500' : 'border-red-500'}>
+          {saveStatus.success ? (
+            <CheckCircle className="h-4 w-4 text-green-500" />
+          ) : (
+            <AlertCircle className="h-4 w-4 text-red-500" />
+          )}
+          <AlertDescription>{saveStatus.message}</AlertDescription>
+        </Alert>
+      )}
+
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="settings" className="flex items-center gap-2">
             <Settings className="w-4 h-4" />
@@ -373,7 +475,12 @@ export default function EmailSettingsPage() {
                       type={showPassword ? 'text' : 'password'}
                       value={settings.smtp_pass}
                       onChange={(e) => setSettings({ ...settings, smtp_pass: e.target.value })}
-                      placeholder="your-app-password"
+                      placeholder={
+                        hasStoredSmtpPassword
+                          ? 'Leave blank to keep the current password'
+                          : 'your-app-password'
+                      }
+                      autoComplete="new-password"
                     />
                     <Button
                       type="button"
@@ -385,6 +492,11 @@ export default function EmailSettingsPage() {
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </Button>
                   </div>
+                  <p className="text-xs text-muted-foreground">
+                    {hasStoredSmtpPassword && !settings.smtp_pass
+                      ? 'A password is already stored. Leave this blank to keep the current password.'
+                      : 'Use an app password or SMTP password for your mail provider.'}
+                  </p>
                 </div>
               </div>
 
@@ -417,17 +529,6 @@ export default function EmailSettingsPage() {
               </div>
             </CardContent>
           </Card>
-
-          {saveStatus && (
-            <Alert className={saveStatus.success ? 'border-green-500' : 'border-red-500'}>
-              {saveStatus.success ? (
-                <CheckCircle className="h-4 w-4 text-green-500" />
-              ) : (
-                <AlertCircle className="h-4 w-4 text-red-500" />
-              )}
-              <AlertDescription>{saveStatus.message}</AlertDescription>
-            </Alert>
-          )}
 
           <div className="flex gap-2">
             <Button onClick={handleSave} disabled={isLoading}>
@@ -474,10 +575,11 @@ export default function EmailSettingsPage() {
                           className="h-16 w-auto object-contain border rounded p-1"
                         />
                         <Button
+                          type="button"
                           size="sm"
                           variant="destructive"
                           className="absolute -top-2 -right-2 h-6 w-6 p-0"
-                          onClick={() => setSettings({ ...settings, company_logo_url: '' })}
+                          onClick={handleLogoClear}
                         >
                           ×
                         </Button>
@@ -498,6 +600,7 @@ export default function EmailSettingsPage() {
                         onChange={handleLogoUpload}
                       />
                       <Button
+                        type="button"
                         variant="outline"
                         size="sm"
                         onClick={() => logoInputRef.current?.click()}
@@ -649,17 +752,6 @@ export default function EmailSettingsPage() {
               </div>
             </CardContent>
           </Card>
-
-          {saveStatus && (
-            <Alert className={saveStatus.success ? 'border-green-500' : 'border-red-500'}>
-              {saveStatus.success ? (
-                <CheckCircle className="h-4 w-4 text-green-500" />
-              ) : (
-                <AlertCircle className="h-4 w-4 text-red-500" />
-              )}
-              <AlertDescription>{saveStatus.message}</AlertDescription>
-            </Alert>
-          )}
 
           <div className="flex gap-2">
             <Button onClick={handleSave} disabled={isLoading}>
