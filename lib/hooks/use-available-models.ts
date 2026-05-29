@@ -24,13 +24,16 @@ export function useAvailableModels() {
       try {
         const res = await fetch('/api/models');
         const json = await res.json();
-        // json.settings contains model_settings rows
+        // Prefer the merged local catalog from /api/models. It preserves every physical model file
+        // and overlays admin enable/disable state when present.
+        const sourceModels: any[] = Array.isArray(json.models) ? json.models : [];
         const settings: any[] = Array.isArray(json.settings) ? json.settings : [];
+        const sourceRows = sourceModels.length > 0 ? sourceModels : settings;
         const parsedRows: ModelCombinationRow[] = [];
-        settings
+        sourceRows
           .filter((s) => !s.is_trashed)
           .forEach((s) => {
-            const modelId: string = s.model_id || '';
+            const modelId: string = s.filename || s.model_id || '';
             // Accept ids with or without extension (.gltf/.glb optional)
             let match = modelId.match(
               /neck-([^_]+)_sleeve-([^_]+)_skirt-([^\.]+)(?:\.(?:gltf|glb))?$/i,
@@ -58,7 +61,7 @@ export function useAvailableModels() {
                 neck: match[1],
                 sleeve: match[2],
                 skirt: match[3],
-                isEnabled: !!s.is_enabled,
+                isEnabled: s.is_enabled !== false,
               });
             }
           });

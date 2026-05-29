@@ -50,6 +50,21 @@ interface ModernConfiguratorControlsProps {
 
 const STANDARD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
+const DEFAULT_COLOR_OPTIONS = [
+  '#FFFFFF',
+  '#111827',
+  '#DC2626',
+  '#B91C1C',
+  '#F97316',
+  '#FACC15',
+  '#16A34A',
+  '#0F766E',
+  '#2563EB',
+  '#7C3AED',
+  '#DB2777',
+  '#A16207',
+];
+
 const FALLBACK_PATTERN_OPTIONS: DesignPattern[] = [
   {
     id: 'fallback-polka-small',
@@ -310,6 +325,26 @@ export function ModernConfiguratorControls({
   const handleSizeModeChange = (mode: 'standard' | 'custom') => {
     setSizeMode(mode);
     setUserSelectedSizeMode(true);
+
+    if (mode === 'custom') {
+      if (onSizeChange) {
+        onSizeChange(null);
+      }
+      onChange({
+        ...config,
+        size: undefined,
+        measurements: {
+          ...config.measurements,
+          bust: toNumberOrUndefined(customMeasurements.bust),
+          waist: toNumberOrUndefined(customMeasurements.waist),
+          hips: toNumberOrUndefined(customMeasurements.hips),
+          shoulderWidth: toNumberOrUndefined(customMeasurements.shoulderWidth),
+          sleeveLength: toNumberOrUndefined(customMeasurements.sleeveLength),
+          dressLength: toNumberOrUndefined(customMeasurements.dressLength),
+          unit: customMeasurements.unit,
+        },
+      });
+    }
   };
 
   useEffect(() => {
@@ -551,6 +586,16 @@ export function ModernConfiguratorControls({
     onChange({
       ...config,
       customFileUrl: null,
+    });
+  };
+
+  const applyGarmentColor = (color: string) => {
+    setSelectedColor(color);
+    onChange({
+      ...config,
+      body: { ...config.body, color },
+      sleeves: { ...config.sleeves, color },
+      neckTrim: { ...config.neckTrim, color },
     });
   };
 
@@ -917,23 +962,13 @@ export function ModernConfiguratorControls({
           </TooltipContent>
         </Tooltip>
         <div className="grid grid-cols-6 gap-1.5 md:gap-2 mb-3 md:mb-4">
-          {(adminColors ?? []).length === 0 ? (
-            <div className="text-sm text-muted-foreground">
-              No admin colors available. Add colors in the admin dashboard.
-            </div>
-          ) : (
-            (adminColors ?? []).map((color, index) => (
+          {((adminColors ?? []).length > 0 ? adminColors : DEFAULT_COLOR_OPTIONS).map((color, index) => (
               <Tooltip key={`${color}-${index}`}>
                 <TooltipTrigger asChild>
                   <button
+                    type="button"
                     onClick={() => {
-                      setSelectedColor(color);
-                      onChange({
-                        ...config,
-                        body: { ...config.body, color },
-                        sleeves: { ...config.sleeves, color },
-                        neckTrim: { ...config.neckTrim, color },
-                      });
+                      applyGarmentColor(color);
                       onSelectionCommitted?.();
                     }}
                     className={`relative w-full aspect-square rounded-lg border-2 transition-all ${
@@ -973,29 +1008,23 @@ export function ModernConfiguratorControls({
                   </p>
                 </TooltipContent>
               </Tooltip>
-            ))
-          )}
+            ))}
         </div>
-        <div className="flex items-center gap-2 mb-3 md:mb-4">
-          <label className="text-xs md:text-sm text-slate-700 dark:text-slate-300" htmlFor="custom-color-input">
-            Custom color:
+        <div className="grid grid-cols-[auto_1fr] items-center gap-2 mb-3 md:mb-4">
+          <label className="text-xs md:text-sm font-medium text-slate-700 dark:text-slate-300" htmlFor="custom-color-input">
+            Color Picker
           </label>
           <input
             id="custom-color-input"
             type="color"
             value={selectedColor}
             onChange={(e) => {
-              const customColor = e.target.value;
-              setSelectedColor(customColor);
-              onChange({
-                ...config,
-                body: { ...config.body, color: customColor },
-                sleeves: { ...config.sleeves, color: customColor },
-                neckTrim: { ...config.neckTrim, color: customColor },
-              });
+              applyGarmentColor(e.target.value);
+            }}
+            onBlur={() => {
               onSelectionCommitted?.();
             }}
-            className="h-9 w-14 rounded border border-slate-300 dark:border-slate-600 bg-transparent cursor-pointer"
+            className="h-10 w-full rounded border border-slate-300 dark:border-slate-600 bg-transparent cursor-pointer"
             title="Choose any color"
           />
         </div>

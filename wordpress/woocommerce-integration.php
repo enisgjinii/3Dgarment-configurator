@@ -152,9 +152,10 @@ class GarmentWooCommerceIntegration
 
         // Sanitize known fields
         $allowed_keys = [
-            'model', 'variant', 'size', 'pocketOption', 'pattern',
-            'body', 'sleeves', 'neckTrim', 'logo', 'measurements',
-            'podiumColor', 'customSizingType'
+            'model', 'variant', 'size', 'pocketOption', 'pocketOptionId', 'pocketOptionName',
+            'pattern', 'patternId', 'body', 'sleeves', 'neckTrim', 'logo', 'measurements',
+            'podiumColor', 'customSizingType', 'additionalNotes', 'customFileUrl',
+            'applyCustomFileToModel', 'addPocket'
         ];
 
         foreach ($allowed_keys as $key) {
@@ -184,6 +185,8 @@ class GarmentWooCommerceIntegration
                 $sanitized[$clean_key] = floatval($value);
             } elseif (is_bool($value)) {
                 $sanitized[$clean_key] = $value;
+            } elseif (is_string($value) && preg_match('/^https?:\/\//i', $value)) {
+                $sanitized[$clean_key] = esc_url_raw($value);
             } else {
                 $sanitized[$clean_key] = sanitize_text_field($value);
             }
@@ -248,6 +251,14 @@ class GarmentWooCommerceIntegration
             ];
         }
 
+        if (!empty($config['measurements']) && is_array($config['measurements'])) {
+            $unit = (!empty($config['measurements']['unit']) && $config['measurements']['unit'] === 'in') ? 'in' : 'cm';
+            $item_data[] = [
+                'key' => __('Measurement Unit', 'garment-configurator'),
+                'value' => $unit === 'in' ? __('Inches (in)', 'garment-configurator') : __('Centimeters (cm)', 'garment-configurator')
+            ];
+        }
+
         // Display pattern
         if (!empty($config['pattern'])) {
             $item_data[] = [
@@ -256,7 +267,39 @@ class GarmentWooCommerceIntegration
             ];
         }
 
+        if (!empty($config['customFileUrl'])) {
+            $item_data[] = [
+                'key' => __('Reference File', 'garment-configurator'),
+                'value' => esc_url($config['customFileUrl'])
+            ];
+        }
+
         return $item_data;
+    }
+
+    /**
+     * Format measurement object keys into readable labels.
+     */
+    private function format_measurement_label($key)
+    {
+        $labels = [
+            'bust' => 'Bust/Chest',
+            'waist' => 'Waist',
+            'hips' => 'Hips',
+            'shoulderWidth' => 'Shoulder Width',
+            'sleeveLength' => 'Arm Length',
+            'dressLength' => 'Garment Length',
+            'height' => 'Height',
+            'preferredFit' => 'Preferred Fit',
+            'notes' => 'Measurement Notes',
+        ];
+
+        if (isset($labels[$key])) {
+            return $labels[$key];
+        }
+
+        $label = preg_replace('/([a-z])([A-Z])/', '$1 $2', $key);
+        return ucwords(str_replace(['_', '-'], ' ', $label));
     }
 
     /**
@@ -327,8 +370,42 @@ class GarmentWooCommerceIntegration
             $item->add_meta_data(__('Pattern', 'garment-configurator'), $config['pattern'], true);
         }
 
+        if (!empty($config['patternId'])) {
+            $item->add_meta_data(__('Pattern ID', 'garment-configurator'), $config['patternId'], true);
+        }
+
+        if (!empty($config['pocketOptionName'])) {
+            $item->add_meta_data(__('Pocket Option', 'garment-configurator'), $config['pocketOptionName'], true);
+        } elseif (!empty($config['pocketOptionId'])) {
+            $item->add_meta_data(__('Pocket Option', 'garment-configurator'), $config['pocketOptionId'], true);
+        }
+
+        if (!empty($config['customFileUrl'])) {
+            $item->add_meta_data(__('Reference File', 'garment-configurator'), esc_url_raw($config['customFileUrl']), true);
+        }
+
+        if (!empty($config['additionalNotes'])) {
+            $item->add_meta_data(__('Additional Requirements', 'garment-configurator'), $config['additionalNotes'], true);
+        }
+
         // Store measurements if present
-        if (!empty($config['measurements'])) {
+        if (!empty($config['measurements']) && is_array($config['measurements'])) {
+            $unit = (!empty($config['measurements']['unit']) && $config['measurements']['unit'] === 'in') ? 'in' : 'cm';
+            $item->add_meta_data(__('Measurement Unit', 'garment-configurator'), $unit === 'in' ? 'Inches (in)' : 'Centimeters (cm)', true);
+
+            foreach ($config['measurements'] as $measurement_key => $measurement_value) {
+                if ($measurement_key === 'unit' || $measurement_value === '' || $measurement_value === null) {
+                    continue;
+                }
+
+                $value = is_numeric($measurement_value) ? $measurement_value . ' ' . $unit : $measurement_value;
+                $item->add_meta_data(
+                    __('Measurement - ', 'garment-configurator') . $this->format_measurement_label($measurement_key),
+                    $value,
+                    true
+                );
+            }
+
             $item->add_meta_data('_garment_measurements', json_encode($config['measurements']), true);
         }
     }
