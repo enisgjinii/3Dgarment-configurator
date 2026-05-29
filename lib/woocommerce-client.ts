@@ -8,6 +8,7 @@ import type { WooCommerceProduct, CreateOrderRequest, WooCommerceOrder } from '.
 const WOOCOMMERCE_URL = process.env.WOOCOMMERCE_URL;
 const CONSUMER_KEY = process.env.WOOCOMMERCE_CONSUMER_KEY;
 const CONSUMER_SECRET = process.env.WOOCOMMERCE_CONSUMER_SECRET;
+const FIXED_PREVIEW_BASE_URL = 'https://3d-wearing-configurator.vercel.app';
 
 /**
  * Create authorization header for WooCommerce REST API
@@ -101,6 +102,13 @@ export function getCartUrl(): string {
     return '/cart';
   }
   return `${WOOCOMMERCE_URL.replace(/\/$/, '')}/cart`;
+}
+
+/**
+ * Resolve a stable public app URL for order preview links.
+ */
+function resolvePreviewBaseUrl(): string {
+  return FIXED_PREVIEW_BASE_URL;
 }
 
 /**
@@ -236,11 +244,9 @@ export function formatGarmentMetaData(
   // Store full config as JSON for reference
   meta.push({ key: '_garment_config_json', value: JSON.stringify(config) });
 
-  // Generate 3D preview URL for viewing the design
+  // Generate stable 3D preview URL for viewing the design
   const previewConfig = Buffer.from(JSON.stringify(config)).toString('base64');
-  const previewBaseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.VERCEL_URL 
-    ? `https://${process.env.VERCEL_URL}` 
-    : 'http://localhost:3000';
+  const previewBaseUrl = resolvePreviewBaseUrl();
   const previewUrl = `${previewBaseUrl}/preview?config=${encodeURIComponent(previewConfig)}&model=${encodeURIComponent(String(config.model || ''))}`;
   meta.push({ key: '🔗 View 3D Design', value: previewUrl });
 

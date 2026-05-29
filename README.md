@@ -37,6 +37,8 @@ Use your public deployment URL (for example `https://your-app.vercel.app`) when 
 
 Do not use Vercel dashboard/project links (`https://vercel.com/...`) for customer-facing embeds.
 
+WooCommerce order meta preview links are hard-locked to `https://3d-wearing-configurator.vercel.app`.
+
 ## Build your app
 
 Continue building your app on:
