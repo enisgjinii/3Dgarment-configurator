@@ -1202,6 +1202,11 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
       engine.resize();
     };
     window.addEventListener('resize', resize);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' && wrapperRef.current
+        ? new ResizeObserver(() => resize())
+        : null;
+    resizeObserver?.observe(wrapperRef.current);
 
     // Real-time render loop with no artificial frame delay.
     const renderStep = () => {
@@ -1661,6 +1666,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
 
       try {
         window.removeEventListener('resize', resize);
+        resizeObserver?.disconnect();
         document.removeEventListener('visibilitychange', onVisibility);
       } catch (e) {
         // ignore

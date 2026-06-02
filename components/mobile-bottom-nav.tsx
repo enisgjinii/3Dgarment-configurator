@@ -8,7 +8,7 @@ import { motion } from 'framer-motion';
 
 interface MobileBottomNavProps {
   currentStep: number;
-  onStepChange: (step: number) => void;
+  onStepChange: (step: number, options?: { validate?: boolean }) => void;
   onToggleSheet: () => void;
   isSheetOpen: boolean;
 }
@@ -51,7 +51,7 @@ export function MobileBottomNav({
               aria-label={label}
               title={label}
               onClick={() => {
-                onStepChange(n);
+                onStepChange(n, { validate: false });
               }}
             >
               <Icon className="h-5 w-5" />

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, type CSSProperties } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ModernConfiguratorControls } from './modern-configurator-controls';
 import { MobileBottomNav } from './mobile-bottom-nav';
@@ -66,46 +66,17 @@ export function GarmentConfigurator({
   const [selectedColorId, setSelectedColorId] = useState<string | null>(null);
   const [showCheckout, setShowCheckout] = useState(false);
 
-  const closeMobileSheetAfterSelection = useCallback(() => {
-    if (typeof window === 'undefined' || window.innerWidth >= 768) return;
-    setIsSheetOpen(false);
-    setSheetHeight('peek');
-  }, []);
-
   const handleConfigChange = useCallback(
     (nextConfig: GarmentConfig) => {
       const normalizedNextConfig = normalizeConfig(nextConfig);
-
-      const hasVisualChange =
-        config.body?.color !== normalizedNextConfig.body?.color ||
-        config.sleeves?.color !== normalizedNextConfig.sleeves?.color ||
-        config.neckTrim?.color !== normalizedNextConfig.neckTrim?.color ||
-        config.body?.texture !== normalizedNextConfig.body?.texture ||
-        config.sleeves?.texture !== normalizedNextConfig.sleeves?.texture ||
-        config.neckTrim?.texture !== normalizedNextConfig.neckTrim?.texture ||
-        config.pocketOptionId !== normalizedNextConfig.pocketOptionId ||
-        config.pocketOptionName !== normalizedNextConfig.pocketOptionName ||
-        config.addPocket !== normalizedNextConfig.addPocket ||
-        config.patternId !== normalizedNextConfig.patternId ||
-        config.customFileUrl !== normalizedNextConfig.customFileUrl;
-
       setConfig(normalizedNextConfig);
-
-      // Mobile UX: after selecting visual options, collapse the sheet so the full outfit is visible.
-      if (currentStep <= 2 && hasVisualChange) {
-        closeMobileSheetAfterSelection();
-      }
     },
-    [config, currentStep, closeMobileSheetAfterSelection],
+    [],
   );
 
-  const handleModelSelectionChange = useCallback(
-    (model: string) => {
-      setSelectedModel(model);
-      closeMobileSheetAfterSelection();
-    },
-    [closeMobileSheetAfterSelection],
-  );
+  const handleModelSelectionChange = useCallback((model: string) => {
+    setSelectedModel(model);
+  }, []);
 
   const isDesignSelectionComplete = useCallback(
     (model: string) => {
@@ -141,39 +112,16 @@ export function GarmentConfigurator({
         return;
       }
 
-      const modelForValidation = initialConfig?.variant ?? selectedModel;
-      const hasNeck = /(?:^|_)neck-[^_]+/i.test(modelForValidation);
-      const hasSleeve = /(?:^|_)sleeve-[^_]+/i.test(modelForValidation);
-      const hasSkirt = /(?:^|_)skirt-[^_.]+/i.test(modelForValidation);
-      const requiresSkirt = garmentType !== 'co-ord' || coordBottom === 'skirt';
-      const canResumeStepBeyondDesign =
-        hasNeck && hasSleeve && (!requiresSkirt || hasSkirt);
-
-      if (parsedStep > 1 && !canResumeStepBeyondDesign) {
-        setCurrentStep(1);
-        window.sessionStorage.setItem(CONFIGURATOR_STEP_KEY, '1');
-        return;
-      }
-
       setCurrentStep(parsedStep);
     } catch (error) {
       console.warn('Unable to restore configurator step:', error);
       window.sessionStorage.removeItem(CONFIGURATOR_STEP_KEY);
     }
-  }, [initialConfig?.variant, selectedModel, garmentType, coordBottom]);
+  }, []);
 
   useEffect(() => {
     window.sessionStorage.setItem(CONFIGURATOR_STEP_KEY, String(currentStep));
   }, [currentStep]);
-
-  useEffect(() => {
-    if (currentStep <= 1) return;
-
-    if (!isDesignSelectionComplete(selectedModel)) {
-      setCurrentStep(1);
-      window.sessionStorage.setItem(CONFIGURATOR_STEP_KEY, '1');
-    }
-  }, [currentStep, selectedModel, isDesignSelectionComplete]);
 
   useEffect(() => {
     setConfig((currentConfig) =>
@@ -202,9 +150,11 @@ export function GarmentConfigurator({
   const getPreferredSheetHeight = (step: number): 'half' | 'full' =>
     step === 3 ? 'full' : 'half';
 
-  const handleStepChange = (step: number) => {
+  const handleStepChange = (step: number, options: { validate?: boolean } = {}) => {
+    const shouldValidate = options.validate ?? true;
+
     // Prevent moving forward without required fields completed
-    if (step > currentStep) {
+    if (shouldValidate && step > currentStep) {
       const canProceedFrom = (s: number) => {
         if (s === 1) return isDesignSelectionComplete(selectedModel);
         if (s === 2) return Boolean(config.body?.color);
@@ -273,28 +223,30 @@ export function GarmentConfigurator({
   }, [hasInteracted]);
 
   const _handlePanelTouch = (_panelKey: string | null) => {
-    // Open the colors section and ensure controls are visible on mobile
     setActiveSection('colors');
-
-    // On mobile, automatically close the sheet shortly after selection so user returns to the model
-    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
-      window.setTimeout(() => setActiveSection(''), 650);
-    }
-
-    // TODO: could also set a focusedPanel state to scroll/highlight the specific panel in controls
-    // noop in Babylon viewer for now
   };
   const _steps = [
     { n: 1, label: 'Design' },
     { n: 2, label: 'Customize' },
     { n: 3, label: 'Size & Fit' },
   ];
+  const mobileSheetHeight =
+    !isSheetOpen ? '0px' : sheetHeight === 'peek' ? '82px' : sheetHeight === 'half' ? '44dvh' : '58dvh';
+  const mobileViewerHeight = isSheetOpen
+    ? `calc(100dvh - ${mobileSheetHeight} - 6.25rem)`
+    : 'calc(100dvh - 5.5rem)';
 
   return (
     <TooltipProvider>
       <div
         data-configurator-root="true"
-        className="flex w-full min-h-[100svh] md:min-h-[100dvh] md:h-[100dvh] bg-slate-100 dark:bg-slate-900 overflow-hidden relative"
+        className="flex w-full flex-col min-h-[100svh] md:flex-row md:min-h-[100dvh] md:h-[100dvh] bg-slate-100 dark:bg-slate-900 overflow-hidden relative"
+        style={
+          {
+            '--mobile-sheet-height': mobileSheetHeight,
+            '--mobile-viewer-height': mobileViewerHeight,
+          } as CSSProperties
+        }
       >
         {/* Desktop Sidebar - Left Side */}
         <div className="hidden md:block h-[100dvh]">
@@ -317,12 +269,11 @@ export function GarmentConfigurator({
             onColorChange={setSelectedColorId}
             onPriceChange={setDynamicPrice}
             onAddToCart={() => setShowCheckout(true)}
-            onSelectionCommitted={closeMobileSheetAfterSelection}
           />
         </div>
 
         {/* 3D Viewer - Full screen */}
-        <div className="flex-1 relative min-w-0 pb-[5.5rem] sm:pb-24 md:pb-0">
+        <div className="relative min-w-0 w-full h-[max(32dvh,var(--mobile-viewer-height))] shrink-0 pb-0 transition-[height] duration-300 ease-out md:h-auto md:w-auto md:flex-1 md:pb-0">
           <BabylonViewer
             selectedModel={selectedModel}
             autoRotate={autoRotate}
@@ -347,9 +298,9 @@ export function GarmentConfigurator({
                 transition={{ type: 'spring', damping: 25, stiffness: 300 }}
                 className="fixed left-2 right-2 sm:left-4 sm:right-4 bottom-[calc(env(safe-area-inset-bottom)+5rem)] sm:bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] bg-background/95 backdrop-blur-md border border-border rounded-2xl sm:rounded-3xl z-50 shadow-2xl"
                 style={{
-                  height: sheetHeight === 'peek' ? 'auto' : sheetHeight === 'half' ? '45dvh' : '72dvh',
+                  height: sheetHeight === 'peek' ? 'auto' : 'var(--mobile-sheet-height)',
                   minHeight: '60px',
-                  maxHeight: 'calc(100dvh - 132px)',
+                  maxHeight: 'calc(100dvh - 9rem)',
                 }}
               >
             <div className="flex flex-col h-full">
@@ -453,7 +404,6 @@ export function GarmentConfigurator({
                       onPatternChange={setSelectedPatternId}
                       onColorChange={setSelectedColorId}
                       onPriceChange={setDynamicPrice}
-                      onSelectionCommitted={closeMobileSheetAfterSelection}
                     />
                   </div>
 
