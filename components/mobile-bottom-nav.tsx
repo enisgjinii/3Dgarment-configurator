@@ -51,11 +51,7 @@ export function MobileBottomNav({
               aria-label={label}
               title={label}
               onClick={() => {
-                if (currentStep === n && isSheetOpen) {
-                  onToggleSheet();
-                } else {
-                  onStepChange(n);
-                }
+                onStepChange(n);
               }}
             >
               <Icon className="h-5 w-5" />

@@ -7,6 +7,10 @@
   font-family: 'Poppins', sans-serif;
 }
 
+button, a, [role="button"] {
+  touch-action: manipulation;
+}
+
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);

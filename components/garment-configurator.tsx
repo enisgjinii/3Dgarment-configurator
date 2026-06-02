@@ -214,6 +214,12 @@ export function GarmentConfigurator({
       if (!canProceedFrom(currentStep)) {
         // Provide a minimal feedback; UI components also show inline errors where applicable
         toast.error('Please complete required fields on this step before continuing.');
+        // On mobile, still open the sheet so the user can see what to complete
+        if (typeof window !== 'undefined' && window.innerWidth < 768) {
+          setIsSheetOpen(true);
+          setSheetHeight(getPreferredSheetHeight(currentStep));
+          setHasInteracted(true);
+        }
         return;
       }
     }
