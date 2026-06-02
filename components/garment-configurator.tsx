@@ -286,7 +286,10 @@ export function GarmentConfigurator({
 
   return (
     <TooltipProvider>
-      <div className="flex w-full min-h-[100svh] md:min-h-[100dvh] md:h-[100dvh] bg-slate-100 dark:bg-slate-900 overflow-hidden relative">
+      <div
+        data-configurator-root="true"
+        className="flex w-full min-h-[100svh] md:min-h-[100dvh] md:h-[100dvh] bg-slate-100 dark:bg-slate-900 overflow-hidden relative"
+      >
         {/* Desktop Sidebar - Left Side */}
         <div className="hidden md:block h-[100dvh]">
           <ModernConfiguratorControls

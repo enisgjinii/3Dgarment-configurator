@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 
 interface ModelCombinationRow {
   neck: string;
-  sleeve: string;
-  skirt: string;
+  sleeve?: string;
+  skirt?: string;
   isEnabled: boolean;
 }
 
@@ -34,33 +34,16 @@ export function useAvailableModels() {
           .filter((s) => !s.is_trashed)
           .forEach((s) => {
             const modelId: string = s.filename || s.model_id || '';
-            // Accept ids with or without extension (.gltf/.glb optional)
-            let match = modelId.match(
-              /neck-([^_]+)_sleeve-([^_]+)_skirt-([^\.]+)(?:\.(?:gltf|glb))?$/i,
-            );
-            if (!match) {
-              // Fallback: attempt to split manually if pattern slightly different
-              const withoutExt = modelId.replace(/\.(gltf|glb)$/i, '');
-              if (
-                withoutExt.includes('neck-') &&
-                withoutExt.includes('_sleeve-') &&
-                withoutExt.includes('_skirt-')
-              ) {
-                const parts = withoutExt.split('_');
-                const neckPart =
-                  parts.find((p) => p.startsWith('neck-'))?.replace('neck-', '') || '';
-                const sleevePart =
-                  parts.find((p) => p.startsWith('sleeve-'))?.replace('sleeve-', '') || '';
-                const skirtPart =
-                  parts.find((p) => p.startsWith('skirt-'))?.replace('skirt-', '') || '';
-                match = [modelId, neckPart, sleevePart, skirtPart];
-              }
-            }
-            if (match) {
+            const withoutExt = modelId.replace(/\.(gltf|glb)$/i, '');
+            const neckMatch = withoutExt.match(/(?:^|_)neck-([^_]+)/i);
+            const sleeveMatch = withoutExt.match(/(?:^|_)sleeve-([^_]+)/i);
+            const skirtMatch = withoutExt.match(/(?:^|_)skirt-([^_]+)/i);
+
+            if (neckMatch) {
               parsedRows.push({
-                neck: match[1],
-                sleeve: match[2],
-                skirt: match[3],
+                neck: neckMatch[1],
+                sleeve: sleeveMatch?.[1],
+                skirt: skirtMatch?.[1],
                 isEnabled: s.is_enabled !== false,
               });
             }
@@ -89,6 +72,7 @@ export function useAvailableModels() {
       .filter((r) => (filter ? filter(r) : true))
       .forEach((r) => {
         const name = r[key];
+        if (!name) return;
         if (!map[name]) {
           map[name] = { name, isEnabled: false, totalVariants: 0, enabledVariants: 0 };
         }

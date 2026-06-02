@@ -9,6 +9,7 @@ const WOOCOMMERCE_URL = process.env.WOOCOMMERCE_URL;
 const CONSUMER_KEY = process.env.WOOCOMMERCE_CONSUMER_KEY;
 const CONSUMER_SECRET = process.env.WOOCOMMERCE_CONSUMER_SECRET;
 const FIXED_PREVIEW_BASE_URL = 'https://3d-wearing-configurator.vercel.app';
+const ENV_PREVIEW_BASE_URL = process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || '';
 
 /**
  * Create authorization header for WooCommerce REST API
@@ -108,6 +109,19 @@ export function getCartUrl(): string {
  * Resolve a stable public app URL for order preview links.
  */
 function resolvePreviewBaseUrl(): string {
+  const candidate = String(ENV_PREVIEW_BASE_URL || '').trim();
+  if (candidate) {
+    try {
+      const parsed = new URL(candidate);
+      const host = parsed.hostname.toLowerCase();
+      // Reject dashboard URLs that are not publicly viewable by customers.
+      if (host !== 'vercel.com' && host !== 'www.vercel.com') {
+        return `${parsed.protocol}//${parsed.host}`.replace(/\/$/, '');
+      }
+    } catch {
+      // Ignore invalid env URL and use fixed fallback.
+    }
+  }
   return FIXED_PREVIEW_BASE_URL;
 }
 
@@ -247,7 +261,8 @@ export function formatGarmentMetaData(
   // Generate stable 3D preview URL for viewing the design
   const previewConfig = Buffer.from(JSON.stringify(config)).toString('base64');
   const previewBaseUrl = resolvePreviewBaseUrl();
-  const previewUrl = `${previewBaseUrl}/preview?config=${encodeURIComponent(previewConfig)}&model=${encodeURIComponent(String(config.model || ''))}`;
+  const previewModel = String(config.model || config.variant || '');
+  const previewUrl = `${previewBaseUrl}/preview?config=${encodeURIComponent(previewConfig)}&model=${encodeURIComponent(previewModel)}`;
   meta.push({ key: '🔗 View 3D Design', value: previewUrl });
 
   return meta;

@@ -288,7 +288,11 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
   }, []);
 
   const toggleFullscreen = async () => {
-    const wrapper = wrapperRef.current as (HTMLElement & {
+    const fullscreenTarget =
+      (wrapperRef.current?.closest('[data-configurator-root="true"]') as HTMLElement | null) ||
+      wrapperRef.current;
+
+    const wrapper = fullscreenTarget as (HTMLElement & {
       webkitRequestFullscreen?: () => Promise<void> | void;
       mozRequestFullScreen?: () => Promise<void> | void;
       msRequestFullscreen?: () => Promise<void> | void;
@@ -878,6 +882,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
             modelCfg.panels.body,
             config && config.body ? (config.body.color ?? null) : null,
             config && config.body ? (config.body.texture ?? null) : null,
+            config && config.body ? (config.body.textureScale ?? undefined) : undefined,
           );
         }
         // sleeves
@@ -886,6 +891,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
             modelCfg.panels.sleeves,
             config && config.sleeves ? (config.sleeves.color ?? null) : null,
             config && config.sleeves ? (config.sleeves.texture ?? null) : null,
+            config && config.sleeves ? (config.sleeves.textureScale ?? undefined) : undefined,
           );
         }
         // neckTrim
@@ -894,6 +900,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
             modelCfg.panels.neckTrim,
             config && config.neckTrim ? (config.neckTrim.color ?? null) : null,
             config && config.neckTrim ? (config.neckTrim.texture ?? null) : null,
+            config && config.neckTrim ? (config.neckTrim.textureScale ?? undefined) : undefined,
           );
         }
       }
@@ -915,6 +922,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
             clothNames,
             config && config.body ? (config.body.color ?? null) : null,
             config && config.body ? (config.body.texture ?? null) : null,
+            config && config.body ? (config.body.textureScale ?? undefined) : undefined,
           );
         }
       } catch (e) {

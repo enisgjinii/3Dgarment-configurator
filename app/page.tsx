@@ -45,8 +45,12 @@ export default function Home() {
         return;
       }
 
-      setCurrentStep(parsedState.currentStep);
-      setGarmentType(parsedState.garmentType ?? null);
+      // Co-ord entry is no longer shown in the first step. Normalize stale state.
+      const nextType = parsedState.garmentType === 'co-ord' ? 'dress' : parsedState.garmentType;
+      const nextStep = parsedState.currentStep === 'coord-bottom' ? 'type-selection' : parsedState.currentStep;
+
+      setCurrentStep(nextStep);
+      setGarmentType(nextType ?? null);
       setCoordBottom(parsedState.coordBottom ?? null);
     } catch (error) {
       console.warn('Unable to restore onboarding state:', error);

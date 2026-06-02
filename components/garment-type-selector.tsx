@@ -35,7 +35,7 @@ export function GarmentTypeSelector({ onSelectType }: GarmentTypeSelectorProps) 
           Choose your preferred garment type to start creating your perfect outfit
         </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 w-full max-w-5xl px-1 sm:px-4">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 w-full max-w-3xl px-1 sm:px-4">
           {/* Dress Card */}
           <Card
             onClick={() => onSelectType('dress')}
@@ -57,26 +57,6 @@ export function GarmentTypeSelector({ onSelectType }: GarmentTypeSelectorProps) 
             <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-pink-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
           </Card>
 
-          {/* Co-ord Set Card */}
-          <Card
-            onClick={() => onSelectType('co-ord')}
-            className="group relative bg-white/80 dark:bg-slate-800/50 backdrop-blur-sm border-slate-200 dark:border-slate-700 hover:border-purple-500 transition-all duration-300 cursor-pointer overflow-hidden p-5 sm:p-7 md:p-8 hover:scale-[1.02] sm:hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/20"
-          >
-            <div className="flex flex-col items-center text-center space-y-4">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                <Shirt className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
-              </div>
-
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Co-ord Set</h2>
-
-              <p className="text-slate-600 dark:text-gray-400 leading-relaxed">
-                Create matching top and bottom pieces - choose between pants or skirts
-              </p>
-            </div>
-
-            {/* Hover effect overlay */}
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-pink-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-          </Card>
         </div>
       </div>
 

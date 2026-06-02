@@ -567,12 +567,28 @@ export function ModernConfiguratorControls({
       const { data: publicUrlData } = supabase.storage.from('patterns').getPublicUrl(filePath);
       const publicUrl = publicUrlData.publicUrl;
 
-      setReferenceFileUrl(publicUrl);
-      onChange({
+      const isImageUpload = file.type.startsWith('image/');
+
+      const nextConfig: GarmentConfig = {
         ...config,
         customFileUrl: publicUrl,
-      });
-      toast.success('Reference file uploaded successfully.');
+      };
+
+      // Treat uploaded image files as custom fabrics and apply instantly.
+      if (isImageUpload) {
+        nextConfig.patternId = null;
+        nextConfig.body = { ...config.body, texture: publicUrl, textureScale: 8 };
+        nextConfig.sleeves = { ...config.sleeves, texture: publicUrl, textureScale: 8 };
+        nextConfig.neckTrim = { ...config.neckTrim, texture: publicUrl, textureScale: 8 };
+      }
+
+      setReferenceFileUrl(publicUrl);
+      onChange(nextConfig);
+      if (isImageUpload) {
+        toast.success('Image uploaded and applied to the garment.');
+      } else {
+        toast.success('Reference file uploaded successfully.');
+      }
     } catch (error) {
       console.error('Reference file upload failed:', error);
       toast.error(error instanceof Error ? error.message : 'Failed to upload reference file');
@@ -1289,7 +1305,8 @@ export function ModernConfiguratorControls({
           </div>
 
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Attach inspiration photos or pattern files for our team to review.
+            Upload an image to apply it as a custom fabric pattern. Non-image files are stored as
+            references only.
           </p>
 
           {referenceFileUrl && (
