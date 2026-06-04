@@ -119,6 +119,28 @@ const SIZE_CHART = {
   XXL: { bust: '46-48"', waist: '38-40"', hips: '48-50"' },
 };
 
+function getEffectivePatternScale(pattern: DesignPattern): number {
+  if (Number.isFinite(pattern.scale) && pattern.scale > 1) {
+    return pattern.scale;
+  }
+
+  const searchablePatternText = `${pattern.name} ${pattern.category} ${pattern.texture_url}`.toLowerCase();
+
+  if (searchablePatternText.includes('polka') || searchablePatternText.includes('dot')) {
+    return 8;
+  }
+
+  if (
+    searchablePatternText.includes('stripe') ||
+    searchablePatternText.includes('check') ||
+    searchablePatternText.includes('pattern')
+  ) {
+    return 6;
+  }
+
+  return 3;
+}
+
 // COLORS constant removed as it was unused (using adminColors)
 
 const parseModelSelection = (modelFilename?: string): ParsedModelSelection => {
@@ -1122,23 +1144,25 @@ export function ModernConfiguratorControls({
                           onPatternChange(nextPatternId);
                         }
 
+                        const textureScale = shouldClear ? undefined : getEffectivePatternScale(pattern);
+
                         onChange({
                           ...config,
                           patternId: nextPatternId,
                           body: {
                             ...config.body,
                             texture: shouldClear ? null : pattern.texture_url,
-                            textureScale: shouldClear ? undefined : pattern.scale,
+                            textureScale,
                           },
                           sleeves: {
                             ...config.sleeves,
                             texture: shouldClear ? null : pattern.texture_url,
-                            textureScale: shouldClear ? undefined : pattern.scale,
+                            textureScale,
                           },
                           neckTrim: {
                             ...config.neckTrim,
                             texture: shouldClear ? null : pattern.texture_url,
-                            textureScale: shouldClear ? undefined : pattern.scale,
+                            textureScale,
                           },
                         });
                         onSelectionCommitted?.();

@@ -193,18 +193,26 @@ export function GarmentScene({
     if (!root) return;
 
     // Apply materials to all parts
-    applyPanelMaterial(root, modelConfig.panels.body, config.body.color, config.body.texture);
+    applyPanelMaterial(
+      root,
+      modelConfig.panels.body,
+      config.body.color,
+      config.body.texture,
+      config.body.textureScale,
+    );
     applyPanelMaterial(
       root,
       modelConfig.panels.sleeves,
       config.sleeves.color,
       config.sleeves.texture,
+      config.sleeves.textureScale,
     );
     applyPanelMaterial(
       root,
       modelConfig.panels.neckTrim,
       config.neckTrim.color,
       config.neckTrim.texture,
+      config.neckTrim.textureScale,
     );
 
     // Additionally, if the user changed the Garment Color, also apply it to
@@ -219,7 +227,13 @@ export function GarmentScene({
         }
       });
       if (clothNames.length > 0) {
-        applyPanelMaterial(root, clothNames, config.body.color, config.body.texture);
+        applyPanelMaterial(
+          root,
+          clothNames,
+          config.body.color,
+          config.body.texture,
+          config.body.textureScale,
+        );
       }
     } catch (e) {
       // ignore
@@ -240,10 +254,13 @@ export function GarmentScene({
   // Memoize config values to prevent infinite re-renders
   const bodyColor = config.body.color;
   const bodyTexture = config.body.texture;
+  const bodyTextureScale = config.body.textureScale;
   const sleevesColor = config.sleeves.color;
   const sleevesTexture = config.sleeves.texture;
+  const sleevesTextureScale = config.sleeves.textureScale;
   const neckTrimColor = config.neckTrim.color;
   const neckTrimTexture = config.neckTrim.texture;
+  const neckTrimTextureScale = config.neckTrim.textureScale;
 
   // Re-apply panel materials when configuration changes (colors/textures).
   // This mirrors the Babylon viewer which updates materials reactively when
@@ -256,9 +273,21 @@ export function GarmentScene({
     }
 
     try {
-      applyPanelMaterial(root, modelConfig.panels.body, bodyColor, bodyTexture);
-      applyPanelMaterial(root, modelConfig.panels.sleeves, sleevesColor, sleevesTexture);
-      applyPanelMaterial(root, modelConfig.panels.neckTrim, neckTrimColor, neckTrimTexture);
+      applyPanelMaterial(root, modelConfig.panels.body, bodyColor, bodyTexture, bodyTextureScale);
+      applyPanelMaterial(
+        root,
+        modelConfig.panels.sleeves,
+        sleevesColor,
+        sleevesTexture,
+        sleevesTextureScale,
+      );
+      applyPanelMaterial(
+        root,
+        modelConfig.panels.neckTrim,
+        neckTrimColor,
+        neckTrimTexture,
+        neckTrimTextureScale,
+      );
 
       // Also apply garment color to any mesh whose name includes 'cloth'
       const clothNames: string[] = [];
@@ -271,12 +300,25 @@ export function GarmentScene({
         }
       });
       if (clothNames.length > 0) {
-        applyPanelMaterial(root, clothNames, bodyColor, bodyTexture);
+        applyPanelMaterial(root, clothNames, bodyColor, bodyTexture, bodyTextureScale);
       }
     } catch (e) {
       console.error('GarmentScene: error applying materials:', e);
     }
-  }, [model, modelKey, modelConfig, bodyColor, bodyTexture, sleevesColor, sleevesTexture, neckTrimColor, neckTrimTexture]);
+  }, [
+    model,
+    modelKey,
+    modelConfig,
+    bodyColor,
+    bodyTexture,
+    bodyTextureScale,
+    sleevesColor,
+    sleevesTexture,
+    sleevesTextureScale,
+    neckTrimColor,
+    neckTrimTexture,
+    neckTrimTextureScale,
+  ]);
 
   // Debug logging effect (separate from loading state management)
   useEffect(() => {

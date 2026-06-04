@@ -233,6 +233,7 @@ export function applyPanelMaterial(
   panelMeshNames: string[],
   color?: string | null,
   texture?: string | null,
+  textureScale?: number,
 ) {
   model.traverse((child) => {
     if (!(child instanceof THREE.Mesh)) return;
@@ -292,18 +293,33 @@ export function applyPanelMaterial(
         }
       }
 
-      // Apply texture if provided (load and set on first material)
+      // Apply texture if provided (load and set on all panel materials)
       if (texture) {
         const loader = getTextureLoader();
         loader.load(
           texture,
           (loadedTexture) => {
             try {
-              // prefer assigning to first material
-              if (newMaterials[0]) {
-                (newMaterials[0] as any).map = loadedTexture;
-                (newMaterials[0] as any).needsUpdate = true;
-              }
+              const isWoodTexture = texture.toLowerCase().includes('wood');
+              const isPatternTexture =
+                texture.startsWith('data:image/svg+xml') ||
+                texture.includes('/patterns/') ||
+                texture.toLowerCase().includes('pattern');
+              const repeat = textureScale ?? (isWoodTexture ? 2 : isPatternTexture ? 6 : 3);
+
+              loadedTexture.colorSpace = THREE.SRGBColorSpace;
+              loadedTexture.wrapS = THREE.RepeatWrapping;
+              loadedTexture.wrapT = THREE.RepeatWrapping;
+              loadedTexture.repeat.set(repeat, repeat);
+              loadedTexture.minFilter = THREE.LinearMipmapLinearFilter;
+              loadedTexture.magFilter = THREE.LinearFilter;
+              loadedTexture.generateMipmaps = true;
+              loadedTexture.needsUpdate = true;
+
+              newMaterials.forEach((material) => {
+                material.map = loadedTexture;
+                material.needsUpdate = true;
+              });
             } catch (e) {
               // ignore
             }
