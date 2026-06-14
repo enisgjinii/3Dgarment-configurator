@@ -14,8 +14,61 @@ function DialogTrigger({ ...props }: React.ComponentProps<typeof DialogPrimitive
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
 }
 
-function DialogPortal({ ...props }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
+function getActiveFullscreenElement(): HTMLElement | null {
+  if (typeof document === 'undefined') return null;
+
+  const fullscreenDocument = document as Document & {
+    webkitFullscreenElement?: Element | null;
+    mozFullScreenElement?: Element | null;
+    msFullscreenElement?: Element | null;
+  };
+
+  const fullscreenElement =
+    document.fullscreenElement ||
+    fullscreenDocument.webkitFullscreenElement ||
+    fullscreenDocument.mozFullScreenElement ||
+    fullscreenDocument.msFullscreenElement ||
+    null;
+
+  return fullscreenElement instanceof HTMLElement ? fullscreenElement : null;
+}
+
+function useFullscreenPortalContainer() {
+  const [container, setContainer] = React.useState<HTMLElement | null>(null);
+
+  React.useEffect(() => {
+    const updateContainer = () => {
+      setContainer(getActiveFullscreenElement());
+    };
+
+    updateContainer();
+
+    document.addEventListener('fullscreenchange', updateContainer);
+    document.addEventListener('webkitfullscreenchange', updateContainer as EventListener);
+    document.addEventListener('mozfullscreenchange', updateContainer as EventListener);
+    document.addEventListener('MSFullscreenChange', updateContainer as EventListener);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', updateContainer);
+      document.removeEventListener('webkitfullscreenchange', updateContainer as EventListener);
+      document.removeEventListener('mozfullscreenchange', updateContainer as EventListener);
+      document.removeEventListener('MSFullscreenChange', updateContainer as EventListener);
+    };
+  }, []);
+
+  return container;
+}
+
+function DialogPortal({ container, ...props }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
+  const fullscreenContainer = useFullscreenPortalContainer();
+
+  return (
+    <DialogPrimitive.Portal
+      data-slot="dialog-portal"
+      container={container ?? fullscreenContainer ?? undefined}
+      {...props}
+    />
+  );
 }
 
 function DialogClose({ ...props }: React.ComponentProps<typeof DialogPrimitive.Close>) {
