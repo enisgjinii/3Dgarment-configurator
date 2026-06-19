@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>3D Garment Configurator — Update Summary</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #222;
+    font-size: 10pt;
+    line-height: 1.55;
+  }
+
+  h1 {
+    font-size: 22pt;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  h2 {
+    font-size: 13pt;
+    font-weight: 600;
+    margin: 16px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid #ccc;
+  }
+
+  h3 {
+    font-size: 11pt;
+    font-weight: 600;
+    margin: 10px 0 4px;
+  }
+
+  p {
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 11pt;
+    color: #555;
+    margin-bottom: 18px;
+  }
+
+  .meta {
+    font-size: 8.5pt;
+    color: #666;
+    margin-bottom: 20px;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid #ddd;
+    margin: 14px 0;
+  }
+
+  ul {
+    list-style: none;
+    margin-bottom: 8px;
+  }
+
+  li {
+    padding: 3px 0 3px 16px;
+    position: relative;
+  }
+
+  li::before {
+    content: '\2022';
+    position: absolute;
+    left: 4px;
+    color: #555;
+  }
+
+  .section {
+    margin-bottom: 16px;
+  }
+
+  .step {
+    display: flex;
+    gap: 10px;
+    padding: 6px 0;
+  }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10pt;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .step-content {
+    flex: 1;
+  }
+
+  .step-content h4 {
+    font-size: 10pt;
+    font-weight: 600;
+    margin-bottom: 1px;
+  }
+
+  .step-content p {
+    font-size: 9pt;
+    color: #555;
+    margin-bottom: 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+    margin: 6px 0;
+  }
+
+  th {
+    background: #f5f5f5;
+    text-align: left;
+    padding: 5px 8px;
+    font-weight: 600;
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border: 1px solid #ddd;
+  }
+
+  td {
+    padding: 4px 8px;
+    border: 1px solid #ddd;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 8pt;
+    font-weight: 600;
+    padding: 2px 8px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    margin-right: 4px;
+  }
+
+  .tag-ok { border-color: #999; }
+  .tag-new { border-color: #999; }
+
+  .footer {
+    text-align: center;
+    padding: 18px 0 4px;
+    color: #999;
+    font-size: 7.5pt;
+    border-top: 1px solid #ddd;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<h1>3D Garment Configurator</h1>
+<p class="subtitle">Product Update Summary — Custom Fabric Upload</p>
+<p class="meta">June 19, 2026 &nbsp;|&nbsp; File: modern-configurator-controls.tsx</p>
+
+<hr>
+
+<!-- What This Is About -->
+<div class="section">
+  <h2>What Changed</h2>
+  <p>We replaced the old pattern selection grid (where users picked from preset patterns like polka dots or stripes) with a simpler system where users can <strong>upload their own fabric design image</strong> directly in the configurator.</p>
+</div>
+
+<!-- Why -->
+<div class="section">
+  <h2>Why</h2>
+  <p>Users wanted the freedom to use their own fabric patterns and designs instead of being limited to a fixed set of options. This gives full creative control over the final garment look.</p>
+</div>
+
+<!-- How It Works Now -->
+<div class="section">
+  <h2>How It Works</h2>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-content">
+      <h4>Select a Color</h4>
+      <p>Pick a base color from the swatches or use the color picker for any custom shade.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-content">
+      <h4>Upload Your Design</h4>
+      <p>Right below the colors, there is an upload area. Click it and choose an image file (PNG, JPG, or GIF) with your fabric pattern or design.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-content">
+      <h4>See It on the Garment</h4>
+      <p>The uploaded image is instantly applied as fabric texture on the 3D garment model. A preview shows your uploaded design.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-content">
+      <h4>Change or Remove</h4>
+      <p>You can swap the design anytime by clicking "Change", or remove it entirely with the "X" button to revert to a solid color.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Before vs After -->
+<div class="section">
+  <h2>Before vs After</h2>
+
+  <table>
+    <tr>
+      <th style="width:25%">Area</th>
+      <th style="width:37%">Before</th>
+      <th style="width:38%">After</th>
+    </tr>
+    <tr>
+      <td><strong>Pattern Selection</strong></td>
+      <td>Grid of preset patterns (polka dots, stripes) fetched from database or hardcoded fallbacks</td>
+      <td>Upload area where user picks their own image file</td>
+    </tr>
+    <tr>
+      <td><strong>User Choice</strong></td>
+      <td>Limited to admin-managed patterns + 3 built-in SVG patterns</td>
+      <td>Any image the user wants — full creative freedom</td>
+    </tr>
+    <tr>
+      <td><strong>Interface</strong></td>
+      <td>Pattern cards with thumbnails, "No Pattern" button, loading states</td>
+      <td>Clean upload area with dashed border; shows preview after upload</td>
+    </tr>
+    <tr>
+      <td><strong>Code Complexity</strong></td>
+      <td>Pattern fetching from API, 3 fallback tiers, scale calculation logic</td>
+      <td>Simple upload handler, no API calls, no fallback logic</td>
+    </tr>
+  </table>
+</div>
+
+<!-- What Was Removed -->
+<div class="section">
+  <h2>What Was Removed</h2>
+  <ul>
+    <li>Pattern grid with preset designs (polka dots, stripes, etc.)</li>
+    <li>"No Pattern (Solid Color)" button</li>
+    <li>Pattern loading states and database fetch logic</li>
+    <li>Hardcoded fallback SVG patterns</li>
+    <li>Texture scale calculation based on pattern type</li>
+  </ul>
+</div>
+
+<!-- What Was Added -->
+<div class="section">
+  <h2>What Was Added</h2>
+  <ul>
+    <li>New "Fabric Design" upload section under color selection</li>
+    <li>Image upload to server with automatic application to the garment</li>
+    <li>Preview of uploaded design with Change and Remove options</li>
+    <li>Upload progress indicator ("Uploading..." state)</li>
+    <li>Error message if file is too big or wrong type</li>
+  </ul>
+</div>
+
+<!-- Requirements -->
+<div class="section">
+  <h2>Upload Requirements</h2>
+  <table>
+    <tr><td><strong>File types</strong></td><td>PNG, JPG, GIF</td></tr>
+    <tr><td><strong>Max size</strong></td><td>20 MB</td></tr>
+    <tr><td><strong>Storage</strong></td><td>Uploaded to server storage, automatically applied as fabric texture</td></tr>
+    <tr><td><strong>Reference files</strong></td><td>PDF, AI, PSD files can still be uploaded in the "Additional Requirements" section below</td></tr>
+  </table>
+</div>
+
+<!-- Impact -->
+<div class="section">
+  <h2>Impact</h2>
+  <table>
+    <tr><th style="width:30%">Area</th><th>Status</th></tr>
+    <tr><td>3D garment preview</td><td>No change — textures still apply the same way</td></tr>
+    <tr><td>Checkout / ordering</td><td>No change — custom pattern is recorded correctly</td></tr>
+    <tr><td>Admin panel</td><td>No change — patterns can still be managed in admin</td></tr>
+    <tr><td>Price calculation</td><td>No change — custom upload = no extra pattern cost</td></tr>
+    <tr><td>Mobile view</td><td>Works the same — responsive layout</td></tr>
+  </table>
+</div>
+
+<hr>
+
+<div class="footer">3D Garment Configurator — Update Summary — June 19, 2026</div>
+
+</body>
+</html>

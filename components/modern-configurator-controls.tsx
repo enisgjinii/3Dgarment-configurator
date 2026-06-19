@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
-import { ArrowLeft, ArrowRight, Info, Paperclip, Save, ShoppingCart, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Info, Paperclip, Save, ShoppingCart, Upload, X } from 'lucide-react';
 import type { GarmentConfig } from '@/lib/types/garment';
 import { SizeChart } from '@/components/size-chart';
 import { useAdminColors } from '@/lib/hooks/use-admin-colors';
@@ -15,7 +15,7 @@ import { generateModelProgression, type ModelProgression } from '@/lib/garment-m
 import { SaveDesignModal } from '@/components/save-design-modal';
 import { useAvailableModels } from '@/lib/hooks/use-available-models';
 import { toFilename, toDisplayName } from '@/lib/utils/model-name-mapping';
-import type { DesignPattern } from '@/lib/types/database';
+
 import toast from 'react-hot-toast';
 
 interface ParsedModelSelection {
@@ -65,51 +65,6 @@ const DEFAULT_COLOR_OPTIONS = [
   '#A16207',
 ];
 
-const FALLBACK_PATTERN_OPTIONS: DesignPattern[] = [
-  {
-    id: 'fallback-polka-small',
-    name: 'Small Polka Dots',
-    category: 'pattern',
-    texture_url:
-      'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAiIGhlaWdodD0iNTAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjUiIGN5PSIyNSIgcj0iOCIgZmlsbD0iIzAwMDAwMCIvPjwvc3ZnPg==',
-    thumbnail_url:
-      'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAiIGhlaWdodD0iNTAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjUiIGN5PSIyNSIgcj0iOCIgZmlsbD0iIzAwMDAwMCIvPjwvc3ZnPg==',
-    is_active: true,
-    price: 0,
-    scale: 8,
-    created_at: '',
-    updated_at: '',
-  },
-  {
-    id: 'fallback-stripes-vertical',
-    name: 'Vertical Stripes',
-    category: 'pattern',
-    texture_url:
-      'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDAwMDAwIi8+PC9zdmc+',
-    thumbnail_url:
-      'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDAwMDAwIi8+PC9zdmc+',
-    is_active: true,
-    price: 0,
-    scale: 6,
-    created_at: '',
-    updated_at: '',
-  },
-  {
-    id: 'fallback-stripes-horizontal',
-    name: 'Horizontal Stripes',
-    category: 'pattern',
-    texture_url:
-      'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjIwIiBmaWxsPSIjMDAwMDAwIi8+PC9zdmc+',
-    thumbnail_url:
-      'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjIwIiBmaWxsPSIjMDAwMDAwIi8+PC9zdmc+',
-    is_active: true,
-    price: 0,
-    scale: 6,
-    created_at: '',
-    updated_at: '',
-  },
-];
-
 const SIZE_CHART = {
   XS: { bust: '32-33"', waist: '24-25"', hips: '34-35"' },
   S: { bust: '34-35"', waist: '26-27"', hips: '36-37"' },
@@ -118,30 +73,6 @@ const SIZE_CHART = {
   XL: { bust: '42-44"', waist: '34-36"', hips: '44-46"' },
   XXL: { bust: '46-48"', waist: '38-40"', hips: '48-50"' },
 };
-
-function getEffectivePatternScale(pattern: DesignPattern): number {
-  if (Number.isFinite(pattern.scale) && pattern.scale > 1) {
-    return pattern.scale;
-  }
-
-  const searchablePatternText = `${pattern.name} ${pattern.category} ${pattern.texture_url}`.toLowerCase();
-
-  if (searchablePatternText.includes('polka') || searchablePatternText.includes('dot')) {
-    return 8;
-  }
-
-  if (
-    searchablePatternText.includes('stripe') ||
-    searchablePatternText.includes('check') ||
-    searchablePatternText.includes('pattern')
-  ) {
-    return 6;
-  }
-
-  return 3;
-}
-
-// COLORS constant removed as it was unused (using adminColors)
 
 const parseModelSelection = (modelFilename?: string): ParsedModelSelection => {
   if (!modelFilename) {
@@ -236,12 +167,12 @@ export function ModernConfiguratorControls({
     config.customFileUrl ?? null,
   );
   const [isUploadingReference, setIsUploadingReference] = useState(false);
+  const [fabricDesignUrl, setFabricDesignUrl] = useState<string | null>(null);
+  const [isUploadingFabricDesign, setIsUploadingFabricDesign] = useState(false);
   const [pocketOptions, setPocketOptions] = useState<any[]>([]);
   const [loadingPockets, setLoadingPockets] = useState(true);
   const [sizeOptionsDb, setSizeOptionsDb] = useState<any[]>([]);
   const [loadingSizes, setLoadingSizes] = useState(true);
-  const [patternOptions, setPatternOptions] = useState<DesignPattern[]>([]);
-  const [loadingPatterns, setLoadingPatterns] = useState(true);
 
   const title = garmentType === 'co-ord' ? `Design Your Co-ord Set` : 'Design Your Dress';
 
@@ -419,48 +350,6 @@ export function ModernConfiguratorControls({
     fetchSizes();
   }, []);
 
-  // Fetch pattern options from database
-  useEffect(() => {
-    const fetchPatterns = async () => {
-      try {
-        setLoadingPatterns(true);
-        const activeResponse = await fetch('/api/patterns?active=true');
-        let activePatterns: DesignPattern[] = [];
-
-        if (activeResponse.ok) {
-          const activeData = await activeResponse.json();
-          activePatterns = activeData.data || [];
-        }
-
-        if (activePatterns.length > 0) {
-          setPatternOptions(activePatterns);
-          return;
-        }
-
-        // Fallback 1: include inactive rows if admin disabled them accidentally.
-        const allResponse = await fetch('/api/patterns');
-        if (allResponse.ok) {
-          const allData = await allResponse.json();
-          const allPatterns: DesignPattern[] = allData.data || [];
-          if (allPatterns.length > 0) {
-            setPatternOptions(allPatterns);
-            return;
-          }
-        }
-
-        // Fallback 2: classic built-in patterns so users always see options.
-        setPatternOptions(FALLBACK_PATTERN_OPTIONS);
-      } catch (error) {
-        console.error('Error fetching pattern options:', error);
-        setPatternOptions(FALLBACK_PATTERN_OPTIONS);
-      } finally {
-        setLoadingPatterns(false);
-      }
-    };
-
-    fetchPatterns();
-  }, []);
-
   // Update model progression when selections change
   useEffect(() => {
     if (selectedNeck && selectedSleeve && selectedSkirt) {
@@ -625,6 +514,74 @@ export function ModernConfiguratorControls({
       ...config,
       customFileUrl: null,
     });
+  };
+
+  const handleFabricDesignUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please upload an image file (PNG, JPG, GIF).');
+      return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error('File size exceeds 20MB. Please upload a smaller file.');
+      return;
+    }
+
+    setIsUploadingFabricDesign(true);
+    try {
+      const { createClient } = await import('@/lib/supabase/client');
+      const supabase = createClient();
+
+      const fileExt = file.name.split('.').pop() ?? 'bin';
+      const fileName = `${Math.random().toString(36).slice(2)}_${Date.now()}.${fileExt}`;
+      const filePath = `custom/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage.from('patterns').upload(filePath, file, {
+        cacheControl: '3600',
+        upsert: false,
+      });
+
+      if (uploadError) throw uploadError;
+
+      const { data: publicUrlData } = supabase.storage.from('patterns').getPublicUrl(filePath);
+      const publicUrl = publicUrlData.publicUrl;
+
+      setFabricDesignUrl(publicUrl);
+
+      if (onPatternChange) onPatternChange(null);
+
+      onChange({
+        ...config,
+        patternId: null,
+        body: { ...config.body, texture: publicUrl, textureScale: 8 },
+        sleeves: { ...config.sleeves, texture: publicUrl, textureScale: 8 },
+        neckTrim: { ...config.neckTrim, texture: publicUrl, textureScale: 8 },
+      });
+
+      toast.success('Fabric design uploaded and applied to garment.');
+      onSelectionCommitted?.();
+    } catch (error) {
+      console.error('Fabric design upload failed:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to upload fabric design');
+    } finally {
+      setIsUploadingFabricDesign(false);
+    }
+  };
+
+  const handleRemoveFabricDesign = () => {
+    setFabricDesignUrl(null);
+    onChange({
+      ...config,
+      body: { ...config.body, texture: null, textureScale: undefined },
+      sleeves: { ...config.sleeves, texture: null, textureScale: undefined },
+      neckTrim: { ...config.neckTrim, texture: null, textureScale: undefined },
+    });
+    onSelectionCommitted?.();
   };
 
   const applyGarmentColor = (color: string) => {
@@ -1076,118 +1033,87 @@ export function ModernConfiguratorControls({
         </div>
       </Card>
 
-      {/* Pattern Selection */}
+      {/* Upload Fabric Design */}
       <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 p-3 md:p-6">
         <Tooltip>
           <TooltipTrigger asChild>
             <h3 className="text-base md:text-lg font-semibold text-slate-900 dark:text-white mb-3 md:mb-4 cursor-help">
-              Fabric Pattern
+              Fabric Design
             </h3>
           </TooltipTrigger>
           <TooltipContent side="top" className="max-w-xs">
-            <p className="font-medium">Choose Pattern</p>
+            <p className="font-medium">Upload Your Pattern</p>
             <p className="text-xs text-muted-foreground mt-1">
-              Select a pattern like polka dots or stripes, or keep a solid color finish.
+              Upload your own fabric pattern or design to be applied to the garment
             </p>
           </TooltipContent>
         </Tooltip>
 
-        {loadingPatterns ? (
-          <div className="text-center py-6 md:py-8 text-slate-500 dark:text-slate-400">
-            <p className="text-sm md:text-base">Loading patterns...</p>
+        <input
+          id="fabric-design-upload"
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={handleFabricDesignUpload}
+          disabled={isUploadingFabricDesign}
+        />
+
+        {fabricDesignUrl ? (
+          <div className="space-y-3">
+            <div className="relative rounded-lg overflow-hidden border border-slate-300 dark:border-slate-600">
+              <img
+                src={fabricDesignUrl}
+                alt="Uploaded fabric design"
+                className="w-full h-40 md:h-48 object-cover"
+              />
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs md:text-sm text-slate-600 dark:text-slate-400">
+                Design applied to garment
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="cursor-pointer"
+                  disabled={isUploadingFabricDesign}
+                  asChild
+                >
+                  <label htmlFor="fabric-design-upload" className="cursor-pointer">
+                    {isUploadingFabricDesign ? 'Uploading...' : 'Change'}
+                  </label>
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleRemoveFabricDesign}
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
           </div>
         ) : (
-          <div className="space-y-2 md:space-y-3">
-            <button
+          <div className="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg p-6 md:p-8">
+            <Button
               type="button"
-              onClick={() => {
-                if (onPatternChange) {
-                  onPatternChange(null);
-                }
-                onChange({
-                  ...config,
-                  patternId: null,
-                  body: { ...config.body, texture: null, textureScale: undefined },
-                  sleeves: { ...config.sleeves, texture: null, textureScale: undefined },
-                  neckTrim: { ...config.neckTrim, texture: null, textureScale: undefined },
-                });
-                onSelectionCommitted?.();
-              }}
-              className={`w-full rounded-lg border p-3 text-left transition-all ${
-                !selectedPatternId
-                  ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                  : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-              }`}
+              variant="outline"
+              className="cursor-pointer h-auto"
+              disabled={isUploadingFabricDesign}
+              asChild
             >
-              <p className="text-sm md:text-base font-medium">No Pattern (Solid Color)</p>
-            </button>
-
-            {patternOptions.length === 0 ? (
-              <div className="text-center py-4 text-xs md:text-sm text-slate-500 dark:text-slate-400">
-                No patterns available. Add patterns from admin dashboard.
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-2 md:gap-3">
-                {patternOptions.map((pattern) => {
-                  const preview = pattern.thumbnail_url || pattern.texture_url;
-                  const isSelected = selectedPatternId === pattern.id;
-
-                  return (
-                    <button
-                      key={pattern.id}
-                      type="button"
-                      onClick={() => {
-                        const shouldClear = isSelected;
-                        const nextPatternId = shouldClear ? null : pattern.id;
-
-                        if (onPatternChange) {
-                          onPatternChange(nextPatternId);
-                        }
-
-                        const textureScale = shouldClear ? undefined : getEffectivePatternScale(pattern);
-
-                        onChange({
-                          ...config,
-                          patternId: nextPatternId,
-                          body: {
-                            ...config.body,
-                            texture: shouldClear ? null : pattern.texture_url,
-                            textureScale,
-                          },
-                          sleeves: {
-                            ...config.sleeves,
-                            texture: shouldClear ? null : pattern.texture_url,
-                            textureScale,
-                          },
-                          neckTrim: {
-                            ...config.neckTrim,
-                            texture: shouldClear ? null : pattern.texture_url,
-                            textureScale,
-                          },
-                        });
-                        onSelectionCommitted?.();
-                      }}
-                      className={`rounded-lg border p-2 transition-all text-left ${
-                        isSelected
-                          ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-500 text-white'
-                          : 'bg-white dark:bg-slate-700/50 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-purple-500'
-                      }`}
-                    >
-                      {preview ? (
-                        <img
-                          src={preview}
-                          alt={pattern.name}
-                          className="w-full h-20 md:h-24 rounded-md object-cover mb-2"
-                        />
-                      ) : (
-                        <div className="w-full h-20 md:h-24 rounded-md mb-2 bg-slate-200 dark:bg-slate-600" />
-                      )}
-                      <p className="text-xs md:text-sm font-medium truncate">{pattern.name}</p>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+              <label htmlFor="fabric-design-upload" className="cursor-pointer flex flex-col items-center gap-2 py-4 px-6">
+                <Upload className="w-8 h-8 text-slate-400" />
+                <span className="text-sm md:text-base font-medium text-slate-700 dark:text-slate-300">
+                  {isUploadingFabricDesign ? 'Uploading...' : 'Upload Pattern / Design'}
+                </span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  PNG, JPG, GIF up to 20MB
+                </span>
+              </label>
+            </Button>
           </div>
         )}
       </Card>
