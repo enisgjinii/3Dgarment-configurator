@@ -7,11 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   Check,
-  ShoppingBag,
   Loader2,
-  ExternalLink,
+  AlertCircle,
   ArrowRight,
-  Package,
   Palette,
   Ruler,
   Scissors,
@@ -20,7 +18,6 @@ import {
 } from 'lucide-react';
 import { GarmentConfig } from '@/lib/types/garment';
 import toast from 'react-hot-toast';
-import { motion } from 'framer-motion';
 import { parseModelFilename } from '@/lib/garment-models';
 import { captureCanvasPreview } from '@/lib/image-utils';
 
@@ -30,7 +27,7 @@ interface CheckoutModalProps {
   config: GarmentConfig;
   totalPrice: number | null;
   selectedModel: string;
-  productId?: number; // WooCommerce product ID
+  productId?: number;
 }
 
 interface CheckoutResult {
@@ -39,6 +36,15 @@ interface CheckoutResult {
   checkoutUrl?: string;
   error?: string;
 }
+
+const inputClassName =
+  'h-11 rounded-lg border-[#E5E5E5] bg-white text-[#111111] placeholder:text-[#999999] focus-visible:ring-2 focus-visible:ring-[#111111]/15 focus-visible:border-[#111111]';
+
+const primaryButtonClassName =
+  'h-12 rounded-full bg-[#111111] hover:bg-[#000000] text-white border border-[#111111]';
+
+const secondaryButtonClassName =
+  'h-12 rounded-full bg-white text-[#111111] border border-[#E5E5E5] hover:bg-[#F5F5F5]';
 
 export function CheckoutModal({
   isOpen,
@@ -55,20 +61,14 @@ export function CheckoutModal({
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
   const [referralCode, setReferralCode] = useState('');
-
-  // Shipping address fields
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
   const [postcode, setPostcode] = useState('');
-  const [country, setCountry] = useState('AE'); // Default to UAE
+  const [country, setCountry] = useState('AE');
 
-  // Parse the model filename to get design details
-  const designDetails = useMemo(() => {
-    return parseModelFilename(selectedModel);
-  }, [selectedModel]);
+  const designDetails = useMemo(() => parseModelFilename(selectedModel), [selectedModel]);
 
-  // Add to WooCommerce cart via API
   const handleAddToCart = async () => {
     if (!email || !email.includes('@')) {
       toast.error('Please enter a valid email address');
@@ -92,30 +92,28 @@ export function CheckoutModal({
 
       const response = await fetch('/api/woocommerce/add-to-cart', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           productId,
           quantity: 1,
           config: {
             ...config,
             model: selectedModel,
-            designDetails, // Include parsed details in the payload
+            designDetails,
           },
           customer: {
-            email: email,
-            firstName: firstName,
-            lastName: lastName,
-            phone: phone,
-            address: address,
-            city: city,
-            state: state,
-            postcode: postcode,
-            country: country,
+            email,
+            firstName,
+            lastName,
+            phone,
+            address,
+            city,
+            state,
+            postcode,
+            country,
           },
           price: totalPrice,
-          screenshot: screenshot,
+          screenshot,
           referralCode: referralCode.trim() || undefined,
         }),
       });
@@ -135,13 +133,10 @@ export function CheckoutModal({
           orderId: data.orderId,
           checkoutUrl: data.checkoutUrl,
         });
-        toast.success('Added to cart successfully!');
+        toast.success('Quote request submitted.');
       } else {
         const failureMessage = data?.error || 'Failed to add to cart';
-        setCheckoutResult({
-          success: false,
-          error: failureMessage,
-        });
+        setCheckoutResult({ success: false, error: failureMessage });
         toast.error(failureMessage);
       }
     } catch (error) {
@@ -153,39 +148,31 @@ export function CheckoutModal({
           ? 'We couldn’t submit your quote right now. Please try again.'
           : rawErrorMessage || 'We couldn’t submit your quote right now. Please try again.';
 
-      setCheckoutResult({
-        success: false,
-        error: errorMessage,
-      });
+      setCheckoutResult({ success: false, error: errorMessage });
       toast.error(errorMessage);
     } finally {
       setIsProcessing(false);
     }
   };
 
-  // handleGoToCheckout removed as redirect is disabled for quotation mode
-  // const handleGoToCheckout = () => { ... }
-
   const handleClose = () => {
     setCheckoutResult(null);
     onClose();
   };
 
-  // Helper to render color preview
   const ColorPreview = ({ color, label }: { color: string; label: string }) => (
-    <div className="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-lg border border-slate-100 dark:border-slate-700/50">
+    <div className="flex items-center gap-3 rounded-lg border border-[#E5E5E5] bg-[#F5F5F5] p-2.5">
       <div
-        className="w-8 h-8 rounded-full border-2 border-white shadow-sm ring-1 ring-slate-100 dark:ring-slate-700"
+        className="h-8 w-8 rounded-full border-2 border-white shadow-sm ring-1 ring-[#E5E5E5]"
         style={{ backgroundColor: color }}
       />
       <div>
-        <p className="text-[10px] font-medium text-slate-500 uppercase tracking-wider">{label}</p>
-        <p className="text-xs font-semibold text-slate-900 dark:text-white uppercase">{color}</p>
+        <p className="text-[10px] font-medium uppercase tracking-wider text-[#666666]">{label}</p>
+        <p className="text-xs font-semibold uppercase text-[#111111]">{color}</p>
       </div>
     </div>
   );
 
-  // Helper for Detail Row
   const DetailRow = ({
     label,
     value,
@@ -193,15 +180,15 @@ export function CheckoutModal({
   }: {
     label: string;
     value: string;
-    icon?: any;
+    icon?: React.ComponentType<{ className?: string }>;
   }) => (
-    <div className="flex items-center justify-between gap-2 py-2 border-b border-slate-100 dark:border-slate-800 last:border-0">
-      <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 shrink-0">
-        {Icon && <Icon className="w-4 h-4" />}
+    <div className="flex items-center justify-between gap-2 border-b border-[#E5E5E5] py-2 last:border-0">
+      <div className="flex shrink-0 items-center gap-2 text-[#666666]">
+        {Icon && <Icon className="h-4 w-4" />}
         <span className="text-sm">{label}</span>
       </div>
       <span
-        className="text-sm font-semibold text-slate-900 dark:text-white capitalize truncate max-w-[180px]"
+        className="max-w-[180px] truncate text-sm font-semibold capitalize text-[#111111]"
         title={value}
       >
         {value}
@@ -211,169 +198,130 @@ export function CheckoutModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="h-[100dvh] max-h-[100dvh] w-screen max-w-none rounded-none border-none bg-white p-0 shadow-2xl overflow-y-auto sm:overflow-hidden dark:bg-slate-950 sm:h-auto sm:max-h-[90dvh] sm:w-[calc(100vw-2rem)] sm:max-w-[425px] sm:rounded-3xl md:max-w-[600px] lg:max-w-[900px]">
-        <div className="flex flex-col lg:flex-row h-full max-h-full min-h-0 sm:max-h-[90vh]">
-          {/* Visual Side */}
-          <div
-            className={`relative hidden lg:flex w-2/5 bg-slate-50 dark:bg-slate-900 items-center justify-center p-8 overflow-hidden transition-all duration-500 ${checkoutResult?.success ? 'bg-green-50 dark:bg-green-950/20' : ''}`}
-          >
-            <div className="absolute inset-0 opacity-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-500 via-pink-500 to-transparent" />
-
-            <div className="relative z-10 w-full max-w-sm text-center">
-              {checkoutResult?.success ? (
-                <motion.div
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  className="w-32 h-32 mx-auto bg-green-500 rounded-full flex items-center justify-center shadow-lg shadow-green-500/30 mb-6"
-                >
-                  <Check className="w-16 h-16 text-white" />
-                </motion.div>
-              ) : (
-                <div className="space-y-6">
-                  <div className="w-40 h-40 mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl flex items-center justify-center transform rotate-3 transition-transform hover:rotate-0 duration-300">
-                    <Package className="w-20 h-20 text-purple-500" />
-                  </div>
-                  <div className="space-y-2">
-                    <h3 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-pink-600">
-                      Almost Yours!
-                    </h3>
-                    <p className="text-slate-500 dark:text-slate-400 leading-relaxed px-4">
-                      Review your custom design details. We've captured every choice you made.
-                    </p>
-                  </div>
-                </div>
-              )}
+      <DialogContent className="flex h-[100dvh] max-h-[100dvh] w-screen max-w-none flex-col overflow-hidden rounded-none border-none bg-white p-0 shadow-2xl sm:h-auto sm:max-h-[90dvh] sm:w-[calc(100vw-2rem)] sm:max-w-[600px] sm:rounded-2xl md:max-w-[720px] lg:max-w-[860px]">
+        <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+          <div className="hidden border-r border-[#E5E5E5] bg-[#F5F5F5] lg:flex lg:w-[34%] lg:flex-col lg:justify-between lg:p-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#666666]">
+                The Stitch
+              </p>
+              <h2 className="mt-3 text-2xl font-semibold text-[#111111]">Request a Quote</h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#666666]">
+                Share your contact details and we will review your design configuration.
+              </p>
             </div>
+            {checkoutResult?.success && (
+              <div className="mt-8 flex items-center gap-3 rounded-xl border border-[#E5E5E5] bg-white p-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#111111]">
+                  <Check className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-[#111111]">Request received</p>
+                  <p className="text-xs text-[#666666]">Reference #{checkoutResult.orderId}</p>
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Content Side */}
-          <div className="relative flex w-full flex-1 min-h-0 flex-col p-4 sm:p-6 md:p-8 lg:w-3/5 lg:p-10">
-            <DialogHeader className="mb-6 z-10">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <DialogHeader className="shrink-0 border-b border-[#E5E5E5] px-4 pb-4 pt-4 sm:px-6 md:px-8">
               {checkoutResult?.success ? (
-                <div className="text-center lg:text-left space-y-2">
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="inline-flex items-center justify-center lg:justify-start gap-2 px-3 py-1 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-sm font-medium mb-2"
-                  >
-                    <Check className="w-4 h-4" /> Success
-                  </motion.div>
-                  <DialogTitle className="text-3xl font-bold text-slate-900 dark:text-white">
-                    Request Quote Sent
+                <div className="space-y-1">
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#666666]">
+                    Confirmation
+                  </p>
+                  <DialogTitle className="text-2xl font-semibold text-[#111111]">
+                    Quote request submitted
                   </DialogTitle>
-                  <p className="text-slate-500 dark:text-slate-400">
-                    Your design and contact details have been received. We will contact you shortly.
+                  <p className="text-sm text-[#666666]">
+                    We received your design and contact details. Our team will follow up shortly.
                   </p>
                 </div>
               ) : (
                 <div className="space-y-1">
-                  <DialogTitle className="text-2xl font-bold text-slate-900 dark:text-white">
-                    Request Quote
+                  <DialogTitle className="text-2xl font-semibold text-[#111111]">
+                    Request a Quote
                   </DialogTitle>
-                  <p className="text-slate-500 dark:text-slate-400">
-                    Enter your contact details and we'll send you a personalized quote.
+                  <p className="text-sm text-[#666666]">
+                    Enter your contact details and we&apos;ll send you a personalized quote.
                   </p>
                 </div>
               )}
             </DialogHeader>
 
-            <div className="flex-1 min-h-0 space-y-6 overflow-y-auto overscroll-y-contain pr-1 sm:-mr-2 sm:pr-2 [-webkit-overflow-scrolling:touch] custom-scrollbar">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-5 sm:px-6 md:px-8 [-webkit-overflow-scrolling:touch]">
               {checkoutResult?.success ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.1 }}
-                  className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 relative overflow-hidden"
-                >
-                  {/* Ticket/Receipt styling */}
-                  <div className="absolute top-0 right-0 p-4 opacity-5">
-                    <ShoppingBag className="w-32 h-32 -mr-8 -mt-8" />
-                  </div>
-
-                  <div className="relative z-10 text-center space-y-4">
-                    <div className="flex flex-col items-center justify-center space-y-1">
-                      <p className="text-sm font-medium text-slate-500 uppercase tracking-widest">
-                        Order Reference
+                <div className="rounded-xl border border-[#E5E5E5] bg-[#F5F5F5] p-6">
+                  <div className="space-y-5">
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wider text-[#666666]">
+                        Order reference
                       </p>
-                      <p className="text-4xl font-mono font-bold text-slate-900 dark:text-white tracking-tight">
+                      <p className="mt-1 font-mono text-3xl font-semibold text-[#111111]">
                         #{checkoutResult.orderId}
                       </p>
                     </div>
-
-                    <div className="h-px w-full bg-gradient-to-r from-transparent via-slate-300 dark:via-slate-700 to-transparent my-4" />
-
-                    <div className="grid grid-cols-1 gap-4 text-left">
+                    <div className="grid gap-4 border-t border-[#E5E5E5] pt-4">
                       <div>
-                        <p className="text-xs text-slate-500 mb-1">Status</p>
-                        <p className="font-semibold text-green-600">Quote Requested</p>
+                        <p className="text-xs text-[#666666]">Status</p>
+                        <p className="font-medium text-[#111111]">Quote requested</p>
                       </div>
                       <div>
-                        <p className="text-xs text-slate-500 mb-1">Sent to</p>
-                        <p className="font-medium text-slate-900 dark:text-white">{email}</p>
+                        <p className="text-xs text-[#666666]">Sent to</p>
+                        <p className="font-medium text-[#111111]">{email}</p>
                       </div>
                       {referralCode.trim() && (
                         <div>
-                          <p className="text-xs text-slate-500 mb-1">Referral Code</p>
-                          <p className="font-medium text-slate-900 dark:text-white">{referralCode.trim()}</p>
+                          <p className="text-xs text-[#666666]">Referral code</p>
+                          <p className="font-medium text-[#111111]">{referralCode.trim()}</p>
                         </div>
                       )}
                     </div>
                   </div>
-
-                  {/* Perforated edge effect */}
-                  <div className="absolute bottom-0 left-0 w-full h-4 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgdmlld0JveD0iMCAwIDIwIDIwIiBmaWxsPSJub25lIj48Y2lyY2xlIGN4PSIxMCIgY3k9IjIwIiByPSI2IiBmaWxsPSIjZmZmIi8+PC9zdmc+')] bg-repeat-x opacity-100 dark:opacity-0" />
-                  <div className="absolute bottom-0 left-0 w-full h-4 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgdmlld0JveD0iMCAwIDIwIDIwIiBmaWxsPSJub25lIj48Y2lyY2xlIGN4PSIxMCIgY3k9IjIwIiByPSI2IiBmaWxsPSIjMDIwNjE3Ii8+PC9zdmc+')] bg-repeat-x opacity-0 dark:opacity-100" />
-                </motion.div>
+                </div>
               ) : checkoutResult?.error ? (
-                <div className="text-center py-10">
-                  <div className="w-16 h-16 mx-auto bg-red-100 text-red-500 rounded-full flex items-center justify-center mb-4">
-                    <ExternalLink className="w-8 h-8" />
+                <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-5 py-8 text-center">
+                  <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#DC2626]">
+                    <AlertCircle className="h-6 w-6" />
                   </div>
-                  <h3 className="text-lg font-bold text-red-600 mb-2">Something went wrong</h3>
-                  <p className="text-slate-600 mb-6">{checkoutResult.error}</p>
-                  <Button variant="outline" onClick={() => setCheckoutResult(null)}>
-                    Try Again
+                  <h3 className="mb-2 text-lg font-semibold text-[#111111]">
+                    Unable to submit request
+                  </h3>
+                  <p className="mb-6 text-sm text-[#666666]">{checkoutResult.error}</p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setCheckoutResult(null)}
+                    className={secondaryButtonClassName}
+                  >
+                    Try again
                   </Button>
                 </div>
               ) : (
-                <div className="grid gap-6">
-                  {/* 1. Design Configuration */}
-                  <div className="space-y-3">
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                      <Scissors className="w-4 h-4 text-purple-500" /> Design Configuration
+                <div className="grid gap-6 pb-2">
+                  <section className="space-y-3">
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-[#111111]">
+                      <Scissors className="h-4 w-4" /> Design configuration
                     </h3>
-                    <div className="bg-slate-50 dark:bg-slate-900 rounded-xl p-4 border border-slate-100 dark:border-slate-800">
+                    <div className="rounded-xl border border-[#E5E5E5] bg-[#F5F5F5] p-4">
                       {designDetails ? (
                         <div className="space-y-1">
                           {designDetails.neck && (
-                            <DetailRow
-                              label="Neck Style"
-                              value={designDetails.neck.replace(/-/g, ' ')}
-                            />
+                            <DetailRow label="Neck style" value={designDetails.neck.replace(/-/g, ' ')} />
                           )}
                           {designDetails.sleeve && (
-                            <DetailRow
-                              label="Sleeve Style"
-                              value={designDetails.sleeve.replace(/-/g, ' ')}
-                            />
+                            <DetailRow label="Sleeve style" value={designDetails.sleeve.replace(/-/g, ' ')} />
                           )}
                           {designDetails.skirt && (
-                            <DetailRow
-                              label="Skirt Style"
-                              value={designDetails.skirt.replace(/-/g, ' ')}
-                            />
+                            <DetailRow label="Skirt style" value={designDetails.skirt.replace(/-/g, ' ')} />
                           )}
                         </div>
                       ) : (
                         <DetailRow
-                          label="Base Model"
-                          value={selectedModel
-                            .replace('.glb', '')
-                            .replace('.gltf', '')
-                            .replace(/-/g, ' ')}
+                          label="Base model"
+                          value={selectedModel.replace('.glb', '').replace('.gltf', '').replace(/-/g, ' ')}
                         />
                       )}
-
                       {(config.pocketOptionName || config.pocketOptionId || config.addPocket) && (
                         <DetailRow
                           label="Pockets"
@@ -383,7 +331,6 @@ export function CheckoutModal({
                           }
                         />
                       )}
-
                       {config.body?.texture && (
                         <DetailRow
                           label="Pattern"
@@ -394,59 +341,53 @@ export function CheckoutModal({
                                   .pop()
                                   ?.split('?')[0]
                                   ?.replace(/\.[^/.]+$/, '')
-                                  .replace(/-/g, ' ') || 'Custom Pattern'
+                                  .replace(/-/g, ' ') || 'Custom pattern'
                               : config.body.texture.replace(/-/g, ' ')
                           }
                         />
                       )}
-
                       {config.additionalNotes && (
-                        <DetailRow label="Additional Requirements" value={config.additionalNotes} />
+                        <DetailRow label="Additional requirements" value={config.additionalNotes} />
                       )}
                     </div>
-                  </div>
+                  </section>
 
-                  {/* 2. Color Selection */}
-                  <div className="space-y-3">
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                      <Palette className="w-4 h-4 text-purple-500" /> Colors & Materials
+                  <section className="space-y-3">
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-[#111111]">
+                      <Palette className="h-4 w-4" /> Colors &amp; materials
                     </h3>
                     <div className="grid grid-cols-2 gap-3">
-                      {config.body?.color && (
-                        <ColorPreview color={config.body.color} label="Body Color" />
-                      )}
+                      {config.body?.color && <ColorPreview color={config.body.color} label="Body color" />}
                       {config.sleeves?.color && (
-                        <ColorPreview color={config.sleeves.color} label="Sleeve Color" />
+                        <ColorPreview color={config.sleeves.color} label="Sleeve color" />
                       )}
                       {config.neckTrim?.color && (
-                        <ColorPreview color={config.neckTrim.color} label="Trim Color" />
+                        <ColorPreview color={config.neckTrim.color} label="Trim color" />
                       )}
                     </div>
-                  </div>
+                  </section>
 
-                  {/* 3. Sizing Info */}
                   {(config.size || config.measurements) && (
-                    <div className="space-y-3">
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                        <Ruler className="w-4 h-4 text-pink-500" /> Size & Fit
+                    <section className="space-y-3">
+                      <h3 className="flex items-center gap-2 text-sm font-semibold text-[#111111]">
+                        <Ruler className="h-4 w-4" /> Size &amp; fit
                       </h3>
-                      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 rounded-xl flex items-center justify-between shadow-sm">
-                        <span className="text-slate-500 text-sm">Selected Size</span>
-                        <span className="font-bold text-lg bg-slate-100 dark:bg-slate-800 px-4 py-1 rounded-lg min-w-[3rem] text-center">
+                      <div className="flex items-center justify-between rounded-xl border border-[#E5E5E5] bg-white p-3">
+                        <span className="text-sm text-[#666666]">Selected size</span>
+                        <span className="rounded-lg bg-[#F5F5F5] px-4 py-1 text-lg font-semibold text-[#111111]">
                           {config.size || 'Custom measurements'}
                         </span>
                       </div>
-                    </div>
+                    </section>
                   )}
 
-                  {/* 4. Contact Information */}
-                  <div className="space-y-3">
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                      <Mail className="w-4 h-4 text-blue-500" /> Contact Information
+                  <section className="space-y-3">
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-[#111111]">
+                      <Mail className="h-4 w-4" /> Contact information
                     </h3>
                     <div className="space-y-2">
-                      <Label htmlFor="email" className="text-xs text-slate-500">
-                        Email Address (for order confirmation)
+                      <Label htmlFor="email" className="text-xs text-[#666666]">
+                        Email address
                       </Label>
                       <Input
                         id="email"
@@ -454,40 +395,40 @@ export function CheckoutModal({
                         placeholder="Enter your email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
+                        className={inputClassName}
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-2">
-                        <Label htmlFor="firstName" className="text-xs text-slate-500">
-                          First Name
+                        <Label htmlFor="firstName" className="text-xs text-[#666666]">
+                          First name
                         </Label>
                         <Input
                           id="firstName"
                           type="text"
-                          placeholder="First Name"
+                          placeholder="First name"
                           value={firstName}
                           onChange={(e) => setFirstName(e.target.value)}
-                          className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
+                          className={inputClassName}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="lastName" className="text-xs text-slate-500">
-                          Last Name
+                        <Label htmlFor="lastName" className="text-xs text-[#666666]">
+                          Last name
                         </Label>
                         <Input
                           id="lastName"
                           type="text"
-                          placeholder="Last Name"
+                          placeholder="Last name"
                           value={lastName}
                           onChange={(e) => setLastName(e.target.value)}
-                          className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
+                          className={inputClassName}
                         />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="phone" className="text-xs text-slate-500">
-                        Phone Number (Optional)
+                      <Label htmlFor="phone" className="text-xs text-[#666666]">
+                        Phone number (optional)
                       </Label>
                       <Input
                         id="phone"
@@ -495,12 +436,12 @@ export function CheckoutModal({
                         placeholder="Enter phone number"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
+                        className={inputClassName}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="referralCode" className="text-xs text-slate-500">
-                        Referral Code (Optional)
+                      <Label htmlFor="referralCode" className="text-xs text-[#666666]">
+                        Referral code (optional)
                       </Label>
                       <Input
                         id="referralCode"
@@ -510,25 +451,24 @@ export function CheckoutModal({
                         onChange={(e) => setReferralCode(e.target.value)}
                         maxLength={64}
                         autoComplete="off"
-                        className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
+                        className={inputClassName}
                       />
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-[#666666]">
                         Letters, numbers, hyphens, and underscores only. Max 64 characters.
                       </p>
                     </div>
-                  </div>
+                  </section>
 
-                  {/* 5. Shipping Address */}
-                  <div className="space-y-3">
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-green-500" /> Shipping Address
+                  <section className="space-y-3">
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-[#111111]">
+                      <MapPin className="h-4 w-4" /> Shipping address
                     </h3>
-                    <p className="text-xs text-slate-500 -mt-2">
+                    <p className="text-xs text-[#666666]">
                       Required for accurate shipping cost calculation
                     </p>
                     <div className="space-y-2">
-                      <Label htmlFor="address" className="text-xs text-slate-500">
-                        Street Address
+                      <Label htmlFor="address" className="text-xs text-[#666666]">
+                        Street address
                       </Label>
                       <Input
                         id="address"
@@ -536,12 +476,12 @@ export function CheckoutModal({
                         placeholder="Enter your street address"
                         value={address}
                         onChange={(e) => setAddress(e.target.value)}
-                        className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
+                        className={inputClassName}
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-2">
-                        <Label htmlFor="city" className="text-xs text-slate-500">
+                        <Label htmlFor="city" className="text-xs text-[#666666]">
                           City
                         </Label>
                         <Input
@@ -550,11 +490,11 @@ export function CheckoutModal({
                           placeholder="City"
                           value={city}
                           onChange={(e) => setCity(e.target.value)}
-                          className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
+                          className={inputClassName}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="state" className="text-xs text-slate-500">
+                        <Label htmlFor="state" className="text-xs text-[#666666]">
                           State / Emirate
                         </Label>
                         <Input
@@ -563,14 +503,14 @@ export function CheckoutModal({
                           placeholder="State"
                           value={state}
                           onChange={(e) => setState(e.target.value)}
-                          className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
+                          className={inputClassName}
                         />
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-2">
-                        <Label htmlFor="postcode" className="text-xs text-slate-500">
-                          Postal / ZIP Code
+                        <Label htmlFor="postcode" className="text-xs text-[#666666]">
+                          Postal / ZIP code
                         </Label>
                         <Input
                           id="postcode"
@@ -578,11 +518,11 @@ export function CheckoutModal({
                           placeholder="Postal code"
                           value={postcode}
                           onChange={(e) => setPostcode(e.target.value)}
-                          className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
+                          className={inputClassName}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="country" className="text-xs text-slate-500">
+                        <Label htmlFor="country" className="text-xs text-[#666666]">
                           Country
                         </Label>
                         <select
@@ -590,7 +530,7 @@ export function CheckoutModal({
                           aria-label="Country"
                           value={country}
                           onChange={(e) => setCountry(e.target.value)}
-                          className="h-11 w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-sm focus:ring-2 focus:ring-purple-500/20 focus:outline-none"
+                          className={`${inputClassName} w-full px-3 text-sm focus:outline-none`}
                         >
                           <option value="AE">United Arab Emirates</option>
                           <option value="SA">Saudi Arabia</option>
@@ -607,30 +547,28 @@ export function CheckoutModal({
                         </select>
                       </div>
                     </div>
-                  </div>
-
-
+                  </section>
                 </div>
               )}
             </div>
 
-            <div className="mt-auto pt-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:pt-6 sm:pb-0">
+            <div className="sticky bottom-0 shrink-0 border-t border-[#E5E5E5] bg-white px-4 py-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:px-6 md:px-8">
               {!checkoutResult?.success && !checkoutResult?.error && (
-                <div className="flex flex-col-reverse sm:flex-row gap-3">
+                <div className="flex flex-col-reverse gap-3 sm:flex-row">
                   <Button
                     type="button"
                     variant="outline"
                     onClick={handleClose}
                     disabled={isProcessing}
-                    className="h-12 rounded-xl border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900"
+                    className={`${secondaryButtonClassName} flex-1`}
                   >
-                    Back to Design
+                    Back to design
                   </Button>
                   <Button
                     type="button"
                     onClick={handleAddToCart}
                     disabled={isProcessing}
-                    className="h-12 flex-1 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white shadow-lg shadow-purple-500/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                    className={`${primaryButtonClassName} flex-1`}
                   >
                     {isProcessing ? (
                       <>
@@ -639,7 +577,8 @@ export function CheckoutModal({
                       </>
                     ) : (
                       <>
-                        Request Quote <ArrowRight className="ml-2 h-5 w-5" />
+                        Request a Quote
+                        <ArrowRight className="ml-2 h-5 w-5" />
                       </>
                     )}
                   </Button>
@@ -647,26 +586,9 @@ export function CheckoutModal({
               )}
 
               {checkoutResult?.success && (
-                <div className="space-y-3">
-                  {/* Payment flow removed as per request - Quotation Mode Only */}
-                  {/* 
-                  {checkoutResult.checkoutUrl && (
-                    <Button
-                      onClick={handleGoToCheckout}
-                      className="w-full h-14 text-lg rounded-xl bg-black dark:bg-white text-white dark:text-black hover:bg-slate-900 dark:hover:bg-slate-100 shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
-                    >
-                      Check Out Now
-                    </Button>
-                  )} 
-                  */}
-                  <Button
-                    type="button"
-                    onClick={handleClose}
-                    className="w-full h-14 text-lg rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
-                  >
-                    Close & Continue Designing
-                  </Button>
-                </div>
+                <Button type="button" onClick={handleClose} className={`${primaryButtonClassName} w-full`}>
+                  Close
+                </Button>
               )}
             </div>
           </div>

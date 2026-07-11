@@ -136,7 +136,7 @@ export function ConfiguratorControls({
           Back
         </Button>
         <Button
-          className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
+          className="flex-1 bg-[#111111] hover:bg-[#000000] text-white border border-[#111111]"
           onClick={() => {
             if (!config.body?.color) {
               toast.error('Please choose a color before continuing.');
@@ -229,7 +229,7 @@ export function ConfiguratorControls({
           Back
         </Button>
         <Button
-          className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
+          className="flex-1 bg-[#111111] hover:bg-[#000000] text-white border border-[#111111]"
           onClick={() => {
             const valid =
               sizeTab === 'standard'
@@ -288,7 +288,7 @@ export function ConfiguratorControls({
           Back
         </Button>
         <Button
-          className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
+          className="flex-1 bg-[#111111] hover:bg-[#000000] text-white border border-[#111111]"
           onClick={() => {
             console.log('Design completed:', config);
             toast.success('Design completed! Total price calculated.');

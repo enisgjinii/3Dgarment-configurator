@@ -441,7 +441,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
             if (shouldAttemptGifConversion) {
               const convertingMsg = document.createElement('div');
               convertingMsg.className =
-                'fixed top-4 left-1/2 -translate-x-1/2 bg-purple-500 text-white px-4 py-2 rounded-lg shadow-lg z-50';
+                'fixed top-4 left-1/2 -translate-x-1/2 bg-[#111111] text-white px-4 py-2 rounded-lg shadow-lg z-50';
               convertingMsg.textContent = 'Converting to GIF...';
               document.body.appendChild(convertingMsg);
 
@@ -1752,12 +1752,12 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
               {/* Animated ring */}
               <div className="w-20 h-20 rounded-full border-4 border-slate-200 dark:border-slate-700" />
               <motion.div
-                className="absolute inset-0 w-20 h-20 rounded-full border-4 border-transparent border-t-purple-500 border-r-pink-500"
+                className="absolute inset-0 h-20 w-20 rounded-full border-4 border-transparent border-t-[#111111] border-r-[#666666]"
                 animate={{ rotate: 360 }}
                 transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
               />
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-lg font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
+                <span className="text-lg font-semibold text-[#111111]">
                   {loadingProgress}%
                 </span>
               </div>
@@ -1778,7 +1778,7 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
               className="mt-4 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"
             >
               <motion.div
-                className="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"
+                className="h-full rounded-full bg-[#111111]"
                 initial={{ width: '0%' }}
                 animate={{ width: `${loadingProgress}%` }}
                 transition={{ duration: 0.3 }}
@@ -1831,8 +1831,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
               </span>
               <button
                 type="button"
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${
-                  autoRotate ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#111111]/20 focus:ring-offset-2 ${
+                  autoRotate ? 'bg-[#111111]' : 'bg-[#E5E5E5] dark:bg-slate-700'
                 }`}
                 onClick={() => onAutoRotateChange && onAutoRotateChange(!autoRotate)}
                 title={autoRotate ? 'Disable auto-rotate' : 'Enable auto-rotate'}
@@ -1850,8 +1850,8 @@ const BabylonViewer: FC<BabylonViewerProps> = ({
               <span className="text-sm font-medium text-slate-900 dark:text-white">Show body</span>
               <button
                 type="button"
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${
-                  showBody ? 'bg-purple-500' : 'bg-slate-300 dark:bg-slate-700'
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#111111]/20 focus:ring-offset-2 ${
+                  showBody ? 'bg-[#111111]' : 'bg-[#E5E5E5] dark:bg-slate-700'
                 }`}
                 onClick={() => onShowBodyChange && onShowBodyChange(!showBody)}
                 title={showBody ? 'Hide body model' : 'Show body model'}

@@ -45,7 +45,7 @@ export function MobileBottomNav({
               className={cn(
                 'rounded-full h-10 w-10 sm:h-11 sm:w-11 transition-all duration-300',
                 currentStep === n
-                  ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg shadow-purple-500/30 ring-2 ring-purple-300/40 dark:ring-purple-400/30'
+                  ? 'bg-[#111111] text-white shadow-md ring-2 ring-[#111111]/20'
                   : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800',
               )}
               aria-label={label}

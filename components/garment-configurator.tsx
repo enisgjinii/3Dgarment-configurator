@@ -432,7 +432,7 @@ export function GarmentConfigurator({
                           onClick={() => {
                             setShowCheckout(true);
                           }}
-                          className="px-4 sm:px-5 py-2 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white hover:from-green-600 hover:to-emerald-700 transition-all shadow-lg shadow-green-500/25 text-xs sm:text-sm font-semibold active:scale-95 flex items-center gap-1"
+                          className="px-4 sm:px-5 py-2 rounded-full bg-[#111111] text-white hover:bg-[#000000] transition-colors text-xs sm:text-sm font-semibold flex items-center gap-1"
                         >
                           🛒 Add to Cart
                         </button>
