@@ -204,6 +204,7 @@ export async function sendOrderConfirmationEmail(
     checkoutUrl?: string;
     config?: any;
     pngBuffer?: string | Buffer;
+    referralCode?: string;
   },
 ): Promise<void> {
   try {
@@ -384,6 +385,12 @@ export async function sendOrderConfirmationEmail(
                               <tr>
                                 <td style="color: #6B7280; font-size: 14px; padding: 8px 0;">Phone:</td>
                                 <td style="color: #1F2937; font-size: 14px; font-weight: 500; text-align: right; padding: 8px 0;">${orderData.phone}</td>
+                              </tr>
+                              ` : ''}
+                              ${orderData.referralCode ? `
+                              <tr>
+                                <td style="color: #6B7280; font-size: 14px; padding: 8px 0;">Referral Code:</td>
+                                <td style="color: #1F2937; font-size: 14px; font-weight: 500; text-align: right; padding: 8px 0;">${orderData.referralCode}</td>
                               </tr>
                               ` : ''}
                               <tr>

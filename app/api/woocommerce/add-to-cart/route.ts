@@ -6,6 +6,7 @@ import {
   getCheckoutUrl,
 } from '@/lib/woocommerce-client';
 import { sendOrderConfirmationEmail } from '@/lib/email-sender';
+import { normalizeReferralCode } from '@/lib/referral-code';
 import type { CreateOrderRequest } from '@/lib/types/woocommerce';
 
 export async function POST(request: NextRequest) {
@@ -14,7 +15,8 @@ export async function POST(request: NextRequest) {
     const isWcConfigured = isWooCommerceConfigured();
 
     const body = await request.json();
-    const { productId, quantity = 1, config, price, customer, screenshot } = body;
+    const { productId, quantity = 1, config, price, customer, screenshot, referralCode } = body;
+    const normalizedReferralCode = normalizeReferralCode(referralCode);
 
     if (!productId) {
       return NextResponse.json(
@@ -76,6 +78,12 @@ export async function POST(request: NextRequest) {
         { key: '_garment_configurator_order', value: 'yes' },
         { key: '_garment_config_full', value: JSON.stringify(config) },
         { key: '📍 Shipping Address', value: customer?.address ? `${customer.address}, ${customer.city || ''}, ${customer.state || ''} ${customer.postcode || ''}, ${customer.country || 'AE'}` : 'Not provided' },
+        ...(normalizedReferralCode
+          ? [
+              { key: 'Referral Code', value: normalizedReferralCode },
+              { key: '_thestitch_referral_code', value: normalizedReferralCode },
+            ]
+          : []),
       ],
     };
     let order: any = null;
@@ -129,6 +137,7 @@ export async function POST(request: NextRequest) {
           phone: customer.phone,
           config: config,
           pngBuffer: screenshot,
+          referralCode: normalizedReferralCode || undefined,
         });
       } catch (emailError) {
         console.error('Failed to send email:', emailError);

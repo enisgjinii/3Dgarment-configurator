@@ -54,7 +54,8 @@ export function CheckoutModal({
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
-  
+  const [referralCode, setReferralCode] = useState('');
+
   // Shipping address fields
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
@@ -115,6 +116,7 @@ export function CheckoutModal({
           },
           price: totalPrice,
           screenshot: screenshot,
+          referralCode: referralCode.trim() || undefined,
         }),
       });
 
@@ -309,6 +311,12 @@ export function CheckoutModal({
                         <p className="text-xs text-slate-500 mb-1">Sent to</p>
                         <p className="font-medium text-slate-900 dark:text-white">{email}</p>
                       </div>
+                      {referralCode.trim() && (
+                        <div>
+                          <p className="text-xs text-slate-500 mb-1">Referral Code</p>
+                          <p className="font-medium text-slate-900 dark:text-white">{referralCode.trim()}</p>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -489,6 +497,24 @@ export function CheckoutModal({
                         onChange={(e) => setPhone(e.target.value)}
                         className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
                       />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="referralCode" className="text-xs text-slate-500">
+                        Referral Code (Optional)
+                      </Label>
+                      <Input
+                        id="referralCode"
+                        type="text"
+                        placeholder="Enter referral code if you have one"
+                        value={referralCode}
+                        onChange={(e) => setReferralCode(e.target.value)}
+                        maxLength={64}
+                        autoComplete="off"
+                        className="h-11 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-purple-500/20"
+                      />
+                      <p className="text-xs text-slate-400">
+                        Letters, numbers, hyphens, and underscores only. Max 64 characters.
+                      </p>
                     </div>
                   </div>
 
