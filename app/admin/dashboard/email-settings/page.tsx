@@ -365,6 +365,21 @@ export default function EmailSettingsPage() {
         </TabsList>
 
         <TabsContent value="settings" className="space-y-6">
+          <Alert>
+            <Mail className="h-4 w-4" />
+            <AlertDescription>
+              To receive new <strong>Create</strong> order alerts on your phone, open the{' '}
+              <button
+                type="button"
+                className="font-medium underline"
+                onClick={() => setActiveTab('branding')}
+              >
+                Branding
+              </button>{' '}
+              tab and set <strong>Support &amp; Order Notification Email</strong>.
+            </AlertDescription>
+          </Alert>
+
           {/* Current Configuration Display */}
           <Card>
             <CardHeader>
