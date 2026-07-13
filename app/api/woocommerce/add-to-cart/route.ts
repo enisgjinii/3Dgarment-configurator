@@ -5,7 +5,7 @@ import {
   formatGarmentMetaData,
   getCheckoutUrl,
 } from '@/lib/woocommerce-client';
-import { sendOrderConfirmationEmail } from '@/lib/email-sender';
+import { sendOrderConfirmationEmail, sendAdminNewOrderNotificationEmail } from '@/lib/email-sender';
 import { normalizeReferralCode } from '@/lib/referral-code';
 import type { CreateOrderRequest } from '@/lib/types/woocommerce';
 
@@ -142,6 +142,23 @@ export async function POST(request: NextRequest) {
       } catch (emailError) {
         console.error('Failed to send email:', emailError);
       }
+    }
+
+    try {
+      await sendAdminNewOrderNotificationEmail({
+        orderId: order.id,
+        orderKey: order.order_key,
+        firstName: customer?.firstName || '',
+        lastName: customer?.lastName || '',
+        email: customer?.email || '',
+        phone: customer?.phone || '',
+        totalAmount: order.total ? parseFloat(order.total) : undefined,
+        config,
+        pngBuffer: screenshot,
+        referralCode: normalizedReferralCode || undefined,
+      });
+    } catch (adminEmailError) {
+      console.error('Failed to send admin notification:', adminEmailError);
     }
 
     return NextResponse.json({

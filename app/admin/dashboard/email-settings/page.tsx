@@ -621,14 +621,17 @@ export default function EmailSettingsPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="support_email">Support Email</Label>
+                  <Label htmlFor="support_email">Support &amp; Order Notification Email</Label>
                   <Input
                     id="support_email"
                     type="email"
                     value={settings.support_email}
                     onChange={(e) => setSettings({ ...settings, support_email: e.target.value })}
-                    placeholder="support@yourcompany.com"
+                    placeholder="you@yourcompany.com"
                   />
+                  <p className="text-xs text-muted-foreground">
+                    New Create orders are emailed here so you get alerts on your phone without checking WordPress.
+                  </p>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="support_phone">Support Phone</Label>

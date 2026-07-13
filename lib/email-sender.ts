@@ -356,7 +356,7 @@ export async function sendOrderConfirmationEmail(
                           <td style="text-align: center;">
                             <h2 style="margin: 0 0 20px 0; color: #1F2937; font-size: 20px; font-weight: 600;">Your Custom Design</h2>
                             <div style="background: #ffffff; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: inline-block;">
-                              <img src="cid:designPreview" alt="Your Custom Design" style="max-width: 100%; height: auto; border-radius: 8px; display: block;" width="500" />
+                              <img src="cid:designPreview" alt="Your Custom Design" style="max-width:220px;width:220px;height:auto;border-radius:8px;display:block;margin:0 auto;" width="220" />
                             </div>
                           </td>
                         </tr>
@@ -542,6 +542,161 @@ export async function sendOrderConfirmationEmail(
   } catch (error) {
     console.error('Failed to send order confirmation email:', error);
     // Don't throw error - email failure shouldn't break the order process
+  }
+}
+
+async function getAdminNotificationEmail(
+  branding: EmailBranding,
+): Promise<string | null> {
+  if (branding.support_email && branding.support_email.includes('@')) {
+    return branding.support_email;
+  }
+
+  if (process.env.ADMIN_ORDER_EMAIL && process.env.ADMIN_ORDER_EMAIL.includes('@')) {
+    return process.env.ADMIN_ORDER_EMAIL;
+  }
+
+  if (process.env.ADMIN_NOTIFICATION_EMAIL && process.env.ADMIN_NOTIFICATION_EMAIL.includes('@')) {
+    return process.env.ADMIN_NOTIFICATION_EMAIL;
+  }
+
+  return null;
+}
+
+/**
+ * Notify the shop owner when a new order/quote is submitted.
+ */
+export async function sendAdminNewOrderNotificationEmail(orderData: {
+  orderId: number;
+  orderKey: string;
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  email?: string;
+  totalAmount?: number;
+  config?: any;
+  pngBuffer?: string | Buffer;
+  referralCode?: string;
+}): Promise<void> {
+  try {
+    if (!(await isEmailConfigured())) {
+      console.log('Email configuration not found, skipping admin order notification');
+      return;
+    }
+
+    const branding = await getEmailSettings();
+    if (!branding) {
+      return;
+    }
+
+    const adminEmail = await getAdminNotificationEmail(branding);
+    if (!adminEmail) {
+      console.log('No admin notification email configured, skipping admin order notification');
+      return;
+    }
+
+    const transporter = await getEmailTransporter();
+    const customerName =
+      `${orderData.firstName || ''} ${orderData.lastName || ''}`.trim() || 'Guest customer';
+    const primaryColor = branding.primary_color || '#111111';
+    const companyName = branding.company_name || 'The Stitch';
+    const adminDashboardUrl =
+      process.env.WORDPRESS_ADMIN_ORDERS_URL ||
+      process.env.NEXT_PUBLIC_WORDPRESS_ADMIN_ORDERS_URL ||
+      '';
+
+    const attachments: Array<{
+      filename: string;
+      content: string;
+      contentType?: string;
+      cid?: string;
+      encoding?: string;
+    }> = [];
+
+    if (orderData.pngBuffer) {
+      attachments.push(
+        createInlineImageAttachment(
+          orderData.pngBuffer,
+          `design-preview-${orderData.orderId}`,
+          'designPreview',
+        ),
+      );
+    }
+
+    const config = orderData.config;
+    const detailRows: Array<[string, string]> = [
+      ['Order #', String(orderData.orderId)],
+      ['Customer', customerName],
+      ['Email', orderData.email || 'Not provided'],
+      ['Phone', orderData.phone || 'Not provided'],
+    ];
+
+    if (orderData.referralCode) {
+      detailRows.push(['Referral Code', orderData.referralCode]);
+    }
+
+    if (config) {
+      detailRows.push(
+        ['Garment', String(config.designDetails?.garmentType || config.garmentType || 'Custom')],
+        ['Size', String(config.size || (config.measurements ? 'Custom measurements' : 'Not selected'))],
+        ['Primary Color', String(config.primaryColor || config.colors?.primary || 'N/A')],
+      );
+    }
+
+    const detailsHtml = detailRows
+      .map(
+        ([label, value]) =>
+          `<tr><td style="padding:8px 0;border-bottom:1px solid #eeeeee;color:#666666;font-weight:600;width:42%;">${label}</td><td style="padding:8px 0;border-bottom:1px solid #eeeeee;color:#111111;">${value}</td></tr>`,
+      )
+      .join('');
+
+    const previewHtml = orderData.pngBuffer
+      ? `<div style="margin-top:18px;text-align:center;">
+          <div style="font-size:12px;font-weight:700;color:#111111;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;">Design Preview</div>
+          <img src="cid:designPreview" alt="Design preview" style="max-width:180px;width:180px;height:auto;border-radius:8px;border:1px solid #e5e5e5;display:inline-block;" width="180" />
+        </div>`
+      : '';
+
+    const dashboardButtonHtml = adminDashboardUrl
+      ? `<div style="margin-top:20px;text-align:center;">
+          <a href="${adminDashboardUrl}" style="display:inline-block;background:${primaryColor};color:#ffffff;padding:12px 24px;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;">View in WordPress</a>
+        </div>`
+      : '';
+
+    await transporter.sendMail({
+      from:
+        branding.smtp_from ||
+        process.env.SMTP_FROM ||
+        `"${companyName}" <noreply@yourdomain.com>`,
+      to: adminEmail,
+      subject: `New order #${orderData.orderId} — ${customerName}`,
+      html: `
+        <div style="margin:0;padding:24px;background:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111111;">
+          <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e5e5e5;border-radius:14px;overflow:hidden;">
+            <div style="padding:22px 24px;background:#111111;color:#ffffff;">
+              <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.9;">New Order Alert</div>
+              <h1 style="margin:8px 0 0;font-size:24px;line-height:1.2;">Order #${orderData.orderId}</h1>
+              <p style="margin:8px 0 0;font-size:14px;opacity:.95;">A new custom garment request was just submitted.</p>
+            </div>
+            <div style="padding:22px 24px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+                ${detailsHtml}
+              </table>
+              ${previewHtml}
+              ${dashboardButtonHtml}
+              <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#666666;">
+                You are receiving this because this address is set as the support/notification email in your configurator settings.
+              </p>
+            </div>
+          </div>
+        </div>
+      `,
+      attachments,
+    });
+
+    console.log(`Admin order notification sent to ${adminEmail} for order #${orderData.orderId}`);
+  } catch (error) {
+    console.error('Failed to send admin order notification:', error);
   }
 }
 

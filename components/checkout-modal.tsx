@@ -84,10 +84,10 @@ export function CheckoutModal({
 
     try {
       const screenshot = captureCanvasPreview({
-        maxDimension: 960,
+        maxDimension: 420,
         mimeType: 'image/jpeg',
-        quality: 0.82,
-        maxDataUrlLength: 900_000,
+        quality: 0.72,
+        maxDataUrlLength: 400_000,
       });
 
       const response = await fetch('/api/woocommerce/add-to-cart', {
